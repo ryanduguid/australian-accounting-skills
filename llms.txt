@@ -149,6 +149,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [docs/installation.md](docs/installation.md): install, uninstall and versioning.
 - [docs/bas-walkthrough.md](docs/bas-walkthrough.md): first run, end to end.
 - [docs/EVAL.md](docs/EVAL.md): how the fabricated validation pack is run and recorded.
+- [docs/ACCURACY.md](docs/ACCURACY.md): every check's count, pass figure and listed exceptions, with the commands that reproduce them.
 - [DISCLAIMER.md](DISCLAIMER.md): the professional boundary in full.
 - [AGENTS.md](AGENTS.md): contributor guide and hard boundary.
 - [Author's site](https://duguid.com.au/): Ryan Duguid's website.
