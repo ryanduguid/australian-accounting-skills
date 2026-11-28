@@ -36,6 +36,12 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: cargo
+    directory: /fuzz
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: cargo
     directory: /tools/accounting-skills
     schedule:
       interval: weekly

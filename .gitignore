@@ -18,7 +18,6 @@ exports/
 !requirements-test.txt
 !requirements-lint.txt
 !requirements-coverage.txt
-!requirements-fuzz.txt
 # The agent-readable index of this repository, checked against the skill
 # directory by tests/test_skill_metadata.py.
 !/llms.txt
@@ -147,6 +146,9 @@ exports/
 
 # Python
 /tools/accounting-skills/target/
+/fuzz/target/
+/fuzz/artifacts/
+/fuzz/coverage/
 !/tools/accounting-skills/README.md
 !/tools/accounting-skills/PORTING.md
 # Section lists check-citations reads, one per Act, and their exceptions.

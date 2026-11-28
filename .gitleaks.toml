@@ -28,8 +28,8 @@ paths = [
 # holding them is not allowlisted, so a real identifier sitting beside one is
 # still reported.
 #
-# `tests/test_validation_pack.py` needs these exact strings: they are the
-# adverse examples that prove the repository's own client-data heuristics fire.
+# `tools/accounting-skills/tests/validation_recorded.json.fixture` and the
+# tests need these exact strings: they are the adverse examples that prove the repository's own client-data heuristics fire.
 # A rule that never fires is the failure this repository already guards against
 # elsewhere, so the examples stay and the placeholders are named here instead.
 regexes = [

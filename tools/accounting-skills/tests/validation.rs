@@ -97,7 +97,7 @@ fn rendered_private_patterns_remain_visible_and_waivers_are_specific() {
 
 #[test]
 fn unicode_17_spellings_are_refused_where_python_3_14_or_3_15_refuses_them() {
-    // Each refusal is a verdict from scripts/validate_validation.py under
+    // Each refusal is a verdict from the retired Python validator under
     // CPython 3.15.0 (Unicode 17.0) or 3.14.8 (Unicode 16.0), and each pass
     // holds under both. U+A7F1 normalises to `S` in 3.15; U+11DE0 to U+11DE9
     // are digits there.
@@ -288,7 +288,7 @@ fn check_ignore_reports_only_the_ignored_paths() {
     );
 }
 
-/// The cases `tests/test_validation_pack.py` also runs, from the same file.
+/// The shared figure-card cases.
 fn figure_fixtures() -> serde_json::Value {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),

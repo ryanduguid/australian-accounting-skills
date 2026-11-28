@@ -1,0 +1,23 @@
+[package]
+name = "accounting-skills-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+accounting-skills = { path = "../tools/accounting-skills" }
+libfuzzer-sys = "=0.4.13"
+
+[[bin]]
+name = "validation_cards"
+path = "fuzz_targets/validation_cards.rs"
+test = false
+doc = false
+bench = false
+
+# Kept out of the tool's own build.
+[workspace]

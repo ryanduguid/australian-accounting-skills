@@ -24,8 +24,6 @@ const SUPPORT: &[&str] = &[
     "CLAUDE.md",
     ".claude/rules/accounting-safety.md",
     "scripts/strict_yaml.py",
-    "scripts/validate_validation.py",
-    "tests/test_validation_pack.py",
 ];
 const KEYS: &[&str] = &["model", "run_date", "skills_version", "runner", "results"];
 const V2_KEYS: &[&str] = &[
@@ -55,7 +53,7 @@ static RESULT_NAME: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"^validation/results/(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.json$").unwrap()
 });
 // A figures card: a fabricated return whose lodged figures are the answer key
-// for a field-level preparation benchmark (`scripts/validate_validation.py`).
+// for a field-level preparation benchmark.
 const FIGURE_KEYS: &[&str] = &[
     "id",
     "synthetic",

@@ -92,8 +92,11 @@ commands in `scripts/` (see [PORTING.md](PORTING.md) for the held cutovers):
 | `source_passages.py` | `source-passages` |
 | `strict_yaml.py` | card YAML within `validate-validation`, `prepare-trial` and `build-plugin-evals` |
 
-`validate-validation` has replaced `validate_validation.py` as the gate in CI
-and pre-commit; the script stays only as a test oracle and fuzz target.
+`validate-validation` has replaced `validate_validation.py`, which is retired.
+`tests/validation_recorded.rs` holds it to the 7,641 results the script gave
+its own tests and the parity harness's fabricated inputs, recorded before the
+script was removed; the `validation_cards` cargo-fuzz target in `fuzz/`
+replaces the Python fuzz target.
 `strict_yaml.py` has no other script caller. Its remaining callers are the
 Python skill-metadata and entry-point tests, which stay with the Python suite.
 The native card reader is stricter than the shared factory: it also refuses
@@ -123,12 +126,12 @@ and compare fabricated inputs with the unchanged scripts, with no indexed source
 fetched. On a pull request, the source_refresh, source_codecs, multibyte and
 gb18030 harnesses run only when it changes a file they read; pushes to `main`
 and the weekly and manual runs include them all. Run them on Python 3.14, as
-the job does: under Python 3.15 the validation and source_refresh harnesses
+the job does: under Python 3.15 the source_refresh harness
 stop at their Unicode 16.0 qualification checks. To run one locally, build the debug examples first:
 
 ```sh
 cargo build --locked --examples --bins
-python -I tests/validation_parity.py --root ../.. --binary target/debug/accounting-skills --probe target/debug/examples/validation_probe --record /tmp/validation.json
+python -I tests/source_passages_parity.py --root ../.. --binary target/debug/accounting-skills --probe target/debug/examples/source_passages_probe --record /tmp/source_passages.json
 ```
 
 The job keeps each platform's release binary, this README and the licences as
