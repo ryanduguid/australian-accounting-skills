@@ -144,7 +144,11 @@ fn restore(tree: &Value, fixture: &Value, base: &Path) -> bool {
     for (file, entry) in tree["files"].as_object().unwrap() {
         let path = base.join(file);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        // A name with a backslash is a POSIX-only fixture.
+        // A name Windows cannot hold is a POSIX-only fixture; a backslash
+        // would quietly become a folder there.
+        if cfg!(windows) && file.contains('\\') {
+            return false;
+        }
         if fs::write(&path, blob(fixture, entry[0].as_str().unwrap())).is_err() {
             return false;
         }
@@ -194,12 +198,19 @@ fn mask(value: &Value) -> Value {
     ];
     match value {
         Value::String(text) => {
-            Value::String(DETAILS.iter().fold(text.clone(), |text, (from, to)| {
+            let text = DETAILS.iter().fold(text.clone(), |text, (from, to)| {
                 fancy_regex::Regex::new(from)
                     .unwrap()
                     .replace_all(&text, *to)
                     .into_owned()
-            }))
+            });
+            // Windows reports a missing folder on the path as error 3, where
+            // the recording's Linux said ENOENT (2).
+            Value::String(if cfg!(windows) {
+                text.replace("<os error 3>", "<os error 2>")
+            } else {
+                text
+            })
         }
         Value::Object(map) => map.iter().map(|(k, i)| (k.clone(), mask(i))).collect(),
         other => other.clone(),
