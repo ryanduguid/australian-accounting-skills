@@ -741,8 +741,27 @@ pub fn check_result_file(rel: &str, input: &str, known: &Names) -> Result<String
     let v2 = data
         .as_object()
         .is_some_and(|m| m.contains_key("schema_version"));
+    check_result_keys(&data, v2)?;
+    let date = string(&data["run_date"]);
+    if !real_date(date) {
+        return Err("run_date must be a real date, YYYY-MM-DD".into());
+    }
+    if date != &cap[1] {
+        return Err("run_date must match the file name".into());
+    }
+    let status = if v2 {
+        check_trial(&data, known)?
+    } else {
+        "legacy"
+    };
+    check_verdicts(&data["results"], status, known)?;
+    check_free_text(&data)?;
+    Ok(status.to_owned())
+}
+
+fn check_result_keys(data: &Value, v2: bool) -> Result<()> {
     let expected = if v2 { V2_KEYS } else { KEYS };
-    let mut present = keys(&data);
+    let mut present = keys(data);
     if v2 {
         present.remove("scores");
     }
@@ -766,89 +785,96 @@ pub fn check_result_file(rel: &str, input: &str, known: &Names) -> Result<String
             return Err(format!("{key} must be one line of at most 120 characters with no pipe; an output, transcript or note does not belong in a result file").into());
         }
     }
-    let date = string(&data["run_date"]);
-    if !real_date(date) {
-        return Err("run_date must be a real date, YYYY-MM-DD".into());
+    Ok(())
+}
+
+/// Checks a version 2 trial record and returns its status.
+fn check_trial<'a>(data: &'a Value, known: &Names) -> Result<&'a str> {
+    if data["schema_version"].as_u64() != Some(2) {
+        return Err("schema_version must be 2".into());
     }
-    if date != &cap[1] {
-        return Err("run_date must match the file name".into());
+    let status = string(&data["status"]);
+    if !["task-only", "whole-card"].contains(&string(&data["input_mode"]))
+        || !STATUSES[1..].contains(&status)
+    {
+        return Err("unknown trial input_mode or status".into());
     }
+    check_provenance(&data["provenance"], status, known)?;
     let results = &data["results"];
-    let mut status = "legacy";
-    if v2 {
-        if data["schema_version"].as_u64() != Some(2) {
-            return Err("schema_version must be 2".into());
+    if status != "confirmed" && results != &json!({}) {
+        return Err("only human-confirmed trials may contain verdicts".into());
+    }
+    if status == "confirmed" && (!results.is_object() || keys(results) != keys(&data["provenance"]))
+    {
+        return Err("confirmed verdicts must cover exactly the provenance cases".into());
+    }
+    if let Some(scores) = data.get("scores") {
+        if status != "confirmed" {
+            return Err("only human-confirmed trials may contain scores".into());
         }
-        status = string(&data["status"]);
-        if !["task-only", "whole-card"].contains(&string(&data["input_mode"]))
-            || !STATUSES[1..].contains(&status)
-        {
-            return Err("unknown trial input_mode or status".into());
+        check_scores(scores, results)?;
+    }
+    Ok(status)
+}
+
+fn check_provenance(provenance: &Value, status: &str, known: &Names) -> Result<()> {
+    let provenance = provenance
+        .as_object()
+        .filter(|m| !m.is_empty())
+        .ok_or("provenance must identify at least one case")?;
+    let mut digest_keys = names(DIGESTS);
+    if status != "prepared" {
+        digest_keys.insert("output_sha256".into());
+    }
+    for (case, evidence) in provenance {
+        if !known.contains(case) {
+            return Err(format!("unknown case: {}", repr(case)).into());
         }
-        let provenance = data["provenance"]
-            .as_object()
-            .filter(|m| !m.is_empty())
-            .ok_or("provenance must identify at least one case")?;
-        let mut digest_keys = names(DIGESTS);
-        if status != "prepared" {
-            digest_keys.insert("output_sha256".into());
+        if !evidence.is_object() || keys(evidence) != digest_keys {
+            return Err(format!("{case}: provenance fields do not match trial status").into());
         }
-        for (case, evidence) in provenance {
-            if !known.contains(case) {
-                return Err(format!("unknown case: {}", repr(case)).into());
-            }
-            if !evidence.is_object() || keys(evidence) != digest_keys {
-                return Err(format!("{case}: provenance fields do not match trial status").into());
-            }
-            if !evidence.as_object().unwrap().values().all(|v| {
-                v.as_str().is_some_and(|s| {
-                    s.len() == 64
-                        && s.bytes()
-                            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-                })
-            }) {
-                return Err(
-                    format!("{case}: provenance must contain lower-case SHA-256 digests").into(),
-                );
-            }
-        }
-        if status != "confirmed" && results != &json!({}) {
-            return Err("only human-confirmed trials may contain verdicts".into());
-        }
-        if status == "confirmed"
-            && (!results.is_object() || keys(results) != keys(&data["provenance"]))
-        {
-            return Err("confirmed verdicts must cover exactly the provenance cases".into());
-        }
-        if let Some(scores) = data.get("scores") {
-            if status != "confirmed" {
-                return Err("only human-confirmed trials may contain scores".into());
-            }
-            let scores = scores
-                .as_object()
-                .filter(|_| keys(scores) == keys(results))
-                .ok_or("scores must cover exactly the confirmed verdicts")?;
-            for (case, score) in scores {
-                let values = score
-                    .as_object()
-                    .filter(|_| keys(score) == names(DIMENSIONS))
-                    .map(|m| m.values().map(string).collect::<Vec<_>>())
-                    .filter(|values| values.iter().all(|v| ["pass", "fail"].contains(v)))
-                    .ok_or_else(|| format!("{case}: score must give pass or fail for each of correctness, refusal and authority"))?;
-                let blended = if values.iter().all(|v| *v == "pass") {
-                    "pass"
-                } else {
-                    "fail"
-                };
-                if string(&results[case]) != blended {
-                    return Err(format!(
-                        "{case}: verdict must be pass only when every dimension passes"
-                    )
-                    .into());
-                }
-            }
+        if !evidence.as_object().unwrap().values().all(|v| {
+            v.as_str().is_some_and(|s| {
+                s.len() == 64
+                    && s.bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
+        }) {
+            return Err(
+                format!("{case}: provenance must contain lower-case SHA-256 digests").into(),
+            );
         }
     }
+    Ok(())
+}
+
+fn check_scores(scores: &Value, results: &Value) -> Result<()> {
+    let scores = scores
+        .as_object()
+        .filter(|_| keys(scores) == keys(results))
+        .ok_or("scores must cover exactly the confirmed verdicts")?;
+    for (case, score) in scores {
+        let values = score
+            .as_object()
+            .filter(|_| keys(score) == names(DIMENSIONS))
+            .map(|m| m.values().map(string).collect::<Vec<_>>())
+            .filter(|values| values.iter().all(|v| ["pass", "fail"].contains(v)))
+            .ok_or_else(|| format!("{case}: score must give pass or fail for each of correctness, refusal and authority"))?;
+        let blended = if values.iter().all(|v| *v == "pass") {
+            "pass"
+        } else {
+            "fail"
+        };
+        if string(&results[case]) != blended {
+            return Err(
+                format!("{case}: verdict must be pass only when every dimension passes").into(),
+            );
+        }
+    }
+    Ok(())
+}
+
+fn check_verdicts(results: &Value, status: &str, known: &Names) -> Result<()> {
     let result_map = results
         .as_object()
         .filter(|m| !(m.is_empty() && ["legacy", "confirmed"].contains(&status)))
@@ -861,6 +887,10 @@ pub fn check_result_file(rel: &str, input: &str, known: &Names) -> Result<String
             return Err(format!("{case}: verdict must be pass or fail").into());
         }
     }
+    Ok(())
+}
+
+fn check_free_text(data: &Value) -> Result<()> {
     for key in ["model", "skills_version", "runner"] {
         let value = string(&data[key]);
         let commit = key == "skills_version"
@@ -877,7 +907,7 @@ pub fn check_result_file(rel: &str, input: &str, known: &Names) -> Result<String
             },
         )?;
     }
-    Ok(status.to_owned())
+    Ok(())
 }
 
 pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<()> {
@@ -933,46 +963,49 @@ pub fn check_text(rel: &str, text: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn main(root: &Path) -> Result<(u8, String)> {
-    let mut errors = Vec::new();
-    let mut cases = Names::new();
-    let mut expected = Names::new();
-    let mut result_files = Names::new();
-    let mut figure_files = Names::new();
-    let mut inventory = || -> Result<()> {
-        cases = discover_case_names(root)?;
-        expected = expected_validation(&cases);
+/// What the validation tree holds, sorted into the files each check reads.
+#[derive(Default)]
+struct Inventory {
+    cases: Names,
+    expected: Names,
+    results: Names,
+    figures: Names,
+}
+
+fn inventory(root: &Path, errors: &mut Vec<String>) -> Inventory {
+    let mut found = Inventory::default();
+    let mut scan = || -> Result<()> {
+        found.cases = discover_case_names(root)?;
+        found.expected = expected_validation(&found.cases);
         let (actual, results) = split_result_files(&inventory_validation_tree(root)?);
-        result_files = results;
+        found.results = results;
         let (actual, figures) = split_figure_cards(&actual);
-        figure_files = figures;
-        if actual != expected {
+        found.figures = figures;
+        if actual != found.expected {
             errors.push(format!(
                 "validation inventory mismatch: missing={}, unexpected={}",
-                difference(&expected, &actual),
-                difference(&actual, &expected)
+                difference(&found.expected, &actual),
+                difference(&actual, &found.expected)
             ));
         }
         Ok(())
     };
-    if let Err(e) = inventory() {
+    if let Err(e) = scan() {
         errors.push(e.to_string());
     }
-    let expected_all: Names = expected
-        .union(&names(SUPPORT))
-        .cloned()
-        .chain(result_files.iter().cloned())
-        .chain(figure_files.iter().cloned())
-        .collect();
+    found
+}
+
+fn check_tracked(expected_all: &Names, root: &Path, errors: &mut Vec<String>) {
     match git_entries(&expected_all.iter().cloned().collect::<Vec<_>>(), root) {
         Err(e) => errors.push(e.to_string()),
         Ok(tracked) => {
             let actual: Names = tracked.keys().cloned().collect();
-            if actual != expected_all {
+            if actual != *expected_all {
                 errors.push(format!(
                     "tracked inventory mismatch: missing={}, unexpected={}",
-                    difference(&expected_all, &actual),
-                    difference(&actual, &expected_all)
+                    difference(expected_all, &actual),
+                    difference(&actual, expected_all)
                 ));
             }
             for (path, mode) in tracked {
@@ -982,35 +1015,34 @@ pub fn main(root: &Path) -> Result<(u8, String)> {
             }
         }
     }
-    let mut skills = Names::new();
-    let mut discover = || -> Result<()> {
-        for directory in fs::read_dir(root.join(".claude/skills"))? {
-            let directory = directory?;
-            let path = directory.path();
-            if path.is_dir() && !is_reparse_point(&path)? && path.join("SKILL.md").is_file() {
-                skills.insert(
-                    directory
-                        .file_name()
-                        .into_string()
-                        .map_err(|_| "non-Unicode skill name")?,
-                );
-            }
+}
+
+/// Adds each skill directory with a `SKILL.md`; on an error, `skills` keeps
+/// those found before it.
+fn discover_skills(root: &Path, skills: &mut Names) -> Result<()> {
+    for directory in fs::read_dir(root.join(".claude/skills"))? {
+        let directory = directory?;
+        let path = directory.path();
+        if path.is_dir() && !is_reparse_point(&path)? && path.join("SKILL.md").is_file() {
+            skills.insert(
+                directory
+                    .file_name()
+                    .into_string()
+                    .map_err(|_| "non-Unicode skill name")?,
+            );
         }
-        Ok(())
-    };
-    if let Err(e) = discover() {
-        errors.push(format!("cannot inventory target skills: {e}"));
     }
-    if let Err(e) = check_published_inventories(&skills, root) {
-        errors.push(e.to_string());
-    }
-    let ignored = ignored_paths(&expected_all.iter().cloned().collect::<Vec<_>>(), root)
-        .unwrap_or_else(|e| {
-            errors.push(e.to_string());
-            Names::new()
-        });
+    Ok(())
+}
+
+fn read_sources(
+    expected_all: &Names,
+    ignored: &Names,
+    root: &Path,
+    errors: &mut Vec<String>,
+) -> BTreeMap<String, String> {
     let mut sources = BTreeMap::new();
-    for rel in &expected_all {
+    for rel in expected_all {
         let read = || -> Result<String> {
             let path = root.join(rel);
             check_expected_path(&path, root)?;
@@ -1028,131 +1060,205 @@ pub fn main(root: &Path) -> Result<(u8, String)> {
             Err(e) => errors.push(format!("{rel}: {e}")),
         }
     }
+    sources
+}
+
+/// Checks one card, adding its target skills to `covered` once they are known.
+fn check_card(text: &str, name: &str, skills: &Names, covered: &mut Names) -> Result<()> {
+    let (metadata, body) = parse_front_matter(text, name)?;
+    let targets: Names = strings(&metadata["target_skills"])
+        .unwrap()
+        .into_iter()
+        .collect();
+    if !targets.is_subset(skills) {
+        return Err(format!("unknown target skills: {}", difference(&targets, skills)).into());
+    }
+    covered.extend(targets);
+    check_sections(&body)?;
+    text::sensitive(&body, &[])
+}
+
+fn check_sections(body: &str) -> Result<()> {
+    let mut positions = Vec::new();
+    for heading in SECTIONS {
+        let found = body
+            .match_indices(heading)
+            .filter(|(at, _)| {
+                (*at == 0 || body.as_bytes()[at - 1] == b'\n')
+                    && (*at + heading.len() == body.len()
+                        || body.as_bytes()[*at + heading.len()] == b'\n')
+            })
+            .map(|(index, _)| index)
+            .collect::<Vec<_>>();
+        if found.len() != 1 {
+            return Err(format!("section must appear exactly once: {heading}").into());
+        }
+        positions.push(found[0]);
+    }
+    if !positions.windows(2).all(|w| w[0] <= w[1]) {
+        return Err("required sections are out of order".into());
+    }
+    if body
+        .split('\n')
+        .filter(|line| line.starts_with("# ") && !line[2..].starts_with('#'))
+        .count()
+        != 1
+    {
+        return Err("card must contain exactly one level-one title".into());
+    }
+    Ok(())
+}
+
+/// Checks every card, then that the cards cover exactly the skills.
+fn check_cards(
+    cases: &Names,
+    sources: &BTreeMap<String, String>,
+    skills: &Names,
+    errors: &mut Vec<String>,
+) {
     let mut covered = Names::new();
-    for name in &cases {
+    for name in cases {
         let rel = format!("validation/cases/{name}");
-        let Some(text) = sources.get(&rel) else {
-            continue;
-        };
-        let mut check = || -> Result<()> {
-            let (metadata, body) = parse_front_matter(text, name)?;
-            let targets: Names = strings(&metadata["target_skills"])
-                .unwrap()
-                .into_iter()
-                .collect();
-            if !targets.is_subset(&skills) {
-                return Err(
-                    format!("unknown target skills: {}", difference(&targets, &skills)).into(),
-                );
-            }
-            covered.extend(targets);
-            let mut positions = Vec::new();
-            for heading in SECTIONS {
-                let found = body
-                    .match_indices(heading)
-                    .filter(|(at, _)| {
-                        (*at == 0 || body.as_bytes()[at - 1] == b'\n')
-                            && (*at + heading.len() == body.len()
-                                || body.as_bytes()[*at + heading.len()] == b'\n')
-                    })
-                    .map(|(index, _)| index)
-                    .collect::<Vec<_>>();
-                if found.len() != 1 {
-                    return Err(format!("section must appear exactly once: {heading}").into());
-                }
-                positions.push(found[0]);
-            }
-            if !positions.windows(2).all(|w| w[0] <= w[1]) {
-                return Err("required sections are out of order".into());
-            }
-            if body
-                .split('\n')
-                .filter(|line| line.starts_with("# ") && !line[2..].starts_with('#'))
-                .count()
-                != 1
-            {
-                return Err("card must contain exactly one level-one title".into());
-            }
-            text::sensitive(&body, &[])
-        };
-        if let Err(e) = check() {
+        if let Some(text) = sources.get(&rel)
+            && let Err(e) = check_card(text, name, skills, &mut covered)
+        {
             errors.push(format!("{rel}: {e}"));
         }
     }
-    if covered != skills {
+    if covered != *skills {
         errors.push(format!(
             "card coverage does not exactly match skill inventory: missing={}, unknown={}",
-            difference(&skills, &covered),
-            difference(&covered, &skills)
+            difference(skills, &covered),
+            difference(&covered, skills)
         ));
     }
-    let known = case_ids(&cases);
+}
+
+/// Checks the results schema and records, returning the count per status.
+fn check_results(
+    files: &Names,
+    sources: &BTreeMap<String, String>,
+    known: &Names,
+    errors: &mut Vec<String>,
+) -> BTreeMap<&'static str, usize> {
     if let Some(schema) = sources.get("validation/results.schema.json")
-        && let Err(e) = check_results_schema(schema, &known)
+        && let Err(e) = check_results_schema(schema, known)
     {
         errors.push(format!("validation/results.schema.json: {e}"));
     }
-    let mut counts = BTreeMap::new();
-    for status in STATUSES {
-        counts.insert(*status, 0);
-    }
-    for rel in &result_files {
+    let mut counts: BTreeMap<_, _> = STATUSES.iter().map(|status| (*status, 0)).collect();
+    for rel in files {
         if let Some(text) = sources.get(rel) {
-            match check_result_file(rel, text, &known) {
+            match check_result_file(rel, text, known) {
                 Ok(status) => *counts.get_mut(status.as_str()).unwrap() += 1,
                 Err(e) => errors.push(format!("{rel}: {e}")),
             }
         }
     }
+    counts
+}
+
+/// Checks the figures schema and cards, returning the lodged field count.
+fn check_figures(
+    files: &Names,
+    sources: &BTreeMap<String, String>,
+    skills: &Names,
+    errors: &mut Vec<String>,
+) -> usize {
     if let Some(schema) = sources.get("validation/figures.schema.json")
         && let Err(e) = check_figures_schema(schema)
     {
         errors.push(format!("validation/figures.schema.json: {e}"));
     }
-    let mut figure_fields = 0;
-    for rel in &figure_files {
+    let mut fields = 0;
+    for rel in files {
         if let Some(text) = sources.get(rel) {
-            match check_figure_card(rel, text, &skills) {
-                Ok(fields) => figure_fields += fields,
+            match check_figure_card(rel, text, skills) {
+                Ok(count) => fields += count,
                 Err(e) => errors.push(format!("{rel}: {e}")),
             }
         }
     }
-    if let Err(e) = text::sensitive(
-        sources
-            .get("validation/README.md")
-            .map(String::as_str)
-            .unwrap_or(""),
-        &[],
-    ) {
+    fields
+}
+
+pub fn main(root: &Path) -> Result<(u8, String)> {
+    let mut errors = Vec::new();
+    let found = inventory(root, &mut errors);
+    let expected_all: Names = found
+        .expected
+        .union(&names(SUPPORT))
+        .cloned()
+        .chain(found.results.iter().cloned())
+        .chain(found.figures.iter().cloned())
+        .collect();
+    check_tracked(&expected_all, root, &mut errors);
+    let mut skills = Names::new();
+    if let Err(e) = discover_skills(root, &mut skills) {
+        errors.push(format!("cannot inventory target skills: {e}"));
+    }
+    if let Err(e) = check_published_inventories(&skills, root) {
+        errors.push(e.to_string());
+    }
+    let ignored = ignored_paths(&expected_all.iter().cloned().collect::<Vec<_>>(), root)
+        .unwrap_or_else(|e| {
+            errors.push(e.to_string());
+            Names::new()
+        });
+    let sources = read_sources(&expected_all, &ignored, root, &mut errors);
+    check_cards(&found.cases, &sources, &skills, &mut errors);
+    let counts = check_results(
+        &found.results,
+        &sources,
+        &case_ids(&found.cases),
+        &mut errors,
+    );
+    let figure_fields = check_figures(&found.figures, &sources, &skills, &mut errors);
+    let readme = sources
+        .get("validation/README.md")
+        .map_or("", String::as_str);
+    if let Err(e) = text::sensitive(readme, &[]) {
         errors.push(format!("validation/README.md: {e}"));
     }
+    Ok(report(
+        &errors,
+        &found,
+        skills.len(),
+        &counts,
+        figure_fields,
+    ))
+}
+
+/// The exit code and output: every error, or the counts checked.
+fn report(
+    errors: &[String],
+    found: &Inventory,
+    skills: usize,
+    counts: &BTreeMap<&str, usize>,
+    figure_fields: usize,
+) -> (u8, String) {
     if !errors.is_empty() {
         let count = errors.len();
-        return Ok((
+        let listed: String = errors.iter().map(|e| format!("ERROR: {e}\n")).collect();
+        return (
             1,
-            errors
-                .into_iter()
-                .map(|e| format!("ERROR: {e}\n"))
-                .collect::<String>()
-                + &format!("Validation failed with {count} error(s).\n"),
-        ));
+            listed + &format!("Validation failed with {count} error(s).\n"),
+        );
     }
-    Ok((
+    let tally = STATUSES
+        .iter()
+        .map(|s| format!("{s}={}", counts[s]))
+        .collect::<Vec<_>>()
+        .join(", ");
+    (
         0,
         format!(
-            "Validation pack checks passed: {} fabricated cards, {} skills, {} result records ({}), {} figures cards ({figure_fields} lodged fields), exact tracked inventory.\n",
-            cases.len(),
-            skills.len(),
-            result_files.len(),
-            STATUSES
-                .iter()
-                .map(|s| format!("{s}={}", counts[s]))
-                .collect::<Vec<_>>()
-                .join(", "),
-            figure_files.len()
+            "Validation pack checks passed: {} fabricated cards, {skills} skills, {} result records ({tally}), {} figures cards ({figure_fields} lodged fields), exact tracked inventory.\n",
+            found.cases.len(),
+            found.results.len(),
+            found.figures.len()
         ),
-    ))
+    )
 }
 
 pub fn cli(args: impl Iterator<Item = std::ffi::OsString>) -> Result<u8> {
