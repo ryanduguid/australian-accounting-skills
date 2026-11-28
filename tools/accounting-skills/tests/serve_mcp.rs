@@ -129,7 +129,15 @@ fn a_client_lists_every_skill_and_gets_each_one_byte_for_byte() {
         .iter()
         .map(|tool| tool["name"].as_str().unwrap())
         .collect();
-    assert_eq!(tools, ["list_skills", "search_skills", "get_skill"]);
+    assert_eq!(
+        tools,
+        [
+            "list_skills",
+            "search_skills",
+            "get_skill",
+            "search_sources"
+        ]
+    );
 
     let listed = &reply(&replies, 3)["result"];
     assert_eq!(listed["isError"], false);
@@ -254,7 +262,7 @@ fn the_stateless_revision_needs_no_initialize() {
             .as_array()
             .unwrap()
             .len(),
-        3
+        4
     );
     let skill_md = fs::read(root.join(".claude/skills/bas-preparation/SKILL.md")).unwrap();
     assert_eq!(
@@ -398,7 +406,7 @@ fn initialize_offers_the_newest_handshake_revision_for_an_unknown_one() {
                 .as_array()
                 .unwrap()
                 .len(),
-            3
+            4
         );
     }
 }
@@ -853,4 +861,166 @@ fn get_skill_reports_its_tree_hash_and_refuses_a_skill_that_changed() {
         ],
     );
     assert_eq!(reply(&replies, 2)["result"]["isError"], true);
+}
+
+/// Each `search_sources` call in `arguments`, by the stateless revision,
+/// answered in order.
+fn search_sources(root: &Path, arguments: &[Value]) -> Vec<Value> {
+    let lines: Vec<String> = arguments
+        .iter()
+        .enumerate()
+        .map(|(id, arguments)| {
+            request(
+                id as u64,
+                "tools/call",
+                stateless(json!({"name": "search_sources", "arguments": arguments})),
+            )
+        })
+        .collect();
+    let replies = session(root, &lines);
+    (0..arguments.len() as u64)
+        .map(|id| reply(&replies, id)["result"].clone())
+        .collect()
+}
+
+fn titles(result: &Value) -> Vec<&str> {
+    result["structuredContent"]["sources"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|hit| hit["title"].as_str().unwrap())
+        .collect()
+}
+
+/// Skill `a` cites nothing; `b` cites 25 sources that all mention apples,
+/// only the first in its title; `c` cites one titled 'Apple ruling'.
+fn sources_fixture() -> tempfile::TempDir {
+    let root = fixture();
+    let mut records: Vec<Value> = (0..25)
+        .map(|index| json!({"title": format!("Record {index}"), "url": "https://example.gov.au/", "fact": "Apples are fruit."}))
+        .collect();
+    records[0]["title"] = json!("Apple Act");
+    for (skill, records) in [
+        ("b", records),
+        (
+            "c",
+            vec![
+                json!({"title": "Apple ruling", "url": "https://example.gov.au/ruling", "fact": "None.", "checked_at": "2026-11-29", "verification_status": "verified"}),
+            ],
+        ),
+    ] {
+        let folder = root.path().join(".claude/skills").join(skill);
+        fs::create_dir_all(&folder).unwrap();
+        fs::write(
+            folder.join("SKILL.md"),
+            format!("---\nname: {skill}\ndescription: \"Fixture.\"\n---\n"),
+        )
+        .unwrap();
+        fs::write(
+            folder.join("sources.json"),
+            json!({"skill": skill, "sources": records}).to_string(),
+        )
+        .unwrap();
+    }
+    root
+}
+
+#[test]
+fn search_sources_ranks_title_matches_first_and_bounds_the_list() {
+    let root = sources_fixture();
+    let results = search_sources(
+        root.path(),
+        &[
+            json!({"query": "APPLE"}),
+            json!({"query": "apple", "limit": 100}),
+            json!({"query": "apple", "limit": 1}),
+            json!({"query": "pear"}),
+            json!({"query": "apple ruling"}),
+        ],
+    );
+    for result in &results {
+        assert_eq!(result["isError"], false, "{result}");
+    }
+    let first = &results[0]["structuredContent"];
+    assert_eq!(first["matched"], 26);
+    let mut expected = vec!["Apple Act", "Apple ruling"];
+    let rest: Vec<String> = (1..25).map(|index| format!("Record {index}")).collect();
+    expected.extend(rest.iter().map(String::as_str));
+    assert_eq!(titles(&results[0]), expected[..20], "20 without a limit");
+    assert_eq!(titles(&results[1]), expected, "every match within 100");
+    assert_eq!(titles(&results[2]), ["Apple Act"]);
+    assert_eq!(
+        first["sources"][1],
+        json!({"skill": "c", "title": "Apple ruling", "url": "https://example.gov.au/ruling", "fact": "None.", "checked_at": "2026-11-29", "verification_status": "verified"})
+    );
+    assert_eq!(first["sources"][0]["skill"], "b");
+    assert_eq!(first["sources"][0]["verification_status"], Value::Null);
+    assert_eq!(
+        results[0]["content"][0]["text"].as_str().unwrap(),
+        first.to_string()
+    );
+    assert_eq!(
+        results[3]["structuredContent"],
+        json!({"matched": 0, "sources": []})
+    );
+    assert_eq!(titles(&results[4]), ["Apple ruling"]);
+}
+
+#[test]
+fn search_sources_refuses_malformed_arguments() {
+    let root = sources_fixture();
+    let refused = [
+        (json!({}), "query must be a string"),
+        (json!({"query": 7}), "query must be a string"),
+        (json!({"query": "  "}), "query must contain a word"),
+        (json!({"query": "apple", "limit": 0}), "limit must be"),
+        (json!({"query": "apple", "limit": 101}), "limit must be"),
+        (json!({"query": "apple", "limit": -1}), "limit must be"),
+        (json!({"query": "apple", "limit": 2.5}), "limit must be"),
+        (json!({"query": "apple", "limit": "5"}), "limit must be"),
+    ];
+    let arguments: Vec<Value> = refused
+        .iter()
+        .map(|(arguments, _)| arguments.clone())
+        .collect();
+    for (result, (arguments, message)) in
+        search_sources(root.path(), &arguments).iter().zip(&refused)
+    {
+        assert_eq!(result["isError"], true, "{arguments}: {result}");
+        let text = result["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains(message), "{arguments}: {text}");
+    }
+}
+
+#[test]
+fn search_sources_reports_a_sources_file_it_cannot_read() {
+    let root = sources_fixture();
+    let file = root.path().join(".claude/skills/b/sources.json");
+    for (body, message) in [
+        ("not json", "b/sources.json: expected"),
+        ("{}", "b/sources.json has no sources list"),
+    ] {
+        fs::write(&file, body).unwrap();
+        let result = &search_sources(root.path(), &[json!({"query": "apple"})])[0];
+        assert_eq!(result["isError"], true, "{result}");
+        let text = result["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains(message), "{text}");
+    }
+}
+
+#[test]
+fn search_sources_finds_a_source_the_pack_cites() {
+    let result = &search_sources(
+        &repository(),
+        &[json!({"query": "how gst works", "limit": 100})],
+    )[0];
+    assert_eq!(result["isError"], false, "{result}");
+    let hits = result["structuredContent"]["sources"].as_array().unwrap();
+    assert!(
+        hits.iter().any(|hit| hit["skill"] == "bas-preparation"
+            && hit["title"] == "How GST works"
+            && hit["url"]
+                == "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/how-gst-works"),
+        "{result}"
+    );
 }

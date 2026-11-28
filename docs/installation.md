@@ -314,7 +314,7 @@ it does not establish fresh agent behaviour or validate current tax law.
 `accounting-skills serve-mcp` serves the skills in a checkout to any MCP client that can
 start a local server over stdio. It installs from `v0.8.0` or later, or the default branch:
 earlier releases do not have it.
-It has 3 read-only tools:
+It has 4 read-only tools:
 
 - `list_skills`: each skill's name and description.
 - `search_skills`: the skills whose name, description or `SKILL.md` contains every word of
@@ -326,6 +326,11 @@ It has 3 read-only tools:
   (`skill-tree-sha256-v1`) is the SHA-256 of one `PATH NUL SHA256 LF` line for each file, in
   the order returned, where PATH is relative to the skill folder and SHA256 is the file's own
   SHA-256 in lower-case hex.
+- `search_sources`: the primary sources (legislation, rulings and guidance) in every skill's
+  `sources.json` whose title, URL, fact or limitations contain every word of a query, ignoring
+  case, with title matches first, then by skill and place in the file. Each result gives the
+  skill that cites the source, its title, URL, fact, check date and verification status, and
+  `matched` counts every match. It returns 20 results unless `limit` asks for 1 to 100.
 
 Build it once with Rust 1.99 or later, then give your client the checkout's absolute path:
 

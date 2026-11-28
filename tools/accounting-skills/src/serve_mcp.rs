@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! `accounting-skills serve-mcp`: a read-only Model Context Protocol server
-//! over stdio. Its 3 tools list, search and return the skills under
-//! `.claude/skills` of one tree. It reads only regular files inside that
+//! over stdio. Its 4 tools list, search and return the skills under
+//! `.claude/skills` of one tree, and search the primary sources they cite.
+//! It reads only regular files inside that
 //! folder, follows no link that leaves it and opens no network connection.
 //!
 //! It speaks the stateless 2026-07-28 revision, where each request carries its
@@ -39,7 +40,11 @@ const SERVER_INFO_KEY: &str = "io.modelcontextprotocol/serverInfo";
 /// `PATH NUL SHA256 LF` line for each file it returns, in the order returned,
 /// with PATH relative to the skill folder and SHA256 the file's own, in hex.
 const TREE_SCHEME: &str = "skill-tree-sha256-v1";
-const INSTRUCTIONS: &str = "Australian accounting and tax preparation workflows. Call list_skills or search_skills to find a workflow, then get_skill and follow the SKILL.md it returns. Preparation only: nothing here lodges, files or pays, and an authorised person reviews every output.";
+/// How many records `search_sources` returns without a `limit`, and the most
+/// a `limit` may ask for.
+const SOURCES_DEFAULT: usize = 20;
+const SOURCES_MAX: usize = 100;
+const INSTRUCTIONS: &str = "Australian accounting and tax preparation workflows. Call list_skills or search_skills to find a workflow, then get_skill and follow the SKILL.md it returns. Call search_sources to find the legislation, rulings and guidance the skills cite. Preparation only: nothing here lodges, files or pays, and an authorised person reviews every output.";
 
 /// A JSON-RPC error: code, message and optional data.
 struct Fault(i64, String, Option<Value>);
@@ -227,6 +232,8 @@ impl Server {
             }
             "get_skill" => text_argument(arguments, "name")
                 .and_then(|skill| self.get(skill, expected_hash(arguments)?)),
+            "search_sources" => text_argument(arguments, "query")
+                .and_then(|query| self.sources(query, limit(arguments)?)),
             _ => return Err(invalid_params(format!("Unknown tool: {name}"))),
         };
         Ok(complete(match outcome {
@@ -240,11 +247,7 @@ impl Server {
     /// Every skill, or those whose name, description or `SKILL.md` holds each
     /// word of `query`; name and description matches first, then by name.
     fn list(&self, query: Option<&str>) -> Result<(Value, Value)> {
-        let words: Option<Vec<String>> =
-            query.map(|query| query.split_whitespace().map(str::to_lowercase).collect());
-        if words.as_ref().is_some_and(Vec::is_empty) {
-            return Err("query must contain a word".into());
-        }
+        let words = query.map(words).transpose()?;
         let mut found = Vec::new();
         let mut room = MAX_REPLY;
         for skill in discover_skills(&self.root)? {
@@ -276,6 +279,52 @@ impl Server {
         found.sort_by_key(|(rank, _)| *rank);
         let structured =
             json!({"skills": found.into_iter().map(|(_, skill)| skill).collect::<Vec<_>>()});
+        Ok((json!([text(&structured.to_string())]), structured))
+    }
+
+    /// The first `limit` records of every skill's `sources.json` whose title,
+    /// URL, fact or limitations hold each word of `query`: title matches
+    /// first, then by skill and place in the file. `matched` counts them all.
+    fn sources(&self, query: &str, limit: usize) -> Result<(Value, Value)> {
+        let words = words(query)?;
+        let mut found = Vec::new();
+        let mut room = MAX_REPLY;
+        for skill in discover_skills(&self.root)? {
+            let Some(file) = self.read(&skill, "sources.json", &mut room)? else {
+                continue;
+            };
+            let file: Value = serde_json::from_str(&file)
+                .map_err(|error| format!("{skill}/sources.json: {error}"))?;
+            let records = file["sources"]
+                .as_array()
+                .ok_or_else(|| format!("{skill}/sources.json has no sources list"))?;
+            for record in records {
+                let field = |name: &str| record[name].as_str().unwrap_or_default().to_lowercase();
+                let title = field("title");
+                let rest = [field("url"), field("fact"), field("limitations")].join("\n");
+                let rank = if words.iter().all(|word| title.contains(word)) {
+                    0
+                } else if words
+                    .iter()
+                    .all(|word| title.contains(word) || rest.contains(word))
+                {
+                    1
+                } else {
+                    continue;
+                };
+                let mut hit = json!({"skill": skill});
+                for name in ["title", "url", "fact", "checked_at", "verification_status"] {
+                    hit[name] = record[name].clone();
+                }
+                found.push((rank, hit));
+            }
+        }
+        // Skills come in name order and the sort is stable.
+        found.sort_by_key(|(rank, _)| *rank);
+        let structured = json!({
+            "matched": found.len(),
+            "sources": found.into_iter().take(limit).map(|(_, hit)| hit).collect::<Vec<_>>(),
+        });
         Ok((json!([text(&structured.to_string())]), structured))
     }
 
@@ -433,6 +482,27 @@ fn text_argument<'a>(arguments: &'a Map<String, Value>, name: &str) -> Result<&'
         .ok_or_else(|| format!("{name} must be a string"))?)
 }
 
+/// The lower-cased words of a search query, of which there must be one.
+fn words(query: &str) -> Result<Vec<String>> {
+    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
+    if words.is_empty() {
+        return Err("query must contain a word".into());
+    }
+    Ok(words)
+}
+
+/// The optional `limit` argument of `search_sources`: a whole number from 1
+/// to `SOURCES_MAX`, `SOURCES_DEFAULT` when absent.
+fn limit(arguments: &Map<String, Value>) -> Result<usize> {
+    let Some(limit) = arguments.get("limit") else {
+        return Ok(SOURCES_DEFAULT);
+    };
+    match limit.as_u64().and_then(|limit| usize::try_from(limit).ok()) {
+        Some(limit @ 1..=SOURCES_MAX) => Ok(limit),
+        _ => Err(format!("limit must be a whole number from 1 to {SOURCES_MAX}").into()),
+    }
+}
+
 /// The optional `sha256` argument of `get_skill`: 64 lower-case hex digits.
 fn expected_hash(arguments: &Map<String, Value>) -> Result<Option<&str>> {
     match arguments.get("sha256") {
@@ -480,6 +550,26 @@ fn tools() -> Value {
                     "sha256": string("Optional: the tree hash a previous get_skill returned. The skill is refused if it has changed since."),
                 },
                 "required": ["name"],
+                "additionalProperties": false,
+            },
+            "annotations": read_only,
+        },
+        {
+            "name": "search_sources",
+            "description": "List the primary sources (legislation, rulings and guidance) in every skill's sources.json whose title, URL, fact or limitations contain every word of the query, ignoring case: title matches first, then by skill. Each gives the skill that cites it, its title, URL, fact, check date and verification status; matched counts every match. Read the source itself before relying on it.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "query": string("Words to find, such as 'Taxation Administration Act 388-52'."),
+                    "limit": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": SOURCES_MAX,
+                        "default": SOURCES_DEFAULT,
+                        "description": format!("Optional: the most records to return, from 1 to {SOURCES_MAX}; {SOURCES_DEFAULT} when absent."),
+                    },
+                },
+                "required": ["query"],
                 "additionalProperties": false,
             },
             "annotations": read_only,
