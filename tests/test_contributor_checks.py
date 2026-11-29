@@ -275,15 +275,24 @@ class ContributorCheckTests(unittest.TestCase):
             lines = ["M" * width] * (64 // width) + ([footer] if with_footer else [])
             return chain + separator + separator.join(lines)
 
-        reported = {
-            "64 columns, \\n escapes": key(r"\n", 64),
-            "32 columns, \\n escapes": key(r"\n", 32),
-            "32 columns, line feeds": key("\n", 32),
-            "32 columns, no footer": key(r"\n", 32, with_footer=False),
-            "doubled \\\\n escapes": key(r"\\n", 64),
-            "\\n\\t escapes": key(r"\n\t", 64),
-            "a footer alone": header + '"},' + footer,
+        # Each shape is tried without its footer too: the footer branch alone
+        # reports every key that keeps one, so only the cut-off key shows
+        # which header alternative it needs.
+        shapes = {
+            "64 columns, \\n escapes": (r"\n", 64),
+            "32 columns, \\n escapes": (r"\n", 32),
+            "32 columns, line feeds": ("\n", 32),
+            "doubled \\\\n escapes": (r"\\n", 64),
+            "\\n\\t escapes": (r"\n\t", 64),
         }
+        reported = {
+            f"{case}, {'with' if with_footer else 'no'} footer": key(
+                *shape, with_footer=with_footer
+            )
+            for case, shape in shapes.items()
+            for with_footer in (True, False)
+        }
+        reported["a footer alone"] = header + '"},' + footer
         for case, text in reported.items():
             with self.subTest(reported=case):
                 self.assertTrue(re.search(rule["regex"], text))
@@ -322,6 +331,38 @@ class ContributorCheckTests(unittest.TestCase):
                 self.assertTrue(any(re.search(path, name) for path in skipped))
                 for nested in (f"sub/{name}", f"docs/{name}", f"x{name}"):
                     self.assertFalse(any(re.search(path, nested) for path in skipped), nested)
+
+    def test_the_global_filters_are_the_pinned_scanners_less_2_faults(self) -> None:
+        """This file's prefilter and filter replace the scanner's built-in ones.
+
+        The built-in prefilter skips any path holding `gitleaks.toml` and the
+        built-in filter discards any secret holding 'false'. The copy is only
+        as current as the release it came from, so a move of the secrets-scan
+        commit (which sets CI's scanner) or of the pre-commit hook's release
+        fails here until the lists are re-copied and the comment updated.
+        """
+        text = (REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8")
+        config = tomllib.loads(text)
+        # String checks: Python's re rejects the scanner's mid-pattern (?i).
+        self.assertIn("`(?i)^(?:true|false|null)$`", config["filter"])
+        self.assertNotIn("true|false|null$`", config["filter"])
+        self.assertNotIn("gitleaks", config["prefilter"])
+
+        copied = re.search(r"in betterleaks (\S+), the release .*?\(([0-9a-f]{40})\)", text, re.S)
+        assert copied, ".gitleaks.toml must name the release and commit its lists come from"
+        workflow = yaml.safe_load(SECRETS_WORKFLOW.read_text(encoding="utf-8"))
+        action = workflow["jobs"]["secrets"]["steps"][0]["uses"]
+        self.assertEqual(
+            copied[2], action.rpartition("@")[2], "secrets.yml's scanner moved: re-copy the lists"
+        )
+        hook_revs = [
+            repo["rev"]
+            for repo in yaml.safe_load(PRE_COMMIT_CONFIG.read_text(encoding="utf-8"))["repos"]
+            if repo["repo"] == "https://github.com/betterleaks/betterleaks"
+        ]
+        self.assertEqual(
+            hook_revs, [f"v{copied[1]}"], "the pre-commit scanner moved: re-copy the lists"
+        )
 
 
 if __name__ == "__main__":
