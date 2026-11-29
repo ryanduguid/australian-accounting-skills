@@ -285,9 +285,14 @@ impl Server {
     /// The first `limit` records of every skill's `sources.json` whose title,
     /// URL, fact or limitations hold each word of `query`: title matches
     /// first, then by skill and place in the file. `matched` counts them all.
+    /// Refuses a record whose title, URL or fact is not a string, or whose
+    /// limitations, check date or verification status is neither a string nor
+    /// absent.
     fn sources(&self, query: &str, limit: usize) -> Result<(Value, Value)> {
         let words = words(query)?;
-        let mut found = Vec::new();
+        // Only the first `limit` matches of each rank are kept.
+        let mut found = [Vec::new(), Vec::new()];
+        let mut matched = 0;
         let mut room = MAX_REPLY;
         for skill in discover_skills(&self.root)? {
             let Some(file) = self.read(&skill, "sources.json", &mut room)? else {
@@ -298,10 +303,26 @@ impl Server {
             let records = file["sources"]
                 .as_array()
                 .ok_or_else(|| format!("{skill}/sources.json has no sources list"))?;
-            for record in records {
-                let field = |name: &str| record[name].as_str().unwrap_or_default().to_lowercase();
-                let title = field("title");
-                let rest = [field("url"), field("fact"), field("limitations")].join("\n");
+            for (index, record) in records.iter().enumerate() {
+                let field = |name: &str, required: bool| -> Result<String> {
+                    match &record[name] {
+                        Value::String(text) => Ok(text.to_lowercase()),
+                        Value::Null if !required => Ok(String::new()),
+                        _ => Err(format!(
+                            "{skill}/sources.json record {index}: {name} must be a string"
+                        )
+                        .into()),
+                    }
+                };
+                field("checked_at", false)?;
+                field("verification_status", false)?;
+                let title = field("title", true)?;
+                let rest = [
+                    field("url", true)?,
+                    field("fact", true)?,
+                    field("limitations", false)?,
+                ]
+                .join("\n");
                 let rank = if words.iter().all(|word| title.contains(word)) {
                     0
                 } else if words
@@ -312,19 +333,21 @@ impl Server {
                 } else {
                     continue;
                 };
-                let mut hit = json!({"skill": skill});
-                for name in ["title", "url", "fact", "checked_at", "verification_status"] {
-                    hit[name] = record[name].clone();
+                matched += 1;
+                if found[rank].len() < limit {
+                    let mut hit = json!({"skill": skill});
+                    for name in ["title", "url", "fact", "checked_at", "verification_status"] {
+                        hit[name] = record[name].clone();
+                    }
+                    found[rank].push(hit);
                 }
-                found.push((rank, hit));
             }
         }
-        // Skills come in name order and the sort is stable.
-        found.sort_by_key(|(rank, _)| *rank);
-        let structured = json!({
-            "matched": found.len(),
-            "sources": found.into_iter().take(limit).map(|(_, hit)| hit).collect::<Vec<_>>(),
-        });
+        // Skills come in name order, so each rank is in skill and file order.
+        let [mut hits, rest] = found;
+        hits.extend(rest);
+        hits.truncate(limit);
+        let structured = json!({"matched": matched, "sources": hits});
         Ok((json!([text(&structured.to_string())]), structured))
     }
 
@@ -497,10 +520,12 @@ fn limit(arguments: &Map<String, Value>) -> Result<usize> {
     let Some(limit) = arguments.get("limit") else {
         return Ok(SOURCES_DEFAULT);
     };
-    match limit.as_u64().and_then(|limit| usize::try_from(limit).ok()) {
-        Some(limit @ 1..=SOURCES_MAX) => Ok(limit),
-        _ => Err(format!("limit must be a whole number from 1 to {SOURCES_MAX}").into()),
-    }
+    // JSON Schema counts 2.0 as an integer, so a whole float is taken too.
+    limit
+        .as_f64()
+        .filter(|limit| limit.fract() == 0.0 && (1.0..=SOURCES_MAX as f64).contains(limit))
+        .map(|limit| limit as usize)
+        .ok_or_else(|| format!("limit must be a whole number from 1 to {SOURCES_MAX}").into())
 }
 
 /// The optional `sha256` argument of `get_skill`: 64 lower-case hex digits.

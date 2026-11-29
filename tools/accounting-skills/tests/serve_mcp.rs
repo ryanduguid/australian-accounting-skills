@@ -905,7 +905,7 @@ fn sources_fixture() -> tempfile::TempDir {
         (
             "c",
             vec![
-                json!({"title": "Apple ruling", "url": "https://example.gov.au/ruling", "fact": "None.", "checked_at": "2026-11-29", "verification_status": "verified"}),
+                json!({"title": "Apple ruling", "url": "https://example.gov.au/ruling", "fact": "None.", "checked_at": "2026-11-29", "verification_status": "verified", "limitations": "Kiwi fruit aside."}),
             ],
         ),
     ] {
@@ -936,6 +936,9 @@ fn search_sources_ranks_title_matches_first_and_bounds_the_list() {
             json!({"query": "apple", "limit": 1}),
             json!({"query": "pear"}),
             json!({"query": "apple ruling"}),
+            json!({"query": "kiwi"}),
+            json!({"query": "apple", "limit": 2.0}),
+            json!({"query": "fruit", "limit": 3}),
         ],
     );
     for result in &results {
@@ -955,6 +958,7 @@ fn search_sources_ranks_title_matches_first_and_bounds_the_list() {
     );
     assert_eq!(first["sources"][0]["skill"], "b");
     assert_eq!(first["sources"][0]["verification_status"], Value::Null);
+    assert_eq!(first["sources"][0]["checked_at"], Value::Null);
     assert_eq!(
         results[0]["content"][0]["text"].as_str().unwrap(),
         first.to_string()
@@ -964,6 +968,11 @@ fn search_sources_ranks_title_matches_first_and_bounds_the_list() {
         json!({"matched": 0, "sources": []})
     );
     assert_eq!(titles(&results[4]), ["Apple ruling"]);
+    assert_eq!(titles(&results[5]), ["Apple ruling"], "limitations match");
+    assert_eq!(titles(&results[6]), ["Apple Act", "Apple ruling"]);
+    let fruit = &results[7]["structuredContent"];
+    assert_eq!(fruit["matched"], 26);
+    assert_eq!(titles(&results[7]), ["Apple Act", "Record 1", "Record 2"]);
 }
 
 #[test]
@@ -999,6 +1008,18 @@ fn search_sources_reports_a_sources_file_it_cannot_read() {
     for (body, message) in [
         ("not json", "b/sources.json: expected"),
         ("{}", "b/sources.json has no sources list"),
+        (
+            r#"{"sources": [{"title": 1, "url": "u", "fact": "f"}]}"#,
+            "b/sources.json record 0: title must be a string",
+        ),
+        (
+            r#"{"sources": [{"title": "t", "url": "u", "fact": "f", "checked_at": 5}]}"#,
+            "b/sources.json record 0: checked_at must be a string",
+        ),
+        (
+            r#"{"sources": [7]}"#,
+            "b/sources.json record 0: title must be a string",
+        ),
     ] {
         fs::write(&file, body).unwrap();
         let result = &search_sources(root.path(), &[json!({"query": "apple"})])[0];

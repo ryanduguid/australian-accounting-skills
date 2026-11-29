@@ -330,7 +330,9 @@ It has 4 read-only tools:
   `sources.json` whose title, URL, fact or limitations contain every word of a query, ignoring
   case, with title matches first, then by skill and place in the file. Each result gives the
   skill that cites the source, its title, URL, fact, check date and verification status, and
-  `matched` counts every match. It returns 20 results unless `limit` asks for 1 to 100.
+  `matched` counts every match. It returns 20 results unless `limit` asks for 1 to 100. A
+  sources file that is not JSON, or a record whose fields are not text, fails the search
+  with the file and record named.
 
 Build it once with Rust 1.99 or later, then give your client the checkout's absolute path:
 
