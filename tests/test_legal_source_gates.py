@@ -1162,6 +1162,15 @@ class LegalSourceGateTests(unittest.TestCase):
         "bas-preparation": ("bas-due-dates/", "the date on the activity statement governs"),
     }
 
+    def test_bas_due_date_on_a_non_business_day_moves_by_the_ato_rule(self) -> None:
+        text = " ".join(skill_text("bas-preparation").split())
+        self.assertIn("s 388-52 of Schedule 1 to the TAA 1953", text)
+        self.assertIn("lodgment-and-payment-dates-on-weekends-or-public-holidays", text)
+        self.assertIn("a public holiday for the whole of any state or territory", text)
+        # A one-state business days count is not the ATO's rule for moved due dates.
+        self.assertIn("Take a moved date from those tables, not from a business days calculator", text)
+        self.assertNotIn("The ATO does not say which state's public holidays apply", text)
+
     def test_site_page_routes_leave_the_skills_decisions_with_the_workflow(self) -> None:
         for name, (page, boundary) in self.SITE_PAGE_ROUTES.items():
             with self.subTest(skill=name):

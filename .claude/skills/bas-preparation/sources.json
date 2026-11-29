@@ -375,6 +375,36 @@
       "content_hash": "",
       "content_hash_covers": "",
       "source_last_modified": ""
+    },
+    {
+      "title": "Taxation Administration Act 1953, Schedule 1, s 388-52 (ATO legal database)",
+      "url": "https://www.ato.gov.au/law/view/document?docid=PAC/19530001/Sch1-388-52",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 29 November 2026: s 388-52 lets an approved form due on a day that is not a business day be given on the first business day after it. Human source approval remains pending.",
+      "final_url": "https://www.ato.gov.au/law/view/document?docid=PAC/19530001/Sch1-388-52",
+      "http_status": 200,
+      "fetched_at": "2026-11-29",
+      "review_required_since": "2026-11-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: Lodgment and payment dates on weekends or public holidays",
+      "url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/lodgment-and-payment-dates-on-weekends-or-public-holidays",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 29 November 2026, last updated 1 July 2026 (QC34577): lodgment and payment move to the next business day; a public holiday for the whole of any state or territory counts for taxpayers in every state; tables give the first business day for 2026 and 2027 holidays. Human source approval remains pending.",
+      "final_url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/lodgment-and-payment-dates-on-weekends-or-public-holidays",
+      "http_status": 200,
+      "fetched_at": "2026-11-29",
+      "review_required_since": "2026-11-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
     }
   ]
 }

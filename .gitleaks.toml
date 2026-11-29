@@ -28,12 +28,14 @@ paths = [
 # holding them is not allowlisted, so a real identifier sitting beside one is
 # still reported.
 #
-# `tools/accounting-skills/tests/validation_recorded.json.fixture` and the
-# tests need these exact strings: they are the adverse examples that prove the repository's own client-data heuristics fire.
+# The validator's tests and their recorded calls
+# (`tools/accounting-skills/tests/validation_recorded.json.fixture`) need these
+# exact strings: they are the adverse examples that prove the repository's own
+# client-data heuristics fire.
 # A rule that never fires is the failure this repository already guards against
 # elsewhere, so the examples stay and the placeholders are named here instead.
 regexes = [
-  '''^12345678901$''',
+  '''^12 ?345 ?678 ?901$''',
   '''^123[ -]?456$''',
   '''^12345678$''',
   '''(?i)^(?:xxx|nnn|000)[ -]?(?:xxx|nnn|000)[ -]?(?:xxx|nnn|000)$''',
@@ -51,4 +53,17 @@ regexes = [
   # https://user:password@www.ato.gov.au/, one of the URLs the policy rejects
   # because it carries credentials.
   '''^password$''',
+]
+
+[[allowlists]]
+description = "Private-key headers with no key, recorded as adverse validator inputs"
+targetRules = ["private-key"]
+condition = "AND"
+paths = [
+  '''^tools/accounting-skills/tests/validation_recorded\.json\.fixture$''',
+]
+regexes = [
+  # The header alone, repeated across the scan variants and recorded calls of
+  # one test; any base64 body between 2 headers would not match.
+  '''^-----BEGIN PRIVATE KEY-----(?:(?:\\n::scan-variant-boundary::\\n|"\},null,\{"ok":")-----BEGIN PRIVATE KEY-----)+$''',
 ]
