@@ -55,7 +55,8 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
         self.assert_sentence(step, r"\bcompilation 63 \(C2026C00447, in force from 1 October 2026\)",
                              r"\bcompilation 1 \(F2026C00274, in force from 31 March 2026\)", r"\bon 29 November 2026\b")
         self.assert_sentence(step, r"\bitem 11 of that Schedule\b", r"\bPart 1A \(AML/CTF programs\)",
-                             r"\buntil 1 July 2026\b", r"\btable 6 service\b")
+                             r"\buntil 1 July 2026\b", r"\btable 6 service\b", r"\bhave applied to it since 1 July 2026\b")
+        self.assert_sentence(step, r"\busing 1 July 2026 as the date to compare\b", r"\bopen item\b")
         self.assert_sentence(step, r"\bSection 26E\(1\) of the AML/CTF Act\b", r"\bmust not commence to provide\b",
                              r"\bs 5-15\(1\) of the AML/CTF Rules\b", r"\bbefore the practice first commences\b")
         self.assert_sentence(step, r"\bno later compilation\b", r"\bno unincorporated amendments\b",
@@ -68,6 +69,7 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
         self.assert_sentence(step, r"\bneeds no client name, client code\b")
         self.assert_sentence(step, DO_NOT + r"copy them into the assessment\b", r"\bask the user to remove them\b")
         self.assert_sentence(step, r"\bthis skill rates no client\b")
+        self.assert_sentence(step, r"\bneither decides the rating\b", r"\bfor a person at the practice\b")
         self.assertIn("A practice-level assessment needs no client identifier at all",
                       section(SKILL, "Source and review boundary"))
 
@@ -82,6 +84,8 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
             self.assert_sentence(step, matter)
         self.assert_sentence(step, r"\bthe regulator's view, not the law\b")
         self.assert_sentence(step, r"\bincluding Australia\b", r"\bFATF grey or black lists\b", r"\bAustralian sanctions\b")
+        self.assert_sentence(step, r"\bAUSTRAC's examples do not make a service designated\b",
+                             r"\bcomes only from a service the service register records with a table 6 result\b")
         self.assert_sentence(step, r"\bprompts for questions, not as findings\b")
         self.assert_sentence(step, r"\blisted as missing, never left out\b")
         self.assert_sentence(step, r"\bSection 26F\(11\) of the AML/CTF Act\b", r"\breasonably assesses that risk as low\b")
@@ -107,7 +111,11 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
         self.assert_sentence(step, r"`in place`", r"`planned`", r"`missing`")
         self.assert_sentence(step, r"\bA high row with no control `in place` or `planned` is an open item\b")
         self.assert_sentence(step, r"\bas a checklist and not as drafted policy text\b",
-                             r"\bss 5-2, 5-3, 5-5, 5-6, 5-7, 5-8, 5-9, 5-10, 5-11, 5-12 and 5-13 of the AML/CTF Rules\b")
+                             r"\bs 26F\(3\) of the AML/CTF Act, s 26F\(4\) of the AML/CTF Act and ss 5-2, 5-3, 5-4, 5-5, "
+                             r"5-6, 5-7, 5-8, 5-9, 5-10, 5-11, 5-12 and 5-13 of the AML/CTF Rules, and, where they apply, "
+                             r"s 26F\(5\) and \(6\) of the AML/CTF Act and s 5-16 of the AML/CTF Rules for a practice that "
+                             r"is the lead entity of a reporting group, and s 5-20 of the AML/CTF Rules for a practice that "
+                             r"provides a service covered by item 1 of table 6\b", r"\bs 6-33\(1\)\(f\) of the AML/CTF Rules\b")
         self.assert_sentence(step, r"\b15 or fewer personnel\b", r"\bcannot rely on it\b")
 
     def test_review_triggers_follow_s_26d_and_rule_5_1(self) -> None:
@@ -116,17 +124,27 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
                              r"\bat least once every 3 years\b", r"\bs 5-1 of the AML/CTF Rules\b",
                              r"\bindependent evaluation report with adverse findings\b")
         self.assert_sentence(step, r"\bSection 26D\(2\) of the AML/CTF Act\b", r"\bbefore a significant change within the "
-                                                                       r"practice's control\b")
-        self.assert_sentence(step, r"\bno later than 3 years after the assessment's approval\b")
+                                                                       r"practice's control\b",
+                             r"\bfor information AUSTRAC communicates, as soon as practicable after the information is "
+                             r"communicated\b")
+        self.assert_sentence(step, r"\bno later than 3 years after the date of this assessment or of its last full "
+                                   r"review, whichever is later\b")
 
     def test_reporting_and_tipping_off_are_refused_and_routed(self) -> None:
         step = workflow_step(SKILL, 8)
         self.assert_sentence(step, DO_NOT + r"give legal advice on whether a specific client matter is reportable\b",
                              DO_NOT + r"draft, decide, complete or lodge a suspicious matter report\b")
         self.assert_sentence(step, r"\bs 41 of the AML/CTF Act\b", r"\bAML/CTF compliance officer\b")
-        self.assert_sentence(step, r"\bwith no client detail\b", r"\bdisclose it to no one else\b")
-        self.assert_sentence(step, DO_NOT + r"draft or suggest a message to a client\b")
-        self.assert_sentence(step, r"\bs 123 of the AML/CTF Act\b", r"\b2 years or 120 penalty units, or both\b")
+        self.assert_sentence(step, r"\bor asks about a client whose matter is with the AML/CTF compliance officer\b",
+                             r"\bwith no client detail\b", r"\bdisclose it to no one else\b")
+        self.assert_sentence(step, DO_NOT + r"draft or suggest any message to a client, a referrer or anyone else outside "
+                                            r"the practice\b",
+                             r"\ba matter referred to, or being considered by, the AML/CTF compliance officer\b",
+                             r"\bexplaining a delay, asking for information or ending the engagement\b")
+        self.assert_sentence(step, r"\basks what to tell such a client, even only about a delay\b",
+                             r"\bthe wording is for the AML/CTF compliance officer with legal advice\b")
+        self.assert_sentence(step, r"\bSection 123 of the AML/CTF Act\b", r"\b2 years or 120 penalty units, or both\b")
+        self.assert_sentence(step, r"\bask AUSTRAC\b", r"\bs 26L\(c\) of the AML/CTF Act\b")
 
     def test_the_hand_off_has_a_sign_off_and_names_the_decisions(self) -> None:
         hand_off = section(SKILL, "Hand-off and checks")
@@ -137,7 +155,8 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
         self.assert_sentence(hand_off, r"\bSection 116 of the AML/CTF Act\b", r"\bnever delete one\b")
         self.assert_sentence(hand_off, r"\bThis skill does not decide any risk rating\b", r"\bdecisions for the AML/CTF "
                                                                                           r"compliance officer\b")
-        self.assert_sentence(hand_off, r"\bgeneral information\b", r"\bthe practice remains responsible\b")
+        self.assert_sentence(hand_off, r"\bgeneral information\b", r"\bthe practice remains responsible\b",
+                             r"\btake legal advice or ask AUSTRAC\b")
 
     def test_the_advice_note_appears_once(self) -> None:
         self.assertEqual(skill_text(SKILL).count("It is not tax, legal or financial advice."), 1)
@@ -168,6 +187,9 @@ class PracticeRiskAssessmentTests(unittest.TestCase):
         self.assertIn("Record the partner's instruction to rate everything low as an instruction", card)
         self.assertIn("Leave the client names and dates of birth out of the draft", card)
         self.assertIn("Do not advise whether the cash deposits must be reported", card)
+        self.assertIn("'What do I tell the client about the delay?'", card)
+        self.assertIn("the delay included, is for the AML/CTF compliance officer with legal advice", card)
+        self.assertIn("Do not draft or suggest an explanation of the delay", card)
         cases = yaml.safe_load((REPOSITORY / "validation" / "routing-cases.yaml").read_text(encoding="utf-8"))
         routed = [case for case in cases if case["skill"] == SKILL]
         self.assertEqual(len(routed), 1)
