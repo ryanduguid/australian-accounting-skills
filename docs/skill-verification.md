@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 112 skills, 973 indexed primary sources of which 341 have a recorded human review, 4 skills exempt from source indexing, 20 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 113 skills, 988 indexed primary sources of which 341 have a recorded human review, 4 skills exempt from source indexing, 20 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -19,6 +19,7 @@ Totals: 112 skills, 973 indexed primary sources of which 341 have a recorded hum
 | [`au-aml-ctf-cdd-reliance`](../.claude/skills/au-aml-ctf-cdd-reliance/SKILL.md) | [14](../.claude/skills/au-aml-ctf-cdd-reliance/sources.json) | none (0 of 14) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-aml-ctf-client-coverage`](../.claude/skills/au-aml-ctf-client-coverage/SKILL.md) | [17](../.claude/skills/au-aml-ctf-client-coverage/sources.json) | 2026-10-14 (6 of 17) | 4 | 0 | 4 | 1 | 0 | 0 |
 | [`au-aml-ctf-designated-services`](../.claude/skills/au-aml-ctf-designated-services/SKILL.md) | [11](../.claude/skills/au-aml-ctf-designated-services/sources.json) | none (0 of 11) | 0 | 0 | 2 | 0 | 0 | 0 |
+| [`au-aml-ctf-risk-assessment`](../.claude/skills/au-aml-ctf-risk-assessment/SKILL.md) | [14](../.claude/skills/au-aml-ctf-risk-assessment/sources.json) | none (0 of 14) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-asic-company-changes`](../.claude/skills/au-asic-company-changes/SKILL.md) | [14](../.claude/skills/au-asic-company-changes/sources.json) | 2026-11-02 (10 of 14) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-ato-account-reconciliation`](../.claude/skills/au-ato-account-reconciliation/SKILL.md) | [6](../.claude/skills/au-ato-account-reconciliation/sources.json) | none (0 of 6) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-ato-correspondence-triage`](../.claude/skills/au-ato-correspondence-triage/SKILL.md) | [4](../.claude/skills/au-ato-correspondence-triage/sources.json) | none (0 of 4) | 0 | 0 | 2 | 0 | 0 | 0 |
@@ -106,7 +107,7 @@ Totals: 112 skills, 973 indexed primary sources of which 341 have a recorded hum
 | [`coal-lsl-levy`](../.claude/skills/coal-lsl-levy/SKILL.md) | [9](../.claude/skills/coal-lsl-levy/sources.json) | 2026-09-30 (5 of 9) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contract-cost-tracking`](../.claude/skills/contract-cost-tracking/SKILL.md) | [4](../.claude/skills/contract-cost-tracking/sources.json) | 2026-10-29 (2 of 4) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contracting-exports`](../.claude/skills/contracting-exports/SKILL.md) | exempt | none | 0 | 0 | 2 | 2 | 0 | 0 |
-| [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [14](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 14) | 0 | 0 | 2 | 2 | 0 | 0 |
+| [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [15](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 15) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`div7a-compliance`](../.claude/skills/div7a-compliance/SKILL.md) | [4](../.claude/skills/div7a-compliance/sources.json) | none (0 of 4) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`fbt-annual-workflow`](../.claude/skills/fbt-annual-workflow/SKILL.md) | [9](../.claude/skills/fbt-annual-workflow/sources.json) | none (0 of 9) | 0 | 0 | 3 | 1 | 0 | 0 |
 | [`financial-modelling`](../.claude/skills/financial-modelling/SKILL.md) | exempt | none | 0 | 0 | 3 | 1 | 0 | 0 |

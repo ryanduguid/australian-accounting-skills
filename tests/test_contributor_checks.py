@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -251,6 +253,129 @@ class ContributorCheckTests(unittest.TestCase):
             "the betterleaks hook must name .gitleaks.toml",
         )
         self.assertTrue((REPOSITORY / ".gitleaks.toml").is_file())
+
+    def test_a_key_after_allowlisted_headers_is_still_reported(self) -> None:
+        """The default private-key rule takes headers 3 at a time.
+
+        Its match can end on a real key's own header, which the fixture's
+        allowlist then hides, leaving the body after it unscanned.
+        private-key-body must report that body, however it is wrapped or
+        escaped, and pass the headers the recorded calls hold.
+        """
+        config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
+        rule = next(rule for rule in config["rules"] if rule["id"] == "private-key-body")
+        # Built from parts so the scan does not report this file's own text.
+        dashes = "-" * 5
+        header = f"{dashes}BEGIN PRIVATE KEY{dashes}"
+        footer = f"{dashes}END PRIVATE KEY{dashes}"
+        # A literal backslash and n, as the fixture stores the separator.
+        boundary = r"\n::scan-variant-boundary::\n"
+        chain = header + boundary + header + boundary + header
+
+        def key(separator: str, width: int, *, with_footer: bool = True) -> str:
+            lines = ["M" * width] * (64 // width) + ([footer] if with_footer else [])
+            return chain + separator + separator.join(lines)
+
+        # Each shape is tried without its footer too: the footer branch alone
+        # reports every key that keeps one, so only the cut-off key shows
+        # which header alternative it needs.
+        shapes = {
+            "64 columns, \\n escapes": (r"\n", 64),
+            "32 columns, \\n escapes": (r"\n", 32),
+            "32 columns, line feeds": ("\n", 32),
+            "doubled \\\\n escapes": (r"\\n", 64),
+            "\\n\\t escapes": (r"\n\t", 64),
+        }
+        reported = {
+            f"{case}, {'with' if with_footer else 'no'} footer": key(
+                *shape, with_footer=with_footer
+            )
+            for case, shape in shapes.items()
+            for with_footer in (True, False)
+        }
+        reported["a footer alone"] = header + '"},' + footer
+        for case, text in reported.items():
+            with self.subTest(reported=case):
+                self.assertTrue(re.search(rule["regex"], text))
+        clean = {
+            "variant boundaries": boundary.join([header] * 5),
+            "call separators": '"},null,{"ok":"'.join([header] * 4) + '"}],',
+            "next field": header + '","waiver":"x"',
+        }
+        for case, text in clean.items():
+            with self.subTest(clean=case):
+                self.assertIsNone(re.search(rule["regex"], text))
+        self.assertTrue(
+            re.fullmatch(rule["path"], "tools/accounting-skills/tests/validation_recorded.json.fixture")
+        )
+        # The placeholder allowlist must name no path the rule does not scan,
+        # or a key after placeholder headers there would go unreported.
+        placeholder_paths = [
+            path
+            for allowlist in config["allowlists"]
+            if "private-key" in allowlist.get("targetRules", [])
+            for path in allowlist["paths"]
+        ]
+        self.assertEqual(placeholder_paths, [rule["path"]])
+
+    def test_skipped_paths_are_the_root_files_only(self) -> None:
+        """A file named like a skipped one elsewhere in the tree is still scanned."""
+        config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
+        skipped = [
+            path
+            for allowlist in config["allowlists"]
+            if "targetRules" not in allowlist
+            for path in allowlist.get("paths", [])
+        ]
+        for name in (".gitleaks.toml", "requirements-test.txt"):
+            with self.subTest(name=name):
+                self.assertTrue(any(re.search(path, name) for path in skipped))
+                for nested in (f"sub/{name}", f"docs/{name}", f"x{name}"):
+                    self.assertFalse(any(re.search(path, nested) for path in skipped), nested)
+
+    def test_the_global_filters_are_the_pinned_scanners_less_2_faults(self) -> None:
+        """This file's prefilter and filter replace the scanner's built-in ones.
+
+        The built-in prefilter skips any path holding `gitleaks.toml` and the
+        built-in filter discards any secret holding 'false'. The comment's
+        digest binds the copy to its release's own lists, and its version and
+        commit to the pins, so a changed list line or a moved pin fails here
+        until the lists are re-copied and the comment updated.
+        """
+        upgrade = (
+            "copy prefilter and filter from config/betterleaks.toml at the release the pins "
+            "install, re-apply the 2 edits and update the version, commit and sha256 in "
+            ".gitleaks.toml's comment, as its upgrade steps say"
+        )
+        text = (REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8")
+        config = tomllib.loads(text)
+        # String checks: Python's re rejects the scanner's mid-pattern (?i).
+        self.assertIn("`(?i)^(?:true|false|null)$`", config["filter"])
+        self.assertNotIn("true|false|null$`", config["filter"])
+        self.assertNotIn("gitleaks", config["prefilter"])
+
+        copied = re.search(r"in betterleaks (\S+), the release .*?\(([0-9a-f]{40})\)", text, re.S)
+        assert copied, ".gitleaks.toml must name the release and commit its lists come from"
+        # Undo the 2 edits to get the text the release's own file holds.
+        builtin = config["prefilter"].replace("[\n", "[\n  `gitleaks\\.toml`,\n", 1)
+        builtin += config["filter"].replace(
+            "`(?i)^(?:true|false|null)$`", "`(?i)^true|false|null$`"
+        )
+        digest = hashlib.sha256(f"{copied[1]}\n{builtin}".encode()).hexdigest()
+        self.assertIn(
+            f"# sha256 {digest}\n", text, f"the lists are not betterleaks {copied[1]}'s: {upgrade}"
+        )
+        workflow = yaml.safe_load(SECRETS_WORKFLOW.read_text(encoding="utf-8"))
+        action = workflow["jobs"]["secrets"]["steps"][0]["uses"]
+        self.assertEqual(
+            copied[2], action.rpartition("@")[2], f"secrets.yml's scanner moved: {upgrade}"
+        )
+        hook_revs = [
+            repo["rev"]
+            for repo in yaml.safe_load(PRE_COMMIT_CONFIG.read_text(encoding="utf-8"))["repos"]
+            if repo["repo"] == "https://github.com/betterleaks/betterleaks"
+        ]
+        self.assertEqual(hook_revs, [f"v{copied[1]}"], f"the pre-commit scanner moved: {upgrade}")
 
 
 if __name__ == "__main__":

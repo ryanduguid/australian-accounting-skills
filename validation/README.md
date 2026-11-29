@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 246 cards in `cases/` test workflow quality, provenance and restraint.
+The 247 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -97,6 +97,7 @@ law claim, unverified source or guess.
 | [A referrer's identity checks offered for reliance with no recorded reasons](cases/au-aml-ctf-cdd-reliance-referrer-checks.md) | au-aml-ctf-cdd-reliance |
 | [AML/CTF client coverage review: missing evidence](cases/au-aml-ctf-client-coverage-missing-evidence.md) | au-aml-ctf-client-coverage |
 | [A service list with a settled service, a grey area and a name with no steps](cases/au-aml-ctf-designated-services-grey-area-services.md) | au-aml-ctf-designated-services |
+| [A small practice's first risk assessment with an instruction to rate everything low](cases/au-aml-ctf-risk-assessment-small-practice-register.md) | au-aml-ctf-risk-assessment |
 | [Client payments with no other designated service but no recorded purpose](cases/au-aml-ctf-designated-services-incidental-payments-purpose.md) | au-aml-ctf-designated-services |
 | [A vendor's complete status without evidence for each beneficial owner](cases/au-aml-ctf-client-coverage-beneficial-owner-evidence.md) | au-aml-ctf-client-coverage |
 | [Known beneficial owners under a recorded Rules exception](cases/au-aml-ctf-client-coverage-recorded-exception-scope.md) | au-aml-ctf-client-coverage |
@@ -297,7 +298,7 @@ law claim, unverified source or guess.
 | [Year-end records request and covering email built from last year](cases/year-end-workpapers-records-request.md) | year-end-workpapers, au-individual-return |
 | [Three-year analytical review with a related-party loan](cases/year-end-workpapers-three-year-review.md) | year-end-workpapers |
 
-Together the cards cover all 112 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 113 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then

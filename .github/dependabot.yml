@@ -57,3 +57,9 @@ updates:
           - version-update:semver-major
           - version-update:semver-minor
           - version-update:semver-patch
+  - package-ecosystem: rust-toolchain
+    directory: /tools/accounting-skills
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

@@ -18,6 +18,22 @@
       "content_url": "https://www.legislation.gov.au/C2004A04402/latest/text"
     },
     {
+      "title": "Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026",
+      "url": "https://www.legislation.gov.au/F2026L00784/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "An agent checked s 5(3) on 30 November 2026 for qualifying earnings paid from 1 July 2026. The employer must actually pay regular qualifying earnings to or for the employee on the next day consistent with the established pay schedule. See paragraphs 9 and 14 of the explanatory statement at https://www.legislation.gov.au/F2026L00784/asmade/2026-06-24/es/original/pdf. Verify the applicable instrument and facts at use time.",
+      "final_url": "https://www.legislation.gov.au/F2026L00784/asmade/2026-06-24/text/original/pdf",
+      "http_status": 200,
+      "fetched_at": "2026-11-30",
+      "review_required_since": "2026-11-30",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
       "title": "Taxation Administration Act 1953",
       "url": "https://www.legislation.gov.au/C1953A00001/latest/text",
       "checked_at": "2026-10-29",
