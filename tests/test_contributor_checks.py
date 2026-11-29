@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import tomllib
 import unittest
@@ -336,11 +337,16 @@ class ContributorCheckTests(unittest.TestCase):
         """This file's prefilter and filter replace the scanner's built-in ones.
 
         The built-in prefilter skips any path holding `gitleaks.toml` and the
-        built-in filter discards any secret holding 'false'. The copy is only
-        as current as the release it came from, so a move of the secrets-scan
-        commit (which sets CI's scanner) or of the pre-commit hook's release
-        fails here until the lists are re-copied and the comment updated.
+        built-in filter discards any secret holding 'false'. The comment's
+        digest binds the copy to its release's own lists, and its version and
+        commit to the pins, so a changed list line or a moved pin fails here
+        until the lists are re-copied and the comment updated.
         """
+        upgrade = (
+            "copy prefilter and filter from config/betterleaks.toml at the release the pins "
+            "install, re-apply the 2 edits and update the version, commit and sha256 in "
+            ".gitleaks.toml's comment, as its upgrade steps say"
+        )
         text = (REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8")
         config = tomllib.loads(text)
         # String checks: Python's re rejects the scanner's mid-pattern (?i).
@@ -350,19 +356,26 @@ class ContributorCheckTests(unittest.TestCase):
 
         copied = re.search(r"in betterleaks (\S+), the release .*?\(([0-9a-f]{40})\)", text, re.S)
         assert copied, ".gitleaks.toml must name the release and commit its lists come from"
+        # Undo the 2 edits to get the text the release's own file holds.
+        builtin = config["prefilter"].replace("[\n", "[\n  `gitleaks\\.toml`,\n", 1)
+        builtin += config["filter"].replace(
+            "`(?i)^(?:true|false|null)$`", "`(?i)^true|false|null$`"
+        )
+        digest = hashlib.sha256(f"{copied[1]}\n{builtin}".encode()).hexdigest()
+        self.assertIn(
+            f"# sha256 {digest}\n", text, f"the lists are not betterleaks {copied[1]}'s: {upgrade}"
+        )
         workflow = yaml.safe_load(SECRETS_WORKFLOW.read_text(encoding="utf-8"))
         action = workflow["jobs"]["secrets"]["steps"][0]["uses"]
         self.assertEqual(
-            copied[2], action.rpartition("@")[2], "secrets.yml's scanner moved: re-copy the lists"
+            copied[2], action.rpartition("@")[2], f"secrets.yml's scanner moved: {upgrade}"
         )
         hook_revs = [
             repo["rev"]
             for repo in yaml.safe_load(PRE_COMMIT_CONFIG.read_text(encoding="utf-8"))["repos"]
             if repo["repo"] == "https://github.com/betterleaks/betterleaks"
         ]
-        self.assertEqual(
-            hook_revs, [f"v{copied[1]}"], "the pre-commit scanner moved: re-copy the lists"
-        )
+        self.assertEqual(hook_revs, [f"v{copied[1]}"], f"the pre-commit scanner moved: {upgrade}")
 
 
 if __name__ == "__main__":

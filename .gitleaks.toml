@@ -9,9 +9,9 @@
 #
 # Run a local scan from the repository root, where the path below resolves:
 # betterleaks git . --config .gitleaks.toml
-# Every path pattern here is anchored to a repository-relative path, as a git
-# scan gives it. `betterleaks dir` on an absolute folder gives absolute paths,
-# which none matches, so it reports the files they skip.
+# This file's own allowlist and rule paths are anchored to a repository-relative
+# path, as a git scan gives it. `betterleaks dir` on an absolute folder gives
+# absolute paths, which none of them matches, so it reports the files they skip.
 
 title = "australian-accounting-skills"
 
@@ -25,9 +25,19 @@ title = "australian-accounting-skills"
 #   skips the root file alone);
 # - the filter's `(?i)^true|false|null$` is grouped, as ungrouped it discarded
 #   any secret containing 'false', a private key included.
-# The allowlists below still apply on top. When either pin moves, re-copy both
-# lists with these edits and update the version and commit above: a test fails
-# until they match the pins.
+# The allowlists below still apply on top.
+# sha256 d53581d90ab800298e259dd73f207de9b7cd18fa2759b74d0683e62af1d201c2
+# is the digest of the release number, a line feed and that release's own
+# prefilter and filter values (the lists below with the 2 edits undone). A test
+# recomputes it from the lists, and checks the version against the pre-commit
+# hook's rev and the commit against secrets.yml's, so it fails when either pin
+# moves or a list line changes. To upgrade: read BETTERLEAKS_VERSION in the
+# action's install.sh at its new commit (it must equal the hook's rev), copy
+# prefilter and filter from config/betterleaks.toml at that release, re-apply
+# the 2 edits, and update the version, the commit and the digest, computed from
+# the release's own file. Not covered: a new action commit that installs
+# another release, with only this commit updated, passes; CI's scanner version
+# is set in release-policy, which no test here reads.
 prefilter = '''
 matchesAny(attributes["path"], [
   `(?i)\.(?:bmp|gif|jpe?g|png|svg|tiff?)$`,
