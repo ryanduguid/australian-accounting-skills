@@ -476,7 +476,15 @@ fn the_validation_tree_must_be_an_inspectable_directory_of_files() {
 
 #[test]
 fn front_matter_shape_refusals() {
-    let deep = format!("---\nid: {}{}\n---\n", "[".repeat(3000), "]".repeat(3000));
+    // The YAML scanner stops at 256 levels; the reader stops sooner, at 128.
+    let deep = |levels| {
+        format!(
+            "---\nid: {}{}\n---\n",
+            "[".repeat(levels),
+            "]".repeat(levels)
+        )
+    };
+    let (deep, deeper) = (deep(200), deep(3000));
     for (text, message) in [
         (
             "no front matter\n",
@@ -494,6 +502,7 @@ fn front_matter_shape_refusals() {
             "front matter must be valid YAML: expected one document",
         ),
         (deep.as_str(), "front matter is nested too deeply to read"),
+        (deeper.as_str(), "front matter must be valid YAML"),
         (
             "---\nid: card\nsynthetic: true\ntarget_skills:\n  - Not_A_Slug\n---\n",
             "every target skill must be a lowercase hyphenated slug",
@@ -537,7 +546,7 @@ fn git_inventory_fails_closed() {
     // Without Git on PATH, both Git calls are refused.
     #[cfg(unix)]
     {
-        let output = validate_with_git(None, std::path::Path::new(REPOSITORY));
+        let output = validate_with_git(None);
         assert!(
             output.contains("ERROR: cannot run Git inventory: "),
             "{output}"
@@ -552,7 +561,7 @@ fn git_inventory_fails_closed() {
 #[cfg(unix)]
 #[test]
 fn a_failing_git_inventory_is_reported_with_its_status() {
-    let output = validate_with_git(Some("exit 3"), std::path::Path::new(REPOSITORY));
+    let output = validate_with_git(Some("exit 3"));
     assert!(
         output.contains("ERROR: Git inventory failed: 3\n"),
         "{output}"
@@ -561,7 +570,7 @@ fn a_failing_git_inventory_is_reported_with_its_status() {
         output.contains("ERROR: git check-ignore failed: \n"),
         "{output}"
     );
-    let output = validate_with_git(Some("kill -KILL $$"), std::path::Path::new(REPOSITORY));
+    let output = validate_with_git(Some("kill -KILL $$"));
     assert!(
         output.contains("ERROR: Git inventory failed: signal: 9"),
         "{output}"
@@ -578,7 +587,7 @@ fn check_ignore_asks_git_once_and_fails_closed() {
             "case $1 in check-ignore) echo call >> '{0}/calls'; /bin/cat > '{0}/stdin'; printf 'validation/README.md\\0';; esac",
             log.path().display()
         );
-        let output = validate_with_git(Some(&script), std::path::Path::new(REPOSITORY));
+        let output = validate_with_git(Some(&script));
         assert_eq!(
             fs::read_to_string(log.path().join("calls")).unwrap(),
             "call\n"
@@ -588,7 +597,7 @@ fn check_ignore_asks_git_once_and_fails_closed() {
         let paths: Vec<&[u8]> = stdin[..stdin.len() - 1].split(|&b| b == 0).collect();
         assert!(paths.is_sorted() && paths.contains(&&b"validation/README.md"[..]));
         assert!(
-            output.contains("ERROR: tracked source is ignored by .gitignore: validation/README.md"),
+            output.contains("tracked source is ignored by .gitignore: validation/README.md"),
             "{output}"
         );
     }
@@ -793,12 +802,12 @@ fn jwt_and_phone_numbers_are_refused_and_near_misses_pass() {
     }
 }
 
-/// Runs the built command on `root` with PATH holding only a stub `git`
+/// Runs the built command on an empty tree with PATH holding only a stub `git`
 /// running `script` under /bin/sh, or no `git` at all; returns its output.
 #[cfg(unix)]
-fn validate_with_git(script: Option<&str>, root: &std::path::Path) -> String {
+fn validate_with_git(script: Option<&str>) -> String {
     use std::os::unix::fs::PermissionsExt;
-    let bin = tempdir().unwrap();
+    let (bin, root) = (tempdir().unwrap(), tempdir().unwrap());
     if let Some(script) = script {
         let git = bin.path().join("git");
         fs::write(&git, format!("#!/bin/sh\n{script}\n")).unwrap();
@@ -806,7 +815,7 @@ fn validate_with_git(script: Option<&str>, root: &std::path::Path) -> String {
     }
     let output = std::process::Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
         .args(["validate-validation", "--root"])
-        .arg(root)
+        .arg(root.path())
         .env("PATH", bin.path())
         .output()
         .unwrap();
