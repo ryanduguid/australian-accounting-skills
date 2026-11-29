@@ -51,8 +51,9 @@ Entries are stored uncompressed, in path order, with fixed timestamps, so one
 commit always gives the same bytes. It refuses a skill with a second `SKILL.md` and an existing
 destination. `docs/installation.md` gives the upload steps.
 
-`serve-mcp [--root PATH]` is also new: a read-only MCP server over stdio with 3 tools,
-`list_skills`, `search_skills` and `get_skill`, that serves the skills under the root's
+`serve-mcp [--root PATH]` is also new: a read-only MCP server over stdio with 4 tools,
+`list_skills`, `search_skills`, `get_skill` and `search_sources`, that serves the skills, and
+searches the primary sources they cite, under the root's
 `.claude/skills` to any MCP client. It speaks the 2026-07-28 revision, where each request
 names its version in `_meta`, and answers `initialize` for clients of 2024-11-05, 2025-06-18
 and 2025-11-25; it leaves out 2025-03-26, which requires JSON-RPC batches. It reads only
