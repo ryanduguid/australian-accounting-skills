@@ -622,6 +622,32 @@ fn a_failed_check_ignore_fails_the_run_once() {
     );
 }
 
+/// Linux alone lets a file name hold bytes that are not UTF-8.
+#[cfg(target_os = "linux")]
+#[test]
+fn names_that_are_not_unicode_are_refused() {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt};
+    let root = tempdir().unwrap();
+    fs::write(root.path().join(".git"), "not a repository\n").unwrap();
+    let odd = OsStr::from_bytes(b"\xff");
+    let cases = root.path().join("validation/cases");
+    fs::create_dir_all(&cases).unwrap();
+    fs::write(cases.join(odd), "").unwrap();
+    assert_eq!(
+        refusal(v::discover_case_names(root.path())),
+        "non-Unicode case name"
+    );
+    let skill = root.path().join(".claude/skills").join(odd);
+    fs::create_dir_all(&skill).unwrap();
+    fs::write(skill.join("SKILL.md"), "").unwrap();
+    let (code, output) = v::main(root.path()).unwrap();
+    assert_eq!(code, 1);
+    assert!(
+        output.contains("cannot inventory target skills: non-Unicode skill name"),
+        "{output}"
+    );
+}
+
 fn results_schema() -> serde_json::Value {
     let path = format!("{REPOSITORY}/validation/results.schema.json");
     serde_json::from_str(&fs::read_to_string(path).unwrap()).unwrap()

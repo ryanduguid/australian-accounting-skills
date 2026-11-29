@@ -122,6 +122,15 @@ mod tests {
         );
     }
 
+    /// A key that is not a string is kept under its JSON spelling.
+    #[test]
+    fn a_boolean_key_is_kept_as_text() {
+        assert_eq!(
+            card_mapping("yes: a\n").unwrap(),
+            serde_json::json!({"true": "a"})
+        );
+    }
+
     #[test]
     fn complex_mapping_keys_are_refused() {
         let error = card_mapping("? [a, b]\n: 1\n").unwrap_err().to_string();

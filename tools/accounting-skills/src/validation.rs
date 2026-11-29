@@ -937,7 +937,8 @@ pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<()> {
     let catalogue = regex
         .captures_iter(catalogue.as_str())
         .map(|cap| cap.map(|cap| cap[1].to_owned()))
-        .collect::<std::result::Result<Vec<_>, _>>()?;
+        .collect::<std::result::Result<Vec<_>, _>>();
+    let catalogue = catalogue?;
     for (label, named) in [
         (".claude-plugin/marketplace.json", declared),
         ("docs/skill-catalogue.md", catalogue),
