@@ -7,10 +7,12 @@ authors:
     given-names: Ryan
     website: "https://duguid.com.au/"
 abstract: >-
-  One hundred and twelve preparation-only agent skills for Australian public-practice
+  Preparation-only agent skills for Australian public-practice
   and contracting workflows, with source verification, reconciliation
   checks and human review boundaries. This record identifies the published
-  v0.8.1 release under the Apache License, Version 2.0. Earlier releases
+  v0.8.1 release, with one hundred and twelve skills, under the Apache License,
+  Version 2.0. The development branch is ahead of it with one hundred and
+  thirteen skills; cite its exact commit when using later changes. Earlier releases
   retain their original citation records and licences in their tagged revisions.
 version: 0.8.1
 date-released: 2026-11-25
