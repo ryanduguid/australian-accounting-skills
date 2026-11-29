@@ -825,3 +825,10 @@ fn validate_with_git(script: Option<&str>) -> String {
     assert_eq!(output.status.code(), Some(1));
     String::from_utf8(output.stdout).unwrap()
 }
+
+#[test]
+fn strict_json_keeps_each_number_kind() {
+    let value = v::strict_json("[-1, 1, 1.5]", "fixture").unwrap();
+    assert_eq!(value, json!([-1, 1, 1.5]));
+    assert!(value[0].is_i64() && value[1].is_u64() && value[2].is_f64());
+}
