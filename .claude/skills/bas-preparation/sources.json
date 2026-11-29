@@ -397,7 +397,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "Retrieved by an agent on 29 November 2026, last updated 1 July 2026 (QC34577): lodgment and payment move to the next business day; a public holiday for the whole of any state or territory counts for taxpayers in every state; tables give the first business day for 2026 and 2027 holidays. Human source approval remains pending.",
+      "limitations": "Retrieved by an agent on 29 November 2026, last updated 1 July 2026 (QC34577): lodgment and payment move to the next business day; a public holiday for the whole of any state or territory counts for taxpayers in all states and territories; tables give the first business day after each public holiday from 3 August 2026 to 14 June 2027 and list no weekends. Human source approval remains pending.",
       "final_url": "https://www.ato.gov.au/tax-and-super-professionals/for-tax-professionals/prepare-and-lodge/registered-agent-lodgment-program/lodgment-and-payment-dates-on-weekends-or-public-holidays",
       "http_status": 200,
       "fetched_at": "2026-11-29",

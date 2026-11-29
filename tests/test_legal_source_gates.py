@@ -1168,7 +1168,12 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("lodgment-and-payment-dates-on-weekends-or-public-holidays", text)
         self.assertIn("a public holiday for the whole of any state or territory", text)
         # A one-state business days count is not the ATO's rule for moved due dates.
-        self.assertIn("Take a moved date from those tables, not from a business days calculator", text)
+        self.assertIn("For a holiday, take the moved date from those tables", text)
+        self.assertIn("Do not use a business days calculator", text)
+        # The tables cover a fixed range and list no weekends.
+        self.assertIn("3 August 2026 to 14 June 2027", text)
+        self.assertIn("Tuesday 2 March 2027", text)
+        self.assertNotIn("each 2026 and 2027 holiday", text)
         self.assertNotIn("The ATO does not say which state's public holidays apply", text)
 
     def test_site_page_routes_leave_the_skills_decisions_with_the_workflow(self) -> None:
