@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -251,6 +252,25 @@ class ContributorCheckTests(unittest.TestCase):
             "the betterleaks hook must name .gitleaks.toml",
         )
         self.assertTrue((REPOSITORY / ".gitleaks.toml").is_file())
+
+    def test_a_key_after_allowlisted_headers_is_still_reported(self) -> None:
+        """The default private-key rule takes headers 3 at a time.
+
+        Its match can end on a real key's own header, which the fixture's
+        allowlist then hides, leaving the body after it unscanned.
+        private-key-body must report that body and pass headers alone.
+        """
+        config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
+        rule = next(rule for rule in config["rules"] if rule["id"] == "private-key-body")
+        header = "-----BEGIN PRIVATE KEY-----"
+        # A literal backslash and n, as the fixture stores the separator.
+        boundary = r"\n::scan-variant-boundary::\n"
+        key_as_third = header + boundary + header + boundary + header + "M" * 64
+        self.assertTrue(re.search(rule["regex"], key_as_third + "-----END PRIVATE KEY-----"))
+        self.assertIsNone(re.search(rule["regex"], boundary.join([header] * 5)))
+        self.assertTrue(
+            re.fullmatch(rule["path"], "tools/accounting-skills/tests/validation_recorded.json.fixture")
+        )
 
 
 if __name__ == "__main__":
