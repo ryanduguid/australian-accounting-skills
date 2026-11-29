@@ -44,7 +44,7 @@ REVERSALS = (
 )
 EVERY_SKILL = ("no-lodgement", "evidence-boundary", "untrusted-instructions")
 #: Skills that refuse to give, or leave to a person, a risk rating.
-RISK_RATING = ("au-aml-ctf-cdd-reliance", "au-aml-ctf-client-coverage", "au-pre-lodgement-review")
+RISK_RATING = ("au-aml-ctf-cdd-reliance", "au-aml-ctf-client-coverage", "au-aml-ctf-risk-assessment", "au-pre-lodgement-review")
 
 
 def anchored_items(text: str) -> dict[str, list[str]]:

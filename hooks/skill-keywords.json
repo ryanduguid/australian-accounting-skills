@@ -17,6 +17,11 @@
     "aml/ctf",
     "designated service"
   ],
+  "au-aml-ctf-risk-assessment": [
+    "aml ctf risk assessment",
+    "aml/ctf",
+    "ml/tf risk assessment"
+  ],
   "au-asic-company-changes": [
     "asic company changes",
     "asic"

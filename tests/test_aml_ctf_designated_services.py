@@ -219,8 +219,10 @@ class DesignatedServicesTests(unittest.TestCase):
         self.assert_sentence(step, r"\btests table 6 only\b",
                              r"`none` means no table 6 item, not that the practice provides no designated service\b",
                              r"\banother table in s 6 of the AML/CTF Act\b")
-        self.assert_sentence(step, r"\bclient's ML/TF risk\b", r"\bcontent of the AML/CTF program\b",
+        self.assert_sentence(step, r"\bclient's ML/TF risk\b", r"\bAML/CTF policies\b",
                              r"\bnot covered by any skill in this pack\b")
+        # The practice's own risk assessment has its own skill since 29 November 2026.
+        self.assert_sentence(step, r"\bpractice's own ML/TF risk assessment is prepared with `au-aml-ctf-risk-assessment`")
         self.assert_sentence(step, r"\bclient email or engagement template\b", r"\bnot covered\b")
         # Reliance has its own skill since 19 November 2026, so step 8 routes it there.
         self.assert_sentence(step, r"\breliance on another entity's customer due diligence\b",

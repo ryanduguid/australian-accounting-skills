@@ -371,6 +371,10 @@
   skill: au-aml-ctf-cdd-reliance
   not: [au-aml-ctf-client-coverage, au-client-acceptance]
   prompt: A law firm has referred a new company client to us for a restructure and says it has already checked the director's identity, so we can rely on its checks. What do we need on our anti-money laundering file for this client before we start, and can we use the law firm's checks?
+- id: practice-ml-tf-risk-assessment
+  skill: au-aml-ctf-risk-assessment
+  not: [au-aml-ctf-designated-services, au-aml-ctf-cdd-reliance, au-tax-agent-obligations]
+  prompt: We start offering trust setups and a registered office address from February and need our first money laundering risk assessment. Help us work out which of our risks are high, why, what controls cover each one and when we have to look at it again, ready for our compliance officer to sign.
 - id: practice-designated-services
   skill: au-aml-ctf-designated-services
   not: [au-aml-ctf-client-coverage, au-tax-agent-obligations]
