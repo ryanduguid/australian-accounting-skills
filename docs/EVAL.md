@@ -527,12 +527,12 @@ command's output differ, so a change to a skill's citations updates it.
 <!-- check-citations summary -->
 ```text
 Income Tax Assessment Act 1997 (Cth): 526 sections, 524 found, 2 listed exceptions, 0 absent.
-Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 203 sections, 201 found, 2 listed exceptions, 0 absent.
+Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 230 sections, 228 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 170 sections, 170 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 160 sections, 160 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 125 sections, 125 found, 0 listed exceptions, 0 absent.
 Taxation Administration Act 1953 (Cth): 123 sections, 123 found, 0 listed exceptions, 0 absent.
-Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 93 sections, 93 found, 0 listed exceptions, 0 absent.
+Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 107 sections, 107 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 79 sections, 78 found, 1 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
 Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48 found, 0 listed exceptions, 0 absent.
@@ -567,8 +567,8 @@ Medicare Levy Act 1986 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2009 (SA): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Personal Property Securities Act 2009 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2194 of 2194 citations resolve to a sources.json record: 275 of 275 rulings and guidance, 1919 of 1919 legislative sections.
-1919 of 1919 resolved sections checked against an index of their Act: 1914 found, 5 listed exceptions, 0 absent; 0 in an Act with no index.
+2235 of 2235 citations resolve to a sources.json record: 275 of 275 rulings and guidance, 1960 of 1960 legislative sections.
+1960 of 1960 resolved sections checked against an index of their Act: 1955 found, 5 listed exceptions, 0 absent; 0 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
