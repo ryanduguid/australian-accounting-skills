@@ -4,8 +4,8 @@
 # rules (a tax file number, ABN, bank detail or Medicare number beside its
 # label) to the default betterleaks credential rules. That file is a copy of
 # rules.toml in ryanduguid/release-policy's secrets-scan action, which the
-# workflow runs; the action fails when the copy differs. This file holds only
-# this repository's allowlists.
+# workflow runs; the action fails when the copy differs. This file holds this
+# repository's allowlists and one rule that closes a gap one of them opens.
 #
 # Run a local scan from the repository root, where the path below resolves:
 # betterleaks git . --config .gitleaks.toml
@@ -64,6 +64,15 @@ paths = [
 ]
 regexes = [
   # The header alone, repeated across the scan variants and recorded calls of
-  # one test; any base64 body between 2 headers would not match.
+  # one test. A base64 body between 2 headers would not match, but the default
+  # rule takes headers 3 at a time, so its match can end on a real key's own
+  # header and leave that key's body unscanned: private-key-body below
+  # reports it.
   '''^-----BEGIN PRIVATE KEY-----(?:(?:\\n::scan-variant-boundary::\\n|"\},null,\{"ok":")-----BEGIN PRIVATE KEY-----)+$''',
 ]
+
+[[rules]]
+id = "private-key-body"
+description = "Key material straight after a private-key header, which the default rule misses when its match ends on that header"
+regex = '''PRIVATE KEY(?: BLOCK)?-----(?:\\[nr]|\s)*[A-Za-z0-9+/]{40,}'''
+path = '''^tools/accounting-skills/tests/validation_recorded\.json\.fixture$'''
