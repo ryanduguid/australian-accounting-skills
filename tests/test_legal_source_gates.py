@@ -254,6 +254,8 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("Item 1 uses the **extended usual period**", text)
         self.assertIn("after the employer ceased making", text)
         self.assertIn("Item 2 applies", text)
+        self.assertIn("F2026L00784", text)
+        self.assertIn("actually paid regular qualifying earnings to or for the same employee", text)
         self.assertIn("first standard QE day after the current QE day", text)
         self.assertIn("Item 3 applies", text)
         self.assertIn("starting on the day after the determination is made", text)

@@ -526,7 +526,7 @@ command's output differ, so a change to a skill's citations updates it.
 
 <!-- check-citations summary -->
 ```text
-Income Tax Assessment Act 1997 (Cth): 526 sections, 524 found, 2 listed exceptions, 0 absent.
+Income Tax Assessment Act 1997 (Cth): 528 sections, 526 found, 2 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 233 sections, 231 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 170 sections, 170 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 160 sections, 160 found, 0 listed exceptions, 0 absent.
@@ -566,9 +566,10 @@ Duties Act 2001 (Qld): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Medicare Levy Act 1986 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2009 (SA): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Personal Property Securities Act 2009 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
+Superannuation Guarantee (Administration) (Out-of-Cycle Qualifying Earnings) Determination 2026 (Cth): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2243 of 2243 citations resolve to a sources.json record: 275 of 275 rulings and guidance, 1968 of 1968 legislative sections.
-1968 of 1968 resolved sections checked against an index of their Act: 1963 found, 5 listed exceptions, 0 absent; 0 in an Act with no index.
+2246 of 2246 citations resolve to a sources.json record: 275 of 275 rulings and guidance, 1971 of 1971 legislative sections.
+1970 of 1971 resolved sections checked against an index of their Act: 1965 found, 5 listed exceptions, 0 absent; 1 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing

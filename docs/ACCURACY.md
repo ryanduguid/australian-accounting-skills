@@ -6,15 +6,15 @@ push to `main`, and fails on any unmatched citation, absent section, unused
 exception or validation error. `tools/accounting-skills/tests/accuracy.rs`
 recomputes the table and the exception list from the tree and fails when either
 differs from this page, so on any commit whose `verify` run passed, the page
-gives that commit's figures. Figures last changed on 29 November 2026, when
-`au-aml-ctf-risk-assessment` was added with its validation card.
+gives that commit's figures. The figures changed on 30 November 2026 when
+`au-franking-account` and `contractor-super-tpar` added legislative citations.
 
 <!-- accuracy table -->
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 275 | 275 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 1968 | 1968 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 1968 | 1963 | 5 listed exceptions, named below; 0 absent; 0 in an Act with no list | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 1971 | 1971 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 1971 | 1965 | 5 listed exceptions, named below; 0 absent; 1 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 247 fabricated cards, 113 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
