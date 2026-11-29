@@ -83,9 +83,8 @@ pub fn card_mapping(raw: &str) -> Result<Value> {
         return Err(format!("front matter must be valid YAML: {error}").into());
     }
     let mut parser = Parser::new_from_str(raw);
-    if !matches!(parser.next_token()?.0, Event::StreamStart) {
-        return Err("front matter must be valid YAML".into());
-    }
+    // The parser's first event is always StreamStart.
+    parser.next_token()?;
     if matches!(parser.peek()?.0, Event::StreamEnd) {
         return Ok(Value::Null);
     }
@@ -102,6 +101,17 @@ pub fn card_mapping(raw: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::card_mapping;
+
+    /// A stream or document event where a value belongs fails closed.
+    #[test]
+    fn an_event_out_of_place_is_refused() {
+        let mut parser = yaml_rust2::parser::Parser::new_from_str("a");
+        let error = super::node(&mut parser, 0).unwrap_err().to_string();
+        assert_eq!(
+            error,
+            "front matter must be valid YAML: unexpected document event"
+        );
+    }
 
     #[test]
     fn complex_mapping_keys_are_refused() {

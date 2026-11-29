@@ -167,9 +167,6 @@ impl<'de> Deserialize<'de> for Unique {
             fn visit_str<E: de::Error>(self, v: &str) -> std::result::Result<Unique, E> {
                 Ok(Unique(v.into()))
             }
-            fn visit_string<E: de::Error>(self, v: String) -> std::result::Result<Unique, E> {
-                Ok(Unique(v.into()))
-            }
             fn visit_unit<E: de::Error>(self) -> std::result::Result<Unique, E> {
                 Ok(Unique(Value::Null))
             }
@@ -557,8 +554,12 @@ pub fn git_entries(paths: &[String], root: &Path) -> Result<BTreeMap<String, Str
         };
         return Err(format!("Git inventory failed: {detail}").into());
     }
+    parse_git_inventory(&output.stdout)
+}
+/// Each path and its mode from `git ls-files --stage -z` output.
+pub fn parse_git_inventory(stdout: &[u8]) -> Result<BTreeMap<String, String>> {
     let mut entries = BTreeMap::new();
-    for raw in output.stdout.split(|&b| b == 0).filter(|v| !v.is_empty()) {
+    for raw in stdout.split(|&b| b == 0).filter(|v| !v.is_empty()) {
         let raw =
             std::str::from_utf8(raw).map_err(|_| "Git returned an undecodable inventory entry")?;
         let (metadata, path) = raw
@@ -1279,4 +1280,17 @@ pub fn cli(args: impl Iterator<Item = std::ffi::OsString>) -> Result<u8> {
     use std::io::Write;
     std::io::stdout().write_all(crate::platform_text(&output).as_bytes())?;
     Ok(code)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Unique;
+    use serde::{Deserialize, de::value::BytesDeserializer};
+
+    #[test]
+    fn a_value_json_cannot_hold_is_refused_by_name() {
+        let input = BytesDeserializer::<serde::de::value::Error>::new(b"x");
+        let error = Unique::deserialize(input).err().unwrap().to_string();
+        assert_eq!(error, "invalid type: byte array, expected JSON value");
+    }
 }
