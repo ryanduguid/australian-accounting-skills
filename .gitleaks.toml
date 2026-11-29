@@ -17,11 +17,13 @@ path = ".github/secrets-rules.toml"
 
 [[allowlists]]
 description = "Paths that cannot carry a live secret or a client identifier"
+# Each is anchored to the one file at the repository root, so a file of the
+# same name elsewhere is still scanned.
 paths = [
   # The scanner's own rules quote the patterns they match.
-  '''\.gitleaks\.toml$''',
+  '''^\.gitleaks\.toml$''',
   # Lock and dependency metadata: upstream digests, not repository content.
-  '''(^|/)requirements-test\.txt$''',
+  '''^requirements-test\.txt$''',
 ]
 # Placeholder forms used in documentation and adverse test examples. Each is
 # spelled out in full rather than covered by a vague pattern, and the file
@@ -67,12 +69,17 @@ regexes = [
   # one test. A base64 body between 2 headers would not match, but the default
   # rule takes headers 3 at a time, so its match can end on a real key's own
   # header and leave that key's body unscanned: private-key-body below
-  # reports it.
+  # reports any header in this file not followed by one of these separators,
+  # and any footer. Name no other path here: that rule covers this one only.
   '''^-----BEGIN PRIVATE KEY-----(?:(?:\\n::scan-variant-boundary::\\n|"\},null,\{"ok":")-----BEGIN PRIVATE KEY-----)+$''',
 ]
 
 [[rules]]
 id = "private-key-body"
-description = "Key material straight after a private-key header, which the default rule misses when its match ends on that header"
-regex = '''PRIVATE KEY(?: BLOCK)?-----(?:\\[nr]|\s)*[A-Za-z0-9+/]{40,}'''
+description = "A private-key header followed by anything but a placeholder separator, or any private-key footer, which the default rule misses when its match ends on a real key's header"
+# A header passes only when the closing quote of its JSON string or a literal
+# \n: (the scan-variant boundary) follows it. A key's body follows its header
+# in any wrapping or escaping, so it is reported without naming separators or
+# a line length; the recorded calls hold no footer.
+regex = '''PRIVATE KEY(?: BLOCK)?-----(?:[^"\\]|\\[^n]|\\n[^:])|(?i:-----END[ A-Z0-9_-]{0,100}PRIVATE KEY)'''
 path = '''^tools/accounting-skills/tests/validation_recorded\.json\.fixture$'''

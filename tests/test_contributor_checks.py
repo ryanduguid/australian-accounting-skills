@@ -258,21 +258,70 @@ class ContributorCheckTests(unittest.TestCase):
 
         Its match can end on a real key's own header, which the fixture's
         allowlist then hides, leaving the body after it unscanned.
-        private-key-body must report that body and pass headers alone.
+        private-key-body must report that body, however it is wrapped or
+        escaped, and pass the headers the recorded calls hold.
         """
         config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
         rule = next(rule for rule in config["rules"] if rule["id"] == "private-key-body")
         # Built from parts so the scan does not report this file's own text.
         dashes = "-" * 5
         header = f"{dashes}BEGIN PRIVATE KEY{dashes}"
+        footer = f"{dashes}END PRIVATE KEY{dashes}"
         # A literal backslash and n, as the fixture stores the separator.
         boundary = r"\n::scan-variant-boundary::\n"
-        key_as_third = header + boundary + header + boundary + header + "M" * 64
-        self.assertTrue(re.search(rule["regex"], f"{key_as_third}{dashes}END PRIVATE KEY{dashes}"))
-        self.assertIsNone(re.search(rule["regex"], boundary.join([header] * 5)))
+        chain = header + boundary + header + boundary + header
+
+        def key(separator: str, width: int, *, with_footer: bool = True) -> str:
+            lines = ["M" * width] * (64 // width) + ([footer] if with_footer else [])
+            return chain + separator + separator.join(lines)
+
+        reported = {
+            "64 columns, \\n escapes": key(r"\n", 64),
+            "32 columns, \\n escapes": key(r"\n", 32),
+            "32 columns, line feeds": key("\n", 32),
+            "32 columns, no footer": key(r"\n", 32, with_footer=False),
+            "doubled \\\\n escapes": key(r"\\n", 64),
+            "\\n\\t escapes": key(r"\n\t", 64),
+            "a footer alone": header + '"},' + footer,
+        }
+        for case, text in reported.items():
+            with self.subTest(reported=case):
+                self.assertTrue(re.search(rule["regex"], text))
+        clean = {
+            "variant boundaries": boundary.join([header] * 5),
+            "call separators": '"},null,{"ok":"'.join([header] * 4) + '"}],',
+            "next field": header + '","waiver":"x"',
+        }
+        for case, text in clean.items():
+            with self.subTest(clean=case):
+                self.assertIsNone(re.search(rule["regex"], text))
         self.assertTrue(
             re.fullmatch(rule["path"], "tools/accounting-skills/tests/validation_recorded.json.fixture")
         )
+        # The placeholder allowlist must name no path the rule does not scan,
+        # or a key after placeholder headers there would go unreported.
+        placeholder_paths = [
+            path
+            for allowlist in config["allowlists"]
+            if "private-key" in allowlist.get("targetRules", [])
+            for path in allowlist["paths"]
+        ]
+        self.assertEqual(placeholder_paths, [rule["path"]])
+
+    def test_skipped_paths_are_the_root_files_only(self) -> None:
+        """A file named like a skipped one elsewhere in the tree is still scanned."""
+        config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
+        skipped = [
+            path
+            for allowlist in config["allowlists"]
+            if "targetRules" not in allowlist
+            for path in allowlist.get("paths", [])
+        ]
+        for name in (".gitleaks.toml", "requirements-test.txt"):
+            with self.subTest(name=name):
+                self.assertTrue(any(re.search(path, name) for path in skipped))
+                for nested in (f"sub/{name}", f"docs/{name}", f"x{name}"):
+                    self.assertFalse(any(re.search(path, nested) for path in skipped), nested)
 
 
 if __name__ == "__main__":
