@@ -52,6 +52,16 @@ class ReadmeAssetTests(unittest.TestCase):
                         "its separator belongs",
                     )
 
+    def test_readme_counts_the_skills_that_name_the_calculators(self) -> None:
+        """The README's count of skills naming the calculators must not drift."""
+        named = [
+            path
+            for path in sorted((REPOSITORY / ".claude" / "skills").glob("*/SKILL.md"))
+            if "australian-tax-calculators" in path.read_text(encoding="utf-8")
+        ]
+        readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"`australian-tax-calculators` in the {len(named)} skills that name it", readme)
+        self.assertIn(f"Each of the {len(named)} skills that name `australian-tax-calculators`", readme)
 
 if __name__ == "__main__":
     unittest.main()
