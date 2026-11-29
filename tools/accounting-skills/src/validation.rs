@@ -247,7 +247,9 @@ pub fn parse_front_matter(text: &str, card_name: &str) -> Result<(Value, String)
     if id != stem {
         return Err(format!("id must match filename stem: {stem}").into());
     }
-    if value["synthetic"] != true || !Regex::new(r"(?m)^synthetic: true$")?.is_match(raw)? {
+    static SYNTHETIC: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?m)^synthetic: true$").unwrap());
+    if value["synthetic"] != true || !SYNTHETIC.is_match(raw)? {
         return Err("synthetic must be the literal boolean true".into());
     }
     let skills = value["target_skills"]

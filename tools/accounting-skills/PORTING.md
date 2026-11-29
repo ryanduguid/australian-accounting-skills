@@ -17,7 +17,7 @@ These commands are the only implementations; their Python predecessors are retir
 - `statement-check`
 - `review-state`
 - `serve-mcp`
-- `validate-validation`: `scripts/validate_validation.py` is retired. `tests/validation_recorded.rs` replays the 7,641 calls its tests and the parity harness made, each with the result the script gave (`tests/validation_recorded.json.fixture`, recorded under Python 3.14 with Unicode 16.0); only the detail a decoder, JSON parser or OS error appends may differ. The `validation_cards` cargo-fuzz target in `fuzz/` replaces the Atheris one.
+- `validate-validation`: `scripts/validate_validation.py` is retired. `tests/validation_recorded.rs` replays the 7,641 calls its tests and the parity harness made, each with the result the script gave (`tests/validation_recorded.json.fixture`, recorded under Python 3.14 with Unicode 16.0); only the detail a decoder, JSON parser or OS error appends may differ. Those calls are the 62 tests of `tests/test_validation_pack.py`; the other 12 of the 74, from `tests/test_validation_helpers.py`, are Rust tests in `tests/validation.rs`. The `validation_cards` cargo-fuzz target in `fuzz/` replaces the Atheris one.
 - `audit-grader-reads`
 - `workpaper-renderer` (binary)
 

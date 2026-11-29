@@ -4,10 +4,19 @@
 //! The validation card schema uses YAML syntax with no aliases, anchors or tags.
 use crate::Result;
 use serde_json::{Map, Value};
+use std::sync::LazyLock;
 use yaml_rust2::{
     parser::{Event, Parser},
     scanner::{Scanner, TScalarStyle, TokenType},
 };
+
+/// Compiled once: a card has a scalar per field and the fuzzer reads many cards.
+static NONSTRING: LazyLock<Vec<fancy_regex::Regex>> = LazyLock::new(|| {
+    crate::validation_data::YAML_NONSTRING
+        .iter()
+        .map(|pattern| fancy_regex::Regex::new(pattern).expect("YAML scalar pattern"))
+        .collect()
+});
 
 fn node(parser: &mut Parser<impl Iterator<Item = char>>, depth: usize) -> Result<Value> {
     if depth > 128 {
@@ -28,8 +37,8 @@ fn node(parser: &mut Parser<impl Iterator<Item = char>>, depth: usize) -> Result
                     _ => {}
                 }
                 // Non-string scalars cannot satisfy any string field in this schema.
-                for pattern in crate::validation_data::YAML_NONSTRING {
-                    if fancy_regex::Regex::new(pattern)?.is_match(&text)? {
+                for pattern in NONSTRING.iter() {
+                    if pattern.is_match(&text)? {
                         return Ok(Value::Number(0.into()));
                     }
                 }
