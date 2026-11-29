@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 113 skills, 987 indexed primary sources of which 341 have a recorded human review, 4 skills exempt from source indexing, 20 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 113 skills, 988 indexed primary sources of which 341 have a recorded human review, 4 skills exempt from source indexing, 20 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -107,7 +107,7 @@ Totals: 113 skills, 987 indexed primary sources of which 341 have a recorded hum
 | [`coal-lsl-levy`](../.claude/skills/coal-lsl-levy/SKILL.md) | [9](../.claude/skills/coal-lsl-levy/sources.json) | 2026-09-30 (5 of 9) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contract-cost-tracking`](../.claude/skills/contract-cost-tracking/SKILL.md) | [4](../.claude/skills/contract-cost-tracking/sources.json) | 2026-10-29 (2 of 4) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contracting-exports`](../.claude/skills/contracting-exports/SKILL.md) | exempt | none | 0 | 0 | 2 | 2 | 0 | 0 |
-| [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [14](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 14) | 0 | 0 | 2 | 2 | 0 | 0 |
+| [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [15](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 15) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`div7a-compliance`](../.claude/skills/div7a-compliance/SKILL.md) | [4](../.claude/skills/div7a-compliance/sources.json) | none (0 of 4) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`fbt-annual-workflow`](../.claude/skills/fbt-annual-workflow/SKILL.md) | [9](../.claude/skills/fbt-annual-workflow/sources.json) | none (0 of 9) | 0 | 0 | 3 | 1 | 0 | 0 |
 | [`financial-modelling`](../.claude/skills/financial-modelling/SKILL.md) | exempt | none | 0 | 0 | 3 | 1 | 0 | 0 |
