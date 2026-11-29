@@ -285,9 +285,7 @@ impl Server {
     /// The first `limit` records of every skill's `sources.json` whose title,
     /// URL, fact or limitations hold each word of `query`: title matches
     /// first, then by skill and place in the file. `matched` counts them all.
-    /// Refuses a record whose title, URL or fact is not a string, or whose
-    /// limitations, check date or verification status is neither a string nor
-    /// absent.
+    /// Refuses a record `source_rank` refuses.
     fn sources(&self, query: &str, limit: usize) -> Result<(Value, Value)> {
         let words = words(query)?;
         // Only the first `limit` matches of each rank are kept.
@@ -304,33 +302,9 @@ impl Server {
                 .as_array()
                 .ok_or_else(|| format!("{skill}/sources.json has no sources list"))?;
             for (index, record) in records.iter().enumerate() {
-                let field = |name: &str, required: bool| -> Result<String> {
-                    match &record[name] {
-                        Value::String(text) => Ok(text.to_lowercase()),
-                        Value::Null if !required => Ok(String::new()),
-                        _ => Err(format!(
-                            "{skill}/sources.json record {index}: {name} must be a string"
-                        )
-                        .into()),
-                    }
-                };
-                field("checked_at", false)?;
-                field("verification_status", false)?;
-                let title = field("title", true)?;
-                let rest = [
-                    field("url", true)?,
-                    field("fact", true)?,
-                    field("limitations", false)?,
-                ]
-                .join("\n");
-                let rank = if words.iter().all(|word| title.contains(word)) {
-                    0
-                } else if words
-                    .iter()
-                    .all(|word| title.contains(word) || rest.contains(word))
-                {
-                    1
-                } else {
+                let Some(rank) = source_rank(record, &words)
+                    .map_err(|error| format!("{skill}/sources.json record {index}: {error}"))?
+                else {
                     continue;
                 };
                 matched += 1;
@@ -503,6 +477,39 @@ fn text_argument<'a>(arguments: &'a Map<String, Value>, name: &str) -> Result<&'
         .get(name)
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{name} must be a string"))?)
+}
+
+/// 0 when a sources record's title holds each of `words`, 1 when its title,
+/// URL, fact and limitations hold them between them, otherwise `None`.
+/// Refuses a title, URL or fact that is not a string, and limitations, a
+/// check date or a verification status that is neither a string nor absent.
+fn source_rank(record: &Value, words: &[String]) -> Result<Option<usize>> {
+    let field = |name: &str, required: bool| -> Result<String> {
+        match &record[name] {
+            Value::String(text) => Ok(text.to_lowercase()),
+            Value::Null if !required => Ok(String::new()),
+            _ => Err(format!("{name} must be a string").into()),
+        }
+    };
+    field("checked_at", false)?;
+    field("verification_status", false)?;
+    let title = field("title", true)?;
+    let rest = [
+        field("url", true)?,
+        field("fact", true)?,
+        field("limitations", false)?,
+    ]
+    .join("\n");
+    Ok(if words.iter().all(|word| title.contains(word)) {
+        Some(0)
+    } else if words
+        .iter()
+        .all(|word| title.contains(word) || rest.contains(word))
+    {
+        Some(1)
+    } else {
+        None
+    })
 }
 
 /// The lower-cased words of a search query, of which there must be one.
