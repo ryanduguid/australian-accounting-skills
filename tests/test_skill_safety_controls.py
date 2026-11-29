@@ -103,7 +103,7 @@ class SafetyControlTests(unittest.TestCase):
     def test_a_path_beside_a_checkout_must_be_outside_every_checkout(self) -> None:
         # The shared rule carries the same phrase and is where the requirement
         # is defined, so scanning only the skills would let the canonical text
-        # lose it while every copy still passed. Both phrases are matched on
+        # lose it whilst every copy still passed. Both phrases are matched on
         # whitespace-collapsed text, because the rule wraps the requirement
         # across 2 lines and a line break must not hide a sentence that is
         # there.

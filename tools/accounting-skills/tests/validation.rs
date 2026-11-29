@@ -802,12 +802,14 @@ fn jwt_and_phone_numbers_are_refused_and_near_misses_pass() {
     }
 }
 
-/// Runs the built command on an empty tree with PATH holding only a stub `git`
-/// running `script` under /bin/sh, or no `git` at all; returns its output.
+/// Runs the built command on a tree with no cards, with PATH holding only a
+/// stub `git` running `script` under /bin/sh, or no `git` at all; returns its
+/// output.
 #[cfg(unix)]
 fn validate_with_git(script: Option<&str>) -> String {
     use std::os::unix::fs::PermissionsExt;
     let (bin, root) = (tempdir().unwrap(), tempdir().unwrap());
+    fs::create_dir_all(root.path().join("validation/cases")).unwrap();
     if let Some(script) = script {
         let git = bin.path().join("git");
         fs::write(&git, format!("#!/bin/sh\n{script}\n")).unwrap();

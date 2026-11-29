@@ -149,7 +149,9 @@ fn restore(tree: &Value, fixture: &Value, base: &Path) -> bool {
         if cfg!(windows) && file.contains('\\') {
             return false;
         }
-        if fs::write(&path, blob(fixture, entry[0].as_str().unwrap())).is_err() {
+        // Only Windows may refuse a recorded name; elsewhere a failed write fails the test.
+        if let Err(error) = fs::write(&path, blob(fixture, entry[0].as_str().unwrap())) {
+            assert!(cfg!(windows), "{file}: {error}");
             return false;
         }
         set_mode(&path, &entry[1]);
