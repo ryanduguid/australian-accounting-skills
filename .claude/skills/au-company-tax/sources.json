@@ -102,6 +102,22 @@
       "content_url": ""
     },
     {
+      "title": "Australian Tax Calculators 2.0.0 franking account command",
+      "url": "https://github.com/ryanduguid/australian-accounting/blob/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators/README.md#franking-account",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "An agent verified the released Windows archive and repeated the 2-year fabricated franking example on 30 November 2026. This record documents the separate rollover fields and dated credit input. Human review pending.",
+      "final_url": "https://github.com/ryanduguid/australian-accounting/blob/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators/README.md#franking-account",
+      "http_status": 200,
+      "fetched_at": "2026-11-30",
+      "review_required_since": "2026-11-30",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
       "title": "Australian Tax Calculators 1.4.0 release",
       "url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v1.4.0",
       "checked_at": "",

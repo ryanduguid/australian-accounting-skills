@@ -13,7 +13,16 @@ from __future__ import annotations
 import re
 import unittest
 
-from skill_prose import DO_NOT, PENDING, affirms, records, sentences, table_row, workflow_step
+from skill_prose import (
+    DO_NOT,
+    PENDING,
+    affirms,
+    records,
+    sentences,
+    skill_text,
+    table_row,
+    workflow_step,
+)
 
 QA_STEPS = (("au-company-tax", 5), ("au-trust-distributions", 6))
 STATES = r"`agrees`.*`differs`.*`one source only`.*`not found`"
@@ -72,6 +81,9 @@ class ReturnQaMatrixTests(unittest.TestCase):
         self.assert_sentence(row, r"\bblank\b", r"\bdeficit\b", r"\bfranking account tax return\b")
         self.assert_sentence(row, r"\bOpening plus credits less debits must equal the closing balance\b")
         self.assertIn("labels P Opening franking account balance and M Closing franking account balance", row)
+        skill = skill_text("au-company-tax")
+        self.assert_sentence(skill, r"`rollover\.opening_balance`", r"`rollover\.rd_deferred_debit_brought_forward`")
+        self.assert_sentence(skill, r"dated `prior_year_refund_fdt` event")
         for check in ("Profit", "Taxable income", "Dividends paid", "PAYG instalments", "Losses", "Balance sheet"):
             with self.subTest(check=check):
                 self.assertTrue(self.row("au-company-tax", check))
