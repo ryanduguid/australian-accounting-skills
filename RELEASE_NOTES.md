@@ -1,3 +1,41 @@
+# v0.8.2
+
+Patch release on top of `v0.8.1`: the inventory grows to 113 skills,
+247 validation cards, 164 routing cases and 2 figures cards (7 lodged fields).
+
+## Highlights
+
+- **New skill:** `au-aml-ctf-risk-assessment` prepares a practice ML/TF risk
+  assessment (#558).
+- **Calculator routing:** skills repinned to `australian-tax-calculators`
+  1.4.0, with individual, super, business and state tax skills routed to its
+  commands (#531, #532, #534, #535) and company, franking, partnership and
+  trust skills routed to further calculator commands (#541).
+- **Skill content:** BAS due dates that fall on a non-business day move by
+  s 388-52 and the ATO's holiday rule, with the range of the ATO's holiday
+  tables stated (#550, #555); GST-free and input-taxed purchases at G10 or G11
+  and cash-basis timing of GST-free sales (#536); the AASB 16 lease page and
+  s 26H governing body oversight for AML/CTF designated services (#537); the
+  actual franking balance, deferred R&D and out-of-cycle Payday Super evidence
+  carried into the company tax and franking workpapers (#564, #568); TD 2026/D1
+  expected completion updated to December 2026 (#530).
+- **MCP server pin:** the Claude Code plugin now starts `aus-accounting-mcp`
+  0.13.0 (`704cbd9`) (#531), and `accounting-skills serve-mcp` gains a
+  `search_sources` tool (#552).
+- **Tooling and CI:** the `critical_rules` hook ported to `accounting-skills`
+  (#533); the Python validation-pack validator retired in favour of
+  `accounting-skills validate-validation` (#543, #551); a reproducible accuracy
+  table for the citation and validation checks (#549); `codecov/patch` fails
+  below 100% (#542); secret-scan and configuration fixes (#553, #556, #557);
+  README installation order and calculator count corrected (#548, #563).
+
+At this release, `accounting-skills check-citations` resolved 2,246 of 2,246
+citations (275 of 275 rulings and guidance, 1,971 of 1,971 legislative
+sections; 1,965 found in their Act index, 5 listed exceptions, 0 absent, 1 in
+an Act with no index). `accounting-skills validate-validation` checked 247
+validation cards across 113 skills (23 result records: 8 confirmed, 13
+observed, 2 legacy) and 2 figures cards.
+
 # v0.8.1
 
 Patch release on top of `v0.8.0`: the inventory remains 112 skills,

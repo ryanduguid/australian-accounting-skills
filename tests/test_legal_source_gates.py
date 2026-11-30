@@ -1313,7 +1313,7 @@ class LegalSourceGateTests(unittest.TestCase):
             "coal-lsl-levy": ("portable-lsl-levy",),
             "workers-compensation-premium": ("workers-compensation-premium",),
             "au-professional-firm-profits": ("pcg-2021-4",),
-            "au-not-for-profit": ("dgr-check", "endorsement-review"),
+            "au-not-for-profit": ("dgr-check", "endorsement-review", "charity-check"),
             "au-asic-company-changes": ("asic-fees",),
             "au-depreciation-schedule": ("instant-asset-write-off",),
             "au-company-tax": ("prepayments", "trading-stock"),
@@ -1349,8 +1349,60 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("It takes the client's risk rating as recorded and never assigns one", texts["au-aml-ctf-client-coverage"])
         self.assertIn("an award, agreement or contract can give more", texts["au-etp-redundancy"])
         self.assertIn("It does not decide whether the trust is a withholding MIT", texts["au-mit-amit-trustee"])
-        # charity-check needs the client's own ABN, which these skills never send to a calculator.
-        self.assertNotIn("`charity-check`", texts["au-not-for-profit"])
+
+    def test_charity_check_takes_only_the_clients_own_checked_abn_locally(self) -> None:
+        """Ryan, 30 November 2026: a client's own public ABN may go to the local charity-check
+        executable. Every other client identifier, any other entity's ABN and any network
+        destination stay barred."""
+        text = self.assert_released_calculators("au-not-for-profit", "charity-check")
+        step_2 = " ".join(text.split(" 3. Test each proposed concession")[0].split(" 2. Determine")[1:])
+        self.assertIn("check its own ABN against the ACNC register's weekly copy with `charity-check`", step_2)
+        # (1) The general rule stands word for word, with one named exception; nothing else rides on it.
+        self.assertIn("never a client's name, address, TFN, ABN or other identifier. The one exception is "
+                      "the client's own ABN, which only `charity-check` takes", text)
+        self.assertIn("Send that one ABN alone: never a TFN, name, address or bank detail beside it, and never "
+                      "another entity's ABN, such as a related entity's, a donor's or a supplier's", text)
+        self.assertIn("it refuses any other key with `input.field_unknown`", text)
+        for name in sorted(path.name for path in SKILLS.iterdir() if (path / "SKILL.md").is_file()):
+            if name != "au-not-for-profit":
+                with self.subTest(skill=name):
+                    self.assertNotIn("the client's own ABN", " ".join(skill_text(name).split()))
+        # (2) The ABN is checked before it is sent, by the test ABN Lookup publishes, and a failure is not sent.
+        weights = (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19)
+        self.assertIn("confirm it is 11 digits with a first digit that is not 0, subtract 1 from the first digit, "
+                      "multiply the 11 digits by 10, 1, 3, 5, 7, 9, 11, 13, 15, 17 and 19, and confirm the sum "
+                      "divides by 89", text)
+        self.assertIn("If it fails, do not send it: record it as an open item", text)
+        self.assertIn("The command refuses one that fails with `input.abn_invalid`.", text)
+
+        def passes(digits: str) -> bool:
+            values = [int(d) for d in digits.replace(" ", "")]
+            if len(values) != 11 or values[0] == 0:
+                return False
+            values[0] -= 1
+            return sum(v * w for v, w in zip(values, weights)) % 89 == 0
+
+        # The Australian Taxation Office's own identifier on ABN Lookup, read on 30 November 2026.
+        government_body = "51 824 753 556"
+        self.assertTrue(passes(government_body))
+        self.assertFalse(passes("51 824 753 557"))
+        self.assertFalse(passes("5182475355"))
+        self.assertFalse(passes("01 824 753 556"))
+        # (3) Only the local executable's standard input: no remote calculator, URL, log or fixture.
+        self.assertIn("Give the input only on the standard input of the local executable, run by its full path "
+                      "as above: never to a remote calculator, even one the user has permitted, and never in a URL, "
+                      "a command-line argument, a file name, a log, an example or a test fixture.", text)
+        self.assertIn("Record the run in the client's workpaper at the firm-approved path only.", text)
+        privacy = " ".join((REPOSITORY / "PRIVACY.md").read_text(encoding="utf-8").split())
+        self.assertIn("The one exception is `au-not-for-profit`, which gives the client's own ABN, a public "
+                      "identifier, to the local `charity-check` command after checking its 11 digits and check "
+                      "digit; it never goes to a remote calculator, a URL or a log.", privacy)
+        eleven_digits = re.compile(r"(?<!\d)\d{2} ?\d{3} ?\d{3} ?\d{3}(?!\d)")
+        self.assertIsNone(eleven_digits.search(text))
+        cases = (REPOSITORY / "validation" / "routing-cases.yaml").read_text(encoding="utf-8")
+        case = cases.split("- id: charity-registration-check\n")[1].split("\n- id: ")[0]
+        self.assertIn("skill: au-not-for-profit", case)
+        self.assertIsNone(eleven_digits.search(case))
 
     def test_leftover_routes_name_their_1_4_0_commands(self) -> None:
         """esic, foreign-resident-withholding and contract-register, routed on 26 November 2026.
