@@ -746,7 +746,8 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertNotIn("takes the valuation date as given", gst)
         dgr = " ".join(skill_text("au-not-for-profit").split())
         self.assertIn("it never says a payment is deductible", dgr)
-        self.assertIn("send the recipient's details only, never the donor's", dgr)
+        self.assertIn("send the recipient's details only, never the donor's and never the client's own ABN or name: if the "
+                      "client itself is the recipient, do not run this command", dgr)
         # dgr-check refuses scope_confirmed, and its data holds no ended endorsement.
         self.assertIn("`dgr-check` takes no `scope_confirmed` flag", dgr)
         self.assertNotIn("a `scope_confirmed` flag: set it", dgr)
@@ -1361,12 +1362,17 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("never a client's name, address, TFN, ABN or other identifier. The one exception is "
                       "the client's own ABN, which only `charity-check` takes", text)
         self.assertIn("Send that one ABN alone: never a TFN, name, address or bank detail beside it, and never "
-                      "another entity's ABN, such as a related entity's, a donor's or a supplier's", text)
+                      "another entity's ABN, such as a related entity's, a donor's, a gift recipient's or a supplier's", text)
         self.assertIn("it refuses any other key with `input.field_unknown`", text)
+        self.assertIn("confirms the position on the public ACNC Charity Register website, searched by the "
+                      "organisation's name", text)
+        self.assertIn("the reviewer checks the ACNC Charity Register directly on its public website", text)
         for name in sorted(path.name for path in SKILLS.iterdir() if (path / "SKILL.md").is_file()):
             if name != "au-not-for-profit":
                 with self.subTest(skill=name):
-                    self.assertNotIn("the client's own ABN", " ".join(skill_text(name).split()))
+                    other = " ".join(skill_text(name).split())
+                    self.assertNotIn("the client's own ABN", other)
+                    self.assertNotIn("`charity-check`", other)
         # (2) The ABN is checked before it is sent, by the test ABN Lookup publishes, and a failure is not sent.
         weights = (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19)
         self.assertIn("confirm it is 11 digits with a first digit that is not 0, subtract 1 from the first digit, "
