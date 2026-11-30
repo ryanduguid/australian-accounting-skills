@@ -577,6 +577,10 @@
   skill: au-not-for-profit
   not: [au-trust-deed-review]
   prompt: A registered charity's board wants to complete the ATO's annual self-review of its income tax exemption. Prepare the worksheet questions and what a 'No' answer means.
+- id: charity-registration-check
+  skill: au-not-for-profit
+  not: [au-gst-registration-review]
+  prompt: A community association tells us it is a registered charity and claims the income tax exemption. Check its registration with the ACNC before we rely on that status.
 - id: asic-late-review-fee
   skill: au-asic-company-changes
   not: [au-business-formation]
