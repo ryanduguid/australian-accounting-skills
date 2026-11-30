@@ -134,8 +134,7 @@ Australian Accounting Skills is preparation-only and written for Australian prac
 
 - A general AI agent platform offers an Australian tax and accounting agent that answers questions on
   Australian tax and AASB accounting, installed with one click on a paid monthly plan.
-- [openaccountants/openaccountants](https://github.com/openaccountants/openaccountants): a broad
-  multi-jurisdiction pack under AGPL-3.0, to which Ryan Duguid contributes.
+- A broad open source multi-jurisdiction pack under AGPL-3.0, to which Ryan Duguid contributes.
 - Official finance and small-business plugins from an AI host's maker. The `small-business` plugin declares
   Xero and MYOB connectors. At its commit `84d8efd`, its `tax-prep` skill does US federal
   calculations only; for a business outside the US it stops at a closed-books packet for the
