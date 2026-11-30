@@ -1940,7 +1940,7 @@ class DatedRuleChangeTests(unittest.TestCase):
         audited = "704cbd9eb79a4608d607028c4cde67ae98b956e7"  # aus-accounting-mcp v0.13.0
         plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertIn(f"@{audited}#", plugin["mcpServers"]["aus-accounting"]["args"][1])
-        self.assert_sentence(privacy, r"\bdefault branch starts `aus-accounting-mcp` 0\.13\.0", rf"/commit/{audited}\)")
+        self.assert_sentence(privacy, r"\bdefault branch starts? `aus-accounting-mcp` 0\.13\.0", rf"/commit/{audited}\)")
         self.assert_sentence(privacy, r"\bAt 0\.13\.0\b", r"\bimport no network library apart from `asyncio`")
         # From 0.10.0 the Python australian-tax-calculators engine is gone: 4 engines from PyPI and lodgment-calendar.
         self.assert_sentence(privacy, r"\bthe 5 engines the plugin's command installs\b")
