@@ -374,7 +374,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "Read by an agent on 11 November 2026 through the Federal Register as compilation C2026C00471, in force from 1 October 2026; the headings of the sections this skill cites were confirmed in it. Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "limitations": "An agent confirmed the section headings in compilation C2026C00471, effective from 1 October 2026, on 11 November 2026. On 30 November 2026 an agent checked ss 205-15(1) item 5 and 205-50(2) for the separate deficit-tax and rollover workings. Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
       "final_url": "https://www.legislation.gov.au/C2004A05138/latest/text",
       "http_status": 200,
       "fetched_at": "2026-11-11",
@@ -398,6 +398,38 @@
       "content_hash": "",
       "content_hash_covers": "",
       "source_last_modified": ""
+    },
+    {
+      "title": "the-exchequer-tally 1.0.0 release",
+      "url": "https://github.com/ryanduguid/australian-accounting/releases/tag/the-exchequer-tally/v1.0.0",
+      "limitations": "An agent checked the Windows archive against the release's SHA256SUMS and both attestations on 27 November 2026; its executable printed `the-exchequer-tally 1.0.0`. Human review pending.",
+      "final_url": "https://github.com/ryanduguid/australian-accounting/releases/tag/the-exchequer-tally/v1.0.0",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "http_status": 200,
+      "fetched_at": "2026-11-27",
+      "review_required_since": "2026-11-27",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "the-exchequer-tally 1.0.0 source at its tagged commit",
+      "url": "https://github.com/ryanduguid/australian-accounting/tree/527f3ad4b0d87316ea66da5665d7b0e94cf9f97b/packages/the-exchequer-tally",
+      "limitations": "On 27 November 2026 an agent ran `max-franking-rate`, `franking-account`, `benchmark` and `statement` in the verified 1.0.0 Windows executable on the fabricated facts this skill quotes. They work out the facts they are given and decide no position. Human review pending.",
+      "final_url": "https://github.com/ryanduguid/australian-accounting/tree/527f3ad4b0d87316ea66da5665d7b0e94cf9f97b/packages/the-exchequer-tally",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "http_status": 200,
+      "fetched_at": "2026-11-27",
+      "review_required_since": "2026-11-27",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }
