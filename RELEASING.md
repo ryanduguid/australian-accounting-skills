@@ -83,8 +83,8 @@ Those commands preserve the signer identity of the existing `v0.1.5` release.
 Releases cut after the specialised policy migration are signed by the policy's
 internal publication workflow. For the next release, update `tag` if the
 intended version changes and bind verification to the exact source and policy
-commit. Releases from `v0.5.0` to `v0.7.0` are signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`; `v0.8.0` and `v0.8.1` are signed at `d7039efe6d8c441f1f213c674902909e80535599`, and releases after `v0.8.1` at `0f369f970dc85b864cfbd0e5fccbde0033d8eb26`. The commands verify `v0.8.2`, signed at
-that later pin; `v0.7.0` and `v0.6.0` were signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`, `v0.5.0` at `0f7ca4ce0ba2e7ea52fc611149a42cd5d0a26f6c`, `v0.4.0` at
+commit. Releases from `v0.5.0` to `v0.7.0` are signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`; `v0.8.0` and `v0.8.1` are signed at `d7039efe6d8c441f1f213c674902909e80535599`, `v0.8.2` at `0f369f970dc85b864cfbd0e5fccbde0033d8eb26`, and releases after `v0.8.2` at release-policy v0.6.0's `c804e3f9ddfbb9ca86963680ea52d1f97ce6c4be`. The commands verify `v0.8.2`, signed at
+`0f369f97`; `v0.7.0` and `v0.6.0` were signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`, `v0.5.0` at `0f7ca4ce0ba2e7ea52fc611149a42cd5d0a26f6c`, `v0.4.0` at
 `a601f1d8b143f92b0517f709216993660d21f480` and `v0.3.0` to `v0.3.2` at
 `87767ec809dc7f77bcd45808219adaf67841ae7b`, so verify each with its digest.
 Releases from `a601f1d` also carry the signed provenance
