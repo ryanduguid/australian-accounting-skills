@@ -419,7 +419,7 @@ Stage intended additions so the checker can verify the exact tracked inventory,
 then run from the repository root:
 
 ```powershell
-git add -- validation scripts/validate_validation.py tests/test_validation_pack.py
+git add -- validation
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- validate-validation
 python -m unittest discover -s tests -v
 git diff --check

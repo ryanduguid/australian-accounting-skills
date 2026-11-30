@@ -1959,8 +1959,8 @@
           "test_cgt_gap_workflows.py",
           "test_dated_rule_changes.py",
           "test_legal_source_gates.py",
+          "test_skill_safety_controls.py",
           "test_tax_reform_no_3_status.py",
-          "test_validation_pack.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -2815,7 +2815,6 @@
           "test_practice_review_steps.py",
           "test_skill_metadata.py",
           "test_source_refresh.py",
-          "test_validation_pack.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -2849,7 +2848,7 @@
       "gates": {
         "behavioural": [
           "test_payday_super_guidance.py",
-          "test_validation_pack.py",
+          "test_skill_safety_controls.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -3042,7 +3041,7 @@
           "test_legal_source_gates.py",
           "test_plugin_hooks.py",
           "test_review_registers.py",
-          "test_validation_pack.py"
+          "test_skill_safety_controls.py"
         ],
         "inventory": []
       }
@@ -3183,7 +3182,7 @@
           "test_marketplace_settlements.py",
           "test_myob_exports.py",
           "test_payday_super_guidance.py",
-          "test_validation_pack.py",
+          "test_skill_safety_controls.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -3459,7 +3458,7 @@
           "test_legal_source_gates.py",
           "test_payday_super_guidance.py",
           "test_skill_metadata.py",
-          "test_validation_pack.py",
+          "test_skill_safety_controls.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -3649,7 +3648,7 @@
           "test_legal_source_gates.py",
           "test_myob_exports.py",
           "test_practice_review_steps.py",
-          "test_validation_pack.py"
+          "test_skill_safety_controls.py"
         ],
         "inventory": []
       }

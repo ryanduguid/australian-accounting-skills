@@ -44,7 +44,7 @@ class ReleasePolicyTests(unittest.TestCase):
                 "permissions": {"contents": "read"},
                 "uses": (
                     "ryanduguid/release-policy/.github/workflows/verify-skills.yml@"
-                    "d7039efe6d8c441f1f213c674902909e80535599"
+                    "0f369f970dc85b864cfbd0e5fccbde0033d8eb26"
                 ),
                 "with": {"skills-verification-mode": "subcontractor-accounting-v1"},
             },

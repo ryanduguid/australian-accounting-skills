@@ -4,10 +4,19 @@
 //! The validation card schema uses YAML syntax with no aliases, anchors or tags.
 use crate::Result;
 use serde_json::{Map, Value};
+use std::sync::LazyLock;
 use yaml_rust2::{
     parser::{Event, Parser},
     scanner::{Scanner, TScalarStyle, TokenType},
 };
+
+/// Compiled once: a card has a scalar per field and the fuzzer reads many cards.
+static NONSTRING: LazyLock<Vec<fancy_regex::Regex>> = LazyLock::new(|| {
+    crate::validation_data::YAML_NONSTRING
+        .iter()
+        .map(|pattern| fancy_regex::Regex::new(pattern).expect("YAML scalar pattern"))
+        .collect()
+});
 
 fn node(parser: &mut Parser<impl Iterator<Item = char>>, depth: usize) -> Result<Value> {
     if depth > 128 {
@@ -28,8 +37,8 @@ fn node(parser: &mut Parser<impl Iterator<Item = char>>, depth: usize) -> Result
                     _ => {}
                 }
                 // Non-string scalars cannot satisfy any string field in this schema.
-                for pattern in crate::validation_data::YAML_NONSTRING {
-                    if fancy_regex::Regex::new(pattern)?.is_match(&text)? {
+                for pattern in NONSTRING.iter() {
+                    if pattern.is_match(&text)? {
                         return Ok(Value::Number(0.into()));
                     }
                 }
@@ -83,9 +92,8 @@ pub fn card_mapping(raw: &str) -> Result<Value> {
         return Err(format!("front matter must be valid YAML: {error}").into());
     }
     let mut parser = Parser::new_from_str(raw);
-    if !matches!(parser.next_token()?.0, Event::StreamStart) {
-        return Err("front matter must be valid YAML".into());
-    }
+    // The parser's first event is always StreamStart.
+    parser.next_token()?;
     if matches!(parser.peek()?.0, Event::StreamEnd) {
         return Ok(Value::Null);
     }
@@ -102,6 +110,26 @@ pub fn card_mapping(raw: &str) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::card_mapping;
+
+    /// A stream or document event where a value belongs fails closed.
+    #[test]
+    fn an_event_out_of_place_is_refused() {
+        let mut parser = yaml_rust2::parser::Parser::new_from_str("a");
+        let error = super::node(&mut parser, 0).unwrap_err().to_string();
+        assert_eq!(
+            error,
+            "front matter must be valid YAML: unexpected document event"
+        );
+    }
+
+    /// A key that is not a string is kept under its JSON spelling.
+    #[test]
+    fn a_boolean_key_is_kept_as_text() {
+        assert_eq!(
+            card_mapping("yes: a\n").unwrap(),
+            serde_json::json!({"true": "a"})
+        );
+    }
 
     #[test]
     fn complex_mapping_keys_are_refused() {

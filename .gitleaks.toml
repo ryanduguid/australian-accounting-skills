@@ -19,7 +19,7 @@ title = "australian-accounting-skills"
 # replace rather than add to (config/config.go, extend()). Copied from
 # config/betterleaks.toml in betterleaks 1.10.1, the release the secrets-scan
 # action installs at the commit secrets.yml pins
-# (d7039efe6d8c441f1f213c674902909e80535599), with 2 edits:
+# (0f369f970dc85b864cfbd0e5fccbde0033d8eb26), with 2 edits:
 # - the prefilter's unanchored `gitleaks\.toml` is dropped, as it skipped any
 #   path holding the name, such as sub/.gitleaks.toml (the allowlist below
 #   skips the root file alone);
