@@ -332,9 +332,11 @@ fn check_accuracy_writes_checks_and_detects_staleness_and_failures() {
     );
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
 
-    // Restoring and breaking coverage.json exits 2.
+    // Restoring, breaking or removing coverage.json exits 2.
     assert_eq!(run_cli(root, &["--write"]).unwrap(), 0);
     write_file(root, "coverage.json", "{}\n");
+    assert_eq!(run_cli(root, &[]).unwrap(), 2);
+    fs::remove_file(root.join("coverage.json")).unwrap();
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
 
     // Missing marker block returns Err.

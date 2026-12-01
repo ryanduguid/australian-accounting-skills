@@ -141,10 +141,16 @@ fn check_coverage_files(root: &Path, matrix: &Matrix) -> Result<Vec<String>> {
         if !path.starts_with(&root) {
             return Err("path escapes the repository root".into());
         }
-        let current = if path.is_file() {
-            read_text(&path)?
-        } else {
-            String::new()
+        let current = match read_text(&path) {
+            Ok(text) => text,
+            Err(error)
+                if error
+                    .downcast_ref::<io::Error>()
+                    .is_some_and(|io_err| io_err.kind() == io::ErrorKind::NotFound) =>
+            {
+                String::new()
+            }
+            Err(error) => return Err(error),
         };
         if current != expected {
             stale.push(format!(
