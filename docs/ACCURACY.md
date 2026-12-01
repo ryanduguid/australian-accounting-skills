@@ -50,11 +50,11 @@ have no recorded run.
 | Validation cards: current confirmed verdicts | 247 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 119 not run |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
 | Validation cards: superseded rubric digests | 247 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
-| Validation cards: observed-only (unconfirmed) | 247 cards | 0 confirmed | 33 unconfirmed cards (2 with superseded digest: `au-sapto-complete-asymmetric-bridge`, `receipt-schedule-conflicts`) |
+| Validation cards: observed-only (unconfirmed) | 247 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
 | Validation cards: no recorded model run | 247 cards | 0 | 119 cards not run |
 | Routing cases (skill selection) | 165 prompts (113 skills) | 0 JSON result records | All 165 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
-| Skills: current confirmed card passes | 113 skills | 82 | 31 skills have 0 current confirmed passes; 20 skills have only a seeded missing-evidence card |
+| Skills: current confirmed card passes | 113 skills | 82 | 31 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 113 skills | 101 | 12 skills have no test in `tests/`, named below |
 | Primary sources: human review and availability | 989 sources (109 skills; 4 exempt) | 341 reviewed | 648 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->

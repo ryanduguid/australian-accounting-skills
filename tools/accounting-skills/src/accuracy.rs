@@ -248,12 +248,10 @@ fn run_command(root: &Path, write: bool) -> Result<(u8, String, String)> {
         .and_then(|rest| rest.strip_suffix(", exact tracked inventory.\n"));
     let matrix = build(&root)?;
     let failures = collect_failures(&root, &report, val_status, &val_output, &matrix)?;
-    let rendered = render_blocks(
-        &root,
-        &report,
-        validated.unwrap_or("validation failed"),
-        &matrix,
-    )?;
+    let Some(validated) = validated.filter(|_| val_status == 0) else {
+        return Ok((2, String::new(), failures.join("\n") + "\n"));
+    };
+    let rendered = render_blocks(&root, &report, validated, &matrix)?;
     let page_path = within_root(&root, Path::new(ACCURACY_PAGE))?;
     if !page_path.starts_with(&root) {
         return Err("path escapes the repository root".into());

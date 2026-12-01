@@ -105,13 +105,13 @@ fn superseded_note(summary: &ResultsSummary) -> String {
 
 fn observed_note(summary: &ResultsSummary) -> String {
     let observed_only = summary.observed_only.len();
-    if summary.observed_latest_noncurrent.is_empty() {
+    if summary.observed_noncurrent_only.is_empty() {
         format!("{observed_only} unconfirmed cards")
     } else {
         format!(
-            "{observed_only} unconfirmed cards ({} with superseded digest: {})",
-            summary.observed_latest_noncurrent.len(),
-            backtick_list(&summary.observed_latest_noncurrent)
+            "{observed_only} unconfirmed cards ({} with no current-digest observation: {})",
+            summary.observed_noncurrent_only.len(),
+            backtick_list(&summary.observed_noncurrent_only)
         )
     }
 }
@@ -156,13 +156,14 @@ fn skill_coverage_rows(matrix: &Matrix, routing_count: usize, figures: (usize, u
     format!(
         "| Routing cases (skill selection) | {routing_count} prompts ({} skills) | 0 JSON result records | All {routing_count} prompts checked structurally; 0 records in `validation/results/` |\n\
          | Figures cards (lodged return fields) | {fig_cards} ({fig_fields}) | 0 | {fig_cards} ({fig_fields}) not run |\n\
-         | Skills: current confirmed card passes | {} skills | {} | {unconfirmed} skills have 0 current confirmed passes; {} skills have only a seeded missing-evidence card |\n\
+         | Skills: current confirmed card passes | {} skills | {} | {unconfirmed} skills have 0 current confirmed passes; {} of the {} confirmed skills have only a seeded missing-evidence card |\n\
          | Skills: Python behavioural test gates | {} skills | {} | {ungated} skills have no test in `tests/`, named below |\n\
          | Primary sources: human review and availability | {} sources ({indexed_skills} skills; {} exempt) | {} reviewed | {unreviewed} unreviewed; {unreachable} unreachable across {} skills; {moved} changed since review across {} skills |\n",
         totals.skills,
         totals.skills,
         totals.skills_with_confirmed_pass,
         totals.skills_with_only_the_seeded_case,
+        totals.skills_with_confirmed_pass,
         totals.skills,
         totals.skills_with_behavioural_gate,
         totals.sources_indexed,
@@ -191,12 +192,12 @@ fn run_mode_label(run: &RunGroup) -> String {
     if run.has_legacy {
         return "legacy".to_owned();
     }
-    match (run.has_observed, run.has_confirmed) {
-        (true, true) => format!("{} (observed+confirmed)", run.input_mode),
-        (true, false) => format!("{} (observed)", run.input_mode),
-        (false, true) => format!("{} (confirmed)", run.input_mode),
-        (false, false) => run.input_mode.clone(),
-    }
+    let suffix = match (run.has_observed, run.has_confirmed) {
+        (true, true) => "observed+confirmed",
+        (true, false) => "observed",
+        _ => "confirmed",
+    };
+    format!("{} ({suffix})", run.input_mode)
 }
 
 fn run_digests_cell(run: &RunGroup) -> String {
@@ -209,14 +210,12 @@ fn run_digests_cell(run: &RunGroup) -> String {
     let conf_cur = conf_total - run.confirmed_noncurrent.len();
     match (run.has_observed, run.has_confirmed) {
         (true, false) => format!("{obs_cur}/{obs_total}"),
-        (false, true) => format!("{conf_cur}/{conf_total}"),
         (true, true)
-            if obs_cur == obs_total && conf_cur == conf_total && obs_total == conf_total =>
+            if !(obs_cur == obs_total && conf_cur == conf_total && obs_total == conf_total) =>
         {
-            format!("{conf_cur}/{conf_total}")
+            format!("{obs_cur}/{obs_total} obs; {conf_cur}/{conf_total} conf")
         }
-        (true, true) => format!("{obs_cur}/{obs_total} obs; {conf_cur}/{conf_total} conf"),
-        (false, false) => "n/a".to_owned(),
+        _ => format!("{conf_cur}/{conf_total}"),
     }
 }
 

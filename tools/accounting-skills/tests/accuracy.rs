@@ -226,6 +226,13 @@ fn setup_repo(ungated: bool) -> tempfile::TempDir {
             r#"{{"schema_version":2,"model":"m4","run_date":"2026-11-03","skills_version":"4444444","runner":"Tester","input_mode":"whole-card","status":"observed","results":{{}},"provenance":{{"alpha-three":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d3}","output_sha256":"{zeroes}"}}}}}}"#
         ),
     );
+    write_file(
+        root,
+        "validation/results/2026-11-04-prepared.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m5","run_date":"2026-11-04","skills_version":"5555555","runner":"Tester","input_mode":"task-only","status":"prepared","results":{{}},"provenance":{{"alpha-five":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{old}"}}}}}}"#
+        ),
+    );
     if !ungated {
         write_file(root, "tests/test_alpha.py", "SKILL = 'alpha'\n");
     }
@@ -319,6 +326,11 @@ fn check_accuracy_writes_checks_and_detects_staleness_and_failures() {
 
     let page = fs::read_to_string(root.join("docs/ACCURACY.md")).unwrap();
     assert!(!page.contains("`export-manifest-rounding`"));
+    assert!(!page.contains("2026-11-04"));
+    assert!(page.contains("1 current fail: `alpha-two`"));
+    assert!(page.contains("Fail: `alpha-two`"));
+    assert!(page.contains("1 unconfirmed cards |"));
+    assert!(!page.contains("no current-digest observation"));
     assert!(page.contains("`alpha-two` (2026-09-08, `m1`)"));
     assert!(page.contains("`alpha-four`"));
     assert!(page.contains("Verdicts pending (`alpha-three`)"));
@@ -357,12 +369,105 @@ fn check_accuracy_lists_ungated_skills_and_rejects_bad_cli_args() {
     let page = fs::read_to_string(root.join("docs/ACCURACY.md")).unwrap();
     assert!(page.contains("- `alpha`\n"));
 
-    // Break validation pack (untracked stray file) -> exits 2.
+    // Break validation pack (untracked stray file) -> exits 2 without rewriting docs/ACCURACY.md.
     write_file(root, "validation/stray.txt", "bad");
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
+    assert_eq!(run_cli(root, &["--write"]).unwrap(), 2);
+    assert_eq!(
+        fs::read_to_string(root.join("docs/ACCURACY.md")).unwrap(),
+        page
+    );
 
     // CLI argument errors.
     assert!(cli([OsString::from("--root")].into_iter()).is_err());
     assert!(cli([OsString::from("--unknown")].into_iter()).is_err());
     assert!(cli([OsString::from("--write"), OsString::from("--check")].into_iter()).is_err());
+}
+
+#[test]
+fn same_day_rerun_observed_preserves_current_digest_and_covers_plural_branches() {
+    let dir = setup_repo(false);
+    let root = dir.path();
+    write_file(
+        root,
+        "tools/accounting-skills/section-index/exceptions.txt",
+        "# Empty\n",
+    );
+    let d1 = digest(&fs::read(root.join("validation/cases/alpha-one.md")).unwrap());
+    let d3 = digest(&fs::read(root.join("validation/cases/alpha-three.md")).unwrap());
+    let d4 = digest(&fs::read(root.join("validation/cases/alpha-four.md")).unwrap());
+    let old = "0".repeat(64);
+    let zeroes = "1".repeat(64);
+
+    // Rerun file sorts lexicographically BEFORE the stale same-day file ('a' < 'z'),
+    // plus a second observed-only card (`alpha-five`) with only a superseded digest.
+    write_file(
+        root,
+        "validation/results/2026-11-03-a-rerun-obs.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m4","run_date":"2026-11-03","skills_version":"444444a","runner":"Tester","input_mode":"whole-card","status":"observed","results":{{}},"provenance":{{"alpha-three":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d3}","output_sha256":"{zeroes}"}}}}}}"#
+        ),
+    );
+    write_file(
+        root,
+        "validation/results/2026-11-03-z-initial-obs.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m4","run_date":"2026-11-03","skills_version":"444444z","runner":"Tester","input_mode":"whole-card","status":"observed","results":{{}},"provenance":{{"alpha-three":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{old}","output_sha256":"{zeroes}"}},"alpha-five":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{old}","output_sha256":"{zeroes}"}}}}}}"#
+        ),
+    );
+    // Confirmed-only group with a second current fail (`alpha-four`) exercises `(false, true)` and plural fails,
+    // plus an observed+confirmed group with 2 reworked unconfirmed cards.
+    write_file(
+        root,
+        "validation/results/2026-11-05-conf-only.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m6","run_date":"2026-11-05","skills_version":"6666666","runner":"Tester","input_mode":"whole-card","status":"confirmed","results":{{"alpha-four":"fail"}},"provenance":{{"alpha-four":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d4}","output_sha256":"{zeroes}"}}}}}}"#
+        ),
+    );
+    write_file(
+        root,
+        "validation/results/2026-11-06-obs.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m7","run_date":"2026-11-06","skills_version":"7777777","runner":"Tester","input_mode":"task-only","status":"observed","results":{{}},"provenance":{{"alpha-one":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d1}","output_sha256":"{zeroes}"}},"alpha-three":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d3}","output_sha256":"{zeroes}"}},"alpha-five":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{old}","output_sha256":"{zeroes}"}}}}}}"#
+        ),
+    );
+    write_file(
+        root,
+        "validation/results/2026-11-06-conf.json",
+        &format!(
+            r#"{{"schema_version":2,"model":"m7","run_date":"2026-11-06","skills_version":"7777777","runner":"Tester","input_mode":"task-only","status":"confirmed","results":{{"alpha-one":"pass"}},"provenance":{{"alpha-one":{{"input_sha256":"{zeroes}","context_sha256":"{zeroes}","rubric_sha256":"{d1}","output_sha256":"{zeroes}"}}}}}}"#
+        ),
+    );
+
+    fs::remove_file(root.join("validation/results/2026-11-03-single-obs.json")).unwrap();
+    for args in [&["add", "-A"][..], &["commit", "-q", "-m", "extra"][..]] {
+        let mut cmd = Command::new("git");
+        if args[0] == "commit" {
+            cmd.args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+            ]);
+        }
+        assert!(cmd.args(args).current_dir(root).status().unwrap().success());
+    }
+    let build_cov = Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
+        .args(["build-coverage", "--write", "--root"])
+        .arg(root)
+        .output()
+        .unwrap();
+    assert!(build_cov.status.success(), "{build_cov:?}");
+
+    assert_eq!(run_cli(root, &["--write"]).unwrap(), 0);
+    let page = fs::read_to_string(root.join("docs/ACCURACY.md")).unwrap();
+    assert!(
+        page.contains("2 unconfirmed cards (1 with no current-digest observation: `alpha-five`)")
+    );
+    assert!(!page.contains("no current-digest observation: `alpha-three`"));
+    assert!(page.contains("2 current fails: `alpha-four`, `alpha-two`"));
+    assert!(page.contains("| 2026-11-05 | `m6` | `6666666` | whole-card (confirmed) | 1 | 0 | 1 | 1/1 | Fail: `alpha-four` |"));
+    assert!(page.contains("2 unconfirmed at this commit (reworked)"));
 }

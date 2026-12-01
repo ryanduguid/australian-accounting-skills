@@ -37,7 +37,7 @@ pub(super) struct ResultsSummary {
     pub confirmed_current_fail: BTreeSet<String>,
     pub confirmed_noncurrent_only: BTreeSet<String>,
     pub observed_only: BTreeSet<String>,
-    pub observed_latest_noncurrent: BTreeSet<String>,
+    pub observed_noncurrent_only: BTreeSet<String>,
     pub never_run: usize,
     pub legacy_records: usize,
     pub legacy_cards: usize,
@@ -53,7 +53,7 @@ struct ResultAccumulator {
     confirmed_current_fail: BTreeSet<String>,
     confirmed_noncurrent_all: BTreeSet<String>,
     observed_all: BTreeSet<String>,
-    observed_latest_current: BTreeMap<String, bool>,
+    observed_has_current: BTreeMap<String, bool>,
     legacy_all: BTreeSet<String>,
     legacy_records: usize,
     legacy_total_verdicts: usize,
@@ -133,7 +133,10 @@ fn record_observed(
         acc.observed_all.insert(card.clone());
         group.observed_cases.insert(card.clone());
         let matches = matches_current_digest(Some(prov), card, hashes);
-        acc.observed_latest_current.insert(card.clone(), matches);
+        acc.observed_has_current
+            .entry(card.clone())
+            .and_modify(|cur| *cur |= matches)
+            .or_insert(matches);
         if !matches {
             group.observed_noncurrent.insert(card.clone());
         }
@@ -188,6 +191,17 @@ fn ingest_result_file(
         .get("status")
         .and_then(Value::as_str)
         .unwrap_or("legacy");
+    enum RecordKind {
+        Legacy,
+        Observed,
+        Confirmed,
+    }
+    let kind = match status {
+        "legacy" => RecordKind::Legacy,
+        "observed" => RecordKind::Observed,
+        "confirmed" => RecordKind::Confirmed,
+        _ => return Ok(()),
+    };
     let input_mode = data
         .get("input_mode")
         .and_then(Value::as_str)
@@ -208,11 +222,10 @@ fn ingest_result_file(
     });
     let results = data["results"].as_object();
     let provenance = data.get("provenance").and_then(Value::as_object);
-    match status {
-        "legacy" => record_legacy(acc, &key, results),
-        "observed" => record_observed(acc, &key, provenance, hashes),
-        "confirmed" => record_confirmed(acc, &key, results, provenance, hashes),
-        _ => {}
+    match kind {
+        RecordKind::Legacy => record_legacy(acc, &key, results),
+        RecordKind::Observed => record_observed(acc, &key, provenance, hashes),
+        RecordKind::Confirmed => record_confirmed(acc, &key, results, provenance, hashes),
     }
     Ok(())
 }
@@ -264,9 +277,9 @@ fn card_buckets(
 
 fn summarize_results(acc: ResultAccumulator, total_cards: usize) -> ResultsSummary {
     let (confirmed_noncurrent_only, observed_only, never_run) = card_buckets(&acc, total_cards);
-    let observed_latest_noncurrent: BTreeSet<String> = observed_only
+    let observed_noncurrent_only: BTreeSet<String> = observed_only
         .iter()
-        .filter(|card| acc.observed_latest_current.get(*card) == Some(&false))
+        .filter(|card| acc.observed_has_current.get(*card) == Some(&false))
         .cloned()
         .collect();
 
@@ -276,7 +289,7 @@ fn summarize_results(acc: ResultAccumulator, total_cards: usize) -> ResultsSumma
         confirmed_current_fail: acc.confirmed_current_fail,
         confirmed_noncurrent_only,
         observed_only,
-        observed_latest_noncurrent,
+        observed_noncurrent_only,
         never_run,
         legacy_records: acc.legacy_records,
         legacy_cards: acc.legacy_all.len(),
