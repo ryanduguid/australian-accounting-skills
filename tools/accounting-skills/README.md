@@ -21,6 +21,10 @@ Run the refresh from main to use the actual squash commit dates.
 has a record in its skill's `sources.json`, and that a cited section exists
 where `section-index/` lists its Act's sections.
 
+`check-accuracy [--root PATH] [--write | --check]` runs `check-citations`,
+`validate-validation`, `build-coverage --check` and verifies or refreshes the
+dated Australian accuracy tables and exception list in `docs/ACCURACY.md`.
+
 `review-state write CASE_DIR --draft PATH --register REGISTER.json` records a review's check register in
 `CASE_DIR/review-state.json`, with the SHA-256 of the draft and of every regular file under `CASE_DIR/sources/`.
 Each check is `passed`, `failed`, `not performed` or `not applicable`, the last 2 with a note saying why; the
