@@ -100,11 +100,8 @@ fn record_legacy(
     acc.legacy_records += 1;
     let group = acc.groups.get_mut(key).unwrap();
     group.has_legacy = true;
-    let Some(map) = results else {
-        return;
-    };
-    group.legacy_cards = group.legacy_cards.max(map.len());
-    for (card, verdict) in map {
+    group.legacy_cards = group.legacy_cards.max(results.map_or(0, Map::len));
+    for (card, verdict) in results.into_iter().flatten() {
         acc.legacy_all.insert(card.clone());
         acc.legacy_total_verdicts += 1;
         if verdict.as_str() == Some("pass") {
@@ -126,13 +123,10 @@ fn record_observed(
 ) {
     let group = acc.groups.get_mut(key).unwrap();
     group.has_observed = true;
-    let Some(prov) = provenance else {
-        return;
-    };
-    for card in prov.keys() {
+    for card in provenance.into_iter().flat_map(Map::keys) {
         acc.observed_all.insert(card.clone());
         group.observed_cases.insert(card.clone());
-        let matches = matches_current_digest(Some(prov), card, hashes);
+        let matches = matches_current_digest(provenance, card, hashes);
         acc.observed_has_current
             .entry(card.clone())
             .and_modify(|cur| *cur |= matches)
@@ -152,10 +146,7 @@ fn record_confirmed(
 ) {
     let group = acc.groups.get_mut(key).unwrap();
     group.has_confirmed = true;
-    let Some(map) = results else {
-        return;
-    };
-    for (card, verdict) in map {
+    for (card, verdict) in results.into_iter().flatten() {
         let passed = verdict.as_str() == Some("pass");
         if matches_current_digest(provenance, card, hashes) {
             let set = if passed {

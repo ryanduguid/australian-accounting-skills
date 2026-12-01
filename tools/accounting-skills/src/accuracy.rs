@@ -138,9 +138,6 @@ fn check_coverage_files(root: &Path, matrix: &Matrix) -> Result<Vec<String>> {
     let mut stale = Vec::new();
     for (rel, expected) in [("coverage.json", matrix_json), (VERIFICATION_PAGE, page_md)] {
         let path = within_root(&root, Path::new(rel))?;
-        if !path.starts_with(&root) {
-            return Err("path escapes the repository root".into());
-        }
         let current = match read_text(&path) {
             Ok(text) => text,
             Err(error)
@@ -253,9 +250,6 @@ fn run_command(root: &Path, write: bool) -> Result<(u8, String, String)> {
     };
     let rendered = render_blocks(&root, &report, validated, &matrix)?;
     let page_path = within_root(&root, Path::new(ACCURACY_PAGE))?;
-    if !page_path.starts_with(&root) {
-        return Err("path escapes the repository root".into());
-    }
     let page_text = read_text(&page_path)?;
     apply_blocks(&page_path, &page_text, write, &rendered, failures)
 }

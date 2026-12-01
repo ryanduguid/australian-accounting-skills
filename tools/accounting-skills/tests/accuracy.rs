@@ -4,8 +4,8 @@
 //! `docs/ACCURACY.md` quotes the checks and dated Australian accuracy tables
 //! produced from this tree, so no figure can drift from its checks.
 use accounting_skills::{
-    accuracy::{self, accuracy_table, block, cli, listed_exceptions},
-    citations,
+    accuracy::{self, accuracy_table, block, cli, listed_exceptions, render_blocks},
+    build, citations,
     trial::digest,
 };
 use std::{ffi::OsString, fs, path::Path, process::Command};
@@ -344,15 +344,20 @@ fn check_accuracy_writes_checks_and_detects_staleness_and_failures() {
     );
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
 
-    // Restoring, breaking or removing coverage.json exits 2.
+    // Restoring, breaking or removing coverage.json exits 2; a directory raises Err.
     assert_eq!(run_cli(root, &["--write"]).unwrap(), 0);
     write_file(root, "coverage.json", "{}\n");
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
     fs::remove_file(root.join("coverage.json")).unwrap();
     assert_eq!(run_cli(root, &[]).unwrap(), 2);
+    fs::create_dir(root.join("coverage.json")).unwrap();
+    assert!(run_cli(root, &[]).is_err());
+    fs::remove_dir(root.join("coverage.json")).unwrap();
 
-    // Missing marker block returns Err.
+    // Missing start or end marker block returns Err.
     write_file(root, "docs/ACCURACY.md", "# Broken\n");
+    assert!(run_cli(root, &["--write"]).is_err());
+    write_file(root, "docs/ACCURACY.md", "<!-- accuracy table -->\nbody\n");
     assert!(run_cli(root, &["--write"]).is_err());
 }
 
@@ -470,4 +475,53 @@ fn same_day_rerun_observed_preserves_current_digest_and_covers_plural_branches()
     assert!(page.contains("2 current fails: `alpha-four`, `alpha-two`"));
     assert!(page.contains("| 2026-11-05 | `m6` | `6666666` | whole-card (confirmed) | 1 | 0 | 1 | 1/1 | Fail: `alpha-four` |"));
     assert!(page.contains("2 unconfirmed at this commit (reworked)"));
+}
+
+#[test]
+fn render_blocks_handles_non_data_files_all_pass_legacy_empty_obs_and_bad_routing() {
+    let dir = setup_repo(false);
+    let root = dir.path();
+    write_file(
+        root,
+        "tools/accounting-skills/section-index/exceptions.txt",
+        "# Empty\n",
+    );
+    for entry in fs::read_dir(root.join("validation/results")).unwrap() {
+        fs::remove_file(entry.unwrap().path()).unwrap();
+    }
+    write_file(root, "validation/cases/notes.txt", "ignored\n");
+    write_file(root, "validation/results/notes.txt", "ignored\n");
+    write_file(
+        root,
+        "validation/results/2026-09-08-legacy-pass.json",
+        r#"{"model":"m1","run_date":"2026-09-08","skills_version":"1111111","runner":"Tester","results":{"alpha-one":"pass"}}"#,
+    );
+    write_file(
+        root,
+        "validation/results/2026-10-01-obs-no-prov.json",
+        r#"{"schema_version":2,"model":"m2","run_date":"2026-10-01","skills_version":"2222222","runner":"Tester","input_mode":"task-only","status":"observed","results":{}}"#,
+    );
+
+    let report = citations::check(root).unwrap();
+    let matrix = build(root).unwrap();
+    let rendered = render_blocks(root, &report, "5 cards", &matrix).unwrap();
+    assert!(
+        rendered
+            .validation_accuracy_table
+            .contains("| 1 legacy record (1 cards) | 1 of 1 verdicts | none |")
+    );
+    assert!(
+        rendered.validation_accuracy_table.contains(
+            "| Validation cards: superseded rubric digests | 5 cards | 0 current | none |"
+        )
+    );
+    assert!(
+        rendered
+            .dated_runs_table
+            .contains("Legacy record (no rubric digests)")
+    );
+    assert!(rendered.dated_runs_table.contains("2026-10-01"));
+
+    write_file(root, "validation/routing-cases.yaml", "key: value\n");
+    assert!(render_blocks(root, &report, "5 cards", &matrix).is_err());
 }

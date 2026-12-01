@@ -198,13 +198,13 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: cargo llvm-cov --locked --all-targets --fail-under-lines 73
 
-      # Codecov holds what it receives at 100%, so it receives the validator's
-      # sources, which are held there; the rest of the crate is not yet.
+      # Codecov holds what it receives at 100%, so it receives the validator and
+      # accuracy sources, which are held there; the rest of the crate is not yet.
       - name: Write the validator's Rust coverage for Codecov
         if: matrix.os == 'ubuntu-latest'
         run: |
           cargo llvm-cov report --lcov --output-path "$RUNNER_TEMP/crate.lcov"
-          awk '/^SF:/ { keep = $0 ~ /\/src\/(validation|validation_text|validation_data|strict_yaml)\.rs$/ } keep' "$RUNNER_TEMP/crate.lcov" > coverage-codecov-rust.lcov
+          awk '/^SF:/ { keep = $0 ~ /\/src\/(validation|validation_text|validation_data|strict_yaml|accuracy|accuracy\/(runs|tables))\.rs$/ } keep' "$RUNNER_TEMP/crate.lcov" > coverage-codecov-rust.lcov
           grep -c '^SF:' coverage-codecov-rust.lcov
 
       - name: Keep the Rust coverage report for the Codecov upload
