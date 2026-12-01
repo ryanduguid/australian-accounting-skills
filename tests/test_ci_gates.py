@@ -75,6 +75,9 @@ class WorkflowGateTests(unittest.TestCase):
                     f"check-gates .github/workflows/{filename} {gate_name}{exempt_flags}"
                 )
                 self.assertIn(expected_invocation, script)
+                self.assertLess(script.index(ARCHIVE_URL), script.index("sha256sum --check"))
+                self.assertLess(script.index("sha256sum --check"), script.index("tar -xzf"))
+                self.assertLess(script.index("tar -xzf"), script.index(expected_invocation))
                 self.assertEqual(
                     re.findall(r"--exempt\s+\S+", script),
                     [f"--exempt {name}" for name in exempt],
