@@ -177,31 +177,16 @@ fn record_confirmed(
     }
 }
 
-fn ingest_result_file(
-    acc: &mut ResultAccumulator,
-    path: &Path,
-    hashes: &BTreeMap<String, String>,
-) -> Result<()> {
-    let label = path.file_name().unwrap().to_string_lossy().into_owned();
-    let data = validation::strict_json(&read_text(path)?, &label)?;
+enum RecordKind {
+    Legacy,
+    Observed,
+    Confirmed,
+}
+
+fn ensure_group(acc: &mut ResultAccumulator, data: &Value) -> (String, String, String, String) {
     let run_date = data["run_date"].as_str().unwrap_or_default().to_owned();
     let model = data["model"].as_str().unwrap_or_default().to_owned();
     let commit = short_commit(data["skills_version"].as_str().unwrap_or_default());
-    let status = data
-        .get("status")
-        .and_then(Value::as_str)
-        .unwrap_or("legacy");
-    enum RecordKind {
-        Legacy,
-        Observed,
-        Confirmed,
-    }
-    let kind = match status {
-        "legacy" => RecordKind::Legacy,
-        "observed" => RecordKind::Observed,
-        "confirmed" => RecordKind::Confirmed,
-        _ => return Ok(()),
-    };
     let input_mode = data
         .get("input_mode")
         .and_then(Value::as_str)
@@ -220,6 +205,27 @@ fn ingest_result_file(
         input_mode,
         ..Default::default()
     });
+    key
+}
+
+fn ingest_result_file(
+    acc: &mut ResultAccumulator,
+    path: &Path,
+    hashes: &BTreeMap<String, String>,
+) -> Result<()> {
+    let label = path.file_name().unwrap().to_string_lossy().into_owned();
+    let data = validation::strict_json(&read_text(path)?, &label)?;
+    let status = data
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("legacy");
+    let kind = match status {
+        "legacy" => RecordKind::Legacy,
+        "observed" => RecordKind::Observed,
+        "confirmed" => RecordKind::Confirmed,
+        _ => return Ok(()),
+    };
+    let key = ensure_group(acc, &data);
     let results = data["results"].as_object();
     let provenance = data.get("provenance").and_then(Value::as_object);
     match kind {
