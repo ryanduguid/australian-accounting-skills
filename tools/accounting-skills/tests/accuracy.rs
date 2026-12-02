@@ -327,6 +327,9 @@ fn check_accuracy_writes_checks_and_detects_staleness_and_failures() {
     let page = fs::read_to_string(root.join("docs/ACCURACY.md")).unwrap();
     assert!(!page.contains("`export-manifest-rounding`"));
     assert!(!page.contains("2026-11-04"));
+    assert!(page.contains(
+        "| 2026-11-02 | `m3` | `3333333` | task-only (observed+confirmed) | 3 | 2 | 1 | 1/2 obs; 2/3 conf | Fail: `alpha-two`; 1 observed digest later revised; 1 excluded from current pass count (superseded): `alpha-four` |"
+    ));
     assert!(page.contains("1 current fail: `alpha-two`"));
     assert!(page.contains("Fail: `alpha-two`"));
     assert!(page.contains("1 unconfirmed cards |"));
@@ -524,4 +527,15 @@ fn render_blocks_handles_non_data_files_all_pass_legacy_empty_obs_and_bad_routin
 
     write_file(root, "validation/routing-cases.yaml", "key: value\n");
     assert!(render_blocks(root, &report, "5 cards", &matrix).is_err());
+
+    #[cfg(unix)]
+    {
+        let outside = tempfile::tempdir().unwrap();
+        let escaped = outside.path().join("escape.txt");
+        fs::write(&escaped, "# Outside\n").unwrap();
+        let exceptions = root.join("tools/accounting-skills/section-index/exceptions.txt");
+        fs::remove_file(&exceptions).unwrap();
+        std::os::unix::fs::symlink(&escaped, &exceptions).unwrap();
+        assert!(render_blocks(root, &report, "5 cards", &matrix).is_err());
+    }
 }

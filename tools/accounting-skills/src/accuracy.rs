@@ -53,7 +53,8 @@ fn replace_block(page: &str, name: &str, replacement: &str) -> Result<String> {
 }
 
 fn routing_case_count(root: &Path) -> Result<usize> {
-    let parsed = strict_yaml::card_mapping(&read_text(&root.join(ROUTING_CASES))?)?;
+    let path = within_root(root, Path::new(ROUTING_CASES))?;
+    let parsed = strict_yaml::card_mapping(&read_text(&path)?)?;
     Ok(parsed
         .as_array()
         .ok_or("routing cases must be a YAML list")?
@@ -65,7 +66,8 @@ fn figure_counts(root: &Path) -> Result<(usize, usize)> {
     let (_, figures) = validation::split_figure_cards(&inventory);
     let mut fields = 0usize;
     for rel in &figures {
-        let data = validation::strict_json(&read_text(&root.join(rel))?, rel)?;
+        let path = within_root(root, Path::new(rel))?;
+        let data = validation::strict_json(&read_text(&path)?, rel)?;
         fields += data["fields"].as_array().map_or(0, Vec::len);
     }
     Ok((figures.len(), fields))
@@ -110,11 +112,12 @@ pub fn render_blocks(
     validated: &str,
     matrix: &Matrix,
 ) -> Result<RenderedBlocks> {
-    let exceptions_text = read_text(&root.join(EXCEPTIONS_FILE))?;
-    let hashes = card_hashes(root)?;
-    let summary = analyze_results(root, &hashes)?;
-    let routing_count = routing_case_count(root)?;
-    let figures = figure_counts(root)?;
+    let root = canonical_root(root)?;
+    let exceptions_text = read_text(&within_root(&root, Path::new(EXCEPTIONS_FILE))?)?;
+    let hashes = card_hashes(&root)?;
+    let summary = analyze_results(&root, &hashes)?;
+    let routing_count = routing_case_count(&root)?;
+    let figures = figure_counts(&root)?;
 
     Ok(RenderedBlocks {
         accuracy_table: accuracy_table(report, validated),

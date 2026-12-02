@@ -68,7 +68,7 @@ fn short_commit(version: &str) -> String {
 
 pub(super) fn card_hashes(root: &Path) -> Result<BTreeMap<String, String>> {
     let mut hashes = BTreeMap::new();
-    for path in entries(&root.join("validation/cases"))? {
+    for path in entries(&crate::within_root(root, Path::new("validation/cases"))?)? {
         if path.extension().and_then(|ext| ext.to_str()) == Some("md") {
             let stem = path
                 .file_stem()
@@ -302,7 +302,7 @@ pub(super) fn analyze_results(
     hashes: &BTreeMap<String, String>,
 ) -> Result<ResultsSummary> {
     let mut acc = ResultAccumulator::default();
-    for path in entries(&root.join("validation/results"))? {
+    for path in entries(&crate::within_root(root, Path::new("validation/results"))?)? {
         if path.extension().and_then(|ext| ext.to_str()) == Some("json") {
             ingest_result_file(&mut acc, &path, hashes)?;
         }
@@ -313,9 +313,12 @@ pub(super) fn analyze_results(
 pub(super) fn run_case_count(run: &RunGroup) -> usize {
     if run.has_legacy {
         run.legacy_cards
-    } else if run.has_observed {
-        run.observed_cases.len()
     } else {
-        run.confirmed_pass.len() + run.confirmed_fail.len()
+        run.observed_cases
+            .iter()
+            .chain(&run.confirmed_pass)
+            .chain(&run.confirmed_fail)
+            .collect::<BTreeSet<_>>()
+            .len()
     }
 }
