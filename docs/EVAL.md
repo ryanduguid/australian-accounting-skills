@@ -368,7 +368,7 @@ but it does show the shape of a passing result.
 
 Most cards name their target skill, so they cannot show whether a task alone
 selects it. The builder therefore also writes a `route-<id>` case for each of
-the 164 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
+the 165 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
 113 skills has at least one, and `tests/test_routing_cases.py` fails when a
 skill has none. Some skills that sit close together, such as the super contribution
 cap and Division 293 skills, or the WIP and contract cost skills, have a second

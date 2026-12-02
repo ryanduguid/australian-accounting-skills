@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The coverage matrix in coverage.json, derived from the skills, validation cards and tests.
+pub mod accuracy;
 pub mod citations;
 pub mod critical_rules;
 pub mod grader_audit;
@@ -48,13 +49,13 @@ pub const VERIFICATION_PAGE: &str = "docs/skill-verification.md";
 
 #[derive(Serialize)]
 pub struct Sources {
-    indexed: usize,
-    exempt: bool,
+    pub(crate) indexed: usize,
+    pub(crate) exempt: bool,
     reviewed: String,
-    reviewed_count: usize,
+    pub(crate) reviewed_count: usize,
     fetched: String,
-    unreachable: usize,
-    moved_since_review: Vec<String>,
+    pub(crate) unreachable: usize,
+    pub(crate) moved_since_review: Vec<String>,
 }
 #[derive(Serialize)]
 pub struct Validation {
@@ -67,36 +68,36 @@ pub struct Validation {
 }
 #[derive(Serialize)]
 pub struct Gates {
-    behavioural: Vec<String>,
+    pub(crate) behavioural: Vec<String>,
     inventory: Vec<String>,
 }
 #[derive(Serialize)]
 pub struct Row {
-    skill: String,
-    sources: Sources,
+    pub(crate) skill: String,
+    pub(crate) sources: Sources,
     validation: Validation,
-    gates: Gates,
+    pub(crate) gates: Gates,
 }
 #[derive(Serialize, Default)]
 pub struct Totals {
-    skills: usize,
-    sources_indexed: usize,
-    skills_source_exempt: usize,
-    skills_with_unreachable_sources: usize,
-    skills_with_sources_moved_since_review: usize,
-    skills_with_behavioural_gate: usize,
-    skills_with_only_the_seeded_case: usize,
-    skills_with_confirmed_pass: usize,
+    pub(crate) skills: usize,
+    pub(crate) sources_indexed: usize,
+    pub(crate) skills_source_exempt: usize,
+    pub(crate) skills_with_unreachable_sources: usize,
+    pub(crate) skills_with_sources_moved_since_review: usize,
+    pub(crate) skills_with_behavioural_gate: usize,
+    pub(crate) skills_with_only_the_seeded_case: usize,
+    pub(crate) skills_with_confirmed_pass: usize,
     skills_with_confirmed_fail: usize,
     skills_with_confirmed_noncurrent_digest: usize,
-    sources_reviewed: usize,
+    pub(crate) sources_reviewed: usize,
 }
 #[derive(Serialize)]
 pub struct Matrix {
     schema_version: u8,
     note: &'static str,
-    totals: Totals,
-    skills: Vec<Row>,
+    pub(crate) totals: Totals,
+    pub(crate) skills: Vec<Row>,
     /// Each legacy record's file name and the cards it records as failed.
     /// The page names them; coverage.json does not carry them.
     #[serde(skip)]
@@ -152,7 +153,7 @@ pub fn read_text(path: &Path) -> Result<String> {
         .replace('\r', "\n"))
 }
 
-fn entries(path: &Path) -> Result<Vec<PathBuf>> {
+pub(crate) fn entries(path: &Path) -> Result<Vec<PathBuf>> {
     if !path.is_dir() {
         return Ok(Vec::new());
     }
