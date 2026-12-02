@@ -543,7 +543,9 @@ fn render_blocks_handles_non_data_files_all_pass_legacy_empty_obs_and_bad_routin
         let exceptions = root.join("tools/accounting-skills/section-index/exceptions.txt");
         fs::remove_file(&exceptions).unwrap();
         std::os::unix::fs::symlink(&escaped, &exceptions).unwrap();
-        let err = render_blocks(root, &report, "5 cards", &matrix).unwrap_err();
+        let Err(err) = render_blocks(root, &report, "5 cards", &matrix) else {
+            panic!("expected render_blocks to reject escaping symlink");
+        };
         assert!(
             err.to_string().contains("escapes the repository root"),
             "{err}"
