@@ -530,12 +530,23 @@ fn render_blocks_handles_non_data_files_all_pass_legacy_empty_obs_and_bad_routin
 
     #[cfg(unix)]
     {
+        write_file(
+            root,
+            "validation/routing-cases.yaml",
+            "- id: alpha-route\n  skill: alpha\n  not: []\n  prompt: Check alpha workflow.\n",
+        );
+        assert!(render_blocks(root, &report, "5 cards", &matrix).is_ok());
+
         let outside = tempfile::tempdir().unwrap();
         let escaped = outside.path().join("escape.txt");
         fs::write(&escaped, "# Outside\n").unwrap();
         let exceptions = root.join("tools/accounting-skills/section-index/exceptions.txt");
         fs::remove_file(&exceptions).unwrap();
         std::os::unix::fs::symlink(&escaped, &exceptions).unwrap();
-        assert!(render_blocks(root, &report, "5 cards", &matrix).is_err());
+        let err = render_blocks(root, &report, "5 cards", &matrix).unwrap_err();
+        assert!(
+            err.to_string().contains("escapes the repository root"),
+            "{err}"
+        );
     }
 }
