@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::{Result, validation_data as data};
-use fancy_regex::{Captures, Regex};
-use std::{fs, path::Path, sync::LazyLock};
+use fancy_regex::{Captures, Regex, RegexInput, RegexSet};
+use std::{
+    fs,
+    path::Path,
+    sync::{LazyLock, OnceLock},
+};
 use unicode_normalization::UnicodeNormalization;
 
 /// The code points Python 3.15's `\w` (Unicode 17.0) matches that the regex
@@ -56,7 +60,7 @@ const UNICODE_17_NFKC: &[(u32, u32)] = &[
 
 /// Translates a Python pattern as Python 3.14 (Unicode 16.0) reads it, or as
 /// Python 3.15 (Unicode 17.0) does when `unicode_17` is set.
-pub fn pattern(text: &str, unicode_17: bool) -> Regex {
+fn pattern(text: &str, unicode_17: bool) -> RegexSet {
     let (extra_word, digit) = if unicode_17 {
         // Python 3.15's `\d` also matches the Tolong Siki digits. No pattern
         // puts `\d` inside a bracket class, so the plain swap is safe.
@@ -75,7 +79,10 @@ pub fn pattern(text: &str, unicode_17: bool) -> Regex {
     if text.starts_with("(?i)") {
         text = text.replace("[A-Z", "[A-Zİı").replace("[a-z", "[a-zİı");
     }
-    Regex::new(&text).expect("retained validator regex")
+    // A set finds candidate positions with an automaton and checks each with
+    // a fresh backtracking budget. Keep one rule per set so the first rule
+    // wins even when its match comes later in the document.
+    RegexSet::new([text]).expect("retained validator regex")
 }
 
 fn within(c: char, ranges: &[(u32, u32)]) -> bool {
@@ -170,7 +177,7 @@ pub fn unescape_checked(text: &str) -> Result<String> {
 }
 
 pub fn normalise(text: &str) -> Result<String> {
-    normalise_as(text, true)
+    Ok(normalise_as(&unescape_checked(text)?, true))
 }
 
 /// NFKC as Python 3.15 applies it, or as Python 3.14 does: every code point
@@ -193,14 +200,14 @@ fn nfkc(text: &str, unicode_17: bool) -> String {
     out
 }
 
-fn normalise_as(text: &str, unicode_17: bool) -> Result<String> {
+fn normalise_as(unescaped: &str, unicode_17: bool) -> String {
     static MARKUP: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"(?s)<!--.*?-->|<[^>]*>").unwrap());
     static INLINE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"!?\[([^\]\r\n]*)\]\((?:<[^>\r\n]+>|[^)\r\n]+)\)").unwrap());
     static REFERENCE: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"!?\[([^\]\r\n]*)\]\[[^\]\r\n]*\]").unwrap());
-    let decoded: String = nfkc(&unescape_checked(text)?, unicode_17)
+    let decoded: String = nfkc(unescaped, unicode_17)
         .chars()
         .filter(|&c| !within(c, data::FORMATS))
         .collect();
@@ -212,45 +219,71 @@ fn normalise_as(text: &str, unicode_17: bool) -> Result<String> {
             .filter(|c| !"\\`*~[]()".contains(*c) && (!underscore || *c != '_'))
             .collect::<String>()
     };
-    Ok([
+    [
         decoded.clone(),
         strip(&decoded, false),
         strip(&decoded, true),
         strip(&visible, false),
         strip(&visible, true),
     ]
-    .join("\n::scan-variant-boundary::\n"))
+    .join("\n::scan-variant-boundary::\n")
 }
 
-/// Refuses what Python 3.14 or Python 3.15 refuses: their Unicode tables
-/// differ, and neither one's verdicts contain the other's.
-pub fn sensitive(text: &str, waived: &[String]) -> Result<()> {
-    type Both = [Regex; 2];
-    fn both(text: &str) -> Both {
-        [pattern(text, false), pattern(text, true)]
+struct Rule {
+    source: &'static str,
+    current: RegexSet,
+    previous: OnceLock<RegexSet>,
+}
+
+impl Rule {
+    fn new(source: &'static str) -> Self {
+        Self {
+            source,
+            current: pattern(source, true),
+            previous: OnceLock::new(),
+        }
     }
-    static RULES: LazyLock<Vec<(&str, Both)>> = LazyLock::new(|| {
+
+    fn matches(&self, current: &str, previous: Option<&str>) -> Result<bool> {
+        if self.current.find_input(RegexInput::new(current))?.is_some() {
+            return Ok(true);
+        }
+        let Some(text) = previous else {
+            return Ok(false);
+        };
+        let rule = self.previous.get_or_init(|| pattern(self.source, false));
+        Ok(rule.find_input(RegexInput::new(text))?.is_some())
+    }
+}
+
+/// Refuse a document if either Python 3.14 or 3.15 would refuse it.
+pub fn sensitive(text: &str, waived: &[String]) -> Result<()> {
+    static RULES: LazyLock<Vec<(&str, Rule)>> = LazyLock::new(|| {
         data::SENSITIVE
             .iter()
-            .map(|&(label, text)| (label, both(text)))
+            .map(|&(label, text)| (label, Rule::new(text)))
             .collect()
     });
-    static DATED: LazyLock<Both> = LazyLock::new(|| both(data::DATED_RULE));
-    let old = normalise_as(text, false)?;
-    let new = normalise_as(text, true)?;
-    // Without a code point whose NFKC or regex class differs between the 2
-    // versions, both passes agree, so the Unicode 16.0 pass runs only when
-    // normalisation changed or a Unicode 17.0 word character is present.
-    let differs = old != new || old.chars().any(|c| within(c, UNICODE_17_WORD));
-    let matches = |regexes: &Both| -> Result<bool> {
-        Ok(regexes[1].is_match(&new)? || (differs && regexes[0].is_match(&old)?))
-    };
-    for (label, regexes) in RULES.iter() {
-        if !waived.iter().any(|item| item == label) && matches(regexes)? {
+    static DATED: LazyLock<Rule> = LazyLock::new(|| Rule::new(data::DATED_RULE));
+    let unescaped = unescape_checked(text)?;
+    let new = normalise_as(&unescaped, true);
+    // Only the new decompositions and combining classes require another
+    // rendering. A changed word boundary can reuse the same rendered text.
+    let legacy = unescaped
+        .chars()
+        .any(|c| within(c, UNICODE_17_NFKC))
+        .then(|| normalise_as(&unescaped, false));
+    let old = legacy.as_deref().or_else(|| {
+        new.chars()
+            .any(|c| within(c, UNICODE_17_WORD))
+            .then_some(new.as_str())
+    });
+    for (label, rule) in RULES.iter() {
+        if !waived.iter().any(|item| item == label) && rule.matches(&new, old)? {
             return Err(format!("possible {label}").into());
         }
     }
-    if matches(&DATED)? {
+    if DATED.matches(&new, old)? {
         return Err("embeds a dated/rate rule instead of a live-source check".into());
     }
     Ok(())
