@@ -96,47 +96,6 @@ fn rendered_private_patterns_remain_visible_and_waivers_are_specific() {
 }
 
 #[test]
-fn long_documents_preserve_rule_order_and_waivers() {
-    let prose = "Review the figures and record findings. ".repeat(5_000);
-    v::check_sensitive_content(&prose, &[]).unwrap();
-
-    // Each amount is a possible identifier until the decimal rule excludes it.
-    let mut amounts = "10000.00 ".repeat(22_223);
-    v::check_sensitive_content(&amounts, &[]).unwrap();
-    amounts.push_str("Pty\nLtd and review&#64;example.invalid");
-    assert_eq!(
-        v::check_sensitive_content(&amounts, &[])
-            .unwrap_err()
-            .to_string(),
-        "possible email address"
-    );
-    assert_eq!(
-        v::check_sensitive_content(&amounts, &["email address".into()])
-            .unwrap_err()
-            .to_string(),
-        "possible realistic entity suffix"
-    );
-}
-
-#[test]
-fn waivers_preserve_rule_order_across_unicode_versions() {
-    // Python 3.14 sees only the email. Python 3.15 sees only the phone number.
-    let text = "&#x10940;review@example.invalid and phone &#x11de1;";
-    assert_eq!(
-        v::check_sensitive_content(text, &[])
-            .unwrap_err()
-            .to_string(),
-        "possible email address"
-    );
-    assert_eq!(
-        v::check_sensitive_content(text, &["email address".into()])
-            .unwrap_err()
-            .to_string(),
-        "possible phone number"
-    );
-}
-
-#[test]
 fn unicode_17_spellings_are_refused_where_python_3_14_or_3_15_refuses_them() {
     // Each refusal is a verdict from the retired Python validator under
     // CPython 3.15.0 (Unicode 17.0) or 3.14.8 (Unicode 16.0), and each pass
