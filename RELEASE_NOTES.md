@@ -1,3 +1,17 @@
+# v0.9.0
+
+The not-for-profit workflow now uses `charity-check` for the client's own ABN
+and `dgr-check` for the proposed gift recipient. The workflow directs the
+reviewer to confirm the charity registration on the public ACNC register.
+
+The [Australian accuracy table](docs/ACCURACY.md) records which checks ran,
+their results and which cases still await confirmation. The new
+`accounting-skills check-accuracy` command verifies the table against its
+source records.
+
+This release contains 113 skills, 247 fabricated validation cards, 165
+routing prompts and 2 figures cards covering 7 lodged return fields.
+
 # v0.8.2
 
 Patch release on top of `v0.8.1`: the inventory grows to 113 skills,
