@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -138,6 +139,29 @@ class ContributorCheckTests(unittest.TestCase):
         hook_ids = {hook["id"] for repo in config["repos"] for hook in repo["hooks"]}
         self.assertIn("gitleaks", hook_ids)
         self.assertTrue((REPOSITORY / ".gitleaks.toml").is_file())
+
+    def test_tracked_markdown_contains_no_em_dashes(self) -> None:
+        """Enforce AGENTS.md's writing rule across tracked Markdown files only."""
+
+        def em_dash_lines(text: str) -> list[int]:
+            return [idx for idx, line in enumerate(text.splitlines(), 1) if "\u2014" in line]
+
+        tracked_md = subprocess.run(
+            ["git", "-C", str(REPOSITORY), "ls-files", "--", "*.md"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.splitlines()
+        self.assertGreater(len(tracked_md), 0)
+        for rel in tracked_md:
+            with self.subTest(path=rel):
+                text = (REPOSITORY / rel).read_text(encoding="utf-8")
+                self.assertEqual(em_dash_lines(text), [], f"em dash found in {rel}")
+
+        # Negative control: U+2014 fails.
+        self.assertEqual(em_dash_lines("Prep only \u2014 never lodge."), [1])
+        # Positive controls: ASCII hyphen and en dash pass.
+        self.assertEqual(em_dash_lines("FY 2025-26 and 2025\u201326 stay valid."), [])
 
 
 if __name__ == "__main__":
