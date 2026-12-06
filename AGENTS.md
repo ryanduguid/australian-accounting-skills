@@ -129,14 +129,15 @@ or practice statement a skill cites without a record in its `sources.json`, and
 each section missing from its Act's list in `tools/accounting-skills/section-index/`.
 
 `verify-gates`, the one check from that workflow that branch protection
-requires, also needs its `native`, `coverage` and `shared-conformance` jobs.
+requires, also needs its `native`, `coverage`, `shared-conformance` and `llms` jobs.
 The `native` job builds and tests the Rust tooling and holds its line
 coverage at 73%, from `tools/accounting-skills/`:
 `cargo llvm-cov --locked --all-targets --fail-under-lines 73`. The `coverage`
 job holds the unit tests' branch coverage of `scripts/` at 100%:
 `python -m coverage run --branch --source=scripts -m unittest discover -s tests`,
 then `python -m coverage report --fail-under=100`. The `shared-conformance`
-job runs the shared `verify-skills.yml` workflow from `ryanduguid/release-policy`.
+job runs the shared `verify-skills.yml` workflow from `ryanduguid/release-policy`,
+and the `llms` job runs `release-policy check-llms --repository ryanduguid/australian-accounting-skills`.
 
 Branch protection also requires the `secrets` job of
 `.github/workflows/secrets.yml`. It runs the shared secrets scan from `ryanduguid/release-policy`: betterleaks over the

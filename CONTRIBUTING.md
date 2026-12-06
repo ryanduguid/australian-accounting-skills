@@ -71,6 +71,9 @@ reported skill names from the CLI with the skill directories in the current tree
 - The `shared-conformance` job runs the shared `verify-skills.yml` workflow
   from `ryanduguid/release-policy`.
 
+- The `llms` job checks `llms.txt` with pinned `release-policy` v0.9.0
+  (`check-llms --repository ryanduguid/australian-accounting-skills`).
+
 Branch protection also requires the `secrets` job of `.github/workflows/secrets.yml`.
 It runs the shared secrets scan from `ryanduguid/release-policy`:
 betterleaks over the commits a push or pull request adds, and the full
