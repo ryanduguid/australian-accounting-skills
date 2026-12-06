@@ -494,6 +494,36 @@ class SkillMetadataTests(unittest.TestCase):
                     )
         self.assertGreater(clones, 0, "no git clone found, so nothing was checked")
 
+    def test_upload_route_starts_from_the_published_release_bundle(self) -> None:
+        """The upload steps name the assets the latest published release attaches."""
+        installation = (REPOSITORY / "docs" / "installation.md").read_text(encoding="utf-8")
+        published = max(RELEASED_INVENTORIES, key=lambda value: tuple(map(int, value.split("."))))
+        section = re.search(
+            r"(?ms)^### Claude\.ai or the Claude desktop app, without a terminal\n(.*?)^#### ",
+            installation,
+        )
+        if section is None:
+            self.fail("the Claude upload section is missing")
+        steps = " ".join(section[1].split())
+        stem = f"australian-accounting-skills-{published}"
+        bundle = f"`{stem}-skills.bundle.zip`"
+        for required in (
+            f"/releases/tag/v{published})",
+            bundle,
+            "`SHA256SUMS`",
+            f"`{stem}-bas-preparation.zip`",
+            "no MCP server and no calculators",
+            "Neither shows that Claude imported the skill",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, steps)
+        self.assertTrue((SKILLS_DIRECTORY / "bas-preparation" / "SKILL.md").is_file())
+        # The bundle is the first path; packaging by hand stays as the fallback.
+        self.assertLess(steps.index(bundle), steps.index("Download the source ZIP"))
+        # Every release asset named anywhere in the guide is the published one's.
+        versions = set(re.findall(r"australian-accounting-skills-(\d+\.\d+\.\d+)-", installation))
+        self.assertEqual(versions, {published})
+
     def test_install_table_has_a_row_for_every_route(self) -> None:
         """One table states each route's revision, MCP server, testing and update path."""
         installation = (REPOSITORY / "docs" / "installation.md").read_text(encoding="utf-8")
