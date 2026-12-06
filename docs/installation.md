@@ -9,8 +9,8 @@ tested. The sections below give the commands. The MCP server is the optional
 | [Skills CLI from a release checkout](#tagged-113-workflow-release) | v0.9.0 tag | No | Yes | Previously copied all 107 skills from v0.7.0 on Linux on 15 November 2026 (same CLI command); not rerun on v0.9.0 | Not tested. Clone the new tag and run `add` again; the skills CLI README at v1.5.22 does not say whether `add` overwrites |
 | [Claude Code plugin at the release tag](#tagged-113-workflow-release) | v0.9.0 tag | Yes, `aus-accounting-mcp` 0.13.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 1.4.0 executable | No for `/plugin` in a session; yes for `claude plugin` | Previously delivered 107 skills from v0.7.0 on Claude Code 2.1.316 on Linux on 15 November 2026; not rerun on v0.9.0 | Remove the marketplace with `/plugin marketplace remove ryanduguid` and add it again at the new tag; not tested |
 | [Codex plugin at the release tag](#tagged-113-workflow-release) | v0.9.0 tag | No | Yes | Previously delivered 107 skills from v0.7.0 on Codex CLI 0.169.0 on Linux on 15 November 2026; not rerun on v0.9.0 | Not documented |
-| [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.9.0 tag (source ZIP), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026 | Not documented |
-| [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | Default branch, through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
+| [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.9.0 tag (release bundle of skill ZIPs, or source ZIP as a fallback), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to check the checksum or build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026. The v0.9.0 bundle's checksum and its 113 inner ZIPs, including `bas-preparation`, were checked on Linux on 6 December 2026; no upload was tried | Not documented |
+| [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | v0.9.0 tag through the release bundle's skill ZIPs, or the default branch through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to check the checksum or build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
 | [Claude Code plugin, development](#claude-code-plugin) | Default branch | Yes, `aus-accounting-mcp` 0.13.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 1.4.0 executable | No for `/plugin` in a session; yes for `claude plugin` | `/context` measured the 97-skill listing at commit 472112e on 5 November 2026; `claude mcp list` reported the 0.9.0 server connected on Linux on 15 November 2026; the 0.12.0 server built by the pinned `uvx` command answered `tools/list` with 27 tools on Linux on 24 November 2026, and the 0.13.0 server with 29 tools, its GST worksheet running the 1.4.0 executable, on 26 November 2026, neither started through Claude Code | Not documented |
 | [Codex plugin, development](#codex-plugin) | Default branch | No | Yes | None recorded | Not documented |
 | [Cursor plugin, development](#cursor-plugin) | Default branch in the local plugins folder; the tracked branch in a team marketplace | No | Yes for the local folder; no for a team marketplace | Not tested; the manifest has not been loaded in Cursor | Team marketplace: **Refresh** in the dashboard, documented by Cursor; not tested. Local folder: not documented |
@@ -71,14 +71,42 @@ Anthropic's [Use skills in Claude](https://support.claude.com/en/articles/125121
 article, read on 31 October 2026. Claude Code remains this repository's tested
 runtime; this route has not been separately tested, and the menus can change.
 
+The [v0.9.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.9.0)
+attaches `australian-accounting-skills-0.9.0-skills.bundle.zip`: one upload-ready
+ZIP for each of the 113 skills, and nothing else. It is skills only, with no MCP
+server and no calculators.
+
+1. From the v0.9.0 release, download `australian-accounting-skills-0.9.0-skills.bundle.zip`
+   and `SHA256SUMS` into one folder.
+2. Check the bundle against `SHA256SUMS`. In PowerShell in that folder, the 2
+   hashes shown must match:
+
+   ```powershell
+   (Get-FileHash .\australian-accounting-skills-0.9.0-skills.bundle.zip -Algorithm SHA256).Hash.ToLower()
+   Select-String -Path .\SHA256SUMS -Pattern 'skills.bundle.zip'
+   ```
+
+   On Linux, `sha256sum --check --ignore-missing SHA256SUMS` must print `OK`. If
+   the hashes differ, delete the download and do not upload anything from it.
+3. Extract the bundle. The BAS workflow is `australian-accounting-skills-0.9.0-bas-preparation.zip`;
+   every other skill's ZIP is named the same way. Do not extract that inner ZIP:
+   its only root entry is the `bas-preparation` folder, as the upload expects.
+4. In Claude, confirm that code execution and file creation is on, then go to
+   **Customize > Skills**, choose **+**, then **+ Create skill**, then **Upload a skill**.
+5. Upload the inner ZIP and check that the skill appears in your list and is on.
+
+A matching checksum shows only that the bundle is the released file, and a ZIP
+that opens shows only that it is intact. Neither shows that Claude imported the
+skill: that is shown only by step 5's check.
+
+If you cannot use the bundle, package a skill by hand instead:
+
 1. Download the source ZIP from the [v0.9.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.9.0) and extract it.
 2. Open `.claude/skills` in the extracted folder. Files and folders starting with
    a dot can be hidden, so show hidden items if you cannot see it.
 3. Make a ZIP of one skill's folder, such as `bas-preparation`. Keep the folder's
    name unchanged; it must match the skill's name.
-4. In Claude, confirm that code execution and file creation is on, then go to
-   **Customize > Skills**, choose **+**, then **+ Create skill**, then **Upload a skill**.
-5. Upload the ZIP and check that the skill appears in your list and is on.
+4. Upload it at steps 4 and 5 above.
 
 Uploaded skills carry no MCP server, so a skill's optional calculator cross-check
 is not available. Skills that call on another skill work best when that skill is
@@ -103,7 +131,7 @@ guide describe. Upload one at step 5 in place of a ZIP made by hand.
 Each skill folder also includes the repository's `LICENSE` and `NOTICE` from
 the same commit.
 
-These ZIPs are not attached to a release. They hold the skills of whatever the
+These ZIPs are built on your machine, not downloaded. They hold the skills of whatever the
 checkout has checked out: a checkout of the `v0.9.0` tag gives that release's
 skills, and one of the default branch can include later changes. The command
 is not in v0.6.0 or earlier. Anthropic's article says skill sharing works in both chat and
@@ -117,11 +145,14 @@ Enterprise, Healthcare and Edu users, subject to workspace settings. This route
 has not been tested. The article does not state the upload's file format, so
 the ZIPs follow OpenAI's API guide.
 
-1. Get the skill's ZIP [built from a checkout](#upload-zips-built-from-a-checkout).
+1. Get the skill's ZIP from the [v0.9.0 release bundle](#claudeai-or-the-claude-desktop-app-without-a-terminal),
+   after checking the bundle's checksum (steps 1 to 3 there), or
+   [build it from a checkout](#upload-zips-built-from-a-checkout).
 2. In ChatGPT's sidebar, select **Plugins**, then the **Skills** tab.
 3. Select **Create**, then **Upload from your computer**, and upload the ZIP.
 4. ChatGPT scans an uploaded skill before it becomes available. It can mark one
-   **Needs Review** or **Blocked**.
+   **Needs Review** or **Blocked**. A matching checksum is not a successful
+   import: check that the skill becomes available.
 
 A workspace administrator decides whether members can upload skills. The same
 limits apply as for Claude: no MCP server, and check your firm's approval before
