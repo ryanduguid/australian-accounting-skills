@@ -64,7 +64,7 @@ Follow a deterministic tool-first order alongside [Practice standards for Austra
 
 1. **Deterministic local calculators and CLI validators** (`aus-accounting-mcp`, `australian-tax-calculators`, `accounting-skills`, `monthly-close-control-plane`, `review-ready-gate`, `payday-super-checker`, `solomons-sword`, `the-wip-tally`, `workpaper-renderer`): prefer local execution and verified workbook formula engines over manual arithmetic or browser steps.
 2. **Confirmed read-only connectors or structured exports** (`xero-exports`, `myob-exports`): inspect tool scopes and export metadata before relying on retrieved ledgers.
-3. **SSO and SAML practice environments**: `Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers` and `Xero Practice Manager` sit behind firm-specific authentication, workspace URLs and permission roles. Obtain explicit firm and tenant context plus recorded client permission rather than guessing URLs, workspace names or UI state.
+3. **SSO and SAML practice environments**: `Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers` and `Xero Practice Manager` sit behind firm-specific authentication, workspace URLs and permission roles. Obtain explicit firm and tenant context and confirm platform access authorisation independently rather than guessing URLs, workspace names or UI state. Separately, where client information is disclosed to a relevant third party (including an external AI provider depending on configuration and use), registered tax and BAS agents must hold recorded client permission under `TPB(GS) 55/2026` (paragraph 23).
 
 ## Firm-template deliverables
 

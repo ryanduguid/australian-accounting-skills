@@ -103,9 +103,9 @@ recommends nothing; the Boundaries below apply to it unchanged.
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-The workbook, a dated assumptions log naming the source and owner of every
-driver and a review note stating the scenario, the checks run and the
-unresolved items with owner and next action. After the 5 close-out items, recap
+Deliver 3 distinct artefacts: the workbook; a dated assumptions log naming
+the source and owner of every driver; and a review note stating the scenario,
+the checks run and the unresolved items with owner and next action. After the 5 close-out items, recap
 accounting assumptions and judgement calls, list open practitioner questions, link
 to any saved anonymised audit change log (omit when none was created), propose at most
 1 grounded next step and explicitly offer an error review before treating

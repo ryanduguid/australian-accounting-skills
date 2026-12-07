@@ -115,9 +115,17 @@ class PracticeStandardsTests(unittest.TestCase):
                 self.assertIn("impracticability", text)
                 self.assertRegex(text, r"(?i)conceal")
                 self.assertRegex(text, r"GSTE.*(?:amending an earlier BAS|earlier-?(?:BAS|period).*amend)")
-                self.assertRegex(text, r"TPB\(GS\) 55/2026.*paragraph 23.*third-part|external AI")
+                self.assertRegex(text, r"TPB\(GS\) 55/2026.*paragraph 23.*(?:third-part|external AI)")
                 for platform in PLATFORMS:
                     self.assertIn(platform, text)
+
+        standards = collapsed(PRACTICE_STANDARDS)
+        self.assertRegex(standards, r"paragraph 42\(b\)")
+        self.assertRegex(standards, r"opening balances of assets, liabilities and equity")
+
+        integrations = collapsed(REPOSITORY / "docs" / "integrations.md")
+        self.assertRegex(integrations, r"access authorisation independently")
+        self.assertRegex(integrations, r"Separately.*TPB\(GS\) 55/2026.*paragraph 23")
 
         firm = collapsed(REPOSITORY / "templates" / "firm-CLAUDE.md.example")
         self.assertRegex(firm, r"AASB 108 materiality")
