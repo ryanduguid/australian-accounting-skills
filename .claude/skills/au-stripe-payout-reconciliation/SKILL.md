@@ -11,7 +11,7 @@ Payment-processor balance-transaction and payout reports (for example, Stripe Ba
 
 ## Workflow
 
-1. **Confirm scope, entity and privacy controls.** Confirm the entity identity, reconciliation period, settlement currency and GST registration status. Mask any TFN before persistence, logging and LLM submission, and omit raw customer names, cardholder details, ABNs and raw transaction descriptions from exported diagnostic findings. Orchestrate existing deterministic Rust tools (`aus-accounting-mcp`, `gst-review`, `monthly-close-control-plane`, `review-ready-gate`) and coordinate multi-platform marketplace rules with `marketplace-settlements` and `reconciliation-break-trace` without duplicating executable calculation code.
+1. **Confirm scope, entity and privacy controls.** Confirm the entity identity, reconciliation period, settlement currency and GST registration status. Mask any Tax File Number (TFN) before persistence, logging and LLM submission, and omit raw customer names, cardholder details, ABNs and raw transaction descriptions from exported diagnostic findings. Coordinate multi-platform marketplace rules with `marketplace-settlements` and `reconciliation-break-trace`, and route GST verification to `au-xero-gst-bas-review`, `bas-preparation` (and its `references/transaction-gst-review.md` procedure) and `tax-invoice-review` without duplicating executable calculation code.
 
 2. **Rebuild each payout from balance transactions in exact cents.** Group balance transactions by payout ID and verify the exact transaction-component equation to the cent:
    `gross_sales - refunds - merchant_fees - dispute_principal + dispute_reversals - dispute_fees - reserve_withholding + reserve_releases +/- fx_adjustments = net_payout`

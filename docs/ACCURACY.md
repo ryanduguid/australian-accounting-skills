@@ -1,6 +1,6 @@
 # Accuracy checks
 
-Dated verification figures for Australian Accounting Skills, verified on 1
+Dated verification figures for Australian Accounting Skills, verified on 7
 December 2026. The `verify` workflow runs the citation, validation-pack,
 coverage-matrix and accuracy checks on every pull request and every push to
 `main`, and fails on any unmatched citation, absent section, unused exception,
@@ -56,7 +56,7 @@ have no recorded run.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 118 skills | 82 | 36 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 118 skills | 106 | 12 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 989 sources (109 skills; 9 exempt) | 341 reviewed | 648 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
+| Primary sources: human review and availability | 997 sources (111 skills; 7 exempt) | 341 reviewed | 656 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
@@ -129,7 +129,7 @@ failing check or stale table, and `1` on a usage or I/O error. Pass `--write`
 to refresh the generated blocks after updating skills, sources, cards or result
 records.
 
-On 1 December 2026, the full offline Python and Rust checks (`python -m unittest
+On 7 December 2026, the full offline Python and Rust checks (`python -m unittest
 discover -s tests -v`, `python tests/verify_skills_cli.py` and `cargo test
 --locked --all-targets`) also passed on this checkout.
 
@@ -143,5 +143,5 @@ handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
 runs supply the grading rubric in the prompt, 157 of the 252 validation cards
 (33 observed only, 124 never run) and all 7 figures-card fields have no
-confirmed model verdict, and 648 of the 989 indexed primary sources have no
+confirmed model verdict, and 656 of the 997 indexed primary sources have no
 recorded human review date.

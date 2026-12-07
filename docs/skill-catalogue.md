@@ -155,6 +155,13 @@ These workflows are independently written: `au-client-meeting-note` from Federal
 | [`au-client-letter`](../.claude/skills/au-client-letter/SKILL.md) | Draft client letter laying out advice a named practitioner approved, on the firm's template: each sentence traced, nothing added, removed or softened, and gaps left for the practitioner |
 | [`au-client-email-triage`](../.claude/skills/au-client-email-triage/SKILL.md) | Issue register from a client email or thread: each question, request, change, deadline and attachment quoted and routed to the skill that prepares it, with no reply and no answer |
 | [`au-cpi-rent-review`](../.claude/skills/au-cpi-rent-review/SKILL.md) | CPI rent review on a commercial or retail lease: reviewed rent in exact cents from the lease clause and the ABS CPI release, any cap, collar or ratchet applied, and a draft notice for the landlord |
+
+## Additions from 7 December 2026
+
+These 5 preparation-only workflows and the [Australian accounting prompt library](prompt-library.md) extend Xero diagnostics, pre-BAS GST review, two-tier operating profiles, employee final pay and state Long Service Leave review, and payment-processor payout reconciliation.
+
+| Skill | Use it for |
+| --- | --- |
 | [`au-client-rules-profile`](../.claude/skills/au-client-rules-profile/SKILL.md) | Two-tier Firm Policy and Client Override 7-section operating profile with explicit human-authored vs agent-learned provenance |
 | [`au-final-pay-lsl-review`](../.claude/skills/au-final-pay-lsl-review/SKILL.md) | Employee final pay, genuine redundancy tax-free cap, ETP and state Long Service Leave review delegating numeric work to deterministic calculators |
 | [`au-stripe-payout-reconciliation`](../.claude/skills/au-stripe-payout-reconciliation/SKILL.md) | Payment-processor payout-to-bank deposit reconciliation across gross sales, merchant fees with GST, refunds, disputes and timing variances |

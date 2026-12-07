@@ -382,7 +382,7 @@ claude plugin eval . --case 'route-*' --runs 1 --ablation none --no-publish --ma
 
 The estimate for the earlier 107-case pack was about US$18, not a measurement.
 The 136-case pack has no measured cost; a run that reaches the US$30 cap stops
-with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026 and the prompts added on 16 and 19 November 2026
+with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026, the prompts added on 16 and 19 November 2026 and the 5 prompts added on 7 December 2026
 have no recorded run.
 
 On 1 November 2026 (Claude Code 2.1.312, default model, 1 run per case, 4

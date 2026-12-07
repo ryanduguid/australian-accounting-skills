@@ -21,7 +21,7 @@ Update the 7-section operating profile whilst preserving both tiers and provenan
 |---|---|---|---|
 | `firm_policy` | `capitalisation_policy` | `human_authored` | Review purchases above $1,000 for capitalisation |
 | `client_override` | `expense_rules` | `human_authored` | Code recurring cloud software to Subscriptions after checking GST invoice |
-| Observed ledger | `capitalisation_policy` | `agent_learned` | Two $750 equipment items posted to Fixed Assets |
+| Observed ledger | `capitalisation_policy` | `agent_learned` | 2 equipment items of $750 posted to Fixed Assets |
 
 ## Deliberately unavailable evidence
 

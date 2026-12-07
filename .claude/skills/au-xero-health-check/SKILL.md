@@ -11,7 +11,7 @@ Either a read-only Xero connection (via the read-only route in `xero-exports`) o
 
 ## Workflow
 
-1. **Confirm scope and enforce read-only access.** Confirm the entity identity, period and data source (connected Xero or exported CSV/XLSX). Perform zero writes to Xero: do not create, edit, merge, archive, void or post any contact, account, bill, invoice, bank line or journal. Orchestrate existing deterministic Rust tools where installed (`aus-accounting-mcp`, `gst-review`, `monthly-close-control-plane`, `review-ready-gate`) rather than duplicating executable calculation or validation logic in ad hoc scripts.
+1. **Confirm scope and enforce read-only access.** Confirm the entity identity, period and data source (connected Xero or exported CSV/XLSX). Perform zero writes to Xero: do not create, edit, merge, archive, void or post any contact, account, bill, invoice, bank line or journal. Orchestrate documented local tools only when already installed rather than duplicating calculation or validation code: the bundled Python MCP server `aus-accounting-mcp` (`0.13.0`, for `validate_abn`), `close-control` (from `monthly-close-control-plane`, for Trial Balance CSV exception checks) and `review-ready` (from `review-ready-gate`, for assembled close workpaper folders).
 
 2. **Sanitise identifiers and mask TFNs before persistence, logging and LLM submission.** Mask any Tax File Number (TFN) before persistence, logging and LLM submission, not only before LLM calls. In every exported diagnostic finding, register or summary, use internal row locators, account codes or opaque pseudonyms: never include raw contact names, ABNs or transaction descriptions in exported diagnostic findings.
 
@@ -21,7 +21,7 @@ Either a read-only Xero connection (via the read-only route in `xero-exports`) o
 
 4. **Review chart of accounts and dormant accounts.** Identify accounts with zero activity across the review period and prior comparative period, duplicate or near-duplicate account names, suspense or clearing accounts carrying stale balances, and accounts whose default tax code conflicts with their account class. Record each item as a diagnostic lead for an authorised human, never an automatic archive instruction.
 
-5. **Screen GST tax-code anomalies.** Delegate deterministic GST screening to `gst-review` and coordinate deeper pre-BAS work with `au-xero-gst-bas-review` and `bas-preparation`. Flag tax-code drift for the same supplier across periods, GST recorded on balance-sheet or non-creditable account classes, unusual zero-rated or excluded coding on taxable accounts, and manual journals posted directly to the GST control account.
+5. **Screen GST tax-code anomalies.** Coordinate transaction-level GST screening with `au-xero-gst-bas-review` and `bas-preparation` (including its `references/transaction-gst-review.md` screens). Flag tax-code drift for the same supplier across periods, GST recorded on balance-sheet or non-creditable account classes, unusual zero-rated or excluded coding on taxable accounts, and manual journals posted directly to the GST control account.
 
 6. **Inspect stale unreconciled bank lines and duplicate bills.**
    - List unreconciled bank statement lines and unpresented ledger items older than the firm's threshold (or 30 days where none is supplied), grouped by bank account code, age bucket and signed value.

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -85,10 +86,13 @@ class XeroCloseSkillsTests(unittest.TestCase):
             "Unplaced Lines Exception Register",
             "human decision owner",
             "GST control account roll-forward",
+            "cash-basis GST registrations with accrual ledgers",
+            "opening and closing accounts receivable and accounts payable",
             "before persistence, logging and LLM submission",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, text)
+        self.assertTrue((SKILLS / "au-xero-gst-bas-review" / "sources.json").is_file())
 
     def test_final_pay_lsl_review_delegates_to_deterministic_calculators(self) -> None:
         text = read_skill("au-final-pay-lsl-review")
@@ -100,7 +104,11 @@ class XeroCloseSkillsTests(unittest.TestCase):
             "Schedule 11",
             "`aus-accounting-mcp`",
             "`australian-tax-calculators`",
-            "`payday-super-checker`",
+            "`payday-super-check`",
+            "australian-tax-calculators/v1.4.0",
+            "007d4271766269f50c22d0224b94b49e70ccfd17",
+            "--refusal-json",
+            "scope_confirmed",
             "never as a fallback when a local tool refuses",
             "supports the reporting month",
             "Record what it consumed",
@@ -110,6 +118,7 @@ class XeroCloseSkillsTests(unittest.TestCase):
         ):
             with self.subTest(required=required):
                 self.assertIn(required, text)
+        self.assertTrue((SKILLS / "au-final-pay-lsl-review" / "sources.json").is_file())
 
     def test_stripe_payout_reconciliation_components_and_variances(self) -> None:
         text = read_skill("au-stripe-payout-reconciliation")
@@ -159,6 +168,14 @@ class XeroCloseSkillsTests(unittest.TestCase):
         ):
             with self.subTest(skill=skill):
                 self.assertIn(skill, text)
+                self.assertIsNone(re.search(r"(?<![a-z-])gst-review\b", read_skill(skill)))
+        self.assertIsNone(re.search(r"(?<![a-z-])gst-review\b", text))
+        headings = re.findall(r"(?m)^## \d+\. .+$", text)
+        self.assertGreaterEqual(len(headings), 7)
+        for heading in headings:
+            with self.subTest(heading=heading):
+                badges = re.findall(r"`\[(READ-ONLY|PREPARE FOR APPROVAL)\]`", heading)
+                self.assertEqual(len(badges), 1)
 
 
 if __name__ == "__main__":
