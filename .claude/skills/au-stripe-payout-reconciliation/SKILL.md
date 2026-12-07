@@ -13,9 +13,9 @@ Payment-processor balance-transaction and payout reports (for example, Stripe Ba
 
 1. **Confirm scope, entity and privacy controls.** Confirm the entity identity, reconciliation period, settlement currency and GST registration status. Mask any TFN before persistence, logging and LLM submission, and omit raw customer names, cardholder details, ABNs and raw transaction descriptions from exported diagnostic findings. Orchestrate existing deterministic Rust tools (`aus-accounting-mcp`, `gst-review`, `monthly-close-control-plane`, `review-ready-gate`) and coordinate multi-platform marketplace rules with `marketplace-settlements` and `reconciliation-break-trace` without duplicating executable calculation code.
 
-2. **Rebuild each payout from balance transactions in exact cents.** Group balance transactions by payout ID and verify that:
-   `gross sales - refunds - merchant processing fees - disputes/chargebacks +/- dispute reversals and reserve movements = net payout amount`
-   to the exact cent. Never net merchant fees, refunds or disputes into gross sales. If the ledger recorded net bank deposits directly as sales, raise a gross-up adjustment proposal for human approval.
+2. **Rebuild each payout from balance transactions in exact cents.** Group balance transactions by payout ID and verify the exact transaction-component equation to the cent:
+   `gross_sales - refunds - merchant_fees - dispute_principal + dispute_reversals - dispute_fees - reserve_withholding + reserve_releases +/- fx_adjustments = net_payout`
+   Keep every component separate: never net `merchant_fees`, `refunds`, `dispute_principal`, `dispute_fees`, `reserve_withholding`, `reserve_releases` or `fx_adjustments` into `gross_sales`. If the ledger recorded net bank deposits directly as sales, raise a gross-up adjustment proposal for human approval.
 
 3. **Separate merchant fees and GST from tax invoices.** Record merchant processing fees separately from sales and take GST on merchant fees strictly from the processor's valid Australian tax invoice (or confirmed tax-invoice report column), never by blindly dividing total fees by 11. Where a fee invoice is missing or shows no GST (for example, an offshore billing entity or exempt financial-supply component), leave the GST credit unconfirmed, log the missing invoice and route the GST treatment to `au-xero-gst-bas-review`, `bas-preparation` and `tax-invoice-review`.
 
@@ -26,9 +26,9 @@ Payment-processor balance-transaction and payout reports (for example, Stripe Ba
    - **Timing difference:** payouts initiated before period end that settled in the bank after period end, or unsettled balance-transaction activity awaiting the next payout (confirmed against post-period bank lines where available).
    - **Unexplained variance:** missing bank deposits, short-paid settlements, unrecorded FX conversion spreads or unmatched bank credits. Never plug an unexplained variance to sales, fees or suspense.
 
-6. **Roll forward the clearing account.** Reconcile the payment-processor clearing account:
-   `opening clearing balance + gross sales - refunds - merchant fees - net disputes - bank payouts = closing clearing balance`
-   Confirm the closing clearing balance ties to the processor's period-end unsettled balance plus payouts in transit. Hand proposed journals and unexplained variances to an authorised human for approval; never post entries automatically.
+6. **Roll forward the clearing account on the same component equation.** Reconcile the payment-processor clearing account using the identical transaction-component equation from Step 2:
+   `opening_clearing_balance + gross_sales - refunds - merchant_fees - dispute_principal + dispute_reversals - dispute_fees - reserve_withholding + reserve_releases +/- fx_adjustments - bank_payouts = closing_clearing_balance`
+   Where the firm's chart holds reserves in a separate reserve asset account rather than inside the clearing account, reconcile that reserve account separately to `opening_reserve + reserve_withholding - reserve_releases` so the combined closing clearing and reserve balances tie to the processor's period-end unsettled balance, reserves held and payouts in transit. Never force residual differences into suspense, sales or merchant fees; log every residual variance as an unexplained variance with a human owner. Hand proposed journals and unexplained variances to an authorised human for approval; never post entries automatically.
 
 ## Hand-off and checks
 

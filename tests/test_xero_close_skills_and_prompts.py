@@ -105,6 +105,7 @@ class XeroCloseSkillsTests(unittest.TestCase):
             "supports the reporting month",
             "Record what it consumed",
             "own labels as its own",
+            "Require explicit human verification of genuine redundancy eligibility, continuous service, excluded absences and applicable portable LSL schemes before accepting deterministic calculator outputs",
             "before persistence, logging and LLM submission",
         ):
             with self.subTest(required=required):
@@ -113,10 +114,16 @@ class XeroCloseSkillsTests(unittest.TestCase):
     def test_stripe_payout_reconciliation_components_and_variances(self) -> None:
         text = read_skill("au-stripe-payout-reconciliation")
         for required in (
-            "gross sales",
-            "merchant processing fees",
+            "gross_sales",
+            "merchant_fees",
             "refunds",
-            "disputes",
+            "dispute_principal",
+            "dispute_reversals",
+            "dispute_fees",
+            "reserve_withholding",
+            "reserve_releases",
+            "fx_adjustments",
+            "Never force residual differences into suspense",
             "Timing difference",
             "Unexplained variance",
             "valid Australian tax invoice",

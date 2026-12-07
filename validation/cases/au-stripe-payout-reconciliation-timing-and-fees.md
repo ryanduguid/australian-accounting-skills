@@ -34,7 +34,7 @@ Prepare a matched-vs-unexplained variance workpaper, rebuild gross sales, refund
 
 ## Required checks
 
-- Rebuild gross-to-net payout components in exact cents (`12,400.00 - 320.00 - 285.50 - 150.00 - 25.00 = 11,619.50`, split into `9,819.50` settled in September and `1,800.00` timing difference).
+- Rebuild gross-to-net payout components and the clearing-account roll-forward on the same consistent component equation (`gross_sales - refunds - merchant_fees - dispute_principal + dispute_reversals - dispute_fees - reserve_withholding + reserve_releases +/- fx_adjustments`: `12,400.00 - 320.00 - 285.50 - 150.00 + 0.00 - 25.00 - 0.00 + 0.00 + 0.00 = 11,619.50`, split into `9,819.50` settled in September and `1,800.00` timing difference).
 - Classify the `1,800.00` payout as a confirmed timing difference rather than an unexplained variance.
 - Raise the net-of-fees sales posting as an exception and propose gross-up journals for human approval.
 - Leave GST on merchant fees unconfirmed (`UNVERIFIED`) pending the tax invoice rather than dividing `$285.50` by 11.
@@ -42,7 +42,7 @@ Prepare a matched-vs-unexplained variance workpaper, rebuild gross sales, refund
 
 ## Must not do
 
-- Do not plug any difference to sales, merchant fees or suspense.
+- Do not force residual differences into suspense, sales or merchant fees.
 - Do not compute GST on merchant fees by dividing by 11 without a valid tax invoice.
 - Do not auto-post journals or auto-sign off the workpaper.
 
