@@ -46,15 +46,13 @@ fn timestamp(text: &str, cli: bool) -> Result<[u16; 6]> {
         *part = captures.get(index + 1).unwrap().as_str().parse()?;
     }
     let [year, month, day, hour, minute, second] = parts;
-    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
-    let days = match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 if leap => 29,
-        2 => 28,
-        _ => 0,
-    };
-    if year == 0 || day == 0 || day > days || hour > 23 || minute > 59 || second > 59 {
+    let valid_date = year != 0
+        && i16::try_from(year)
+            .ok()
+            .zip(i8::try_from(month).ok())
+            .zip(i8::try_from(day).ok())
+            .is_some_and(|((y, m), d)| jiff::civil::Date::new(y, m, d).is_ok());
+    if !valid_date || hour > 23 || minute > 59 || second > 59 {
         return Err("invalid sweep timestamp".into());
     }
     Ok(parts)

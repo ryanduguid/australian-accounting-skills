@@ -121,35 +121,20 @@ fn style_for_format(format: Option<&str>) -> u32 {
 
 fn summary_sheet(wp: &Workpaper, used: &mut BTreeSet<String>) -> SheetData {
     let name = sanitize_sheet_name("Summary", used, 1);
+    let text_row = |label: &str, value: &str| {
+        vec![
+            CellSpec::Text(label.to_owned()),
+            CellSpec::Text(value.to_owned()),
+        ]
+    };
     let rows = vec![
-        vec![
-            CellSpec::Text(DRAFT_BANNER.to_owned()),
-            CellSpec::Text(String::new()),
-        ],
-        vec![
-            CellSpec::Text("Title".to_owned()),
-            CellSpec::Text(wp.title.clone()),
-        ],
-        vec![
-            CellSpec::Text("Entity code".to_owned()),
-            CellSpec::Text(wp.entity_code.clone()),
-        ],
-        vec![
-            CellSpec::Text("Period".to_owned()),
-            CellSpec::Text(wp.period.clone()),
-        ],
-        vec![
-            CellSpec::Text("Status".to_owned()),
-            CellSpec::Text(wp.status.clone()),
-        ],
-        vec![
-            CellSpec::Text("Prepared on".to_owned()),
-            CellSpec::Text(wp.prepared_on.clone()),
-        ],
-        vec![
-            CellSpec::Text("Reviewer".to_owned()),
-            CellSpec::Text(wp.reviewer.clone()),
-        ],
+        text_row(DRAFT_BANNER, ""),
+        text_row("Title", &wp.title),
+        text_row("Entity code", &wp.entity_code),
+        text_row("Period", &wp.period),
+        text_row("Status", &wp.status),
+        text_row("Prepared on", &wp.prepared_on),
+        text_row("Reviewer", &wp.reviewer),
         vec![
             CellSpec::Text("Open exceptions".to_owned()),
             CellSpec::Number(wp.exceptions.len() as f64),
@@ -158,59 +143,33 @@ fn summary_sheet(wp: &Workpaper, used: &mut BTreeSet<String>) -> SheetData {
             CellSpec::Text("UNVERIFIED mentions".to_owned()),
             CellSpec::Number(wp.unverified_mentions() as f64),
         ],
-        vec![
-            CellSpec::Text("Summary".to_owned()),
-            CellSpec::Text(wp.summary.clone()),
-        ],
+        text_row("Summary", &wp.summary),
     ];
     (name, vec!["Field".to_owned(), "Value".to_owned()], rows)
 }
 
+fn text_rows(rows: Vec<Vec<String>>) -> Vec<Vec<CellSpec>> {
+    rows.into_iter()
+        .map(|row| row.into_iter().map(CellSpec::Text).collect())
+        .collect()
+}
+
 fn exceptions_sheet(wp: &Workpaper, used: &mut BTreeSet<String>, fallback: usize) -> SheetData {
     let name = sanitize_sheet_name("Exceptions", used, fallback);
-    let rows = wp
-        .exceptions
-        .iter()
-        .enumerate()
-        .map(|(i, exc)| {
-            let id = if exc.id.is_empty() {
-                format!("EXC-{}", i + 1)
-            } else {
-                exc.id.clone()
-            };
-            vec![
-                CellSpec::Text(id),
-                CellSpec::Text(exc.item.clone()),
-                CellSpec::Text(exc.status.clone()),
-                CellSpec::Text(exc.evidence_needed.clone()),
-                CellSpec::Text(exc.owner.clone()),
-            ]
-        })
-        .collect();
-    let headers = ["ID", "Item", "Status", "Evidence needed", "Owner"]
-        .map(str::to_owned)
-        .to_vec();
-    (name, headers, rows)
+    (
+        name,
+        Workpaper::exception_headers(),
+        text_rows(wp.exception_rows()),
+    )
 }
 
 fn sources_sheet(wp: &Workpaper, used: &mut BTreeSet<String>, fallback: usize) -> SheetData {
     let name = sanitize_sheet_name("Sources", used, fallback);
-    let rows = wp
-        .sources
-        .iter()
-        .map(|src| {
-            vec![
-                CellSpec::Text(src.title.clone()),
-                CellSpec::Text(src.reference.clone()),
-                CellSpec::Text(src.checked_at.clone()),
-                CellSpec::Text(src.status.clone()),
-            ]
-        })
-        .collect();
-    let headers = ["Source", "Reference", "Checked on", "Status"]
-        .map(str::to_owned)
-        .to_vec();
-    (name, headers, rows)
+    (
+        name,
+        Workpaper::source_headers(),
+        text_rows(wp.source_rows()),
+    )
 }
 
 fn build_all_sheets(wp: &Workpaper) -> Vec<SheetData> {

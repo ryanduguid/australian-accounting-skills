@@ -20,7 +20,7 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
-    affirms,
+    SkillProseAssertions,
     raw_section,
     records,
     section,
@@ -46,23 +46,7 @@ def lead_paragraph(skill: str, title: str) -> str:
     return " ".join(match[0].split())
 
 
-class ResearchAndAtoDraftTests(unittest.TestCase):
-    def assert_carries(self, text: str, *terms: str) -> None:
-        folded = text.casefold()
-        for term in terms:
-            with self.subTest(term=term):
-                self.assertIn(term.casefold(), folded)
-
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class ResearchAndAtoDraftTests(SkillProseAssertions, unittest.TestCase):
     def assert_pending(self, skill: str, *urls: str) -> None:
         """Each URL is linked from the skill and indexed as an agent read awaiting human review."""
         text = skill_text(skill)

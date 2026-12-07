@@ -275,6 +275,53 @@ impl Workpaper {
         }
         total
     }
+
+    pub fn exception_headers() -> Vec<String> {
+        ["ID", "Item", "Status", "Evidence needed", "Owner"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    pub fn exception_rows(&self) -> Vec<Vec<String>> {
+        self.exceptions
+            .iter()
+            .enumerate()
+            .map(|(i, e)| {
+                let id = if e.id.is_empty() {
+                    format!("EXC-{}", i + 1)
+                } else {
+                    e.id.clone()
+                };
+                vec![
+                    id,
+                    e.item.clone(),
+                    e.status.clone(),
+                    e.evidence_needed.clone(),
+                    e.owner.clone(),
+                ]
+            })
+            .collect()
+    }
+
+    pub fn source_headers() -> Vec<String> {
+        ["Source", "Reference", "Checked on", "Status"]
+            .map(str::to_owned)
+            .to_vec()
+    }
+
+    pub fn source_rows(&self) -> Vec<Vec<String>> {
+        self.sources
+            .iter()
+            .map(|s| {
+                vec![
+                    s.title.clone(),
+                    s.reference.clone(),
+                    s.checked_at.clone(),
+                    s.status.clone(),
+                ]
+            })
+            .collect()
+    }
 }
 
 pub fn schema_json() -> &'static str {

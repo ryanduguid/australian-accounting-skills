@@ -153,6 +153,20 @@ fn cli_exclusively_creates_external_outputs_and_refuses_repository_paths() {
     assert!(!root.path().join("new").exists());
 }
 
+#[cfg(any(unix, windows))]
+fn snapshot_cli(root: &Path, output: &Path) -> u8 {
+    let args = [
+        "snapshot".into(),
+        "--url".into(),
+        URL.into(),
+        "--root".into(),
+        root.into(),
+        "--output".into(),
+        output.into(),
+    ];
+    p::cli(args.into_iter()).unwrap()
+}
+
 #[cfg(unix)]
 #[test]
 fn output_resolution_follows_links_before_parent_components() {
@@ -163,16 +177,7 @@ fn output_resolution_follows_links_before_parent_components() {
     fs::create_dir(root.path().join("nested")).unwrap();
     symlink(root.path().join("nested"), external.path().join("link")).unwrap();
     let output = external.path().join("link/../forbidden.json");
-    let args = [
-        "snapshot".into(),
-        "--url".into(),
-        URL.into(),
-        "--root".into(),
-        root.path().into(),
-        "--output".into(),
-        output.into(),
-    ];
-    assert_eq!(p::cli(args.into_iter()).unwrap(), 2);
+    assert_eq!(snapshot_cli(root.path(), &output), 2);
     assert!(!root.path().join("forbidden.json").exists());
 }
 
@@ -193,16 +198,7 @@ fn resolution_failure_is_processing_error_and_never_fetches_or_writes() {
     let link = external.path().join("cycle");
     directory_link(&link, &link);
     let output = link.join("report.json");
-    let args = [
-        "snapshot".into(),
-        "--url".into(),
-        URL.into(),
-        "--root".into(),
-        root.path().into(),
-        "--output".into(),
-        output.into(),
-    ];
-    assert_eq!(p::cli(args.into_iter()).unwrap(), 1);
+    assert_eq!(snapshot_cli(root.path(), &output), 1);
     assert!(!root.path().join("report.json").exists());
 }
 
@@ -217,16 +213,7 @@ fn inverse_windows_link_parent_spelling_is_refused_before_fetch() {
     let link = root.path().join("outside-link");
     directory_link(&nested, &link);
     let output = link.join("../report.json");
-    let args = [
-        "snapshot".into(),
-        "--url".into(),
-        URL.into(),
-        "--root".into(),
-        root.path().into(),
-        "--output".into(),
-        output.into(),
-    ];
-    assert_eq!(p::cli(args.into_iter()).unwrap(), 2);
+    assert_eq!(snapshot_cli(root.path(), &output), 2);
     assert!(!root.path().join("report.json").exists());
     assert!(!external.path().join("report.json").exists());
 }

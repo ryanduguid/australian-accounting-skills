@@ -370,17 +370,6 @@ pub fn case_targets(root: &Path) -> Result<BTreeMap<String, Vec<String>>> {
     Ok(targets)
 }
 
-fn truthy(value: &Value) -> bool {
-    match value {
-        Value::Null => false,
-        Value::Bool(value) => *value,
-        Value::Number(number) => number.as_f64() != Some(0.0),
-        Value::String(text) => !text.is_empty(),
-        Value::Array(values) => !values.is_empty(),
-        Value::Object(values) => !values.is_empty(),
-    }
-}
-
 // Date and URL fields are strings in the source schema. Refuse other types
 // instead of manufacturing provenance text from malformed records.
 fn text_field(record: &serde_json::Map<String, Value>, field: &str) -> Result<String> {
@@ -448,16 +437,14 @@ pub fn source_evidence(root: &Path, skill: &str) -> Result<Sources> {
         {
             summary.unreachable += 1;
         }
-        if record.get("source_last_modified").is_some_and(truthy) && modified > checked {
+        if modified > checked {
             summary.moved_since_review.push(text_field(record, "url")?);
         }
     }
-    reviewed.sort();
-    fetched.sort();
     summary.moved_since_review.sort();
     summary.reviewed_count = reviewed.len();
-    summary.reviewed = reviewed.into_iter().next().unwrap_or_default();
-    summary.fetched = fetched.into_iter().next().unwrap_or_default();
+    summary.reviewed = reviewed.into_iter().min().unwrap_or_default();
+    summary.fetched = fetched.into_iter().min().unwrap_or_default();
     Ok(summary)
 }
 

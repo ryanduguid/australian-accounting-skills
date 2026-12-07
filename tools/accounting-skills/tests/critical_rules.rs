@@ -111,25 +111,23 @@ fn compact_mode_reads_tail_and_ignores_non_compact_or_missing_transcript() {
     .unwrap();
     let tail_payload = json!({"source": "compact", "transcript_path": tail_only}).to_string();
     let tail_out = run_hook(Some(&repo), None, &["compact"], tail_payload.as_bytes());
-    assert_eq!(
-        (
-            tail_out.status.code(),
-            tail_out.stdout.as_slice(),
-            tail_out.stderr.as_slice()
-        ),
-        (Some(0), b"".as_slice(), b"".as_slice())
-    );
+    assert_silent(&tail_out, "tail_only");
 
     let missing = dir.path().join("absent.jsonl");
     let miss_payload = json!({"source": "compact", "transcript_path": missing}).to_string();
     let miss_out = run_hook(Some(&repo), None, &["compact"], miss_payload.as_bytes());
+    assert_silent(&miss_out, "missing");
+}
+
+fn assert_silent(out: &std::process::Output, label: &str) {
     assert_eq!(
         (
-            miss_out.status.code(),
-            miss_out.stdout.as_slice(),
-            miss_out.stderr.as_slice()
+            out.status.code(),
+            out.stdout.as_slice(),
+            out.stderr.as_slice()
         ),
-        (Some(0), b"".as_slice(), b"".as_slice())
+        (Some(0), b"".as_slice(), b"".as_slice()),
+        "{label}"
     );
 }
 
@@ -147,29 +145,14 @@ fn bad_inputs_and_unknown_modes_fail_open_silently() {
         (&["prompt", "extra"][..], br#"{"prompt": "bas"}"#),
     ] {
         let out = run_hook(Some(&repo), None, args, input);
-        assert_eq!(
-            (
-                out.status.code(),
-                out.stdout.as_slice(),
-                out.stderr.as_slice()
-            ),
-            (Some(0), b"".as_slice(), b"".as_slice()),
-            "args={args:?}"
-        );
+        assert_silent(&out, &format!("args={args:?}"));
     }
     let missing_root = Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
         .args(["critical-rules-hook", "--root"])
         .stdin(Stdio::null())
         .output()
         .unwrap();
-    assert_eq!(
-        (
-            missing_root.status.code(),
-            missing_root.stdout.as_slice(),
-            missing_root.stderr.as_slice()
-        ),
-        (Some(0), b"".as_slice(), b"".as_slice())
-    );
+    assert_silent(&missing_root, "missing_root");
 }
 
 #[test]
@@ -191,14 +174,7 @@ fn without_a_root_the_working_directory_is_not_read() {
             child.wait_with_output()
         })
         .unwrap();
-    assert_eq!(
-        (
-            out.status.code(),
-            out.stdout.as_slice(),
-            out.stderr.as_slice()
-        ),
-        (Some(0), b"".as_slice(), b"".as_slice())
-    );
+    assert_silent(&out, "without_root");
 }
 
 /// A symbolic link on Unix and a junction on Windows, which needs no privilege.

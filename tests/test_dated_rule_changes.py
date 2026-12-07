@@ -24,11 +24,10 @@ from skill_prose import (
     PENDING,
     PENDING_FACT,
     SKILLS,
-    affirms,
+    SkillProseAssertions,
     raw_section,
     records,
     section,
-    sentences,
     skill_text,
     table_row,
     workflow_step,
@@ -65,24 +64,7 @@ UNLINKED_PROGRAMS = ("aasb-corpus",)
 DUTIABLE = r"(?:dutiable|subject to duty|liable to duty)\b"
 
 
-class DatedRuleChangeTests(unittest.TestCase):
-    def assert_carries(self, text: str, *terms: str) -> None:
-        folded = text.casefold()
-        for term in terms:
-            with self.subTest(term=term):
-                self.assertIn(term.casefold(), folded)
-
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, case-insensitively, and each
-        `affirmed` pattern with no negator directly before it."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
     def assert_cited_and_recorded(self, skill: str, *urls: str) -> None:
         text = skill_text(skill)
         indexed = records(skill)

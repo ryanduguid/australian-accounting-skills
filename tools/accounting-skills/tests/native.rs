@@ -62,13 +62,7 @@ fn frontmatter_preserves_python_line_boundaries_and_refuses_missing_markers() {
 #[test]
 fn check_write_and_print_report_on_the_expected_streams() {
     let root = tempfile::tempdir().unwrap();
-    let run = |flag: &str| {
-        Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-            .args(["build-coverage", flag])
-            .current_dir(root.path())
-            .output()
-            .unwrap()
-    };
+    let run = |flag: &str| coverage(root.path(), &[flag]);
     let text = |bytes: Vec<u8>| String::from_utf8(bytes).unwrap().replace("\r\n", "\n");
     let matrix = rendered(root.path()).unwrap();
     let stale = run("--check");
@@ -131,11 +125,7 @@ fn write_replaces_a_hard_link_without_changing_its_other_name() {
     let sentinel = outside.path().join("sentinel");
     fs::write(&sentinel, "keep").unwrap();
     fs::hard_link(&sentinel, root.path().join("coverage.json")).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-        .args(["build-coverage", "--write"])
-        .current_dir(root.path())
-        .output()
-        .unwrap();
+    let output = coverage(root.path(), &["--write"]);
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(fs::read_to_string(&sentinel).unwrap(), "keep");
     assert!(
@@ -168,11 +158,7 @@ fn malformed_source_records_are_refused_before_writing() {
         r#"{"sources": [{"checked_at": 1, "checked_at": "2026-01-01"}]}"#,
     ] {
         fs::write(folder.join("sources.json"), index).unwrap();
-        let output = Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-            .args(["build-coverage", "--write"])
-            .current_dir(root.path())
-            .output()
-            .unwrap();
+        let output = coverage(root.path(), &["--write"]);
         assert_eq!(output.status.code(), Some(1), "{index}");
         assert!(output.stdout.is_empty(), "{index}");
         assert_eq!(
@@ -190,11 +176,7 @@ fn write_refuses_a_symlinked_coverage_file() {
     let sentinel = outside.path().join("sentinel");
     fs::write(&sentinel, "keep").unwrap();
     std::os::unix::fs::symlink(&sentinel, root.path().join("coverage.json")).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-        .args(["build-coverage", "--write"])
-        .current_dir(root.path())
-        .output()
-        .unwrap();
+    let output = coverage(root.path(), &["--write"]);
     assert_eq!(output.status.code(), Some(1));
     assert!(output.stdout.is_empty());
     assert_eq!(fs::read_to_string(&sentinel).unwrap(), "keep");
@@ -203,14 +185,7 @@ fn write_refuses_a_symlinked_coverage_file() {
 #[test]
 fn check_refuses_stale_output_and_write_wins_over_check() {
     let root = tempfile::tempdir().unwrap();
-    let run = |args: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-            .arg("build-coverage")
-            .args(args)
-            .current_dir(root.path())
-            .output()
-            .unwrap()
-    };
+    let run = |args: &[&str]| coverage(root.path(), args);
     assert_eq!(run(&["--check"]).status.code(), Some(2));
     assert_eq!(run(&["--write", "--check"]).status.code(), Some(0));
     assert_eq!(run(&["--check"]).status.code(), Some(0));
@@ -491,13 +466,7 @@ fn a_card_confirmed_both_pass_and_fail_is_refused() {
 #[test]
 fn check_fails_when_a_source_record_changes_and_the_page_does_not() {
     let root = verified_tree();
-    let run = |flag: &str| {
-        Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
-            .args(["build-coverage", flag])
-            .current_dir(root.path())
-            .output()
-            .unwrap()
-    };
+    let run = |flag: &str| coverage(root.path(), &[flag]);
     assert_eq!(run("--write").status.code(), Some(0));
     let index = root.path().join(".claude/skills/alpha/sources.json");
     let text = fs::read_to_string(&index).unwrap();
@@ -517,7 +486,6 @@ fn check_fails_when_a_source_record_changes_and_the_page_does_not() {
     );
 }
 
-#[cfg(unix)]
 fn coverage(root: &Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_accounting-skills"))
         .arg("build-coverage")

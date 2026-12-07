@@ -20,14 +20,13 @@ from pathlib import Path
 import yaml
 
 from skill_prose import (
+    AffirmedProseAssertions,
     DO_NOT,
     ISO_DATE,
     PENDING,
     PENDING_FACT,
-    affirms,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -39,15 +38,7 @@ AUSTRAC = "https://www.austrac.gov.au/"
 PROGRAM = AUSTRAC + "industry-and-business/obligations-and-guidance/your-amlctf-program/"
 
 
-class PracticeRiskAssessmentTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` affirms every pattern: each matches with no negator directly before it."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(affirms(sentence, pattern) for pattern in patterns) for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class PracticeRiskAssessmentTests(AffirmedProseAssertions, unittest.TestCase):
     def test_the_assessment_rests_on_the_law_read_and_comes_first(self) -> None:
         step = workflow_step(SKILL, 1)
         self.assert_sentence(step, r"\bstop and route it to `au-aml-ctf-designated-services`",

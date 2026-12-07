@@ -1,26 +1,9 @@
 # Copyright 2026 Ryan Duguid. SPDX-License-Identifier: Apache-2.0
 """Re-fetch every indexed primary source and report which ones moved.
 
-The sources index records where a workflow's primary-source material lives. It
-adopts no rate, threshold, deadline or eligibility conclusion, so the index
-cannot go wrong in the way a cached figure can. It can still go stale: a page
-is rewritten, retitled, redirected or withdrawn, and nothing in the repository
-notices until someone re-reads the indexed URLs by hand.
-
-This records a content digest per source so the next run can answer "which of
-these moved" in one pass. Two dates are kept apart on purpose:
-
-* ``checked_at`` is the date a person reviewed the source. Only a person
-  changes it, because only a person can judge whether the material still
-  supports the workflow.
-* ``fetched_at`` is the date this script last attempted retrieval. A machine
-  writes it, and it never stands in for a review.
-
 ``final_url`` records the response URL when available, otherwise the requested
 URL. ``content_url`` accompanies the reviewed digest and survives failed
-attempts. Changed or missing baselines are stored as ``pending_review``;
-human acceptance binds the candidate to ``reviewed_content`` before readiness
-can resume. See docs/source-preflight.md for the manual acceptance procedure.
+attempts. See docs/source-preflight.md for the manual acceptance procedure.
 
 For an HTML page the digest covers the readable text, with scripts, styles
 and markup removed, and prefers the ``<main>`` region when the page has one.
@@ -151,10 +134,7 @@ ACTIONABLE = (CHANGED, MISSING, UNREADABLE, REVIEW_DUE, BASELINE_REQUIRED)
 # limit at a line boundary, so what needs an edit here comes before the
 # hundreds of blocked and unreachable rows that do not.
 ROW_ORDER = ACTIONABLE + (CLIENT_RENDERED, UNREACHABLE, BLOCKED)
-REPORTED_OUTCOMES = (
-    CHANGED, MISSING, BLOCKED, UNREACHABLE, CLIENT_RENDERED, UNREADABLE, REVIEW_DUE, BASELINE_REQUIRED,
-    SCHEDULED, RECORDED, UNCHANGED,
-)
+REPORTED_OUTCOMES = NEEDS_ATTENTION + (SCHEDULED, RECORDED, UNCHANGED)
 
 # Status codes that settle the question rather than inviting a retry.
 GONE_STATUSES = frozenset({404, 410})
@@ -671,10 +651,8 @@ def apply_fetch(record: dict[str, object], fetched: Fetched, today: str) -> None
                 CONTENT_URL_FIELD: fetched.final_url, "observed_at": today,
                 UPSTREAM_FIELD: record[UPSTREAM_FIELD],
             }
-    record.setdefault(DIGEST_FIELD, "")
-    record.setdefault(DIGEST_KIND_FIELD, "")
-    record.setdefault(CONTENT_URL_FIELD, "")
-    record.setdefault(UPSTREAM_FIELD, "")
+    for field in (DIGEST_FIELD, DIGEST_KIND_FIELD, CONTENT_URL_FIELD, UPSTREAM_FIELD):
+        record.setdefault(field, "")
 
 
 def refresh(
@@ -873,8 +851,7 @@ def _plain_text(text: str) -> str:
 def render(report: Report, *, write: bool) -> str:
     """Render the sweep as Markdown, usable as an issue body unchanged."""
     counts = {name: len(report.by_outcome(name)) for name in REPORTED_OUTCOMES}
-    upcoming = sorted(o.next_review for o in report.by_outcome(SCHEDULED))
-    next_review = upcoming[0] if upcoming else "none scheduled"
+    next_review = min((o.next_review for o in report.by_outcome(SCHEDULED)), default="none scheduled")
     swept = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "# Primary source sweep",
@@ -937,17 +914,15 @@ def _review_binding_matches(record: dict[str, object], checked: str) -> bool:
 
 def _human_review_readiness(record: dict[str, object], today: str) -> tuple[str, str]:
     """Return the human check date and its first blocking problem."""
-    checked = ""
     if PENDING_FIELD in record:
-        return checked, "Pending human review: explicitly accept the candidate baseline by hand."
+        return "", "Pending human review: explicitly accept the candidate baseline by hand."
     checked = review_date({"next_review": record.get("checked_at", "")})
     if not checked or checked > today:
         return checked, "Missing, malformed or future human check date."
     if not isinstance(record.get("fact"), str) or not str(record["fact"]).strip():
         return checked, "The human review does not record a fact."
-    if REVIEW_REQUIRED_FIELD in record:
-        if not _review_binding_matches(record, checked):
-            return checked, "Human acceptance must bind the digest, reading, destination, published date and current review date."
+    if REVIEW_REQUIRED_FIELD in record and not _review_binding_matches(record, checked):
+        return checked, "Human acceptance must bind the digest, reading, destination, published date and current review date."
     passed = reverify_passed(record, today)
     if passed or (record.get("volatile") and REVERIFY_FIELD not in record):
         return checked, "The fact needs a current reverify_by date."

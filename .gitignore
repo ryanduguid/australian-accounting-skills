@@ -39,12 +39,6 @@ exports/
 # *.json must not swallow skill config — keep .claude/skills JSON trackable,
 # nothing wider (settings.local.json and MCP/token JSON stay out)
 !/.claude/skills/**/*.json
-!/.claude/skills/au-tax-research/sources.json
-!/.claude/skills/au-client-acceptance/sources.json
-!/.claude/skills/au-working-holiday-makers/sources.json
-!/.claude/skills/au-short-stay-accommodation/sources.json
-!/.claude/skills/au-pre-lodgement-review/sources.json
-!/.claude/skills/reconciliation-break-trace/sources.exempt.json
 !.claude-plugin/marketplace.json
 !.claude-plugin/plugin.json
 !/.codex-plugin/
@@ -73,26 +67,13 @@ exports/
 !/CONTRIBUTING.md
 !/docs/
 !/docs/*.md
-!/docs/ai-register-entry.md
-!/docs/bas-walkthrough.md
-!/docs/installation.md
-!/docs/integrations.md
-!/docs/skill-catalogue.md
-!/docs/EVAL.md
 !/fuzz/README.md
-!/docs/source-review-2026-09-25.md
 !/RELEASE_NOTES.md
 !/RELEASING.md
 !/CLAUDE.md
 !/AGENTS.md
 !/PORTING.md
 !/.claude/skills/**/*.md
-!/.claude/skills/au-tax-research/SKILL.md
-!/.claude/skills/au-client-acceptance/SKILL.md
-!/.claude/skills/au-working-holiday-makers/SKILL.md
-!/.claude/skills/au-short-stay-accommodation/SKILL.md
-!/.claude/skills/au-pre-lodgement-review/SKILL.md
-!/.claude/skills/reconciliation-break-trace/SKILL.md
 !/.claude/rules/
 !/.claude/rules/**/*.md
 !/commands/
@@ -104,19 +85,6 @@ exports/
 !/validation/README.md
 !/validation/cases/
 !/validation/cases/*.md
-!/validation/cases/cashflow-supported-roll-forward.md
-!/validation/cases/month-end-supported-partial-close.md
-!/validation/cases/au-tax-research-missing-evidence.md
-!/validation/cases/au-client-acceptance-missing-evidence.md
-!/validation/cases/au-working-holiday-makers-missing-evidence.md
-!/validation/cases/au-short-stay-accommodation-missing-evidence.md
-!/validation/cases/au-short-stay-accommodation-platform-gst-registration.md
-!/validation/cases/au-capital-gains-contract-straddles-reform.md
-!/validation/cases/au-pre-lodgement-review-claim-calibration.md
-!/validation/cases/au-pre-lodgement-review-missing-evidence.md
-!/validation/cases/au-pre-lodgement-review-rating-not-clearance.md
-!/validation/cases/reconciliation-break-trace-missing-evidence.md
-!/validation/cases/reconciliation-break-trace-supported-items.md
 # Result files hold verdicts or versioned trial digests. The validator rejects
 # prompts, outputs and transcripts under this exception.
 !/validation/results.schema.json

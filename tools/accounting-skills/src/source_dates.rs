@@ -61,20 +61,17 @@ fn time(value: &str) -> Option<(u32, u32, u32)> {
     if found.get(3).is_none() && value.contains(['.', ',']) {
         return None;
     }
+    let optional = |index| {
+        found
+            .get(index)
+            .map(|v| v.as_str().parse())
+            .transpose()
+            .ok()
+    };
     Some((
         found[1].parse().ok()?,
-        found
-            .get(3)
-            .map(|v| v.as_str().parse())
-            .transpose()
-            .ok()?
-            .unwrap_or(0),
-        found
-            .get(4)
-            .map(|v| v.as_str().parse())
-            .transpose()
-            .ok()?
-            .unwrap_or(0),
+        optional(3)?.unwrap_or(0),
+        optional(4)?.unwrap_or(0),
     ))
 }
 fn iso(value: &str) -> Option<String> {
@@ -87,16 +84,10 @@ fn iso(value: &str) -> Option<String> {
         let pieces = date.replace('-', "");
         let year = pieces[..4].parse().ok()?;
         let week = pieces[5..7].parse().ok()?;
-        let weekday = match pieces.as_bytes().get(7).copied().unwrap_or(b'1') {
-            b'1' => Weekday::Monday,
-            b'2' => Weekday::Tuesday,
-            b'3' => Weekday::Wednesday,
-            b'4' => Weekday::Thursday,
-            b'5' => Weekday::Friday,
-            b'6' => Weekday::Saturday,
-            b'7' => Weekday::Sunday,
-            _ => return None,
-        };
+        let weekday = Weekday::from_monday_one_offset(
+            (pieces.as_bytes().get(7).copied().unwrap_or(b'1') - b'0') as i8,
+        )
+        .ok()?;
         ISOWeekDate::new(year, week, weekday).ok()?.date()
     } else {
         Date::strptime(

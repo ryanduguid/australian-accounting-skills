@@ -197,28 +197,8 @@ fn append_exceptions(body: &mut String, wp: &Workpaper) {
         true,
         Some("1B365D"),
     ));
-    let rows: Vec<Vec<String>> = wp
-        .exceptions
-        .iter()
-        .enumerate()
-        .map(|(i, e)| {
-            let id = if e.id.is_empty() {
-                format!("EXC-{}", i + 1)
-            } else {
-                e.id.clone()
-            };
-            vec![
-                id,
-                e.item.clone(),
-                e.status.clone(),
-                e.evidence_needed.clone(),
-                e.owner.clone(),
-            ]
-        })
-        .collect();
-    let headers = ["ID", "Item", "Status", "Evidence needed", "Owner"]
-        .map(str::to_owned)
-        .to_vec();
+    let rows = wp.exception_rows();
+    let headers = Workpaper::exception_headers();
     body.push_str(&table_xml(&headers, &rows));
 }
 
@@ -232,34 +212,17 @@ fn append_sources(body: &mut String, wp: &Workpaper) {
         true,
         Some("1B365D"),
     ));
-    let rows: Vec<Vec<String>> = wp
-        .sources
-        .iter()
-        .map(|s| {
-            vec![
-                s.title.clone(),
-                s.reference.clone(),
-                s.checked_at.clone(),
-                s.status.clone(),
-            ]
-        })
-        .collect();
-    let headers = ["Source", "Reference", "Checked on", "Status"]
-        .map(str::to_owned)
-        .to_vec();
+    let rows = wp.source_rows();
+    let headers = Workpaper::source_headers();
     body.push_str(&table_xml(&headers, &rows));
-}
-
-fn append_registers(body: &mut String, wp: &Workpaper) {
-    append_exceptions(body, wp);
-    append_sources(body, wp);
 }
 
 pub fn render_docx(wp: &Workpaper) -> Result<Vec<u8>, String> {
     let mut body = String::new();
     append_cover(&mut body, wp);
     append_sections(&mut body, wp);
-    append_registers(&mut body, wp);
+    append_exceptions(&mut body, wp);
+    append_sources(&mut body, wp);
 
     let document_xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\

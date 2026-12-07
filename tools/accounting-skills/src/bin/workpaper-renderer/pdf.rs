@@ -223,28 +223,8 @@ fn write_exceptions(pdf: &mut PdfBuilder, wp: &Workpaper) -> Result<(), String> 
         12.0,
         (0.11, 0.21, 0.36),
     )?;
-    let rows: Vec<Vec<String>> = wp
-        .exceptions
-        .iter()
-        .enumerate()
-        .map(|(i, e)| {
-            let id = if e.id.is_empty() {
-                format!("EXC-{}", i + 1)
-            } else {
-                e.id.clone()
-            };
-            vec![
-                id,
-                e.item.clone(),
-                e.status.clone(),
-                e.evidence_needed.clone(),
-                e.owner.clone(),
-            ]
-        })
-        .collect();
-    let headers = ["ID", "Item", "Status", "Evidence needed", "Owner"]
-        .map(str::to_owned)
-        .to_vec();
+    let rows = wp.exception_rows();
+    let headers = Workpaper::exception_headers();
     pdf.write_table(&headers, &rows)
 }
 
@@ -253,21 +233,8 @@ fn write_sources(pdf: &mut PdfBuilder, wp: &Workpaper) -> Result<(), String> {
         return Ok(());
     }
     pdf.write_line("Primary sources checked", "F2", 12.0, (0.11, 0.21, 0.36))?;
-    let rows: Vec<Vec<String>> = wp
-        .sources
-        .iter()
-        .map(|s| {
-            vec![
-                s.title.clone(),
-                s.reference.clone(),
-                s.checked_at.clone(),
-                s.status.clone(),
-            ]
-        })
-        .collect();
-    let headers = ["Source", "Reference", "Checked on", "Status"]
-        .map(str::to_owned)
-        .to_vec();
+    let rows = wp.source_rows();
+    let headers = Workpaper::source_headers();
     pdf.write_table(&headers, &rows)
 }
 

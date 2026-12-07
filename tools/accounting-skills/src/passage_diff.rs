@@ -195,26 +195,3 @@ pub(crate) fn unified(a: &[&str], b: &[&str]) -> Vec<String> {
     }
     lines
 }
-
-pub(crate) fn splitlines(text: &str) -> Vec<&str> {
-    let mut lines = Vec::new();
-    let mut start = 0;
-    let mut chars = text.char_indices().peekable();
-    while let Some((i, ch)) = chars.next() {
-        if matches!(
-            ch,
-            '\n' | '\r' | '\u{b}' | '\u{c}' | '\u{1c}'
-                ..='\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
-        ) {
-            lines.push(&text[start..i]);
-            start = i + ch.len_utf8();
-            if ch == '\r' && chars.peek().is_some_and(|(_, next)| *next == '\n') {
-                start = chars.next().unwrap().0 + 1;
-            }
-        }
-    }
-    if start < text.len() {
-        lines.push(&text[start..]);
-    }
-    lines
-}

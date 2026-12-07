@@ -167,12 +167,7 @@ A development installation tracks the default branch, and a citation names the p
 
 ### Development installation
 
-The marketplace added without a tag resolves the default branch, which can be ahead of v0.9.0. It is not a published release.
-
-```
-/plugin marketplace add ryanduguid/australian-accounting-skills
-/plugin install australian-accounting-skills@ryanduguid
-```
+The marketplace added without a tag resolves the default branch, which can be ahead of v0.9.0. It is not a published release; see [Claude Code plugin](docs/installation.md#claude-code-plugin) for the untagged install commands.
 
 The default branch serves 113 workflows (alongside v0.9.0). See the [Australian topic coverage map](docs/au-guide-coverage.md) for the additions and verification limits, and [Installation](docs/installation.md) for the Hardhat Ledger collision warning.
 

@@ -20,7 +20,7 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
-    affirms,
+    SkillProseAssertions,
     records,
     section,
     sentences,
@@ -32,17 +32,7 @@ AASB_116 = "https://standards.aasb.gov.au/aasb-116-dec-2022"
 CARDS = Path(__file__).resolve().parents[1] / "validation" / "cases"
 
 
-class ManagementReportingTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class ManagementReportingTests(SkillProseAssertions, unittest.TestCase):
     # au-depreciation-schedule: step 8a
 
     def test_accounting_schedule_works_from_the_documented_policy(self) -> None:

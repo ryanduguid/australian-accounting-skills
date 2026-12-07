@@ -21,9 +21,11 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
+    SkillProseAssertions,
+    card_section,
+    markdown_fence,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -39,30 +41,9 @@ def card(name: str) -> str:
     return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
 
 
-def card_section(name: str, heading: str) -> str:
-    text = (CASES / f"{name}.md").read_text(encoding="utf-8")
-    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    assert match, f"{name} has no '## {heading}' section"
-    return " ".join(match.group(1).split())
 
 
-def template() -> str:
-    # The template's own '## ' headings sit inside its code fence, so read the fence.
-    fence = re.search(r"^## Letter draft template\n.*?```markdown\n(.*?)^```", skill_text(SKILL), re.MULTILINE | re.DOTALL)
-    assert fence, "the letter draft template has no markdown fence"
-    return fence.group(1)
-
-
-class ClientLetterTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` matches every pattern."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class ClientLetterTests(SkillProseAssertions, unittest.TestCase):
     def test_no_recorded_approval_stops_the_draft(self) -> None:
         step = workflow_step(SKILL, 1)
         self.assert_sentence(step, r"\bDraft only from advice with a recorded approval that names the approver and the date\b")
@@ -72,7 +53,7 @@ class ClientLetterTests(unittest.TestCase):
                              DO_NOT + r"treat a request to go ahead as an approval\b")
         # The approval is an input the skill asks for, and the header records it.
         self.assertIn("the date of approval and where the approval is recorded", section(SKILL, "Inputs"))
-        header = template().split("\n---\n", 1)[0]
+        header = markdown_fence(SKILL, "Letter draft template").split("\n---\n", 1)[0]
         for key in ("advice_approved_by", "advice_approved_on", "approval_record"):
             with self.subTest(key=key):
                 self.assertRegex(header, rf"(?m)^{key}:$")
@@ -131,13 +112,13 @@ class ClientLetterTests(unittest.TestCase):
         self.assert_sentence(step, r"\bTPB\(GS\) 55/2026 paragraph 12\b",
                              r"\bremain accountable for the accuracy of information and advice they provide to their clients\b",
                              r"\bparagraph 16\b", r"\bverify and review AI generated content for accuracy\b")
-        header = template().split("\n---\n", 1)[0]
+        header = markdown_fence(SKILL, "Letter draft template").split("\n---\n", 1)[0]
         self.assertRegex(header, r"(?m)^status: DRAFT_FOR_REVIEW$")
         self.assertRegex(header, r"(?m)^sent: no$")
         self.assertRegex(header, r"(?m)^prepared_with_ai_tool: yes$")
 
     def test_the_template_puts_exceptions_first_and_traces_every_sentence(self) -> None:
-        fence = template()
+        fence = markdown_fence(SKILL, "Letter draft template")
         self.assertEqual(re.findall(r"^## (.+)$", fence, re.MULTILINE),
                          ["Reviewer exceptions", "Draft letter (draft, not sent)", "Trace"])
         self.assertIn("| Sentence | Source passage | Change | Reviewer check |", fence)

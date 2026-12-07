@@ -102,10 +102,7 @@ fn extended_charset(value: &str) -> Result<Option<String>> {
     if encoding.contains('\0') {
         return Err("embedded null character".into());
     }
-    let Some(name) = content::codec_name(encoding) else {
-        return Ok(ascii_charset(raw));
-    };
-    if !source_codec_rules::is_text(name) {
+    if !content::codec_name(encoding).is_some_and(source_codec_rules::is_text) {
         return Ok(ascii_charset(raw));
     }
     let mut bytes = Vec::new();

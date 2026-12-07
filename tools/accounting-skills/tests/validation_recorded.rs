@@ -10,9 +10,8 @@
 //! exactly, and a refusal must be a refusal with the same message, except in the
 //! fabricated sweeps, which hold only that both refuse.
 
-use accounting_skills::{Result, validation as v};
+use accounting_skills::{Result, trial, validation as v};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use std::{collections::BTreeSet, fs, path::Path};
 
 const FIXTURE: &str = include_str!("validation_recorded.json.fixture");
@@ -221,13 +220,6 @@ fn mask(value: &Value) -> Value {
     }
 }
 
-fn digest(text: &str) -> String {
-    Sha256::digest(text.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
-}
-
 /// The mismatch, if any, between one replayed call and its recorded result.
 fn replay(fixture: &Value, op: &str, item: &Value, refusal_only: bool) -> Option<String> {
     let (request, tree, expected) = (&item[0], &item[1], &item[2]);
@@ -260,7 +252,7 @@ fn replay(fixture: &Value, op: &str, item: &Value, refusal_only: bool) -> Option
             *value == recorded["ok"] || mask(value) == mask(&recorded["ok"])
         }
         (Ok(Value::String(text)), recorded) if recorded.contains_key("ok_sha256") => {
-            digest(text) == recorded["ok_sha256"]
+            trial::digest(text.as_bytes()) == recorded["ok_sha256"]
         }
         (Err(message), recorded) if recorded.contains_key("error") => {
             refusal_only
