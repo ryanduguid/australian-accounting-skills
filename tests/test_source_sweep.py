@@ -21,7 +21,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from unittest import mock
 
 import yaml
@@ -203,6 +203,28 @@ class WorkflowTests(unittest.TestCase):
         for line in creates:
             self.assertIn("--label monitoring", line)
 
+    def test_find_bash_skips_windows_wsl_shims(self) -> None:
+        win_path = ";".join([
+            r"C:\Windows\System32",
+            r"C:\Windows\SysWOW64",
+            r"C:\Users\dev\AppData\Local\Microsoft\WindowsApps",
+            r"C:\Program Files\Git\usr\bin",
+        ])
+
+        def fake_which(cmd: str, path: str | None = None) -> str | None:
+            if cmd != "bash" or not path:
+                return None
+            return f"{path}\\bash.exe"
+
+        with (
+            mock.patch.object(os, "name", "nt"),
+            mock.patch.dict(os.environ, {"PATH": win_path}, clear=False),
+            mock.patch.object(shutil, "which", side_effect=fake_which),
+        ):
+            self.assertEqual(_find_bash(), r"C:\Program Files\Git\usr\bin\bash.exe")
+            with mock.patch.dict(os.environ, {"PATH": r"C:\Windows\System32"}, clear=False):
+                self.assertIsNone(_find_bash())
+
 
 # Stands in for gh: logs each call, keeps each body file it is given, and
 # answers the issue lookup, issue creation and comment listing.
@@ -220,7 +242,28 @@ esac
 """
 
 
-@unittest.skipUnless(shutil.which("bash") and shutil.which("awk"), "needs bash and awk")
+def _find_bash() -> str | None:
+    """Return a native or MSYS bash path, skipping Windows WSL shims that drop env vars."""
+    if os.name != "nt":
+        return shutil.which("bash")
+    for entry in os.environ.get("PATH", "").split(";"):
+        directory = entry.strip('"')
+        if not directory:
+            continue
+        candidate = shutil.which("bash", path=directory)
+        if candidate and PureWindowsPath(candidate).parent.name.casefold() not in {
+            "system32",
+            "syswow64",
+            "windowsapps",
+        }:
+            return candidate
+    return None
+
+
+BASH = _find_bash()
+
+
+@unittest.skipUnless(BASH and shutil.which("awk"), "needs bash and awk")
 class IssueFilingTests(unittest.TestCase):
     """Every report row must reach the issue, which outlives the run artifact."""
 
@@ -242,7 +285,11 @@ class IssueFilingTests(unittest.TestCase):
             env = dict(os.environ, PATH=f"{work / 'bin'}{os.pathsep}{os.environ['PATH']}", MARKER=self.MARKER,
                        GH_LOG=str(work / "gh.log"), BODIES=str(work / "bodies"), EXISTING=existing,
                        TITLE="Primary source sweep", GH_REPO="o/r")
-            subprocess.run(["bash", "-e", "step.sh"], cwd=work, env=env, check=True, capture_output=True)
+            if BASH is None:
+                self.skipTest("needs bash and awk")
+            subprocess.run(
+                [BASH, "-e", "step.sh"], cwd=work, env=env, check=True, capture_output=True
+            )
             calls = (work / "gh.log").read_text(encoding="utf-8").splitlines()
             bodies = sorted(work.joinpath("bodies").iterdir(), key=lambda path: int(path.stem))
             return calls, [path.read_text(encoding="utf-8") for path in bodies]
