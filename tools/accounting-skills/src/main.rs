@@ -16,58 +16,29 @@ fn run() -> Result<u8> {
     let mut write = false;
     let mut check = false;
     let command = args.next();
-    if command.as_deref() == Some(std::ffi::OsStr::new("prepare-trial")) {
-        return accounting_skills::trial::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("source-passages")) {
-        return accounting_skills::source_passages::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("source-refresh")) {
-        return accounting_skills::source_refresh::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("validate-validation")) {
-        return accounting_skills::validation::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("build-plugin-dist")) {
-        return accounting_skills::plugin_dist::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("build-skill-zips")) {
-        return accounting_skills::skill_zips::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("serve-mcp")) {
-        return accounting_skills::serve_mcp::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("build-plugin-evals")) {
-        return accounting_skills::plugin_evals::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("last-changed")) {
-        return accounting_skills::last_changed::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("statement-check")) {
-        return accounting_skills::statement_check::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("check-citations")) {
-        return accounting_skills::citations::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("check-accuracy")) {
-        return accounting_skills::accuracy::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("sweep-outcome")) {
-        return accounting_skills::sweep::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("review-state")) {
-        return accounting_skills::review_state::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("audit-grader-reads")) {
-        return accounting_skills::grader_audit::cli(args);
-    }
-    if command.as_deref() == Some(std::ffi::OsStr::new("critical-rules-hook")) {
-        return accounting_skills::critical_rules::cli(args);
-    }
-    if command.as_deref() != Some(std::ffi::OsStr::new("build-coverage")) {
-        return Err(
-            "usage: accounting-skills build-coverage [--root PATH] [--write] [--check]".into(),
-        );
+    match command.as_deref().and_then(std::ffi::OsStr::to_str) {
+        Some("prepare-trial") => return accounting_skills::trial::cli(args),
+        Some("source-passages") => return accounting_skills::source_passages::cli(args),
+        Some("source-refresh") => return accounting_skills::source_refresh::cli(args),
+        Some("validate-validation") => return accounting_skills::validation::cli(args),
+        Some("build-plugin-dist") => return accounting_skills::plugin_dist::cli(args),
+        Some("build-skill-zips") => return accounting_skills::skill_zips::cli(args),
+        Some("serve-mcp") => return accounting_skills::serve_mcp::cli(args),
+        Some("build-plugin-evals") => return accounting_skills::plugin_evals::cli(args),
+        Some("last-changed") => return accounting_skills::last_changed::cli(args),
+        Some("statement-check") => return accounting_skills::statement_check::cli(args),
+        Some("check-citations") => return accounting_skills::citations::cli(args),
+        Some("check-accuracy") => return accounting_skills::accuracy::cli(args),
+        Some("sweep-outcome") => return accounting_skills::sweep::cli(args),
+        Some("review-state") => return accounting_skills::review_state::cli(args),
+        Some("audit-grader-reads") => return accounting_skills::grader_audit::cli(args),
+        Some("critical-rules-hook") => return accounting_skills::critical_rules::cli(args),
+        Some("build-coverage") => {}
+        _ => {
+            return Err(
+                "usage: accounting-skills build-coverage [--root PATH] [--write] [--check]".into(),
+            );
+        }
     }
     while let Some(arg) = args.next() {
         match arg.to_str() {

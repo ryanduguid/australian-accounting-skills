@@ -83,9 +83,6 @@ def main():
         return returned
 
     class Result(unittest.TextTestResult):
-        def __init__(self, *values, **options):
-            super().__init__(*values, **options)
-
         def startTest(self, test):
             self.before = calls.copy()
             super().startTest(test)

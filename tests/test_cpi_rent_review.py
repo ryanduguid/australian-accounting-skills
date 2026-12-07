@@ -22,9 +22,11 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
+    SkillProseAssertions,
+    card_section,
+    markdown_fence,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -51,30 +53,9 @@ ABS_PAGES = (
 )
 
 
-def card_section(name: str, heading: str) -> str:
-    text = (CASES / f"{name}.md").read_text(encoding="utf-8")
-    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    assert match, f"{name} has no '## {heading}' section"
-    return " ".join(match.group(1).split())
 
 
-def fence(heading: str) -> str:
-    # The templates' own '## ' headings sit inside their code fences, so read the fence.
-    match = re.search(rf"^## {re.escape(heading)}\n.*?```markdown\n(.*?)^```", skill_text(SKILL), re.MULTILINE | re.DOTALL)
-    assert match, f"'{heading}' has no markdown fence"
-    return match.group(1)
-
-
-class CpiRentReviewTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` matches every pattern."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class CpiRentReviewTests(SkillProseAssertions, unittest.TestCase):
     def test_description_routes_on_the_terms_a_practitioner_types(self) -> None:
         description = re.search(r'^description: "(.*)"$', skill_text(SKILL), re.MULTILINE)
         assert description
@@ -153,11 +134,11 @@ class CpiRentReviewTests(unittest.TestCase):
         self.assert_sentence(step, r"`READY FOR REVIEW` only where the calculation is `COMPLETE`",
                              r"\bno index series, base quarter or market or other review exception is open\b",
                              r"\bcarry each `UNVERIFIED` marker from the workpaper into the notice\b")
-        notice = fence("Draft notice template")
+        notice = markdown_fence(SKILL, "Draft notice template")
         self.assertTrue(notice.startswith("DRAFT FOR LANDLORD OR AGENT REVIEW. NOT SENT. NOT SIGNED."))
         self.assertIn("Signed: (left blank for the landlord or agent)", notice)
         self.assertIn("to be confirmed by the landlord's lawyer before sending", notice)
-        self.assertIn("status: DRAFT_FOR_REVIEW", fence("Workpaper template"))
+        self.assertIn("status: DRAFT_FOR_REVIEW", markdown_fence(SKILL, "Workpaper template"))
 
     def test_lease_and_client_file_text_is_data(self) -> None:
         step = workflow_step(SKILL, 1)

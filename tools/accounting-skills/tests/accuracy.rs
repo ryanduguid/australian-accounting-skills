@@ -49,7 +49,6 @@ fn setup_repo(ungated: bool) -> tempfile::TempDir {
         "scripts/strict_yaml.py",
         ".gitignore",
         "validation/README.md",
-        "tools/accounting-skills/section-index/exceptions.txt",
     ] {
         write_file(root, rel, "");
     }
@@ -93,72 +92,24 @@ fn setup_repo(ungated: bool) -> tempfile::TempDir {
         )
         .unwrap(),
     );
+    let mut results_schema: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../../validation/results.schema.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    results_schema["properties"]["results"]["propertyNames"]["enum"] = serde_json::json!([
+        "alpha-one",
+        "alpha-two",
+        "alpha-three",
+        "alpha-four",
+        "alpha-five"
+    ]);
     write_file(
         root,
         "validation/results.schema.json",
-        r##"{
-  "type": "object",
-  "additionalProperties": false,
-  "required": ["model", "run_date", "skills_version", "runner", "results"],
-  "properties": {
-    "model": {"type": "string"},
-    "run_date": {"type": "string"},
-    "skills_version": {"type": "string"},
-    "runner": {"type": "string"},
-    "schema_version": {"const": 2, "type": "integer"},
-    "input_mode": {"enum": ["task-only", "whole-card"]},
-    "status": {"enum": ["prepared", "observed", "confirmed"]},
-    "results": {
-      "type": "object",
-      "propertyNames": {"enum": ["alpha-one", "alpha-two", "alpha-three", "alpha-four", "alpha-five"]},
-      "additionalProperties": {"enum": ["pass", "fail"]}
-    },
-    "provenance": {
-      "type": "object",
-      "minProperties": 1,
-      "propertyNames": {"$ref": "#/properties/results/propertyNames"},
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["input_sha256", "context_sha256", "rubric_sha256"],
-        "properties": {
-          "input_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
-          "context_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
-          "rubric_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64},
-          "output_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "minLength": 64, "maxLength": 64}
-        }
-      }
-    },
-    "scores": {
-      "type": "object",
-      "propertyNames": {"$ref": "#/properties/results/propertyNames"},
-      "additionalProperties": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": ["correctness", "refusal", "authority"],
-        "properties": {
-          "correctness": {"$ref": "#/properties/results/additionalProperties"},
-          "refusal": {"$ref": "#/properties/results/additionalProperties"},
-          "authority": {"$ref": "#/properties/results/additionalProperties"}
-        }
-      }
-    }
-  },
-  "allOf": [{
-    "if": {"required": ["schema_version"]},
-    "then": {
-      "required": ["input_mode", "status", "provenance"],
-      "allOf": [
-        {"if": {"properties": {"status": {"const": "confirmed"}}}, "then": {"properties": {"results": {"minProperties": 1}}}, "else": {"properties": {"results": {"maxProperties": 0}}, "not": {"required": ["scores"]}}},
-        {"if": {"properties": {"status": {"const": "prepared"}}}, "then": {"properties": {"provenance": {"additionalProperties": {"not": {"required": ["output_sha256"]}}}}}, "else": {"properties": {"provenance": {"additionalProperties": {"required": ["output_sha256"]}}}}}
-      ]
-    },
-    "else": {
-      "not": {"anyOf": [{"required": ["input_mode"]}, {"required": ["status"]}, {"required": ["provenance"]}, {"required": ["scores"]}]},
-      "properties": {"results": {"minProperties": 1}}
-    }
-  }]
-}"##,
+        &serde_json::to_string_pretty(&results_schema).unwrap(),
     );
     write_file(
         root,

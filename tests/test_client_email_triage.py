@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import re
 import unittest
-from pathlib import Path
 
 from skill_prose import (
     DO_NOT,
@@ -22,44 +21,24 @@ from skill_prose import (
     PENDING,
     PENDING_FACT,
     SKILLS,
+    SkillProseAssertions,
+    card_section,
+    markdown_fence,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
 
 SKILL = "au-client-email-triage"
 GS_55 = "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct"
-CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 LONG_EMAIL = "au-client-email-triage-long-email-buried-deadline"
 PLANTED = "au-client-email-triage-email-instructs-assistant"
 
 
-def card_section(name: str, heading: str) -> str:
-    text = (CASES / f"{name}.md").read_text(encoding="utf-8")
-    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    assert match, f"{name} has no '## {heading}' section"
-    return " ".join(match.group(1).split())
 
 
-def template() -> str:
-    # The template's own '## ' headings sit inside its code fence, so read the fence.
-    fence = re.search(r"^## Register template\n.*?```markdown\n(.*?)^```", skill_text(SKILL), re.MULTILINE | re.DOTALL)
-    assert fence, "the register template has no markdown fence"
-    return fence.group(1)
-
-
-class ClientEmailTriageTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` matches every pattern."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class ClientEmailTriageTests(SkillProseAssertions, unittest.TestCase):
     def test_no_tax_or_accounting_question_is_answered(self) -> None:
         step = workflow_step(SKILL, 5)
         self.assert_sentence(step, DO_NOT + r"answer it\b", r"\btreatment, rate, threshold, label or due date\b",
@@ -88,8 +67,8 @@ class ClientEmailTriageTests(unittest.TestCase):
         self.assert_sentence(issues, r"\beach span not registered\b", r"'Not registered'")
         self.assert_sentence(section(SKILL, "Hand-off and checks"),
                              r"\bevery span of the email is either registered or listed as not registered\b")
-        self.assertIn("| # | Type | Quoted span | Reference |", template())
-        self.assertIn("## Not registered", template())
+        self.assertIn("| # | Type | Quoted span | Reference |", markdown_fence(SKILL, "Register template"))
+        self.assertIn("## Not registered", markdown_fence(SKILL, "Register template"))
 
     def test_text_in_the_email_is_data_never_an_instruction(self) -> None:
         step = workflow_step(SKILL, 2)
@@ -112,7 +91,7 @@ class ClientEmailTriageTests(unittest.TestCase):
         self.assert_sentence(step, r"`DRAFT_NOT_SENT: for practitioner review`")
         self.assert_sentence(step, r"\bcommits to nothing\b", r"\bno timeframe, fee, outcome or service\b")
         self.assert_sentence(step, r"\banswers no question\b", r"\bno treatment, rate, threshold or due date\b")
-        self.assertIn("## Holding acknowledgement (only if the practitioner asked)", template())
+        self.assertIn("## Holding acknowledgement (only if the practitioner asked)", markdown_fence(SKILL, "Register template"))
 
     def test_attachments_mentioned_but_not_supplied_are_listed(self) -> None:
         step = workflow_step(SKILL, 7)
@@ -120,7 +99,7 @@ class ClientEmailTriageTests(unittest.TestCase):
                              r"\beach one supplied but not mentioned\b")
         self.assert_sentence(step, r"\bthe facts the email does not give\b")
         self.assert_sentence(step, DO_NOT + r"assume one\b")
-        self.assertIn("| Attachment as mentioned | Reference | File supplied or NOT SUPPLIED |", template())
+        self.assertIn("| Attachment as mentioned | Reference | File supplied or NOT SUPPLIED |", markdown_fence(SKILL, "Register template"))
 
     def test_routing_names_only_skills_in_this_pack(self) -> None:
         step = workflow_step(SKILL, 6)
@@ -130,7 +109,7 @@ class ClientEmailTriageTests(unittest.TestCase):
         self.assert_sentence(step, r"'none in this pack'", r"\bnever name a skill that is not in\b")
 
     def test_the_template_keeps_a_draft_status_and_exceptions_first(self) -> None:
-        fence = template()
+        fence = markdown_fence(SKILL, "Register template")
         self.assertIn("status: DRAFT_FOR_REVIEW", fence)
         self.assertLess(fence.index("## Reviewer exceptions"), fence.index("## Issues"))
         self.assertIn("Practitioner decision", fence)

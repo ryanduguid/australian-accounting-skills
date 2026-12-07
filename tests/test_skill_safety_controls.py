@@ -62,11 +62,13 @@ class SafetyControlTests(unittest.TestCase):
                     "of the repository, so a DISCLAIMER.md link alone is not enough",
                 )
 
-    def test_no_instruction_offers_ignore_coverage_as_the_output_safeguard(self) -> None:
-        instructions = sorted(
+    def _all_instructions(self) -> list[Path]:
+        return sorted(
             (REPOSITORY / ".claude" / "skills").glob("*/SKILL.md")
         ) + [REPOSITORY / ".claude" / "rules" / "accounting-safety.md"]
-        for path in instructions:
+
+    def test_no_instruction_offers_ignore_coverage_as_the_output_safeguard(self) -> None:
+        for path in self._all_instructions():
             with self.subTest(instructions=path.parent.name):
                 match = IGNORE_AS_SAFEGUARD.search(path.read_text(encoding="utf-8"))
                 if match is not None:
@@ -82,10 +84,7 @@ class SafetyControlTests(unittest.TestCase):
     def test_no_instruction_keeps_client_output_merely_out_of_version_control(
         self,
     ) -> None:
-        instructions = sorted(
-            (REPOSITORY / ".claude" / "skills").glob("*/SKILL.md")
-        ) + [REPOSITORY / ".claude" / "rules" / "accounting-safety.md"]
-        for path in instructions:
+        for path in self._all_instructions():
             with self.subTest(instructions=path.parent.name):
                 match = OUT_OF_VERSION_CONTROL.search(
                     " ".join(path.read_text(encoding="utf-8").split())
@@ -107,12 +106,9 @@ class SafetyControlTests(unittest.TestCase):
         # whitespace-collapsed text, because the rule wraps the requirement
         # across 2 lines and a line break must not hide a sentence that is
         # there.
-        instructions = sorted(
-            (REPOSITORY / ".claude" / "skills").glob("*/SKILL.md")
-        ) + [REPOSITORY / ".claude" / "rules" / "accounting-safety.md"]
         unwrapped = {
             path: " ".join(path.read_text(encoding="utf-8").split())
-            for path in instructions
+            for path in self._all_instructions()
         }
         candidates = [
             path for path, text in unwrapped.items() if CHECKOUT_ADJACENT in text

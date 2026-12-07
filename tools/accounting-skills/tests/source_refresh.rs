@@ -782,87 +782,34 @@ fn a_hostile_reason_phrase_and_redirect_destination_stay_inert() {
                     ..s::Fetched::default()
                 },
             ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: ordinary.into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://www.ato.gov.au/path/GH-12.pdf".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://www.ato.gov.au/path/github.com/manual.pdf".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://www.ato.gov.au/law/2026/1".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://notgithub.com/rust-lang/rust/issues/1".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://github.com.evil/rust-lang/rust/issues/1".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://example.test/rulings/@archive/doc".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-            outcome(
-                "Bills",
-                s::Fetched {
-                    status: Some(200),
-                    final_url: "https://a_b.c.d/GH-12".into(),
-                    digest: "a".into(),
-                    kind: "html".into(),
-                    ..s::Fetched::default()
-                },
-            ),
-        ],
+        ]
+        .into_iter()
+        .chain(
+            [
+                ordinary,
+                "https://www.ato.gov.au/path/GH-12.pdf",
+                "https://www.ato.gov.au/path/github.com/manual.pdf",
+                "https://www.ato.gov.au/law/2026/1",
+                "https://notgithub.com/rust-lang/rust/issues/1",
+                "https://github.com.evil/rust-lang/rust/issues/1",
+                "https://example.test/rulings/@archive/doc",
+                "https://a_b.c.d/GH-12",
+            ]
+            .into_iter()
+            .map(|final_url| {
+                outcome(
+                    "Bills",
+                    s::Fetched {
+                        status: Some(200),
+                        final_url: final_url.into(),
+                        digest: "a".into(),
+                        kind: "html".into(),
+                        ..s::Fetched::default()
+                    },
+                )
+            }),
+        )
+        .collect(),
         written: Vec::new(),
     };
     let rendered = s::render_at(&report, false, "2026-09-20 19:00 UTC");

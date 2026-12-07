@@ -111,15 +111,16 @@ fn record_cell_body(
     body: &str,
     state: &mut ParsedWorkbook,
 ) {
+    let excel_error = (cell_type == "e").then(|| {
+        let code = extract_tag_text(body, "v").unwrap_or_else(|| "#ERROR!".to_owned());
+        state.errors.push(format!(
+            "{}!{r_attr} carries Excel error {code}",
+            coord.sheet
+        ));
+        code
+    });
     if let Some(formula_text) = extract_tag_text(body, "f") {
         let cached = parse_cached_value(body);
-        if cell_type == "e" {
-            let code = extract_tag_text(body, "v").unwrap_or_else(|| "#ERROR!".to_owned());
-            state.errors.push(format!(
-                "{}!{r_attr} carries Excel error {code}",
-                coord.sheet
-            ));
-        }
         state
             .formulas
             .push((coord.clone(), formula_text.clone(), cached));
@@ -132,12 +133,7 @@ fn record_cell_body(
     } else if cell_type == "b" {
         let val = extract_tag_text(body, "v").unwrap_or_default() == "1";
         state.grid.insert(coord, GridCell::Bool(val));
-    } else if cell_type == "e" {
-        let code = extract_tag_text(body, "v").unwrap_or_else(|| "#ERROR!".to_owned());
-        state.errors.push(format!(
-            "{}!{r_attr} carries Excel error {code}",
-            coord.sheet
-        ));
+    } else if let Some(code) = excel_error {
         state.grid.insert(coord, GridCell::Error(code));
     } else if let Some(val_text) = extract_tag_text(body, "v") {
         match val_text.trim().parse::<f64>() {
@@ -210,26 +206,18 @@ fn check_single_formula(
         CachedValue::Missing | CachedValue::NonFinite(_) => None,
     };
     let (value, err_msg) = match evaluator.eval_numeric(coord) {
-        Ok(val) => (
-            Some(val),
-            compare_cached_value(&coord.sheet, &addr, val, cached),
-        ),
+        Ok(val) => {
+            let msg = compare_cached_value(&coord.sheet, &addr, val, cached);
+            if let Some(ref m) = msg {
+                errors.push(m.clone());
+            }
+            (Some(val), msg)
+        }
         Err(err) => {
             errors.push(format!("{}!{addr} (={formula_text}): {err}", coord.sheet));
-            return FormulaCheck {
-                sheet: coord.sheet.clone(),
-                cell: addr,
-                formula: format!("={formula_text}"),
-                value: None,
-                cached: cached_num,
-                ok: false,
-                error: Some(err),
-            };
+            (None, Some(err))
         }
     };
-    if let Some(msg) = &err_msg {
-        errors.push(msg.clone());
-    }
     FormulaCheck {
         sheet: coord.sheet.clone(),
         cell: addr,

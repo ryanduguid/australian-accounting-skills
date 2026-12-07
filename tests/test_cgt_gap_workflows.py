@@ -8,20 +8,13 @@ The helpers are in skill_prose.py.
 
 from __future__ import annotations
 
-import re
 import unittest
 
 from skill_prose import (
     DO_NOT,
-    IN_PROHIBITED_LIST,
-    ISO_DATE,
-    PENDING,
-    PENDING_FACT,
     SKILLS,
-    affirms,
-    records,
+    SkillProseAssertions,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -34,34 +27,9 @@ MAIN_RESIDENCE = "au-main-residence"
 BUY_BACK = "au-share-buy-back"
 
 
-class CgtGapWorkflowTests(unittest.TestCase):
-    def assert_carries(self, text: str, *terms: str) -> None:
-        folded = text.casefold()
-        for term in terms:
-            with self.subTest(term=term):
-                self.assertIn(term.casefold(), folded)
-
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, case-insensitively, and each
-        `affirmed` pattern with no negator directly before it."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
-    def assert_prohibited(self, text: str, *actions: str) -> None:
-        """Each action is named in `text`, and every mention is an item of a prohibited list."""
-        for action in actions:
-            with self.subTest(prohibited=action):
-                mentions = [sentence[: match.start()] for sentence in sentences(text)
-                            for match in re.finditer(action, sentence, re.IGNORECASE)]
-                self.assertTrue(mentions, f"{action!r} is not named")
-                for before in mentions:
-                    self.assertTrue(re.search(IN_PROHIBITED_LIST, before, re.IGNORECASE),
-                                    f"{action!r} is not inside a prohibited list after {before!r}")
+class CgtGapWorkflowTests(SkillProseAssertions, unittest.TestCase):
+    def assert_cited_and_recorded(self, skill: str, *urls: str, exact_index: bool = True) -> None:
+        super().assert_cited_and_recorded(skill, *urls, exact_index=exact_index)
 
     def assert_routes_to(self, text: str, *routes: str) -> None:
         """Each route is a backticked skill name in `text` whose skill exists. Callers pass the
@@ -71,19 +39,6 @@ class CgtGapWorkflowTests(unittest.TestCase):
             with self.subTest(route=route):
                 self.assertIn(route, text)
                 self.assertTrue((SKILLS / route.strip("`") / "SKILL.md").is_file())
-
-    def assert_cited_and_recorded(self, skill: str, *urls: str) -> None:
-        text = skill_text(skill)
-        indexed = records(skill)
-        self.assertEqual(set(indexed), set(urls), "every indexed source is cited and checked here")
-        for url in urls:
-            with self.subTest(skill=skill, url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
 
     # main residence
 

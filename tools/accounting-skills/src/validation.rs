@@ -401,18 +401,15 @@ pub fn split_figure_cards(input: &Names) -> (Names, Names) {
         .cloned()
         .partition(|name| !matches(&FIGURE_NAME, name))
 }
-fn key_set(value: &Value) -> Option<Names> {
-    value.as_object().map(|map| map.keys().cloned().collect())
-}
 pub fn check_figures_schema(input: &str) -> Result<()> {
     let schema = strict_json(input, "validation/figures.schema.json")?;
     let items = &schema["properties"]["fields"]["items"];
     if schema["required"] != json!(FIGURE_KEYS)
         || schema["additionalProperties"] != json!(false)
-        || key_set(&schema["properties"]) != Some(names(FIGURE_KEYS))
+        || keys(&schema["properties"]) != names(FIGURE_KEYS)
         || items["required"] != json!(FIGURE_FIELD_KEYS)
         || items["additionalProperties"] != json!(false)
-        || key_set(&items["properties"]) != Some(names(FIGURE_FIELD_KEYS))
+        || keys(&items["properties"]) != names(FIGURE_FIELD_KEYS)
         || schema["$defs"]["verdict"]["enum"] != json!(FIGURE_VERDICTS)
     {
         return Err(
@@ -701,22 +698,6 @@ pub fn check_results_schema(input: &str, known: &Names) -> Result<()> {
     Ok(())
 }
 
-fn valid_date(year: i32, month: i32, day: i32) -> bool {
-    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-    let days = match month {
-        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
-        4 | 6 | 9 | 11 => 30,
-        2 => {
-            if leap {
-                29
-            } else {
-                28
-            }
-        }
-        _ => 0,
-    };
-    (1..=9999).contains(&year) && day > 0 && day <= days
-}
 /// Whether `input` is written exactly as YYYY-MM-DD and names a real day.
 fn real_date(input: &str) -> bool {
     let bytes = input.as_bytes();
@@ -728,12 +709,13 @@ fn real_date(input: &str) -> bool {
                 b.is_ascii_digit()
             }
         });
-    shaped
-        && valid_date(
-            input[..4].parse().unwrap_or(0),
-            input[5..7].parse().unwrap_or(0),
-            input[8..].parse().unwrap_or(0),
-        )
+    if !shaped {
+        return false;
+    }
+    let year: i16 = input[..4].parse().unwrap_or(0);
+    let month: i8 = input[5..7].parse().unwrap_or(0);
+    let day: i8 = input[8..].parse().unwrap_or(0);
+    year != 0 && jiff::civil::Date::new(year, month, day).is_ok()
 }
 
 pub fn check_result_file(rel: &str, input: &str, known: &Names) -> Result<String> {
@@ -1280,7 +1262,6 @@ pub fn cli(args: impl Iterator<Item = std::ffi::OsString>) -> Result<u8> {
         }
     }
     let (code, output) = main(&root)?;
-    use std::io::Write;
     std::io::stdout().write_all(crate::platform_text(&output).as_bytes())?;
     Ok(code)
 }

@@ -99,9 +99,7 @@ fn host(url: &str) -> String {
         })
         .unwrap_or_default()
 }
-pub fn join(base: &str, reference: &str) -> String {
-    crate::source_urls::join(base, reference)
-}
+pub use crate::source_urls::join;
 
 pub fn upstream_last_modified(
     body: &[u8],
@@ -262,12 +260,8 @@ pub fn fetch_with(
         match attempt(transport, url, include_text) {
             Ok(value) => return value,
             Err(Failure::Policy(message)) => {
-                return Fetched {
-                    status: Some(0),
-                    final_url: url.into(),
-                    error: format!("Source policy: {message}"),
-                    ..Fetched::default()
-                };
+                last = format!("Source policy: {message}");
+                break;
             }
             Err(Failure::Transport(message)) => {
                 last = message;

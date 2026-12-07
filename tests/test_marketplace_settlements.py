@@ -18,10 +18,9 @@ from skill_prose import (
     PENDING,
     PENDING_FACT,
     SKILLS,
-    affirms,
+    SkillProseAssertions,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -34,17 +33,7 @@ LOW_VALUE = f"{NON_RESIDENT}/gst-on-low-value-imported-goods"
 CARDS = SKILLS.parents[1] / "validation" / "cases"
 
 
-class MarketplaceSettlementTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class MarketplaceSettlementTests(SkillProseAssertions, unittest.TestCase):
     def assert_routes_to(self, text: str, *routes: str) -> None:
         for route in routes:
             with self.subTest(route=route):

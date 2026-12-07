@@ -23,10 +23,9 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
-    affirms,
+    AffirmedProseAssertions,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -40,15 +39,7 @@ AMENDING_ACT = "https://www.legislation.gov.au/C2024A00110/asmade"
 TRANSITIONAL_RULES = "https://www.legislation.gov.au/F2026L00393/latest"
 
 
-class DesignatedServicesTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` affirms every pattern: each matches with no negator directly before it."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(affirms(sentence, pattern) for pattern in patterns) for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class DesignatedServicesTests(AffirmedProseAssertions, unittest.TestCase):
     def test_a_service_known_only_by_name_stays_undetermined(self) -> None:
         step = workflow_step(SKILL, 1)
         self.assert_sentence(step, r"\brecorded only by a name\b", r"`UNDETERMINED` until its steps are recorded\b",

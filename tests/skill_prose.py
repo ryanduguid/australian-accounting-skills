@@ -11,9 +11,11 @@ from __future__ import annotations
 
 import json
 import re
+import unittest
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[1] / ".claude" / "skills"
+CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 PENDING = "source-discovery-only-human-review-pending"
 PENDING_FACT = "Primary-source discovery only; no human-reviewed current-law fact is recorded."
 ISO_DATE = r"^\d{4}-\d{2}-\d{2}$"
@@ -81,3 +83,86 @@ def affirms(sentence: str, pattern: str) -> bool:
 def records(skill: str) -> dict[str, dict[str, object]]:
     payload = json.loads((SKILLS / skill / "sources.json").read_text(encoding="utf-8"))
     return {str(source["url"]): source for source in payload["sources"]}
+
+
+def card_section(name: str, heading: str) -> str:
+    text = (CASES / f"{name}.md").read_text(encoding="utf-8")
+    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    assert match, f"{name} has no '## {heading}' section"
+    return " ".join(match.group(1).split())
+
+
+def markdown_fence(skill: str, heading: str) -> str:
+    fence = re.search(
+        rf"^## {re.escape(heading)}\n.*?```markdown\n(.*?)^```",
+        skill_text(skill),
+        re.MULTILINE | re.DOTALL,
+    )
+    assert fence, f"{skill} has no markdown fence under '## {heading}'"
+    return fence.group(1)
+
+
+class SkillProseAssertions(unittest.TestCase):
+    """Shared assertions for skill prose TestCase subclasses."""
+
+    def assert_carries(self, text: str, *terms: str) -> None:
+        folded = text.casefold()
+        for term in terms:
+            with self.subTest(term=term):
+                self.assertIn(term.casefold(), folded)
+
+    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
+        """One sentence of `text` matches every pattern, case-insensitively, and each
+        `affirmed` pattern with no negator directly before it."""
+        with self.subTest(patterns=patterns, affirmed=affirmed):
+            self.assertTrue(
+                any(
+                    all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
+                    and all(affirms(sentence, pattern) for pattern in affirmed)
+                    for sentence in sentences(text)
+                ),
+                f"no sentence matches all of {patterns} with {affirmed} affirmed",
+            )
+
+    def assert_prohibited(self, text: str, *actions: str) -> None:
+        """Each action is named in `text`, and every mention of it is an item of a list
+        that a prohibition governs."""
+        for action in actions:
+            with self.subTest(prohibited=action):
+                mentions = [
+                    sentence[: match.start()]
+                    for sentence in sentences(text)
+                    for match in re.finditer(action, sentence, re.IGNORECASE)
+                ]
+                self.assertTrue(mentions, f"{action!r} is not named")
+                for before in mentions:
+                    self.assertTrue(
+                        re.search(IN_PROHIBITED_LIST, before, re.IGNORECASE),
+                        f"{action!r} is not inside a prohibited list after {before!r}",
+                    )
+
+    def assert_cited_and_recorded(self, skill: str, *urls: str, exact_index: bool = False) -> None:
+        text = skill_text(skill)
+        indexed = records(skill)
+        if exact_index:
+            self.assertEqual(set(indexed), set(urls), "every indexed source is cited and checked here")
+        for url in urls:
+            with self.subTest(skill=skill, url=url):
+                self.assertIn(f"]({url})", text)
+                record = indexed[url]
+                self.assertEqual(record["verification_status"], PENDING)
+                self.assertEqual(record["checked_at"], "")
+                self.assertEqual(record["fact"], PENDING_FACT)
+                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+
+
+class AffirmedProseAssertions(unittest.TestCase):
+    """Shared all-affirmed sentence assertion for AML/CTF prose TestCase subclasses."""
+
+    def assert_sentence(self, text: str, *patterns: str) -> None:
+        """One sentence of `text` affirms every pattern: each matches with no negator directly before it."""
+        with self.subTest(patterns=patterns):
+            self.assertTrue(
+                any(all(affirms(sentence, pattern) for pattern in patterns) for sentence in sentences(text)),
+                f"no sentence matches all of {patterns}",
+            )

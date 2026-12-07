@@ -135,12 +135,11 @@ pub fn render_blocks(
 }
 
 fn check_coverage_files(root: &Path, matrix: &Matrix) -> Result<Vec<String>> {
-    let root = canonical_root(root)?;
     let matrix_json = serde_json::to_string_pretty(matrix)? + "\n";
     let page_md = verification_page(matrix);
     let mut stale = Vec::new();
     for (rel, expected) in [("coverage.json", matrix_json), (VERIFICATION_PAGE, page_md)] {
-        let path = within_root(&root, Path::new(rel))?;
+        let path = within_root(root, Path::new(rel))?;
         let current = match read_text(&path) {
             Ok(text) => text,
             Err(error)

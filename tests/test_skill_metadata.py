@@ -135,8 +135,6 @@ def front_matter(skill_file: Path) -> dict[str, str]:
     raw_front_matter = "\n".join(lines[1:end])
     try:
         loaded = yaml.load(raw_front_matter, Loader=UniqueKeySafeLoader)
-    except ValueError:
-        raise
     except yaml.YAMLError as error:
         raise ValueError(f"front matter must be valid YAML: {error}") from error
 

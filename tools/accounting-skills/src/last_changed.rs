@@ -158,31 +158,15 @@ mod tests {
         let folder = root.join(".claude/skills").join(skill);
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("SKILL.md"), format!("fabricated {when}\n")).unwrap();
-        for args in [
-            vec!["add", "."],
-            vec![
-                "-c",
-                "user.name=Test",
-                "-c",
-                "user.email=test@example.invalid",
-                "-c",
-                "commit.gpgsign=false",
-                "commit",
-                "-q",
-                "--no-verify",
-                "-m",
-                skill,
-            ],
-        ] {
-            let status = Command::new("git")
-                .args(args)
-                .env("GIT_AUTHOR_DATE", when)
-                .env("GIT_COMMITTER_DATE", when)
+        assert!(
+            Command::new("git")
+                .args(["add", "."])
                 .current_dir(root)
                 .status()
-                .unwrap();
-            assert!(status.success());
-        }
+                .unwrap()
+                .success()
+        );
+        commit_all(root, skill, when);
     }
 
     fn checkout() -> TempDir {

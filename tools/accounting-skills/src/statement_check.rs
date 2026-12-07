@@ -197,8 +197,14 @@ impl Report {
     }
 
     /// Compares a printed gross total, where one is printed, with the extracted lines.
-    fn total(&mut self, at: &str, side: &str, printed: Option<i128>, extracted: i128) {
-        if let Some(printed) = printed {
+    fn total(
+        &mut self,
+        at: &str,
+        side: &str,
+        raw: Option<&[String]>,
+        extracted: i128,
+    ) -> Result<()> {
+        if let Some(printed) = printed_total(raw, &format!("{at} printed_{side}"))? {
             self.totals += 1;
             self.differs(
                 at,
@@ -208,6 +214,7 @@ impl Report {
                 extracted,
             );
         }
+        Ok(())
     }
 }
 
@@ -317,16 +324,8 @@ fn check_page(
         running.balance = forward;
         running.printed_before = true;
     }
-    let printed = printed_total(
-        page.printed_credits.as_deref(),
-        &format!("{at} printed_credits"),
-    )?;
-    report.total(&at, "credits", printed, credits);
-    let printed = printed_total(
-        page.printed_debits.as_deref(),
-        &format!("{at} printed_debits"),
-    )?;
-    report.total(&at, "debits", printed, debits);
+    report.total(&at, "credits", page.printed_credits.as_deref(), credits)?;
+    report.total(&at, "debits", page.printed_debits.as_deref(), debits)?;
     Ok((credits, debits))
 }
 
@@ -363,16 +362,8 @@ fn check_statement(
         debits += page_debits;
     }
     report.balance(id, "closing", closing, running.balance);
-    let printed = printed_total(
-        statement.printed_credits.as_deref(),
-        &format!("{id} printed_credits"),
-    )?;
-    report.total(id, "credits", printed, credits);
-    let printed = printed_total(
-        statement.printed_debits.as_deref(),
-        &format!("{id} printed_debits"),
-    )?;
-    report.total(id, "debits", printed, debits);
+    report.total(id, "credits", statement.printed_credits.as_deref(), credits)?;
+    report.total(id, "debits", statement.printed_debits.as_deref(), debits)?;
     Ok(Checked {
         start,
         end,

@@ -156,9 +156,8 @@ pub fn content_digest(text: &str) -> String {
     content::sha256(text.as_bytes())
 }
 
-pub fn defrag(url: &str) -> String {
-    crate::source_urls::defrag(url)
-}
+pub use crate::source_dates::iso_day;
+pub use crate::source_urls::defrag;
 
 pub fn review_date(schedule: &Value) -> String {
     let due = field(schedule, "next_review");
@@ -173,17 +172,11 @@ pub fn review_date(schedule: &Value) -> String {
         String::new()
     }
 }
-pub fn iso_day(value: &str) -> String {
-    crate::source_dates::iso_day(value)
-}
 pub fn reverify_passed(record: &Value, today: &str) -> String {
-    if !record
-        .as_object()
-        .is_some_and(|r| r.contains_key(REVERIFY_FIELD))
-    {
+    let Some(raw) = record.as_object().and_then(|r| r.get(REVERIFY_FIELD)) else {
         return String::new();
-    }
-    let value = field(record, REVERIFY_FIELD);
+    };
+    let value = string(raw);
     let usable = review_date(&json!({"next_review":value}));
     if !usable.is_empty() && usable.as_str() >= today {
         String::new()
