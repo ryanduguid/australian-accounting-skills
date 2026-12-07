@@ -55,7 +55,7 @@ have no recorded run.
 | Routing cases (skill selection) | 170 prompts (118 skills) | 0 JSON result records | All 170 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 118 skills | 82 | 36 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
-| Skills: Python behavioural test gates | 118 skills | 106 | 12 skills have no test in `tests/`, named below |
+| Skills: Python behavioural test gates | 118 skills | 107 | 11 skills have no test in `tests/`, named below |
 | Primary sources: human review and availability | 997 sources (111 skills; 7 exempt) | 341 reviewed | 656 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->
 
@@ -107,7 +107,6 @@ unreachable links):
 - `au-private-ruling-application`
 - `au-property-development-income`
 - `au-restructure-rollovers`
-- `au-return-amendment`
 - `au-transfer-pricing`
 - `au-travel-expenses`
 - `au-trust-deed-review`

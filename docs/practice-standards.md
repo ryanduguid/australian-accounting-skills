@@ -40,7 +40,7 @@ Record 6 fields for each logged entry:
 
 ## 5. Bookkeeping and workbook integrity
 
-- Prefer live formulas and direct cell references over hardcoded derived values; verify formula evaluation and workbook check rows.
+- Prefer live workbook formulas and direct cell references over hardcoded derived values; verify formula evaluation and workbook check rows.
 - Never substitute silent defaults for missing rates, GST codes, dates or entity settings; leave dependent results blank and mark them `UNVERIFIED`.
 - Check existing ledger registers, invoices, journals and trial balances for duplicates before preparing new entries.
 - Preserve supplied and firm workbook templates exactly unless the engagement instructs a layout change: keep existing sheet structure, column widths, row heights, styles, number formats, formulas and naming conventions intact by preferring native formula-preserving tools (`workpaper-renderer` or OOXML tooling that preserves layout and recalculation state).
@@ -48,8 +48,8 @@ Record 6 fields for each logged entry:
 ## 6. Multi-record reconciliation discipline
 
 - Actively test unexplained differences for bulk payments, partial settlements, payment gateway or merchant fees, credit notes, reversals, settlement timing across cut-off, inter-account transfers and foreign exchange (FX) movements.
-- Support many-to-one and many-to-many allocations where invoice, remittance or clearing records substantiate the link.
-- Enforce the hard invariant that allocated amounts against linked documents never exceed the payment or settlement amount, and leave any residual amount open as an exception.
+- Support many-to-one and many-to-many allocations where invoice, remittance or clearing records substantiate the link whilst keeping each transaction under a single accepted allocation.
+- Enforce the hard invariant that allocated amounts against linked documents never exceed the payment or settlement amount; hold any residual amount open as an exception.
 
 ## 7. Reviews, audits and finding presentation
 
@@ -63,13 +63,16 @@ Record 6 fields for each logged entry:
 
 ## 8. Closed-period preservation
 
-- Where [AASB 108](https://standards.aasb.gov.au/aasb-108-mar-2021) (*Accounting Policies, Changes in Accounting Estimates and Errors*, verify the current compiled version for the reporting period at use time) and practice policy permit, prefer leaving closed or locked periods intact and preparing a documented adjusting entry proposal in the next open period instead of unnecessary reopening, re-reconciliation, re-approval and amended lodgements.
-- Route statutory amendment thresholds, BAS GST error-correction limits and prior-year tax return corrections through [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) and [`au-return-amendment`](../.claude/skills/au-return-amendment/SKILL.md) rather than treating a closed-period accounting preference as authority to defer a legally required amendment.
+- Separate operational period locks from financial-reporting error rules under [AASB 108](https://standards.aasb.gov.au/aasb-108-mar-2021) (*Accounting Policies, Changes in Accounting Estimates and Errors*; verify the current compiled version for the reporting period at use time):
+  - **Immaterial prior-period errors:** where AASB 108 and practice policy permit, leave locked periods operationally intact and prepare a documented adjusting entry proposal in the next open period instead of triggering avoidable reopening, re-reconciliation and re-approval.
+  - **Material prior-period errors:** AASB 108 requires retrospective restatement of comparative amounts for prior periods presented (subject only to its impracticability exception). A current-period journal is not a substitute for retrospective restatement and must never be used to conceal a material prior-period error; period lock status is an operational control, never an accounting recognition rule.
+- Assess **statutory tax and BAS amendment obligations** separately from ledger locks: distinguish correcting eligible errors on a later BAS within Correcting GST Errors Determination (`GSTE`) time and value limits from amending an earlier BAS or return within the statutory period of review (commonly up to 4 years; verify the applicable period at use time). Route these determinations through [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) and [`au-return-amendment`](../.claude/skills/au-return-amendment/SKILL.md) and never treat an operational period lock as authority to defer a legally required amendment.
 
 ## 9. Tool-first hierarchy and Australian practice-software boundaries
 
 - Prefer deterministic local calculators and verification tools (`aus-accounting-mcp`, `australian-tax-calculators`, `accounting-skills`, `close-control`, `review-ready`, `workpaper-renderer`) and confirmed read-only ledger connectors or CSV exports over manual browser navigation or hand arithmetic. See [Related command-line tools](integrations.md).
-- Recognise that Australian practice platforms often sit behind firm SSO or SAML authentication and vary across firms in tenant identifiers, workspaces, custom tracking categories and permissions: `Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers` and `Xero Practice Manager`. Always require explicit firm and tenant context plus recorded client disclosure permission (`TPB(GS) 55/2026`, paragraph 23 for registered agents) rather than guessing URLs, workspace names or screen layouts.
+- Recognise that Australian practice platforms often sit behind firm SSO or SAML authentication and vary across firms in tenant identifiers, workspaces, custom tracking categories and permissions: `Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers` and `Xero Practice Manager`. Always require explicit firm and tenant context plus platform access authorisation rather than guessing URLs, workspace names or screen layouts.
+- Keep third-party AI disclosure obligations distinct from tenant connectivity: where a workflow sends or exposes client information to an external AI provider or relevant third party (depending on tool configuration and use), registered tax and BAS agents must first hold client permission under `TPB(GS) 55/2026` (paragraph 23). Do not imply that `TPB(GS) 55/2026` imposes a blanket client-consent rule on internal or first-party practice software where no third-party disclosure occurs.
 
 ## 10. Constructive follow-up and error-review hygiene
 

@@ -87,19 +87,19 @@ individual skill remains the detailed procedure.
     work: state what was checked, what the supplied records prove, what stays
     open and what assumptions were made; omit internal skill or plugin routing
     noise. Read all supplied exports and supporting records before asserting
-    discrepancies or asking questions, and continue non-blocking, reversible
-    checks whilst awaiting replies. Place inline internal pinpoints (file,
-    sheet, cell, page, section or transaction ID) and external primary citations
-    beside every material claim (both sides for comparisons, and itemised rows
-    plus aggregation rules behind totals).
+    discrepancies or asking questions; continue non-blocking, reversible checks
+    whilst awaiting replies. Place inline internal pinpoints (file, sheet, cell,
+    page, section or transaction ID) and external primary citations beside every
+    material claim (both sides for comparisons plus itemised rows and aggregation
+    rules behind totals).
 13. End substantive accounting deliverables with a recap of accounting
     assumptions and judgement calls, a list of open practitioner questions and
     a link to any saved audit change log (omitted if none was written). Produce
     a change log only when authorised under firm output-path rules, capturing
     `timestamp`, opaque `entity/record reference` (zero raw PII, TFNs or ABNs),
     `action taken`, `outcome`, `before state` and `after state`. Offer at most 1
-    brief, reviewable next step grounded in the work done, and explicitly offer
-    an error review on unreviewed workbook deliverables.
+    brief, reviewable next step grounded in the work done; explicitly offer an
+    error review on unreviewed workbook deliverables.
 14. Prefer live workbook formulas over hardcoded derived values. Never silently
     substitute default rates, GST codes, dates or entity settings when inputs
     are missing. Check existing registers, invoices and journals for duplicates
@@ -109,22 +109,28 @@ individual skill remains the detailed procedure.
 15. Test open reconciliation breaks for bulk payments, partial settlements,
     merchant or platform fees, credit notes, reversals, settlement timing,
     inter-account transfers and foreign exchange differences using many-to-one
-    and many-to-many links where supported, never letting allocations exceed the
-    payment amount. Confirm matching audience, purpose and metric definitions
-    before reusing prior figures; verify the governing AASB/ATO/company rule
-    and a representative sample before reporting systemic faults around shared
-    root causes; rank fixes most consequential first with exact location,
-    defect and effect, cited authority and replacement wording or formula. Where
-    AASB 108 and firm policy permit, prefer proposing a documented open-period
-    adjusting entry rather than reopening closed periods or triggering avoidable
-    amended returns.
-16. Prioritise deterministic local calculators and verification CLIs over UI
-    browsing or hand arithmetic, and confirmed read-only connectors or exports
-    for ledger access. Recognise Australian platforms behind firm SSO or SAML
-    (`Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`,
-    `Active Workpapers`, `Xero Practice Manager`) vary by tenant; require explicit
-    firm and tenant context plus recorded client permission rather than guessing
-    URLs or screen layouts. See
+    and many-to-many links where supported under a single accepted allocation per
+    transaction, never letting allocations exceed the payment amount. Confirm
+    matching audience, purpose and metric definitions before reusing prior
+    figures; verify the governing AASB/ATO/company rule and a representative
+    sample before reporting systemic faults around shared root causes; rank
+    fixes most consequential first with exact location, defect and effect, cited
+    authority and replacement wording or formula. For prior-period errors,
+    separate operational period locks from AASB 108 recognition rules: propose an
+    open-period adjusting entry only for immaterial items where permitted; flag
+    material prior-period errors for retrospective restatement under AASB 108
+    (subject to its impracticability exception) rather than concealing them in a
+    current-period journal; and assess statutory BAS GSTE vs earlier-period
+    amendment obligations separately.
+16. Prioritise deterministic local calculators, verification CLIs and confirmed
+    read-only connectors or exports over browser navigation or hand arithmetic.
+    Recognise Australian platforms behind firm SSO or SAML (`Xero`, `MYOB`,
+    `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers`,
+    `Xero Practice Manager`) vary by tenant; require explicit firm, tenant and
+    platform access context rather than guessing URLs or screen layouts. Keep
+    client disclosure consent under `TPB(GS) 55/2026` (paragraph 23) scoped to
+    relevant third-party disclosures such as external AI providers depending on
+    configuration and use. See
     [Practice standards for Australian accounting workflows](https://github.com/ryanduguid/australian-accounting-skills/blob/main/docs/practice-standards.md).
 
 Copyright 2026 Ryan Duguid. From github.com/ryanduguid/australian-accounting-skills, Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.

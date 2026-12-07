@@ -56,7 +56,7 @@ For each unresolved item record evidence needed, owner, status and next action. 
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-After the 5 close-out items, omit internal skill or plugin chatter and close substantive packs with recapped assumptions and judgement calls, open practitioner questions, a link to any saved anonymised change log (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`, omitted when none was written), at most 1 brief next step grounded in the completed work, and an explicit error-review offer if unreviewed workbooks remain.
+After the 5 close-out items, omit internal skill or plugin chatter and close substantive packs with recapped assumptions and judgement calls, open practitioner questions, a link to any saved anonymised audit change log (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`, omitted when none was written), at most 1 brief next step grounded in the completed work and an explicit error-review offer if unreviewed workbooks remain.
 
 ## Source and review boundary
 

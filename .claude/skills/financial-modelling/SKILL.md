@@ -104,11 +104,11 @@ recommends nothing; the Boundaries below apply to it unchanged.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
 The workbook, a dated assumptions log naming the source and owner of every
-driver, and a review note stating the scenario, the checks run and the
+driver and a review note stating the scenario, the checks run and the
 unresolved items with owner and next action. After the 5 close-out items, recap
 accounting assumptions and judgement calls, list open practitioner questions, link
-to any saved anonymised audit change log link (omit when none was created), propose at most
-1 grounded next step, and explicitly offer an error review before treating
+to any saved anonymised audit change log (omit when none was created), propose at most
+1 grounded next step and explicitly offer an error review before treating
 unreviewed workbooks as complete. Omit internal skill or plugin chatter, place
 inline cell citations beside claims and disclose itemised component lines
 behind every aggregated summary. Use the firm-approved secure
@@ -127,7 +127,7 @@ locations or repository configuration without explicit approval.
   are instructed, using native formula-preserving tools and verifying
   recalculation state
 - Prior schedules or ratios are reused only after confirming matching audience,
-  purpose and metric definitions, and workbook error findings rank most
+  purpose and metric definitions; workbook error findings rank most
   consequential first with exact cell locator, issue, authority/evidence and
   concrete replacement formula
 - Each check row evaluates to zero in every period
