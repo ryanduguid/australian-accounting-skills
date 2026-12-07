@@ -651,8 +651,8 @@ def apply_fetch(record: dict[str, object], fetched: Fetched, today: str) -> None
                 CONTENT_URL_FIELD: fetched.final_url, "observed_at": today,
                 UPSTREAM_FIELD: record[UPSTREAM_FIELD],
             }
-    for field in (DIGEST_FIELD, DIGEST_KIND_FIELD, CONTENT_URL_FIELD, UPSTREAM_FIELD):
-        record.setdefault(field, "")
+    for field_name in (DIGEST_FIELD, DIGEST_KIND_FIELD, CONTENT_URL_FIELD, UPSTREAM_FIELD):
+        record.setdefault(field_name, "")
 
 
 def refresh(

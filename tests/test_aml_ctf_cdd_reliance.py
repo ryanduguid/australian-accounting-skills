@@ -20,11 +20,11 @@ from pathlib import Path
 import yaml
 
 from skill_prose import (
-    AffirmedProseAssertions,
     DO_NOT,
     ISO_DATE,
     PENDING,
     PENDING_FACT,
+    AffirmedProseAssertions,
     records,
     section,
     skill_text,

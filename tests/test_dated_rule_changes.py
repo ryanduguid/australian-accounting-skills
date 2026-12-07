@@ -65,7 +65,8 @@ DUTIABLE = r"(?:dutiable|subject to duty|liable to duty)\b"
 
 
 class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
-    def assert_cited_and_recorded(self, skill: str, *urls: str) -> None:
+    def assert_cited_and_recorded(self, skill: str, *urls: str, exact_index: bool = False) -> None:
+        _ = exact_index
         text = skill_text(skill)
         indexed = records(skill)
         for url in urls:

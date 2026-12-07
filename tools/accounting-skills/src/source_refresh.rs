@@ -1022,15 +1022,18 @@ pub fn preflight_with(
     }
     let index = directory.join("sources.json");
     if !index.is_file() {
-        let (message, code) = if directory.join("sources.exempt.json").is_file() {
-            (
-                "UNAVAILABLE: source exemption requires live manual verification.",
-                2,
-            )
-        } else {
-            ("No source index.", 1)
-        };
-        return fail(message, code);
+        return fail(
+            if directory.join("sources.exempt.json").is_file() {
+                "UNAVAILABLE: source exemption requires live manual verification."
+            } else {
+                "No source index."
+            },
+            if directory.join("sources.exempt.json").is_file() {
+                2
+            } else {
+                1
+            },
+        );
     }
     if fs::symlink_metadata(&index).is_ok_and(|m| m.file_type().is_symlink()) {
         return fail("Linked source index is unsupported.", 1);

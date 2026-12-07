@@ -28,8 +28,8 @@ BUY_BACK = "au-share-buy-back"
 
 
 class CgtGapWorkflowTests(SkillProseAssertions, unittest.TestCase):
-    def assert_cited_and_recorded(self, skill: str, *urls: str) -> None:
-        super().assert_cited_and_recorded(skill, *urls, exact_index=True)
+    def assert_cited_and_recorded(self, skill: str, *urls: str, exact_index: bool = True) -> None:
+        super().assert_cited_and_recorded(skill, *urls, exact_index=exact_index)
 
     def assert_routes_to(self, text: str, *routes: str) -> None:
         """Each route is a backticked skill name in `text` whose skill exists. Callers pass the

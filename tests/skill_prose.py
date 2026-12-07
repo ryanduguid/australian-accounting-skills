@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import unittest
 from pathlib import Path
 
 SKILLS = Path(__file__).resolve().parents[1] / ".claude" / "skills"
@@ -101,7 +102,7 @@ def markdown_fence(skill: str, heading: str) -> str:
     return fence.group(1)
 
 
-class SkillProseAssertions:
+class SkillProseAssertions(unittest.TestCase):
     """Shared assertions for skill prose TestCase subclasses."""
 
     def assert_carries(self, text: str, *terms: str) -> None:
@@ -155,7 +156,7 @@ class SkillProseAssertions:
                 self.assertRegex(str(record["review_required_since"]), ISO_DATE)
 
 
-class AffirmedProseAssertions:
+class AffirmedProseAssertions(unittest.TestCase):
     """Shared all-affirmed sentence assertion for AML/CTF prose TestCase subclasses."""
 
     def assert_sentence(self, text: str, *patterns: str) -> None:
