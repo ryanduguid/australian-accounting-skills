@@ -74,6 +74,7 @@ Read [the reuse instructions](#reusing-this-code) before carrying skills, valida
 | `.agents/plugins/marketplace.json` | Agent plugin marketplace listing |
 | `claude-plugin` branch | The skills-only plugin the Claude plugin directory reads, generated from the verified release commit. Change the source through `main` and follow [the release process](RELEASING.md#plugin-directory-branch). |
 | `docs/plugin-directory-readme.md` | The README that branch ships |
+| `docs/practice-standards.md` | Shared Australian accounting-agent operating standards (evidence, inline citations, change logs, workbook integrity, multi-record matching, closed periods and tool boundaries) |
 | `validation/` | Validation pack the tests exercise |
 | `tools/accounting-skills/` | Native Rust tooling: the only coverage, sweep-outcome, trial, plugin-eval and plugin-branch builders, the `statement-check` tie-out `statement-to-csv` runs, the `review-state` check register the review skills write and `au-client-letter` verifies, the `serve-mcp` read-only MCP server, and a candidate port of the other `scripts/` |
 

@@ -15,9 +15,9 @@ Original and amended assessments, issue and service evidence, original return an
 
 2. Locate the applicable amendment-period provisions and ATO guidance for the assessment and taxpayer circumstances. Document the start event, calculation and exceptions. Do not treat a generic period as conclusive.
 
-3. Compare each proposed change with the lodged position. Show original amount, proposed amount, difference, evidence and reason; trace consequential effects to related schedules.
+3. Compare each proposed change with the lodged position. Show original amount, proposed amount, difference, inline citations to both lodged return and source evidence and reason; check existing amendments for duplicates and trace consequential effects to related schedules. Coordinate with closed-period accounting rules: where a bookkeeping or accounting variance sits inside a locked accounting period without requiring a statutory return amendment under tax law and firm policy permits, document the distinction so the practitioner can record a current-period accounting adjustment rather than triggering an avoidable statutory amendment or period reopen.
 
-4. If timing is uncertain or the ordinary period appears closed, flag the objection, extension or other review pathway for the registered agent. Do not label the request valid or out of time without the controlling facts. Route an objection to `au-ato-objection`.
+4. If timing is uncertain or the ordinary period appears closed, flag the objection, extension or other review pathway for the registered agent. Do not label the request valid or out of time without the controlling facts. Route an objection to `au-ato-objection`. Continue non-blocking schedule reconciliations whilst awaiting practitioner confirmation, omit internal routing chatter, and close with recapped assumptions, open practitioner questions, an anonymised audit change log link only if written and at most 1 grounded next step.
 
 ## Hand-off and checks
 

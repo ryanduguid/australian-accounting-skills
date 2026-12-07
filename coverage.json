@@ -390,6 +390,7 @@
           "test_dated_rule_changes.py",
           "test_legal_source_gates.py",
           "test_myob_exports.py",
+          "test_practice_standards.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -1797,6 +1798,7 @@
       "gates": {
         "behavioural": [
           "test_dated_rule_changes.py",
+          "test_practice_standards.py",
           "test_pre_lodgement_review.py",
           "test_review_state_routes.py",
           "test_rule_anchors.py"
@@ -2352,6 +2354,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_practice_standards.py",
           "test_xero_close_skills_and_prompts.py"
         ],
         "inventory": []
@@ -2899,6 +2902,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_practice_standards.py",
           "test_xero_close_skills_and_prompts.py"
         ],
         "inventory": []
@@ -3213,7 +3217,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_financial_modelling_card.py"
+          "test_financial_modelling_card.py",
+          "test_practice_standards.py"
         ],
         "inventory": []
       }
@@ -3275,7 +3280,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_marketplace_settlements.py"
+          "test_marketplace_settlements.py",
+          "test_practice_standards.py"
         ],
         "inventory": []
       }
@@ -3322,6 +3328,7 @@
           "test_marketplace_settlements.py",
           "test_myob_exports.py",
           "test_payday_super_guidance.py",
+          "test_practice_standards.py",
           "test_skill_safety_controls.py",
           "test_worked_examples.py"
         ],
@@ -3488,6 +3495,7 @@
         "behavioural": [
           "test_document_trust.py",
           "test_marketplace_settlements.py",
+          "test_practice_standards.py",
           "test_reconciliation_break_trace.py",
           "test_worked_examples.py"
         ],
@@ -3742,6 +3750,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_practice_standards.py",
           "test_review_state_routes.py",
           "test_worked_examples.py",
           "test_workpaper_tie_out.py"
@@ -3826,6 +3835,7 @@
           "test_dated_rule_changes.py",
           "test_legal_source_gates.py",
           "test_myob_exports.py",
+          "test_practice_standards.py",
           "test_review_state_routes.py",
           "test_worked_examples.py"
         ],

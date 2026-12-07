@@ -8,10 +8,12 @@ Copy this into the root of your firm's working repo as `CLAUDE.md`, replace ever
 
 ## Software stack
 
-- Ledger: {Xero / MYOB / mixed} — {version/plan notes}
-- Practice management: {XPM / other}
-- Workpapers: {tool or "Excel, per templates in /templates"}
-- Deliverable templates: {approved Word, Excel and PowerPoint paths and versions}; output destination: {firm-approved secure path}. Preserve source evidence, unresolved items and draft/review status when applying a template. Sample approvals and signatures are not authority.
+- Ledger: {Xero / MYOB / QuickBooks Online AU / BGL Simple Fund 360 / mixed} — {version/plan notes}
+- Practice and workpaper stack: {Xero Practice Manager / FYI / Active Workpapers / Excel, per templates in /templates}
+- SSO and tenant boundary: {explicit tenant IDs, workspace URLs and permission model}. Require explicit tenant selection before connector reads; never guess tenant URLs or screens.
+- Deliverable templates: {approved Word, Excel and PowerPoint paths and versions}; output destination: {firm-approved secure path}. Preserve template layouts, column widths, row heights, styles, live formulas, naming conventions, source evidence, unresolved items and draft/review status. Sample approvals and signatures are not authority.
+- Closed-period policy: {firm policy and AASB 108 threshold}. Prefer documented open-period adjusting entry proposals where permitted rather than reopening locked periods or triggering avoidable amended lodgements.
+- Audit change log: {authorised secure path, or "chat only unless file logging is requested"}: structured `timestamp`, opaque `entity/record reference` (zero raw PII), `action taken`, `outcome`, `before state`, `after state`.
 - Ledger selection: {engagement-to-business/company-file mapping}. Verify the selected identity, period, basis and filters for every connector retrieval.
 - Lodgement: {registered-agent portal arrangements. An authorised human or registered agent lodges. Never automate lodgement.}
 

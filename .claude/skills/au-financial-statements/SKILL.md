@@ -21,7 +21,7 @@ Entity purpose/type and reporting obligations, agreed framework and reporting pe
 
 4. Apply documented accounting policies and prepare the relevant presentation/disclosure checklist. Link each standard-dependent checklist item to its selected PDF citation, including the fact used and unresolved applicability or extraction flags. Escalate new recognition, measurement, tier or policy choices. For an impairment test or a performance obligation satisfied over time, check the arithmetic with `impairment-test` or `deferred-revenue` in [Tax calculators](#tax-calculators); the policy, the estimates and the judgements stay with this step. For a lessee's lease under AASB 16, cross-check the lease liability, the right-of-use asset and each year's interest and depreciation with the site's lease calculator in [Tax calculators](#tax-calculators).
 
-5. Cross-check statements, notes, cash movements and equity roll-forwards to the final workpapers. Record missing disclosures and subsequent-event or going-concern evidence without issuing a compliance or assurance opinion.
+5. Cross-check statements, notes, cash movements and equity roll-forwards to the final workpapers, keeping live workbook formulas and supplied template layouts, column widths, row heights, styles and naming conventions intact and never silently substituting missing assumptions or inputs. Where a closed prior period adjustment is identified, consider whether AASB 108 (verify the compiled version for the period at use time) and practice policy permit an open-period adjustment rather than reopening locked periods. Record missing disclosures and subsequent-event or going-concern evidence without issuing a compliance or assurance opinion.
 
 ## Tax calculators
 
@@ -62,7 +62,7 @@ The site's [AASB 16 lease calculator](https://duguid.com.au/tools/business-calcu
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-Draft statements, a TB mapping, a disclosure-evidence checklist and the sustainability report scope record. A qualified reviewer approves accounting judgements and the sustainability report scope record, and an authorised human signs and issues.
+Draft statements, a TB mapping, a disclosure-evidence checklist and the sustainability report scope record. Conclude substantive outputs after the 5 close-out items with inline primary and workpaper citations, itemised lines under aggregated totals, recapped assumptions and judgement calls, open practitioner questions, an anonymised audit change log link only if written (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`), at most 1 brief next step, and an explicit error-review offer if workbook schedules remain unreviewed; omit internal skill or plugin chatter. A qualified reviewer approves accounting judgements and the sustainability report scope record, and an authorised human signs and issues.
 
 For each unresolved item record evidence needed, owner, status and next action. Keep dependent results conditional until the item is resolved.
 

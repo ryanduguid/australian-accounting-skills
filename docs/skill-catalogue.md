@@ -171,6 +171,7 @@ These 5 preparation-only workflows and the [Australian accounting prompt library
 Also included:
 
 - [`templates/firm-CLAUDE.md.example`](../templates/firm-CLAUDE.md.example): a starter `CLAUDE.md` for an accounting firm's repo.
+- [`docs/practice-standards.md`](practice-standards.md): shared Australian accounting-agent operating standards covering evidence, inline citations, change logs, workbook integrity, multi-record matching, closed periods and tool boundaries.
 - [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/accounting-safety.md`](../.claude/rules/accounting-safety.md): maintained contributor and accounting-safety boundaries.
 - [`validation/README.md`](../validation/README.md) and [`accounting-skills validate-validation`](../tools/accounting-skills/README.md): a fabricated regression pack and fail-closed static validator.
 - [`docs/EVAL.md`](../docs/EVAL.md) and [`validation/results.schema.json`](../validation/results.schema.json): how to run the pack against a model by hand and record a pass or fail per card.

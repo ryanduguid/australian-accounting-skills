@@ -190,6 +190,7 @@ Historical citation: Ryan Duguid (2026), Australian Accounting Skills, v0.1.5, t
 **Reference**
 
 - [All 118 skills and their supporting files](docs/skill-catalogue.md), [how each was verified](docs/skill-verification.md) and [when each last changed](docs/skill-last-changed.md)
+- [Practice standards for Australian accounting workflows](docs/practice-standards.md): evidence, inline citations, change logs, workbook integrity, multi-record matching, closed periods and tool boundaries
 - [Australian accounting prompt library](docs/prompt-library.md): copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` prompts
 - [Related command-line tools](docs/integrations.md)
 - [Fabricated validation pack](validation/README.md) and [evaluation method](docs/EVAL.md)

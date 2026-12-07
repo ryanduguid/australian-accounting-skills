@@ -83,5 +83,48 @@ individual skill remains the detailed procedure.
     secret or token in the process environment before the session. Never read
     `.env` or any other credential file, never print a secret value or pass one
     on a command line, and never ask for one in chat.
+12. Keep practitioner outputs evidence-first and focused on the accounting
+    work: state what was checked, what the supplied records prove, what stays
+    open and what assumptions were made; omit internal skill or plugin routing
+    noise. Read all supplied exports and supporting records before asserting
+    discrepancies or asking questions, and continue non-blocking, reversible
+    checks whilst awaiting replies. Place inline internal pinpoints (file,
+    sheet, cell, page, section or transaction ID) and external primary citations
+    beside every material claim (both sides for comparisons, and itemised rows
+    plus aggregation rules behind totals).
+13. End substantive accounting deliverables with a recap of accounting
+    assumptions and judgement calls, a list of open practitioner questions and
+    a link to any saved audit change log (omitted if none was written). Produce
+    a change log only when authorised under firm output-path rules, capturing
+    `timestamp`, opaque `entity/record reference` (zero raw PII, TFNs or ABNs),
+    `action taken`, `outcome`, `before state` and `after state`. Offer at most 1
+    brief, reviewable next step grounded in the work done, and explicitly offer
+    an error review on unreviewed workbook deliverables.
+14. Prefer live workbook formulas over hardcoded derived values. Never silently
+    substitute default rates, GST codes, dates or entity settings when inputs
+    are missing. Check existing registers, invoices and journals for duplicates
+    before preparing new entries. Preserve supplied and firm template layouts,
+    column widths, row heights, number formats, styles, formulas and naming
+    conventions using native formula-preserving tools.
+15. Test open reconciliation breaks for bulk payments, partial settlements,
+    merchant or platform fees, credit notes, reversals, settlement timing,
+    inter-account transfers and foreign exchange differences using many-to-one
+    and many-to-many links where supported, never letting allocations exceed the
+    payment amount. Confirm matching audience, purpose and metric definitions
+    before reusing prior figures; verify the governing AASB/ATO/company rule
+    and a representative sample before reporting systemic faults around shared
+    root causes; rank fixes most consequential first with exact location,
+    defect and effect, cited authority and replacement wording or formula. Where
+    AASB 108 and firm policy permit, prefer proposing a documented open-period
+    adjusting entry rather than reopening closed periods or triggering avoidable
+    amended returns.
+16. Prioritise deterministic local calculators and verification CLIs over UI
+    browsing or hand arithmetic, and confirmed read-only connectors or exports
+    for ledger access. Recognise Australian platforms behind firm SSO or SAML
+    (`Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`,
+    `Active Workpapers`, `Xero Practice Manager`) vary by tenant; require explicit
+    firm and tenant context plus recorded client permission rather than guessing
+    URLs or screen layouts. See
+    [Practice standards for Australian accounting workflows](https://github.com/ryanduguid/australian-accounting-skills/blob/main/docs/practice-standards.md).
 
 Copyright 2026 Ryan Duguid. From github.com/ryanduguid/australian-accounting-skills, Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.

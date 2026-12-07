@@ -140,6 +140,7 @@ For a 2026-27 lodgment date, the site's [BAS due dates page](https://duguid.com.
 - For transaction GST reviews, source-row counts, detail totals and cross-view relationships are accounted for; unparsed rows and population gaps prevent a complete-review claim
 - Each lead screen is reported as run, with its hit count, or as `not run` with the missing field; no hit is reported as an error without its review-unit assessment
 - Every reviewed detail occurrence has separate treatment, entitlement and attribution findings, with evidence, applicable authority and an action for each unresolved dependency
+- Substantive BAS hand-offs after the 5 close-out items cite internal pinpoints and live ATO pages inline, show component rows under aggregated totals, confirm duplicate checks before drafting journals, note open-period BAS adjustment vs closed-period statutory amendment limits for an authorised human, recap assumptions and judgement calls, list open practitioner questions, link any saved anonymised change log (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`, omitted when none was written), suggest at most 1 brief next step, and offer an error review if unreviewed workbooks remain
 
 ## Worked example
 
