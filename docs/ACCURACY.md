@@ -17,7 +17,7 @@ this page from the tree and fails when any check fails or any block differs.
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 275 | 275 | none | `check-citations` |
 | Legislative sections cited in a skill name a record in its `sources.json` | 1971 | 1971 | none | `check-citations` |
 | Resolved sections appear in their Act's section list | 1971 | 1965 | 5 listed exceptions, named below; 0 absent; 1 in an Act with no list | `check-citations` |
-| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 247 fabricated cards, 113 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
+| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 252 fabricated cards, 118 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
 The listed exceptions, each with its reason as
@@ -33,30 +33,30 @@ The listed exceptions, each with its reason as
 
 ## Australian validation case set
 
-The fabricated validation pack covers 113 Australian accounting skills across
-247 workflow cards (`validation/cases/`), 165 skill-selection routing prompts
+The fabricated validation pack covers 118 Australian accounting skills across
+252 workflow cards (`validation/cases/`), 170 skill-selection routing prompts
 (`validation/routing-cases.yaml`) and 2 field-level figures cards
 (`validation/figures/`, 7 lodged return fields).
 
 Both passes and failing, excluded, unconfirmed or unrun items are listed below.
 In [Evaluating the skills](EVAL.md#task-only-trials), 20 routing prompts passed
 on 1 November 2026 and 37 passed on 2 November 2026 (recorded in prose only,
-without JSON result files); the remaining 128 routing prompts added afterwards
+without JSON result files); the remaining 133 routing prompts added afterwards
 have no recorded run.
 
 <!-- validation accuracy table -->
 | Australian question set or gate | Inventory | Passed | Failing, excluded or not run |
 | --- | --- | --- | --- |
-| Validation cards: current confirmed verdicts | 247 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 119 not run |
+| Validation cards: current confirmed verdicts | 252 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 124 not run |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
-| Validation cards: superseded rubric digests | 247 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
-| Validation cards: observed-only (unconfirmed) | 247 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
-| Validation cards: no recorded model run | 247 cards | 0 | 119 cards not run |
-| Routing cases (skill selection) | 165 prompts (113 skills) | 0 JSON result records | All 165 prompts checked structurally; 0 records in `validation/results/` |
+| Validation cards: superseded rubric digests | 252 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
+| Validation cards: observed-only (unconfirmed) | 252 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
+| Validation cards: no recorded model run | 252 cards | 0 | 124 cards not run |
+| Routing cases (skill selection) | 170 prompts (118 skills) | 0 JSON result records | All 170 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
-| Skills: current confirmed card passes | 113 skills | 82 | 31 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
-| Skills: Python behavioural test gates | 113 skills | 101 | 12 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 989 sources (109 skills; 4 exempt) | 341 reviewed | 648 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
+| Skills: current confirmed card passes | 118 skills | 82 | 36 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
+| Skills: Python behavioural test gates | 118 skills | 106 | 12 skills have no test in `tests/`, named below |
+| Primary sources: human review and availability | 989 sources (109 skills; 9 exempt) | 341 reviewed | 648 unreviewed; 47 unreachable across 20 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
@@ -95,7 +95,7 @@ in [Current evidence and rerun](EVAL.md#current-evidence-and-rerun)).
 ## Unverified and untested gaps
 
 The 12 skills below currently have no Python behavioural test in `tests/` (all
-113 still carry structural metadata and validation-card checks, and [How each
+118 still carry structural metadata and validation-card checks, and [How each
 skill was verified](skill-verification.md) tracks per-skill source reviews and
 unreachable links):
 
@@ -141,7 +141,7 @@ checked](EVAL.md#how-citations-are-checked) gives the method and its limits.
 Static validation checks the cards and records are well formed; whether a model
 handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
-runs supply the grading rubric in the prompt, 152 of the 247 validation cards
-(33 observed only, 119 never run) and all 7 figures-card fields have no
+runs supply the grading rubric in the prompt, 157 of the 252 validation cards
+(33 observed only, 124 never run) and all 7 figures-card fields have no
 confirmed model verdict, and 648 of the 989 indexed primary sources have no
 recorded human review date.

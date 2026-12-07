@@ -2,12 +2,12 @@
   "schema_version": 1,
   "note": "Derived from the tree by the build-coverage command in tools/accounting-skills. Do not edit by hand. The native CI job and the coverage-matrix pre-commit hook rebuild this file and fail on any difference. The reviewed field is the earliest recorded human review date across the sources for a skill. The fetched field is the earliest of their last recorded retrieval-attempt dates. A retrieval is not a human review. The reviewed_count field is how many of the indexed sources carry a human review date. The confirmed_pass and confirmed_fail fields list the skill's cards with a human-confirmed verdict in validation/results whose rubric digest matches the card as it is now; confirmed_noncurrent_digest lists cards with a confirmed verdict whose rubric digest does not match the current card, whether or not the current card also has a verdict; the card's history is not checked. One card version confirmed both pass and fail is refused, as is a status other than prepared, observed or confirmed. Legacy records without a status are not counted.",
   "totals": {
-    "skills": 113,
+    "skills": 118,
     "sources_indexed": 989,
-    "skills_source_exempt": 4,
+    "skills_source_exempt": 9,
     "skills_with_unreachable_sources": 20,
     "skills_with_sources_moved_since_review": 13,
-    "skills_with_behavioural_gate": 101,
+    "skills_with_behavioural_gate": 106,
     "skills_with_only_the_seeded_case": 20,
     "skills_with_confirmed_pass": 82,
     "skills_with_confirmed_fail": 0,
@@ -672,6 +672,34 @@
       }
     },
     {
+      "skill": "au-client-rules-profile",
+      "sources": {
+        "indexed": 0,
+        "exempt": true,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "",
+        "unreachable": 0,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 1,
+        "case_ids": [
+          "au-client-rules-profile-protect-human-policy"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_close_skills_and_prompts.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
       "skill": "au-company-tax",
       "sources": {
         "indexed": 11,
@@ -1029,6 +1057,34 @@
       "gates": {
         "behavioural": [
           "test_entity_super_workflows.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
+      "skill": "au-final-pay-lsl-review",
+      "sources": {
+        "indexed": 0,
+        "exempt": true,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "",
+        "unreachable": 0,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 1,
+        "case_ids": [
+          "au-final-pay-lsl-review-redundancy-and-state-lsl"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_close_skills_and_prompts.py"
         ],
         "inventory": []
       }
@@ -2274,6 +2330,34 @@
       }
     },
     {
+      "skill": "au-stripe-payout-reconciliation",
+      "sources": {
+        "indexed": 0,
+        "exempt": true,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "",
+        "unreachable": 0,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 1,
+        "case_ids": [
+          "au-stripe-payout-reconciliation-timing-and-fees"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_close_skills_and_prompts.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
       "skill": "au-super-contribution-caps",
       "sources": {
         "indexed": 14,
@@ -2760,6 +2844,62 @@
       "gates": {
         "behavioural": [
           "test_legal_source_gates.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
+      "skill": "au-xero-gst-bas-review",
+      "sources": {
+        "indexed": 0,
+        "exempt": true,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "",
+        "unreachable": 0,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 1,
+        "case_ids": [
+          "au-xero-gst-bas-review-tax-types-and-unplaced-lines"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_close_skills_and_prompts.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
+      "skill": "au-xero-health-check",
+      "sources": {
+        "indexed": 0,
+        "exempt": true,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "",
+        "unreachable": 0,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 1,
+        "case_ids": [
+          "au-xero-health-check-duplicate-contacts-and-stale-bank"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_close_skills_and_prompts.py"
         ],
         "inventory": []
       }

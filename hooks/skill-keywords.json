@@ -79,6 +79,11 @@
   "au-client-meeting-note": [
     "client meeting note"
   ],
+  "au-client-rules-profile": [
+    "client rules profile",
+    "firm policy",
+    "client override"
+  ],
   "au-company-tax": [
     "company tax"
   ],
@@ -126,6 +131,11 @@
   ],
   "au-family-trust-election": [
     "family trust election"
+  ],
+  "au-final-pay-lsl-review": [
+    "final pay",
+    "long service leave",
+    "lsl review"
   ],
   "au-financial-statements": [
     "financial statements"
@@ -276,6 +286,11 @@
   "au-sole-trader": [
     "sole trader"
   ],
+  "au-stripe-payout-reconciliation": [
+    "stripe payout",
+    "payout reconciliation",
+    "merchant fee"
+  ],
   "au-super-contribution-caps": [
     "super contribution caps",
     "contribution cap",
@@ -331,6 +346,16 @@
   "au-working-holiday-makers": [
     "working holiday makers",
     "working holiday maker"
+  ],
+  "au-xero-gst-bas-review": [
+    "xero gst bas review",
+    "capitalexinput",
+    "gstoncapitalimports"
+  ],
+  "au-xero-health-check": [
+    "xero health check",
+    "file health check",
+    "dormant accounts"
   ],
   "bas-preparation": [
     "bas preparation",
