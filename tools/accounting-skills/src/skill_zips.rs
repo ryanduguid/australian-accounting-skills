@@ -71,7 +71,7 @@ pub fn skills(root: &Path) -> Result<BTreeMap<String, Files>> {
     Ok(skills)
 }
 
-fn crc32(bytes: &[u8]) -> u32 {
+pub fn crc32(bytes: &[u8]) -> u32 {
     let mut crc = u32::MAX;
     for byte in bytes {
         crc ^= u32::from(*byte);

@@ -18,15 +18,9 @@ import unittest
 
 from skill_prose import (
     DO_NOT,
-    IN_PROHIBITED_LIST,
-    ISO_DATE,
-    PENDING,
-    PENDING_FACT,
     SKILLS,
-    affirms,
-    records,
+    SkillProseAssertions,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -38,37 +32,7 @@ TRUST_LOSS = (
 )
 
 
-class PracticeWorkflowTests(unittest.TestCase):
-    def assert_carries(self, text: str, *terms: str) -> None:
-        folded = text.casefold()
-        for term in terms:
-            with self.subTest(term=term):
-                self.assertIn(term.casefold(), folded)
-
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, case-insensitively, and each
-        `affirmed` pattern with no negator directly before it."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
-    def assert_prohibited(self, text: str, *actions: str) -> None:
-        """Each action is named in `text`, and every mention of it is an item of a list
-        that a prohibition governs, so 'do not post, pay or lodge' forbids all 3, whilst
-        'do not post or lodge; pay' or a later 'pay the debt' permits paying."""
-        for action in actions:
-            with self.subTest(prohibited=action):
-                mentions = [sentence[: match.start()] for sentence in sentences(text)
-                            for match in re.finditer(action, sentence, re.IGNORECASE)]
-                self.assertTrue(mentions, f"{action!r} is not named")
-                for before in mentions:
-                    self.assertTrue(re.search(IN_PROHIBITED_LIST, before, re.IGNORECASE),
-                                    f"{action!r} is not inside a prohibited list after {before!r}")
-
+class PracticeWorkflowTests(SkillProseAssertions, unittest.TestCase):
     def assert_routes(self, text: str, count: int) -> None:
         """`text` routes to at least `count` distinct skills, each of which exists. The
         names are not quoted here, so the coverage matrix credits this file only to the
@@ -78,18 +42,6 @@ class PracticeWorkflowTests(unittest.TestCase):
         for name in sorted(names):
             with self.subTest(route=name):
                 self.assertTrue((SKILLS / name / "SKILL.md").is_file())
-
-    def assert_cited_and_recorded(self, skill: str, *urls: str) -> None:
-        text = skill_text(skill)
-        indexed = records(skill)
-        for url in urls:
-            with self.subTest(skill=skill, url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
 
     # au-client-departure
 

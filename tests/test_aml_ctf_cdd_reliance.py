@@ -24,10 +24,9 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
-    affirms,
+    AffirmedProseAssertions,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -41,15 +40,7 @@ RELIANCE = (AUSTRAC + "obligations-and-guidance/your-amlctf-program/customer-due
 STATUSES = r"`on the record`, `missing` or `for the AML/CTF compliance officer`"
 
 
-class CustomerDueDiligenceRelianceTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` affirms every pattern: each matches with no negator directly before it."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(affirms(sentence, pattern) for pattern in patterns) for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class CustomerDueDiligenceRelianceTests(AffirmedProseAssertions, unittest.TestCase):
     def test_the_file_rests_on_the_commencement_dates_and_the_rules_in_force(self) -> None:
         step = workflow_step(SKILL, 1)
         self.assert_sentence(step, r"\bstop and route the service to `au-aml-ctf-designated-services`",

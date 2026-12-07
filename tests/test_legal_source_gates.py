@@ -374,13 +374,11 @@ class LegalSourceGateTests(unittest.TestCase):
                 with self.subTest(skill=path.parent.name, version=version):
                     self.assertIn(version, accepted)
 
-    def assert_released_calculators(self, name: str, *commands: str, version: str = "1.4.0") -> str:
-        """The skill pins an australian-tax-calculators release, names the aus-accounting-mcp
-        release that runs it, verifies it before use and keeps the written method as the result."""
-        text = " ".join(skill_text(name).split())
-        revision, server = self.RELEASES[version]
-        release = f"https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v{version}"
-        tree = f"https://github.com/ryanduguid/australian-accounting/tree/{revision}/packages/australian-tax-calculators"
+    def assert_pinned_package_release(
+        self, name: str, text: str, package: str, tag: str, revision: str
+    ) -> None:
+        release = f"https://github.com/ryanduguid/australian-accounting/releases/tag/{tag}"
+        tree = f"https://github.com/ryanduguid/australian-accounting/tree/{revision}/packages/{package}"
         records = json.loads((SKILLS / name / "sources.json").read_text(encoding="utf-8"))["sources"]
         for url in (release, tree):
             with self.subTest(skill=name, url=url):
@@ -389,13 +387,22 @@ class LegalSourceGateTests(unittest.TestCase):
                 self.assertEqual(record.get("verification_status"), "source-discovery-only-human-review-pending")
         # A downloaded archive is trusted only after its provenance and checksum, both pinned to the tag.
         pins = (
-            f"--repo ryanduguid/australian-accounting --source-ref refs/tags/australian-tax-calculators/v{version} "
+            f"--repo ryanduguid/australian-accounting --source-ref refs/tags/{tag} "
             f"--source-digest {revision} --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml"
         )
         self.assertIn(f"gh attestation verify SHA256SUMS {pins}", text)
         self.assertIn("sha256sum --check --ignore-missing SHA256SUMS", text)
         self.assertIn(f"gh attestation verify <archive> {pins}", text)
         self.assertIn("Stop if any of the 4 fails.", text)
+
+    def assert_released_calculators(self, name: str, *commands: str, version: str = "1.4.0") -> str:
+        """The skill pins an australian-tax-calculators release, names the aus-accounting-mcp
+        release that runs it, verifies it before use and keeps the written method as the result."""
+        text = " ".join(skill_text(name).split())
+        revision, server = self.RELEASES[version]
+        self.assert_pinned_package_release(
+            name, text, "australian-tax-calculators", f"australian-tax-calculators/v{version}", revision
+        )
         self.assertIn(
             f"cargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev {revision} australian-tax-calculators",
             text,
@@ -1437,22 +1444,7 @@ class LegalSourceGateTests(unittest.TestCase):
         """The skill pins a 1.0.0 native executable (the-exchequer-tally or solomons-sword) at its tagged
         commit, verifies it before use, passes it no identifiers and keeps the written method as the result."""
         text = " ".join(skill_text(name).split())
-        release = f"https://github.com/ryanduguid/australian-accounting/releases/tag/{package}/v1.0.0"
-        tree = f"https://github.com/ryanduguid/australian-accounting/tree/{self.NATIVE_COMMIT}/packages/{package}"
-        records = json.loads((SKILLS / name / "sources.json").read_text(encoding="utf-8"))["sources"]
-        for url in (release, tree):
-            with self.subTest(skill=name, url=url):
-                self.assertIn(url, text)
-                record = next((record for record in records if record["url"] == url), {})
-                self.assertEqual(record.get("verification_status"), "source-discovery-only-human-review-pending")
-        pins = (
-            f"--repo ryanduguid/australian-accounting --source-ref refs/tags/{package}/v1.0.0 "
-            f"--source-digest {self.NATIVE_COMMIT} --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml"
-        )
-        self.assertIn(f"gh attestation verify SHA256SUMS {pins}", text)
-        self.assertIn("sha256sum --check --ignore-missing SHA256SUMS", text)
-        self.assertIn(f"gh attestation verify <archive> {pins}", text)
-        self.assertIn("Stop if any of the 4 fails.", text)
+        self.assert_pinned_package_release(name, text, package, f"{package}/v1.0.0", self.NATIVE_COMMIT)
         self.assertIn(f"--rev {self.NATIVE_COMMIT} {package}", text)
         self.assertIn(f"check that `--version` prints exactly `{package} 1.0.0`", text)
         self.assertIn("never one found on `PATH`", text)

@@ -171,11 +171,7 @@ through either link.
 
 The Python builder did not have the `reviewed_count`, `confirmed_pass`,
 `confirmed_fail` and `confirmed_noncurrent_digest` fields or their totals; the
-note now describes them. `reviewed_count` is how many indexed sources carry a
-review date. A confirmed verdict counts as a pass or fail only when the record's
-`rubric_sha256` matches the card's current bytes; otherwise the card is listed
-under `confirmed_noncurrent_digest`, even if the current card also has a
-verdict. The build does not look for the digest in the card's git history,
+note now describes them. The build does not look for the digest in the card's git history,
 because the native CI job checks out a single commit, so that list claims only
 that the digests differ. Verdicts under different digests are kept apart, so a
 pass recorded under another digest and a fail on the current card both stand;
@@ -246,31 +242,16 @@ new decimal characters in Python 3.15's Unicode 17.0 may be refused.
 accounting-skills check-citations --root /path/to/checkout
 ```
 
-This read-only command reads every Markdown file in every skill. It finds each
-ruling, determination, practice statement, guideline, and TPB or ASIC guidance
-number, and each legislative section or regulation. A ruling resolves when a
-record's title or address in the skill's `sources.json` names the same
-document. A section resolves when a record from a legislation register names
-its Act or instrument, which must be named in the section's own sentence:
-right after it, right before it, or as the only one the sentence names apart
-from an amending Act and one named right after another section. An Act named
-on an earlier line or in an earlier sentence never owns a section. Sections of
-a professional standard such as APES 110, and cross-references such as
-"section 3 below", are not counted.
+This read-only command reads every Markdown file in every skill; see [How citations are checked](../../docs/EVAL.md#how-citations-are-checked) for the ruling and legislative section resolution rules.
 
 A resolved section must also exist where `section-index/` in this directory
 lists its Act's sections. Each `REGISTER-ID.txt` there holds one Commonwealth
 Act's or instrument's section numbers, one per line, after `# key: value`
 lines giving its `title`, `register-id`, `compilation`, `compilation-number`,
-`in-force-from`, `source`, `retrieved` and `sha256`. State and territory
+`in-force-from`, `source`, `retrieved` and `sha256` (see [Rebuilding a section list](#rebuilding-a-section-list)
+for the EPUB extraction and SHA-256 rules). State and territory
 lists use the register version date and omit the compilation fields. Their
 numbers come from register XML, published contents or an official PDF.
-For Commonwealth lists, the numbers are every
-table of contents entry of the compilation's EPUB, fetched from the `source`
-request to the Federal Register's API, that starts with a provision number;
-after the first schedule heading only hyphenated numbers count, because a
-schedule's unhyphenated entries are clauses; a clause cited as a section is
-therefore checked against the body section with that number. The SHA-256 is of the EPUB.
 Subsection and paragraph suffixes are ignored. `ss 17A-18C` is a range when
 both ends are listed and the list holds no hyphenated number; in a list that
 does, such as the TAA 1953's with its Schedule 1 sections, a hyphenated number

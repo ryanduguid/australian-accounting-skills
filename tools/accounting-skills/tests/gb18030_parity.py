@@ -3,6 +3,7 @@ import argparse
 import codecs
 import encodings.aliases
 import hashlib
+import itertools
 import json
 import random
 import subprocess
@@ -39,14 +40,8 @@ def check_batch(name, bodies):
     counts[name] = counts.get(name, 0) + len(bodies)
 
 def check(name, bodies):
-    pending = []
-    for body in bodies:
-        pending.append(body)
-        if len(pending) == 1024:
-            check_batch(name, pending)
-            pending.clear()
-    if pending:
-        check_batch(name, pending)
+    for batch in itertools.batched(bodies, 1024):
+        check_batch(name, batch)
 
 def full_response(body, alias):
     production.stdin.write(json.dumps({'op': 'decoded', 'body': list(body), 'charset': alias}) + '\n')

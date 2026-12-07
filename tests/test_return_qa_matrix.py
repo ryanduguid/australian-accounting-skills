@@ -10,15 +10,13 @@ behaviour. The helpers are in skill_prose.py.
 
 from __future__ import annotations
 
-import re
 import unittest
 
 from skill_prose import (
     DO_NOT,
     PENDING,
-    affirms,
+    SkillProseAssertions,
     records,
-    sentences,
     skill_text,
     table_row,
     workflow_step,
@@ -28,17 +26,7 @@ QA_STEPS = (("au-company-tax", 5), ("au-trust-distributions", 6))
 STATES = r"`agrees`.*`differs`.*`one source only`.*`not found`"
 
 
-class ReturnQaMatrixTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class ReturnQaMatrixTests(SkillProseAssertions, unittest.TestCase):
     def row(self, skill: str, check: str) -> str:
         return " ".join(table_row(skill, "Return QA matrix", check))
 

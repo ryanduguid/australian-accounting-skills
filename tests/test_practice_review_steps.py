@@ -9,7 +9,6 @@ model behaviour. The helpers are in skill_prose.py.
 
 from __future__ import annotations
 
-import re
 import unittest
 
 from skill_prose import (
@@ -18,11 +17,10 @@ from skill_prose import (
     PENDING,
     PENDING_FACT,
     SKILLS,
-    affirms,
+    SkillProseAssertions,
     raw_section,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -65,7 +63,7 @@ def screen_row(name: str) -> str:
     raise AssertionError(f"the transaction GST review has no '{name}' screen")
 
 
-class PracticeReviewStepTests(unittest.TestCase):
+class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
     def test_wet_and_lct_require_separate_period_workpapers(self) -> None:
         step = workflow_step("bas-preparation", 2)
         self.assert_carries(
@@ -73,22 +71,6 @@ class PracticeReviewStepTests(unittest.TestCase):
             "same reporting period", "1C and 1D", "1E and 1F",
             "payable and refundable amounts separately", "UNVERIFIED",
         )
-
-    def assert_carries(self, text: str, *terms: str) -> None:
-        folded = text.casefold()
-        for term in terms:
-            with self.subTest(term=term):
-                self.assertIn(term.casefold(), folded)
-
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
 
     def assert_pending(self, skill: str, *urls: str) -> None:
         """Each URL is linked from the skill and indexed as an agent read awaiting human review."""

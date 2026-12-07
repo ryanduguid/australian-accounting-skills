@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-import re
 import unittest
 from pathlib import Path
 
-from skill_prose import DO_NOT, section, sentences
+from skill_prose import (
+    DO_NOT,
+    SkillProseAssertions,
+    section,
+)
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 
@@ -22,7 +25,7 @@ def skill_text() -> str:
     ).read_text(encoding="utf-8")
 
 
-class FinancialModellingTests(unittest.TestCase):
+class FinancialModellingTests(SkillProseAssertions, unittest.TestCase):
     def test_card_keeps_the_structure_faults_explicit(self) -> None:
         text = card_text()
         self.assertIn("typed over a formula in two months", text)
@@ -47,15 +50,6 @@ class FinancialModellingTests(unittest.TestCase):
         self.assertIn("A non-zero check is a broken model", text)
         self.assertIn("never recall them from memory", text)
         self.assertNotIn("guaranteed accurate", text)
-
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` matches every pattern."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
 
     def test_three_way_forecast_opens_from_the_trial_balance(self) -> None:
         text = section("financial-modelling", "Three-way forecast")

@@ -137,8 +137,8 @@ pub fn compare(before: &Value, after: &Value) -> Result<Value> {
     let same = before["source_digest"] == after["source_digest"]
         && before["final_url"] == after["final_url"]
         && old == new;
-    let old_lines = passage_diff::splitlines(old);
-    let new_lines = passage_diff::splitlines(new);
+    let old_lines = crate::splitlines(old);
+    let new_lines = crate::splitlines(new);
     let diff = passage_diff::unified(
         &old_lines[..old_lines.len().min(MAX_TEXT_LINES)],
         &new_lines[..new_lines.len().min(MAX_TEXT_LINES)],

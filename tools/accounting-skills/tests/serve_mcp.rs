@@ -151,43 +151,24 @@ fn a_client_lists_every_skill_and_gets_each_one_byte_for_byte() {
     let text: Value = serde_json::from_str(listed["content"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(text, listed["structuredContent"]);
 
+    let assert_text = |value: &Value, expected: &[u8], name: &str| {
+        assert_eq!(value.as_str().unwrap().as_bytes(), expected, "{name}");
+    };
     for (index, name) in expected.iter().enumerate() {
         let result = &reply(&replies, 100 + index as u64)["result"];
         let folder = root.join(".claude/skills").join(name);
         assert_eq!(result["isError"], false, "{name}: {result}");
         let skill_md = fs::read(folder.join("SKILL.md")).unwrap();
-        assert_eq!(
-            result["content"][0]["text"].as_str().unwrap().as_bytes(),
-            skill_md,
-            "{name}"
-        );
-        assert_eq!(
-            result["structuredContent"]["skill_md"]
-                .as_str()
-                .unwrap()
-                .as_bytes(),
-            skill_md,
-            "{name}"
-        );
+        assert_text(&result["content"][0]["text"], &skill_md, name);
+        assert_text(&result["structuredContent"]["skill_md"], &skill_md, name);
         let file = ["sources.json", "sources.exempt.json"]
             .into_iter()
             .find(|file| folder.join(file).is_file())
             .unwrap_or_else(|| panic!("{name} has no sources file"));
         let sources = fs::read(folder.join(file)).unwrap();
         assert_eq!(result["structuredContent"]["sources_file"], file, "{name}");
-        assert_eq!(
-            result["structuredContent"]["sources"]
-                .as_str()
-                .unwrap()
-                .as_bytes(),
-            sources,
-            "{name}"
-        );
-        assert_eq!(
-            result["content"][1]["text"].as_str().unwrap().as_bytes(),
-            sources,
-            "{name}"
-        );
+        assert_text(&result["structuredContent"]["sources"], &sources, name);
+        assert_text(&result["content"][1]["text"], &sources, name);
         let mut references: Vec<PathBuf> = fs::read_dir(folder.join("references"))
             .map(|entries| entries.map(|entry| entry.unwrap().path()).collect())
             .unwrap_or_default();
@@ -211,19 +192,8 @@ fn a_client_lists_every_skill_and_gets_each_one_byte_for_byte() {
             let bytes = fs::read(path).unwrap();
             let relative = format!("references/{}", path.file_name().unwrap().to_str().unwrap());
             assert_eq!(served[index]["path"], relative.as_str(), "{name}");
-            assert_eq!(
-                served[index]["text"].as_str().unwrap().as_bytes(),
-                bytes,
-                "{name}"
-            );
-            assert_eq!(
-                result["content"][2 + index]["text"]
-                    .as_str()
-                    .unwrap()
-                    .as_bytes(),
-                bytes,
-                "{name}"
-            );
+            assert_text(&served[index]["text"], &bytes, name);
+            assert_text(&result["content"][2 + index]["text"], &bytes, name);
         }
         if name == "bas-preparation" {
             assert_eq!(served[0]["path"], "references/transaction-gst-review.md");

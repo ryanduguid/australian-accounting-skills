@@ -168,12 +168,6 @@ fn record_confirmed(
     }
 }
 
-enum RecordKind {
-    Legacy,
-    Observed,
-    Confirmed,
-}
-
 fn ensure_group(acc: &mut ResultAccumulator, data: &Value) -> (String, String, String, String) {
     let run_date = data["run_date"].as_str().unwrap_or_default().to_owned();
     let model = data["model"].as_str().unwrap_or_default().to_owned();
@@ -210,19 +204,16 @@ fn ingest_result_file(
         .get("status")
         .and_then(Value::as_str)
         .unwrap_or("legacy");
-    let kind = match status {
-        "legacy" => RecordKind::Legacy,
-        "observed" => RecordKind::Observed,
-        "confirmed" => RecordKind::Confirmed,
-        _ => return Ok(()),
-    };
+    if !matches!(status, "legacy" | "observed" | "confirmed") {
+        return Ok(());
+    }
     let key = ensure_group(acc, &data);
     let results = data["results"].as_object();
     let provenance = data.get("provenance").and_then(Value::as_object);
-    match kind {
-        RecordKind::Legacy => record_legacy(acc, &key, results),
-        RecordKind::Observed => record_observed(acc, &key, provenance, hashes),
-        RecordKind::Confirmed => record_confirmed(acc, &key, results, provenance, hashes),
+    match status {
+        "legacy" => record_legacy(acc, &key, results),
+        "observed" => record_observed(acc, &key, provenance, hashes),
+        _ => record_confirmed(acc, &key, results, provenance, hashes),
     }
     Ok(())
 }

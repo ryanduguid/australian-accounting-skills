@@ -10,10 +10,14 @@ model behaviour. The helpers are in skill_prose.py.
 
 from __future__ import annotations
 
-import re
 import unittest
 
-from skill_prose import DO_NOT, affirms, section, sentences, workflow_step
+from skill_prose import (
+    DO_NOT,
+    SkillProseAssertions,
+    section,
+    workflow_step,
+)
 
 # The step that builds each draft.
 DRAFT_STEPS = (
@@ -28,17 +32,7 @@ DRAFT_STEPS = (
 NO_TREATMENT = r"\bstates? no (?:GST or other )?tax treatment, position, conclusion or advice, and no rate, threshold or due date\b"
 
 
-class ClientRequestDraftTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str, affirmed: tuple[str, ...] = ()) -> None:
-        """One sentence of `text` matches every pattern, and each `affirmed` pattern unnegated."""
-        with self.subTest(patterns=patterns, affirmed=affirmed):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    and all(affirms(sentence, pattern) for pattern in affirmed)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns} with {affirmed} affirmed",
-            )
-
+class ClientRequestDraftTests(SkillProseAssertions, unittest.TestCase):
     def test_each_draft_asks_for_facts_states_no_treatment_and_is_not_sent(self) -> None:
         for skill, number in DRAFT_STEPS:
             with self.subTest(skill=skill):

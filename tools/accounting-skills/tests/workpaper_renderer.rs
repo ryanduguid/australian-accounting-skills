@@ -175,22 +175,15 @@ fn renders_json_workpaper_to_xlsx_docx_pdf_and_verifies_formulas() {
     });
     fs::write(&input, serde_json::to_vec_pretty(&workpaper).unwrap()).unwrap();
 
-    let output = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            input.to_str().unwrap(),
-            "--xlsx",
-            xlsx_path.to_str().unwrap(),
-            "--docx",
-            docx_path.to_str().unwrap(),
-            "--pdf",
-            pdf_path.to_str().unwrap(),
-            "--report",
-            report_path.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let output = render_cmd(
+        &input,
+        &[
+            ("--xlsx", &xlsx_path),
+            ("--docx", &docx_path),
+            ("--pdf", &pdf_path),
+            ("--report", &report_path),
+        ],
+    );
     assert_eq!(
         output.status.code(),
         Some(0),
@@ -225,10 +218,7 @@ fn renders_json_workpaper_to_xlsx_docx_pdf_and_verifies_formulas() {
     assert!((find_val("Cross Check", "B2") - 8000.0).abs() < 1e-6);
     assert!((find_val("Cross Check", "B3") - 0.0).abs() < 1e-6);
 
-    let verify = Command::new(bin())
-        .args(["verify-xlsx", "--input", xlsx_path.to_str().unwrap()])
-        .output()
-        .unwrap();
+    let verify = verify_xlsx(&xlsx_path);
     assert_eq!(
         verify.status.code(),
         Some(0),
@@ -290,18 +280,10 @@ fn detects_div_zero_cycles_disallowed_functions_and_iferror_bypass() {
     });
     fs::write(&input, serde_json::to_vec_pretty(&workpaper).unwrap()).unwrap();
 
-    let output = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            input.to_str().unwrap(),
-            "--xlsx",
-            xlsx_path.to_str().unwrap(),
-            "--report",
-            report_path.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let output = render_cmd(
+        &input,
+        &[("--xlsx", &xlsx_path), ("--report", &report_path)],
+    );
     assert_eq!(output.status.code(), Some(1));
     let report: Value = serde_json::from_slice(&fs::read(&report_path).unwrap()).unwrap();
     assert_eq!(report["ok"], false);
@@ -317,10 +299,7 @@ fn detects_div_zero_cycles_disallowed_functions_and_iferror_bypass() {
     assert!(ref_failed["error"].as_str().unwrap().contains("#DIV/0!"));
 
     // S1: verify-xlsx must also reject the workbook, including IFERROR-wrapped disallowed calls.
-    let verify = Command::new(bin())
-        .args(["verify-xlsx", "--input", xlsx_path.to_str().unwrap()])
-        .output()
-        .unwrap();
+    let verify = verify_xlsx(&xlsx_path);
     assert_eq!(verify.status.code(), Some(1));
 }
 
@@ -346,26 +325,14 @@ fn verify_xlsx_rejects_nan_cached_value_with_valid_crc() {
     });
     fs::write(&input, serde_json::to_vec_pretty(&workpaper).unwrap()).unwrap();
 
-    let render = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            input.to_str().unwrap(),
-            "--xlsx",
-            xlsx_path.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let render = render_cmd(&input, &[("--xlsx", &xlsx_path)]);
     assert_eq!(render.status.code(), Some(0));
 
     let original = fs::read(&xlsx_path).unwrap();
     let tampered = patch_stored_zip_equal_len(&original, b"<v>123</v>", b"<v>NaN</v>");
     fs::write(&tampered_path, tampered).unwrap();
 
-    let verify = Command::new(bin())
-        .args(["verify-xlsx", "--input", tampered_path.to_str().unwrap()])
-        .output()
-        .unwrap();
+    let verify = verify_xlsx(&tampered_path);
     assert_eq!(verify.status.code(), Some(1));
     let report: Value = serde_json::from_slice(&verify.stdout).unwrap();
     assert_eq!(report["ok"], false);
@@ -395,16 +362,7 @@ fn pdf_preserves_winansi_and_rejects_unrepresentable_unicode() {
         .unwrap(),
     )
     .unwrap();
-    let ok_out = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            ok_json.to_str().unwrap(),
-            "--pdf",
-            ok_pdf.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let ok_out = render_cmd(&ok_json, &[("--pdf", &ok_pdf)]);
     assert_eq!(
         ok_out.status.code(),
         Some(0),
@@ -427,16 +385,7 @@ fn pdf_preserves_winansi_and_rejects_unrepresentable_unicode() {
         .unwrap(),
     )
     .unwrap();
-    let bad_out = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            bad_json.to_str().unwrap(),
-            "--pdf",
-            bad_pdf.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let bad_out = render_cmd(&bad_json, &[("--pdf", &bad_pdf)]);
     assert_eq!(bad_out.status.code(), Some(1));
     assert!(
         String::from_utf8_lossy(&bad_out.stderr).contains("U+0101"),
@@ -480,20 +429,14 @@ fn parses_markdown_workpaper_and_paginates_long_pdf() {
     }
     fs::write(&md_path, md).unwrap();
 
-    let output = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            md_path.to_str().unwrap(),
-            "--xlsx",
-            xlsx_path.to_str().unwrap(),
-            "--docx",
-            docx_path.to_str().unwrap(),
-            "--pdf",
-            pdf_path.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let output = render_cmd(
+        &md_path,
+        &[
+            ("--xlsx", &xlsx_path),
+            ("--docx", &docx_path),
+            ("--pdf", &pdf_path),
+        ],
+    );
     assert_eq!(output.status.code(), Some(0));
     let report: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(report["ok"], true);
@@ -503,10 +446,7 @@ fn parses_markdown_workpaper_and_paginates_long_pdf() {
     let pdf_str = String::from_utf8_lossy(&fs::read(&pdf_path).unwrap()).into_owned();
     assert!(pdf_str.contains("Page 2 of "), "expected multi-page PDF");
 
-    let verify = Command::new(bin())
-        .args(["verify-xlsx", "--input", xlsx_path.to_str().unwrap()])
-        .output()
-        .unwrap();
+    let verify = verify_xlsx(&xlsx_path);
     assert_eq!(verify.status.code(), Some(0));
 }
 
@@ -516,16 +456,7 @@ fn verify_xlsx_rejects_corrupted_archive() {
     let input = dir.path().join("simple.json");
     let xlsx_path = dir.path().join("simple.xlsx");
     fs::write(&input, r#"{"title":"Simple"}"#).unwrap();
-    let render = Command::new(bin())
-        .args([
-            "render",
-            "--input",
-            input.to_str().unwrap(),
-            "--xlsx",
-            xlsx_path.to_str().unwrap(),
-        ])
-        .output()
-        .unwrap();
+    let render = render_cmd(&input, &[("--xlsx", &xlsx_path)]);
     assert_eq!(render.status.code(), Some(0));
 
     let mut bytes = fs::read(&xlsx_path).unwrap();
@@ -534,9 +465,25 @@ fn verify_xlsx_rejects_corrupted_archive() {
     let corrupt_path = dir.path().join("corrupt.xlsx");
     fs::write(&corrupt_path, bytes).unwrap();
 
-    let verify = Command::new(bin())
-        .args(["verify-xlsx", "--input", corrupt_path.to_str().unwrap()])
-        .output()
-        .unwrap();
+    let verify = verify_xlsx(&corrupt_path);
     assert_eq!(verify.status.code(), Some(1));
+}
+
+fn render_cmd(
+    input: &std::path::Path,
+    outputs: &[(&str, &std::path::Path)],
+) -> std::process::Output {
+    let mut cmd = Command::new(bin());
+    cmd.args(["render", "--input", input.to_str().unwrap()]);
+    for (flag, path) in outputs {
+        cmd.args([*flag, path.to_str().unwrap()]);
+    }
+    cmd.output().unwrap()
+}
+
+fn verify_xlsx(path: &std::path::Path) -> std::process::Output {
+    Command::new(bin())
+        .args(["verify-xlsx", "--input", path.to_str().unwrap()])
+        .output()
+        .unwrap()
 }

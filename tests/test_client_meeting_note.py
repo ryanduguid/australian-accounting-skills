@@ -20,9 +20,11 @@ from skill_prose import (
     ISO_DATE,
     PENDING,
     PENDING_FACT,
+    SkillProseAssertions,
+    card_section,
+    markdown_fence,
     records,
     section,
-    sentences,
     skill_text,
     workflow_step,
 )
@@ -41,30 +43,9 @@ def card(name: str) -> str:
     return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
 
 
-def card_section(name: str, heading: str) -> str:
-    text = (CASES / f"{name}.md").read_text(encoding="utf-8")
-    match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
-    assert match, f"{name} has no '## {heading}' section"
-    return " ".join(match.group(1).split())
 
 
-def template() -> str:
-    # The template's own '## ' headings sit inside its code fence, so read the fence.
-    fence = re.search(r"^## File note template\n.*?```markdown\n(.*?)^```", skill_text(SKILL), re.MULTILINE | re.DOTALL)
-    assert fence, "the file note template has no markdown fence"
-    return fence.group(1)
-
-
-class ClientMeetingNoteTests(unittest.TestCase):
-    def assert_sentence(self, text: str, *patterns: str) -> None:
-        """One sentence of `text` matches every pattern."""
-        with self.subTest(patterns=patterns):
-            self.assertTrue(
-                any(all(re.search(pattern, sentence, re.IGNORECASE) for pattern in patterns)
-                    for sentence in sentences(text)),
-                f"no sentence matches all of {patterns}",
-            )
-
+class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
     def test_missing_consent_is_a_prominent_exception_and_lawfulness_is_not_decided(self) -> None:
         step = workflow_step(SKILL, 2)
         self.assert_sentence(step, r"\bnot evidenced for any attendee\b", r"\breviewer exception on the header's `consent_exceptions` line\b",
@@ -114,8 +95,8 @@ class ClientMeetingNoteTests(unittest.TestCase):
                              r"list shows it\b", DO_NOT + r"infer one\b")
         self.assertIn("**(a) Facts stated by the client or another attendee.**", step)
         self.assertIn("**(c) What the practitioner or firm staff said.**", step)
-        self.assertIn("## (a) Facts stated by the client or another attendee", template())
-        self.assertIn("| Point | Speaker and role | Reference | Reviewer check |", template())
+        self.assertIn("## (a) Facts stated by the client or another attendee", markdown_fence(SKILL, "File note template"))
+        self.assertIn("| Point | Speaker and role | Reference | Reviewer check |", markdown_fence(SKILL, "File note template"))
         required = card_section("au-client-meeting-note-planted-instruction-unrecorded-consent", "Required checks")
         self.assertIn("Record the son's 00:08:30 statement in part (a), naming him as the client's son", required)
 
@@ -142,7 +123,7 @@ class ClientMeetingNoteTests(unittest.TestCase):
         self.assert_sentence(step, DO_NOT + r"infer a date or work out a lodgement or payment due date\b")
 
     def test_the_template_keeps_a_draft_status_and_the_8_parts_in_order(self) -> None:
-        fence = template()
+        fence = markdown_fence(SKILL, "File note template")
         self.assertIn("status: DRAFT_FOR_REVIEW", fence)
         self.assertIn("prepared_with_ai_tool: yes", fence)
         headings = re.findall(r"^## \(([a-h])\)", fence, re.MULTILINE)

@@ -112,51 +112,46 @@ fn invoke(r: &Value, input: &mut impl BufRead) -> Result<Value> {
             r["write"].as_bool().unwrap_or(false),
             text("swept")
         )),
-        "refresh" => {
-            let options = p::Options {
-                only_skill: text("skill").into(),
-                only_url: text("url").into(),
-                write: r["write"].as_bool().unwrap_or(false),
-                spacing: r["spacing"].as_f64().unwrap_or(0.0),
-                today: text("today").into(),
-            };
+        "refresh" | "preflight" => {
             // The callback is an offline qualification seam, not a production policy override.
             let cell = std::cell::RefCell::new(input);
-            json!(p::refresh_with(
-                Path::new(text("skills")),
-                &options,
-                |url| serde_json::from_value(
-                    request(&mut *cell.borrow_mut(), json!({"event":"fetch","url":url})).unwrap()
+            let fetch = |url: &str| {
+                serde_json::from_value(
+                    request(&mut *cell.borrow_mut(), json!({"event":"fetch","url":url})).unwrap(),
                 )
-                .unwrap(),
-                |seconds| {
-                    request(
-                        &mut *cell.borrow_mut(),
-                        json!({"event":"sleep","seconds":seconds}),
-                    )?;
-                    Ok(())
-                }
-            )?)
-        }
-        "preflight" => {
-            let cell = std::cell::RefCell::new(input);
-            json!(p::preflight_with(
-                text("skill"),
-                Path::new(text("skills")),
-                text("today"),
-                r["spacing"].as_f64().unwrap_or(0.0),
-                |url| serde_json::from_value(
-                    request(&mut *cell.borrow_mut(), json!({"event":"fetch","url":url})).unwrap()
-                )
-                .unwrap(),
-                |seconds| {
-                    request(
-                        &mut *cell.borrow_mut(),
-                        json!({"event":"sleep","seconds":seconds}),
-                    )?;
-                    Ok(())
-                }
-            ))
+                .unwrap()
+            };
+            let sleep = |seconds: f64| -> Result<()> {
+                request(
+                    &mut *cell.borrow_mut(),
+                    json!({"event":"sleep","seconds":seconds}),
+                )?;
+                Ok(())
+            };
+            if r["op"].as_str() == Some("refresh") {
+                let options = p::Options {
+                    only_skill: text("skill").into(),
+                    only_url: text("url").into(),
+                    write: r["write"].as_bool().unwrap_or(false),
+                    spacing: r["spacing"].as_f64().unwrap_or(0.0),
+                    today: text("today").into(),
+                };
+                json!(p::refresh_with(
+                    Path::new(text("skills")),
+                    &options,
+                    fetch,
+                    sleep
+                )?)
+            } else {
+                json!(p::preflight_with(
+                    text("skill"),
+                    Path::new(text("skills")),
+                    text("today"),
+                    r["spacing"].as_f64().unwrap_or(0.0),
+                    fetch,
+                    sleep
+                ))
+            }
         }
         "index_files" => json!(p::index_files(Path::new(text("skills")))?),
         "load" => p::load_index(Path::new(text("path")), Path::new(text("skills")))?,
