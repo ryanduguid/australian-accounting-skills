@@ -1,6 +1,6 @@
 # Australian Accounting Skills
 
-> One hundred and thirteen agent skills for Australian public-practice, tax and contracting-business
+> One hundred and eighteen agent skills for Australian public-practice, tax and contracting-business
 > preparation, packaged as a Claude Code plugin marketplace and as portable
 > SKILL.md files. Each skill states its inputs, its evidence and tie-out checks,
 > and the decisions it hands to a person.
@@ -15,7 +15,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 
 ## Install
 
-- Claude Code plugin marketplace, delivering the 113 skills on `main`:
+- Claude Code plugin marketplace, delivering the 118 skills on `main`:
   `/plugin marketplace add ryanduguid/australian-accounting-skills` then
   `/plugin install australian-accounting-skills@ryanduguid`
 - Codex plugin, the same revision:
@@ -49,6 +49,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-client-email-triage](.claude/skills/au-client-email-triage/SKILL.md)
 - [au-client-letter](.claude/skills/au-client-letter/SKILL.md)
 - [au-client-meeting-note](.claude/skills/au-client-meeting-note/SKILL.md)
+- [au-client-rules-profile](.claude/skills/au-client-rules-profile/SKILL.md)
 - [au-company-tax](.claude/skills/au-company-tax/SKILL.md)
 - [au-cpi-rent-review](.claude/skills/au-cpi-rent-review/SKILL.md)
 - [au-crypto-tax](.claude/skills/au-crypto-tax/SKILL.md)
@@ -61,6 +62,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-employee-share-schemes](.claude/skills/au-employee-share-schemes/SKILL.md)
 - [au-etp-redundancy](.claude/skills/au-etp-redundancy/SKILL.md)
 - [au-family-trust-election](.claude/skills/au-family-trust-election/SKILL.md)
+- [au-final-pay-lsl-review](.claude/skills/au-final-pay-lsl-review/SKILL.md)
 - [au-financial-statements](.claude/skills/au-financial-statements/SKILL.md)
 - [au-foreign-income](.claude/skills/au-foreign-income/SKILL.md)
 - [au-foreign-pensions](.claude/skills/au-foreign-pensions/SKILL.md)
@@ -100,6 +102,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-smsf-death-benefits](.claude/skills/au-smsf-death-benefits/SKILL.md)
 - [au-smsf-year-end](.claude/skills/au-smsf-year-end/SKILL.md)
 - [au-sole-trader](.claude/skills/au-sole-trader/SKILL.md)
+- [au-stripe-payout-reconciliation](.claude/skills/au-stripe-payout-reconciliation/SKILL.md)
 - [au-super-contribution-caps](.claude/skills/au-super-contribution-caps/SKILL.md)
 - [au-super-guarantee-charge](.claude/skills/au-super-guarantee-charge/SKILL.md)
 - [au-tax-agent-obligations](.claude/skills/au-tax-agent-obligations/SKILL.md)
@@ -115,6 +118,8 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-trust-losses](.claude/skills/au-trust-losses/SKILL.md)
 - [au-wfh-deductions](.claude/skills/au-wfh-deductions/SKILL.md)
 - [au-working-holiday-makers](.claude/skills/au-working-holiday-makers/SKILL.md)
+- [au-xero-gst-bas-review](.claude/skills/au-xero-gst-bas-review/SKILL.md)
+- [au-xero-health-check](.claude/skills/au-xero-health-check/SKILL.md)
 - [bas-preparation](.claude/skills/bas-preparation/SKILL.md)
 - [Transaction GST review](.claude/skills/bas-preparation/references/transaction-gst-review.md): Xero Activity Statement row coverage, treatment, credit entitlement and attribution; unresolved evidence remains visible.
 - [cashflow-forecast-13week](.claude/skills/cashflow-forecast-13week/SKILL.md)
@@ -147,6 +152,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 
 - [README.md](README.md): the worked BAS tie-out example and the install routes.
 - [docs/skill-catalogue.md](docs/skill-catalogue.md): what each skill is for.
+- [docs/prompt-library.md](docs/prompt-library.md): copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` Australian accounting prompts.
 - [docs/installation.md](docs/installation.md): install, uninstall and versioning.
 - [docs/bas-walkthrough.md](docs/bas-walkthrough.md): first run, end to end.
 - [docs/EVAL.md](docs/EVAL.md): how the fabricated validation pack is run and recorded.

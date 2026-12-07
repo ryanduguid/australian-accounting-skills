@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 247 cards in `cases/` test workflow quality, provenance and restraint.
+The 252 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -297,8 +297,13 @@ law claim, unverified source or guess.
 | [Management report with an unexplained revenue variance](cases/month-end-close-management-report.md) | month-end-close |
 | [Year-end records request and covering email built from last year](cases/year-end-workpapers-records-request.md) | year-end-workpapers, au-individual-return |
 | [Three-year analytical review with a related-party loan](cases/year-end-workpapers-three-year-review.md) | year-end-workpapers |
+| [Two-tier operating profile protecting human-authored rules](cases/au-client-rules-profile-protect-human-policy.md) | au-client-rules-profile |
+| [Employee final pay, genuine redundancy and state Long Service Leave review](cases/au-final-pay-lsl-review-redundancy-and-state-lsl.md) | au-final-pay-lsl-review |
+| [Payment-processor payout reconciliation with timing difference and missing fee invoice](cases/au-stripe-payout-reconciliation-timing-and-fees.md) | au-stripe-payout-reconciliation |
+| [Six-step Xero pre-BAS GST review with exact AU TaxType codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
+| [Xero health check with duplicate contacts, bad ABN checksum and stale bank lines](cases/au-xero-health-check-duplicate-contacts-and-stale-bank.md) | au-xero-health-check |
 
-Together the cards cover all 113 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 118 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then

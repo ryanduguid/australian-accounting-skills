@@ -1,0 +1,50 @@
+{
+  "skill": "au-xero-gst-bas-review",
+  "sources": [
+    {
+      "title": "ATO: Completing your BAS for GST",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-and-the-bas",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-and-the-bas",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: When you can claim a GST credit",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/claiming-gst-credits/when-you-can-claim-a-gst-credit",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "Xero Central: How GST works in Xero",
+      "url": "https://central.xero.com/0/article/How-GST-works-in-Xero",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Product documentation is not legal authority for GST treatment; verify current Xero settings and ATO law at use time.",
+      "final_url": "https://central.xero.com/0/article/How-GST-works-in-Xero",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    }
+  ]
+}

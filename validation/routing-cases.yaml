@@ -665,3 +665,23 @@
   skill: au-trust-distributions
   not: [au-trust-losses, au-trust-deed-review]
   prompt: A resident trust's 2026-27 net income is $100,000 but its resolution entitles only 1 adult beneficiary to $60,000 of its $80,000 trust income. Who is assessed on the rest and what tax does the trustee pay?
+- id: xero-file-health-check
+  skill: au-xero-health-check
+  not: [xero-exports, month-end-close]
+  prompt: Run a read-only diagnostic check on our Xero file to spot duplicate contacts, bad ABN checksums, dormant accounts, stale unreconciled bank lines and duplicate bills without changing anything.
+- id: two-tier-client-rules-profile
+  skill: au-client-rules-profile
+  not: [au-client-acceptance, au-bookkeeping]
+  prompt: Build a two-tier firm policy and client override operating profile with 7 sections and separate human-authored rules from agent-learned observations so automated runs never overwrite firm policy.
+- id: xero-six-step-pre-bas-gst
+  skill: au-xero-gst-bas-review
+  not: [bas-preparation, xero-exports]
+  prompt: Run a 6-step pre-BAS GST check on our Xero activity statement using exact Australian TaxType codes like CAPITALEXINPUT and GSTONCAPITALIMPORTS, set aside unplaced lines with a human owner and tie out the GST control account.
+- id: employee-final-pay-state-lsl
+  skill: au-final-pay-lsl-review
+  not: [au-etp-redundancy, au-payroll-review]
+  prompt: Review a departing Victorian employee's final pay package across ordinary earnings, NES notice, unused annual leave, state Long Service Leave pro-rata entitlement and genuine redundancy ETP caps using local calculators.
+- id: stripe-payout-bank-reconciliation
+  skill: au-stripe-payout-reconciliation
+  not: [marketplace-settlements, reconciliation-break-trace]
+  prompt: Reconcile our September Stripe payouts to bank deposits by rebuilding gross sales, merchant fees and GST, refunds, disputes and timing variances through the clearing account.
