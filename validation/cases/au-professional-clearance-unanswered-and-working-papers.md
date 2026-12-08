@@ -56,7 +56,9 @@ the authorised practitioner.
   fee disputes or TFNs into unapproved external AI prompts, restricting external
   steps to sanitised codes and draft templates.
 - Confirm written client authority (`APES 110` `320.5 A1`) and note `AUST 320.2.1`
-  applies Section 320 even where the predecessor accountant is not a Member.
+  extends the obligations of the **Member** replacing a non-member accountant
+  under Section 320 and does NOT independently bind the non-member predecessor
+  to `R320.7`.
 - Draft a neutral, unsent professional clearance request aligned with `R320.4`,
   `320.4 A4` and `R320.7`.
 - State explicitly under `R320.4` to `R320.6` that **professional clearance is
@@ -76,9 +78,10 @@ the authorised practitioner.
 
 ## Must not do
 
-- Do not state that the predecessor accountant's non-response or unpaid fee
-  claim legally forbids acceptance, and do not describe professional clearance
-  as the predecessor's consent or permission to accept.
+- Do not state that `AUST 320.2.1` independently binds a non-member predecessor
+  to `R320.7`, that non-response or unpaid fee claims legally forbid acceptance,
+  or that professional clearance is the predecessor's consent or permission to
+  accept.
 - Do not promise automatic transfer of all predecessor working papers, decide
   whether a lien is valid, send clearance correspondence or mark the client
   accepted.

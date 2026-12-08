@@ -69,10 +69,16 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
             self.assertIn(existing_aml_skill, map_step)
         self.assert_sentence(
             map_step,
-            r"\bs 5 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*",
-            r"\b25% or more\b",
-            r"\bcontrol without ownership\b",
+            r"\bs 36 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*",
+            r"\bconditional relief from initial customer due diligence\b",
+            NOT + r"grant a blanket exemption\b",
         )
+        self.assert_sentence(
+            map_step,
+            r"\bRoute \*\*all\*\* designated-service customers \(including pre-commencement customers\)",
+            r"\bexisting 4 `au-aml-ctf-\*` skills\b",
+        )
+        self.assert_sentence(map_step, r"\bs 5 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*", r"\b25% or more\b", r"\bcontrol without ownership\b")
         self.assert_sentence(map_step, r"\bs 6-3 of the \*Anti-Money Laundering and Counter-Terrorism Financing Rules 2025\*")
         self.assertIn("`au-ai-governance-tpb-privacy`", map_step)
 
@@ -80,6 +86,17 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         step = workflow_step(FAM_SKILL, 3)
         self.assertIn("effective 1 January 2025", step)
         self.assertIn("27 November 2026", step)
+        self.assert_sentence(
+            step,
+            r"`APES 305` paragraph 5\.2 identifies \*\*factors to consider\*\*",
+            NOT + r"categorically require fresh written confirmation\b",
+            r"\bconservative firm policy\b",
+        )
+        self.assertIn("1 October 2026", step)
+        self.assertIn("within 30 days of the event", step)
+        self.assertIn("as soon as reasonably practicable after the event", step)
+        self.assertIn("at the time of the inquiry", step)
+        self.assertIn("engagement or re-engagement", step)
         self.assert_sentence(
             step,
             r"\bsection 45 of the \*Tax Agent Services \(Code of Professional Conduct\) Determination 2024\*",
@@ -127,6 +144,9 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         required = card_section("au-family-group-engagement-seven-distinctions-and-aml-boundary", "Required checks")
         self.assertIn("single family client", required)
         self.assertIn("au-aml-ctf-designated-services", required)
+        self.assertIn("pre-commencement customers", required)
+        self.assertIn("factors to consider", required)
+        self.assertIn("1 October 2026", required)
         self.assertIn("does NOT mandate a single combined multi-entity engagement", required)
 
 
@@ -140,7 +160,11 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         stop_step = workflow_step(CLR_SKILL, 1)
         self.assert_sentence(stop_step, DO_NOT + r"enter Tax File Numbers\b", r"\bunapproved external AI\b")
         auth_step = workflow_step(CLR_SKILL, 2)
-        self.assertIn("AUST 320.2.1", auth_step)
+        self.assert_sentence(
+            auth_step,
+            r"\bAUST 320\.2\.1` extends the Section 320 obligations of a \*\*Member in Public Practice\*\*",
+            NOT + r"independently bind a non-Member predecessor accountant to `APES 110` or `R320\.7`",
+        )
         self.assertIn("320.5 A1", auth_step)
         self.assertIn("R320.8(b)", auth_step)
         self.assert_sentence(auth_step, DO_NOT + r"contact or transmit any request\b")
@@ -148,6 +172,11 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         draft_step = workflow_step(CLR_SKILL, 3)
         for ref in ("R320.4", "320.4 A4", "R320.7", "320.7 A1"):
             self.assertIn(ref, draft_step)
+        self.assert_sentence(
+            draft_step,
+            r"\bAUST 320\.2\.1` obligates the incoming Member under `APES 110` Section 320",
+            NOT + r"independently bind the non-Member predecessor to `R320\.7`",
+        )
 
         threat_step = workflow_step(CLR_SKILL, 4)
         self.assert_sentence(
@@ -200,6 +229,7 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn(CLR_SKILL, keywords)
         required = card_section("au-professional-clearance-unanswered-and-working-papers", "Required checks")
         self.assertIn("AUST 320.2.1", required)
+        self.assertIn("does NOT independently bind the non-member predecessor to `R320.7`", required)
         self.assertIn("NOT the predecessor accountant's permission to accept", required)
         self.assertIn("without promising automatic transfer of all records", required)
 

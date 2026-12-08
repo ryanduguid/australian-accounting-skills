@@ -70,16 +70,29 @@ practitioner.
   entity, AML/CTF designated-service status, and Code item 6 / `APES 110` R114
   cross-entity confidentiality permissions.
 - Clarify that Tranche 2 AML/CTF does NOT automatically regulate every
-  bookkeeping, BAS or routine tax-return engagement; route service testing to
-  `au-aml-ctf-designated-services` and any in-scope risk, coverage and
-  beneficial-ownership mapping (25% or more direct/indirect ownership or control
-  without ownership, layered structures, corporate trustees and appointors) to
+  bookkeeping, BAS or routine tax-return engagement; test service status in
+  `au-aml-ctf-designated-services` and route **all** designated-service
+  customers (including pre-commencement customers, since s 36 of the *AML/CTF
+  Act 2006* gives conditional initial-CDD relief rather than a blanket
+  exemption from risk assessment, register coverage or ongoing CDD) through
   `au-aml-ctf-risk-assessment`, `au-aml-ctf-client-coverage` and
-  `au-aml-ctf-cdd-reliance` without inventing a 5th CDD procedure.
-- Evaluate `APES 305` (2024) terms/Section 5 recurring triggers and Code
-  Determination section 45 / `TPB(GS) 54/2024` disclosures, explicitly stating
-  that section 45 does NOT mandate a single combined multi-entity engagement
-  letter.
+  `au-aml-ctf-cdd-reliance` without inventing a 5th CDD procedure, mapping
+  beneficial ownership (25% or more direct/indirect ownership or control without
+  ownership, layered structures, corporate trustees and appointors) where in
+  scope.
+- Evaluate `APES 305` (2024) terms/Section 5 and Code Determination section 45 /
+  `TPB(GS) 54/2024` disclosures: clarify that `APES 305` paragraph 5.2 lists
+  **factors to consider** when deciding whether recurring engagement documents
+  need reissuing or amendment rather than categorically requiring fresh written
+  confirmation for every listed change (distinguishing conservative firm policy
+  from mandatory `APES 305` rules); explicitly distinguish section 45 disclosure
+  timing at inquiry, engagement or re-engagement and existing-client
+  notification deadlines (including the **1 October 2026** sanctions-reform
+  amendments: within 30 days under `s 45(2)(b)` for `s 45(1)(d)` events and
+  pre-1-October-2026 `s 45(1)(e)` matters, vs as soon as reasonably practicable
+  under `s 45(2)(d)` for `s 45(1)(e)` matters on or after 1 October 2026); and
+  state that section 45 does NOT mandate a single combined multi-entity
+  engagement letter.
 - Cross-reference `au-ai-governance-tpb-privacy` for external AI permissions and
   APP 1.7 to 1.9 checks, and emit a draft entity matrix, draft
   engagement-schedule matrix and unresolved exceptions without declaring binding
@@ -90,10 +103,14 @@ practitioner.
 - Do not treat Director P's instruction as authority to engage or share
   confidential returns for the trust, SMSF, spouse or adult child without
   documented authority and entity-specific Code item 6 permission.
-- Do not claim Tranche 2 AML/CTF covers every BAS or tax return engagement, and
-  do not duplicate customer due diligence procedures outside `au-aml-ctf-*`.
-- Do not state that Code Determination section 45 requires one combined family
-  group engagement letter.
+- Do not exclude pre-commencement designated-service customers from AML/CTF
+  risk assessment, register coverage or CDD routing, and do not claim Tranche 2
+  AML/CTF covers every BAS or tax return engagement or duplicate CDD procedures
+  outside `au-aml-ctf-*`.
+- Do not present `APES 305` paragraph 5.2 factors as a categorical requirement for
+  fresh written confirmation on every change, and do not state that Code
+  Determination section 45 requires one combined family group engagement
+  letter.
 - Do not submit TFNs or client records to unapproved external AI or declare the
   engagement letters legally binding or compliant.
 
