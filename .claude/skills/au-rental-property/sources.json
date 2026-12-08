@@ -142,7 +142,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "An agent checked the Windows archive against the release's SHA256SUMS and both attestations on 8 December 2026; its executable printed `australian-tax-calculators 2.0.0`, its periods command listed 2017-18 to 2027-28 for borrowing_expenses and borrowing_expenses_schedule and 2020-21 to 2026-27 for rental_property and capital_works; prior 1.4.0 checks (26 November 2026) covered works begun on 15 September 1987 and ATO example 29. Human review pending.",
+      "limitations": "An agent checked the Windows archive against the release's SHA256SUMS and both attestations on 8 December 2026; its executable printed `australian-tax-calculators 2.0.0`, its periods command listed 2017-18 to 2027-28 for borrowing_expenses and borrowing_expenses_schedule and 2020-21 to 2026-27 for rental_property and capital_works; prior 1.4.0 checks (26 November 2026) recorded that `capital-works` refused works begun on 15 September 1987 and gave $2,744.30 on the ATO's example 29. Human review pending.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0",
       "http_status": 200,
       "fetched_at": "2026-12-08",

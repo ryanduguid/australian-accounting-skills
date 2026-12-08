@@ -67,7 +67,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "On 8 December 2026 an agent read the worksheet catalogue entry for foreign-resident-withholding in the verified 2.0.0 Windows executable and ran it on the chattel mortgage schedule example this skill quotes. It works out the facts it is given and decides no position. Human review pending.",
+      "limitations": "On 8 December 2026 an agent read the worksheet catalogue entry for `foreign-resident-withholding` in the verified 2.0.0 Windows executable and ran its catalogue example on 2.0.0; the skill's quoted fabricated example ($820,000.00 Australian land contract on 15 September 2025 giving $123,000.00 foreign resident capital gains withholding) remains dated 26 November 2026 from the verified 1.4.0 Windows executable. It works out the facts it is given and decides no position. Human review pending.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/tree/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators",
       "http_status": 200,
       "fetched_at": "2026-12-08",
