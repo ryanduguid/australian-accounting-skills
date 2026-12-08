@@ -387,12 +387,16 @@ class LegalSourceGateTests(unittest.TestCase):
             self.fail("the plugin must start aus-accounting-mcp from a pinned commit")
         server = self.PLUGIN_SERVERS.get(commit.group(1))
         self.assertIsNotNone(server, "add the plugin's aus-accounting-mcp commit to PLUGIN_SERVERS")
-        # Temporarily accept both 1.4.0 and 2.0.0 while skills migrate in batches before plugin.json moves to 0.14.2.
-        accepted = {version for version, (_, runs) in self.RELEASES.items() if runs == server} | {"2.0.0"}
+        server_accepted = {version for version, (_, runs) in self.RELEASES.items() if runs == server}
         for path in sorted(SKILLS.glob("*/SKILL.md")):
+            skill = path.parent.name
+            # Temporarily allow 2.0.0 only for skills in MIGRATED_2_0_0; MCP-backed calculator
+            # execution for MIGRATED_2_0_0 requires the 0.14.2 plugin repin in Batch 4 (no release
+            # tagged until Batch 4 lands).
+            accepted = {"2.0.0"} if skill in self.MIGRATED_2_0_0 else server_accepted
             pins = set(re.findall(r"australian-tax-calculators/v(\d+\.\d+\.\d+)", path.read_text(encoding="utf-8")))
             for version in pins:
-                with self.subTest(skill=path.parent.name, version=version):
+                with self.subTest(skill=skill, version=version):
                     self.assertIn(version, accepted)
 
     def assert_pinned_package_release(
@@ -462,7 +466,7 @@ class LegalSourceGateTests(unittest.TestCase):
         # 0.12.0 runs the executable only by the released digest or one the operator names.
         self.assertIn("From `aus-accounting-mcp` 0.12.0 that worksheet runs", depreciation)
         self.assertIn("the value in `AUS_TAX_CALCULATORS_SHA256`", depreciation)
-        self.assertIn("An earlier server, such as 0.11.0 or 0.12.0, accepts only an earlier release and refuses this one; the development plugin starts 0.14.2.", depreciation)
+        self.assertIn("An earlier server, such as 0.11.0, 0.12.0 or 0.13.0, accepts only an earlier release and refuses this one; the development plugin starts 0.14.2.", depreciation)
         # s 40-880: the 5 year rule and the start-up exception from the Act; the judgements stay the reviewer's.
         step = depreciation[depreciation.index("6a. **Business capital expenditure.**") : depreciation.index("7. Keep capital works")]
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/40-880", step)
