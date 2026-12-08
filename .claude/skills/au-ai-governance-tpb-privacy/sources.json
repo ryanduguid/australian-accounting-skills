@@ -8,7 +8,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "Federal Register HTML text returned HTTP 403 to unauthenticated retrieval; verified compilation C104 (C2026C00227, 4 June 2026) and ss 6D, 6E(1A), 6EA, 7B(3), 13, 13K, 16A, 17 and Schedule 1 APPs (including APP 3.3 to 3.4 and APP 11.2) on 9 December 2026 alongside C2024A00128 and OAIC guidance. Human source approval remains pending. Open the compilation in force at use time.",
+      "limitations": "Federal Register HTML text returned HTTP 403 to unauthenticated retrieval; verified compilation C104 (C2026C00227, 4 June 2026) and ss 6D, 6E(1A), 6EA, 7B(3), 13, 13K, 16A, 17 and Schedule 1 APPs (including APP 3.3 to 3.4 and APP 11.2(c) to (d)) on 9 December 2026 alongside C2024A00128 and OAIC guidance. Human source approval remains pending. Open the compilation in force at use time.",
       "final_url": "https://www.legislation.gov.au/C2004A03712/latest/text",
       "http_status": 0,
       "fetched_at": "2026-12-09",

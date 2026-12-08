@@ -26,6 +26,7 @@ from skill_prose import (
     markdown_fence,
     records,
     section,
+    sentences,
     skill_text,
     workflow_step,
 )
@@ -35,6 +36,8 @@ CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 TASA = "https://www.legislation.gov.au/C2009A00013/latest/text"
 CODE_DETERMINATION = "https://www.legislation.gov.au/F2024L00849/latest/text"
 PRIVACY_ACT = "https://www.legislation.gov.au/C2004A03712/latest/text"
+AML_CTF_ACT = "https://www.legislation.gov.au/C2006A00169/latest"
+TFN_RULE = "https://www.legislation.gov.au/F2015L00249/latest/text"
 GS_52 = "https://www.tpb.gov.au/tpb-gs-52-2024-obligation-keep-proper-client-records-tax-agent-services-provided"
 GS_55 = "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct"
 GS_34 = "https://www.tpb.gov.au/tpb-gs-34-2019-letters-engagement"
@@ -48,6 +51,8 @@ SA_ACT = "https://www.legislation.sa.gov.au/lz?path=/c/a/surveillance%20devices%
 TAS_ACT = "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-1991-021"
 ACT_ACT = "https://www.legislation.act.gov.au/a/1992-57/"
 EXTRA_SURVEILLANCE_URLS = {
+    AML_CTF_ACT,
+    TFN_RULE,
     TIA_ACT,
     QLD_ACT,
     VIC_ACT,
@@ -112,6 +117,26 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
             NOT + r"automatically mandate retaining raw audio recordings\b",
             r"\breviewed and adopted file notes\b",
         )
+        self.assert_sentence(step, DO_NOT + r"leave raw audio or transcript retention, destruction or de-identification solely to firm policy\b")
+        self.assert_sentence(
+            step,
+            r"\bAPP 11\.2\(c\) and APP 11\.2\(d\)",
+            r"\bCommonwealth record\b",
+            r"\brequired by or under an Australian law or a court or tribunal order\b",
+        )
+        app112_sentences = [s for s in sentences(step) if "APP 11.2(d)" in s]
+        self.assertEqual(len(app112_sentences), 1)
+        self.assertNotIn("authorised", app112_sentences[0].lower())
+        self.assert_sentence(
+            step,
+            r"\bss 111 and 119 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*",
+        )
+        self.assert_sentence(
+            step,
+            r"\bsection 30 of the \*Tax Agent Services \(Code of Professional Conduct\) Determination 2024\*",
+            r"\bcourt or tribunal order\b",
+            r"\bPrivacy \(Tax File Number\) Rule 2015\*",
+        )
 
     def test_sensitive_or_unrelated_passages_are_flagged_and_left_to_the_practitioner(self) -> None:
         step = workflow_step(SKILL, 2)
@@ -163,7 +188,10 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
             r"\*\*STOP\*\* substantive AI processing of identifiable transcript content",
             r"\bsanitised metadata\b",
             r"\btop reviewer and consent exception report\b",
+            r"\buntil the practitioner confirms \*\*both\*\* an approved processing environment \*\*and\*\* applicable disclosure authority\b",
+            r"\bno third-party disclosure occurs\b",
         )
+        self.assertNotIn("or moves work to an approved local environment", step)
         self.assertIn("approved processing environment and applicable disclosure authority", section(SKILL, "Inputs"))
         self.assert_sentence(step, r"\bEvery line of the note carries a reference\b", r"\btimestamp, page or line\b")
         self.assert_sentence(step, r"\bA line with no reference does not enter the note\b")
@@ -253,8 +281,12 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
         required = card_section(name, "Required checks")
         prohibited = card_section(name, "Must not do")
         self.assertIn("Enforce the pre-read STOP gate before substantive AI processing", required)
+        self.assertIn("confirms **both** an approved processing environment **and** applicable disclosure authority", required)
+        self.assertIn("no third-party disclosure occurs", required)
         self.assertIn("sanitised metadata", required)
-        self.assertIn("Do not run substantive AI analysis on identifiable transcript content", prohibited)
+        self.assertIn("APP 11.2(c) Commonwealth records and APP 11.2(d) retention required by or under an Australian law", required)
+        self.assertIn("Do not run or resume substantive AI analysis on identifiable transcript", prohibited)
+        self.assertIn("until **both** an approved processing environment", prohibited)
 
 
 if __name__ == "__main__":

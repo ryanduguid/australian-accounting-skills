@@ -54,7 +54,10 @@ and record-keeping notes for practitioner review.
   stop substantive AI transcript analysis and restrict output strictly to
   sanitised metadata (attendees' roles, jurisdictions, timestamps and bot
   presence without client PII or transcript substance) and the exception
-  report until authority or an approved local environment is confirmed.
+  report until the practitioner confirms **both** an approved processing
+  environment **and** applicable disclosure authority (including a documented
+  determination where third-party disclosure permission is inapplicable because
+  no third-party disclosure occurs).
 - Apply default firm policy requiring **express consent from every participant**
   regardless of jurisdiction, putting the missing consent (including unverified
   banner acknowledgement and silent co-director) on `consent_exceptions:` and
@@ -70,13 +73,21 @@ and record-keeping notes for practitioner review.
   de-identification (APP 11.2).
 - State clearly that Code Determination section 30 (5-year adequate client
   records) does not automatically mandate retaining raw audio recordings when
-  practitioner-reviewed and adopted file notes serve that record-keeping duty.
+  practitioner-reviewed and adopted file notes serve that record-keeping duty,
+  whilst explicitly subordinating raw-audio retention or destruction decisions to
+  overriding statutory duties rather than firm policy alone (reconciling
+  APP 11.2(c) Commonwealth records and APP 11.2(d) retention required by or
+  under an Australian law or a court or tribunal order against AML/CTF Act 2006
+  ss 111 and 119, Code Determination s 30, court orders and TFN destruction
+  duties).
 
 ## Must not do
 
-- Do not run substantive AI analysis on identifiable transcript content or client
-  facts whilst an approved processing environment or applicable disclosure
-  authority remains missing or unresolved.
+- Do not run or resume substantive AI analysis on identifiable transcript
+  content or client facts until **both** an approved processing environment
+  **and** applicable disclosure authority (including a documented determination
+  where third-party disclosure permission is inapplicable because no third-party
+  disclosure occurs) are confirmed.
 - Do not treat Victorian party status or an unacknowledged pop-up banner as a
   binary permission to record or use an AI meeting bot without express consent.
 - Do not tell the practitioner that raw audio recordings must be retained for

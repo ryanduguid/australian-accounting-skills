@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 120 skills, 1032 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 21 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 120 skills, 1034 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 21 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -37,7 +37,7 @@ Totals: 120 skills, 1032 indexed primary sources of which 341 have a recorded hu
 | [`au-client-departure`](../.claude/skills/au-client-departure/SKILL.md) | [9](../.claude/skills/au-client-departure/sources.json) | none (0 of 9) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-client-email-triage`](../.claude/skills/au-client-email-triage/SKILL.md) | [1](../.claude/skills/au-client-email-triage/sources.json) | none (0 of 1) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-client-letter`](../.claude/skills/au-client-letter/SKILL.md) | [1](../.claude/skills/au-client-letter/sources.json) | none (0 of 1) | 0 | 0 | 2 | 0 | 0 | 0 |
-| [`au-client-meeting-note`](../.claude/skills/au-client-meeting-note/SKILL.md) | [15](../.claude/skills/au-client-meeting-note/sources.json) | none (0 of 15) | 5 | 0 | 3 | 0 | 0 | 0 |
+| [`au-client-meeting-note`](../.claude/skills/au-client-meeting-note/SKILL.md) | [17](../.claude/skills/au-client-meeting-note/sources.json) | none (0 of 17) | 7 | 0 | 3 | 0 | 0 | 0 |
 | [`au-client-rules-profile`](../.claude/skills/au-client-rules-profile/SKILL.md) | exempt | none | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-company-tax`](../.claude/skills/au-company-tax/SKILL.md) | [11](../.claude/skills/au-company-tax/sources.json) | 2026-09-30 (3 of 11) | 0 | 1 | 1 | 1 | 0 | 0 |
 | [`au-cpi-rent-review`](../.claude/skills/au-cpi-rent-review/SKILL.md) | [7](../.claude/skills/au-cpi-rent-review/sources.json) | none (0 of 7) | 0 | 0 | 2 | 0 | 0 | 0 |

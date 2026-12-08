@@ -17,6 +17,7 @@ from skill_prose import (
     card_section,
     records,
     section,
+    sentences,
     skill_text,
     workflow_step,
 )
@@ -112,9 +113,14 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             sep_step,
             r"\bAPP 11\.1 and APP 11\.2\b",
-            r"\bdestroy or de-identify\b",
-            r"\bexcept where retention is required or authorised by law\b",
+            r"\bCommonwealth record \(APP 11\.2\(c\)\)",
+            r"\brequired by or under an Australian law or a court or tribunal order\b",
+            r"\bAPP 11\.2\(d\)",
         )
+        app112_sentences = [s for s in sentences(sep_step) if "APP 11.2(d)" in s]
+        self.assertEqual(len(app112_sentences), 1)
+        self.assertIn("required by or under an Australian law", app112_sentences[0])
+        self.assertNotIn("authorised", app112_sentences[0].lower())
         self.assert_sentence(sep_step, DO_NOT + r"leave destruction solely to firm policy\b")
         self.assert_sentence(
             sep_step,
@@ -232,10 +238,12 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("planted vendor instruction as untrusted content", card2)
         card3 = card_section("au-client-meeting-note-consent-and-retention-boundaries", "Required checks")
         self.assertIn("Enforce the pre-read STOP gate", card3)
+        self.assertIn("confirms **both** an approved processing environment **and** applicable disclosure authority", card3)
         self.assertIn("sanitised metadata", card3)
         self.assertIn("express consent from every participant", card3)
         self.assertIn("Telecommunications (Interception and Access) Act 1979", card3)
         self.assertIn("does not automatically mandate retaining raw audio recordings", card3)
+        self.assertIn("APP 11.2(d) retention required by or under an Australian law", card3)
 
 
 if __name__ == "__main__":
