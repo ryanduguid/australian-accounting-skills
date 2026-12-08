@@ -1,0 +1,80 @@
+{
+  "skill": "au-final-pay-lsl-review",
+  "sources": [
+    {
+      "title": "Fair Work Ombudsman: Final pay and notice",
+      "url": "https://www.fairwork.gov.au/ending-employment/notice-and-final-pay",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period, industrial instrument and state LSL Act at use time.",
+      "final_url": "https://www.fairwork.gov.au/ending-employment/notice-and-final-pay",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: Taxation of termination payments",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/when-a-worker-leaves-your-business/taxation-of-termination-payments",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/engaging-a-worker/when-a-worker-leaves-your-business/taxation-of-termination-payments",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: Schedule 7 tax table for unused leave payments on termination",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-7-tax-table-for-unused-leave-payments-on-termination-of-employment",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
+      "final_url": "https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-7-tax-table-for-unused-leave-payments-on-termination-of-employment",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: Schedule 11 tax table for employment termination payments",
+      "url": "https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-11-tax-table-for-employment-termination-payments",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
+      "final_url": "https://www.ato.gov.au/tax-rates-and-codes/payg-withholding-schedule-11-tax-table-for-employment-termination-payments",
+      "http_status": 200,
+      "fetched_at": "2026-12-07",
+      "review_required_since": "2026-12-07",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "Australian Tax Calculators 2.0.0 release",
+      "url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Discovery record only; human review pending. Verify release checksum, attestation and supported period at use time.",
+      "final_url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0",
+      "http_status": 200,
+      "fetched_at": "2026-12-08",
+      "review_required_since": "2026-12-08",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    }
+  ]
+}
