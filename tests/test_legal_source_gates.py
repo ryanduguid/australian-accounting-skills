@@ -373,6 +373,21 @@ class LegalSourceGateTests(unittest.TestCase):
         "au-financial-statements",
         "au-foreign-income",
         "au-foreign-pensions",
+        "au-gst-property",
+        "au-land-tax",
+        "au-lump-sum-arrears",
+        "au-main-residence",
+        "au-medicare-review",
+        "au-mit-amit-trustee",
+        "au-non-commercial-losses",
+        "au-nonresident-cgt",
+        "au-not-for-profit",
+        "au-payg-instalment-variation",
+        "au-payroll-review",
+        "au-professional-firm-profits",
+        "au-rd-incentive",
+        "au-rental-property",
+        "au-sapto",
     })
 
     #: The aus-accounting-mcp release each commit the plugin may start is.
@@ -498,7 +513,7 @@ class LegalSourceGateTests(unittest.TestCase):
             "borrowing-expenses-schedule",
             "rental-property",
             "capital-works",
-            version="1.4.0",
+            version="2.0.0",
         )
         step = text[text.index("2a. Borrowing expenses:") : text.index("3. Trace borrowed funds")]
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/25-25", step)
@@ -570,7 +585,7 @@ class LegalSourceGateTests(unittest.TestCase):
     }
 
     def test_rd_and_residency_skills_route_their_1_2_0_commands(self) -> None:
-        rd = self.assert_released_calculators("au-rd-incentive", "rd-tax-offset", version="1.4.0")
+        rd = self.assert_released_calculators("au-rd-incentive", "rd-tax-offset", version="2.0.0")
         residency = self.assert_released_calculators(
             "au-tax-residency", "residency-tests", "lodgment-required", version="1.4.0"
         )
@@ -624,7 +639,7 @@ class LegalSourceGateTests(unittest.TestCase):
         sbito = self.assert_released_calculators(
             "au-small-business-income-offset", "small-business-income-offset", version="1.4.0"
         )
-        ncl = self.assert_released_calculators("au-non-commercial-losses", "non-commercial-losses", version="1.4.0")
+        ncl = self.assert_released_calculators("au-non-commercial-losses", "non-commercial-losses", version="2.0.0")
         dt = self.assert_released_calculators("au-financial-statements", "deferred-tax", version="2.0.0")
         for text in (individual, psi, sbito, ncl, dt):
             self.assertIn("`worksheet-catalogue` command", text)
@@ -651,7 +666,7 @@ class LegalSourceGateTests(unittest.TestCase):
             "schedule-5-method-b-ii", "seniors-pensioners-withholding", "daily-casual-withholding",
             "horticulture-shearing-withholding", "entertainer-withholding", "return-to-work-withholding",
             "annuity-withholding", "upward-variation-withholding", "payg-withholding", "study-loan-withholding",
-            version="1.4.0",
+            version="2.0.0",
         )
         bas = self.assert_released_calculators(
             "bas-preparation", "no-abn-withholding", "voluntary-agreement-withholding", version="1.4.0"
@@ -669,7 +684,7 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_medicare_super_and_stp_skills_route_their_1_2_0_commands(self) -> None:
         medicare = self.assert_released_calculators(
             "au-medicare-review", "medicare-levy", "medicare-levy-surcharge", "income-tests",
-            "private-health-insurance-rebate", version="1.4.0",
+            "private-health-insurance-rebate", version="2.0.0",
         )
         caps = self.assert_released_calculators(
             "au-super-contribution-caps", "fhss", "contribution-caps", "government-super-amounts", version="1.4.0"
@@ -1393,7 +1408,7 @@ class LegalSourceGateTests(unittest.TestCase):
         """Ryan, 30 November 2026: a client's own public ABN may go to the local charity-check
         executable. Every other client identifier, any other entity's ABN and any network
         destination stay barred."""
-        text = self.assert_released_calculators("au-not-for-profit", "charity-check")
+        text = self.assert_released_calculators("au-not-for-profit", "charity-check", version="2.0.0")
         step_2 = " ".join(text.split(" 3. Test each proposed concession")[0].split(" 2. Determine")[1:])
         self.assertIn("check its own ABN against the ACNC register's weekly copy with `charity-check`", step_2)
         # (1) The general rule stands word for word, with one named exception; nothing else rides on it.
@@ -1452,7 +1467,7 @@ class LegalSourceGateTests(unittest.TestCase):
         """esic, foreign-resident-withholding and contract-register, routed on 26 November 2026.
         year-end-workpapers left its source exemption to hold the release records."""
         individual = self.assert_released_calculators("au-individual-return", "esic")
-        nonresident = self.assert_released_calculators("au-nonresident-cgt", "foreign-resident-withholding")
+        nonresident = self.assert_released_calculators("au-nonresident-cgt", "foreign-resident-withholding", version="2.0.0")
         workpapers = self.assert_released_calculators("year-end-workpapers", "contract-register")
         for text in (individual, nonresident, workpapers):
             self.assertIn("(run on 26 November 2026 with the verified 1.4.0 Windows executable)", text)
