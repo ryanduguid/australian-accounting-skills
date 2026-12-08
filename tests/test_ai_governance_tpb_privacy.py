@@ -113,6 +113,8 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             sep_step,
             r"\bAPP 11\.1 and APP 11\.2\b",
+            r"\breasonable steps\b",
+            r"\bdestroy or de-identify\b",
             r"\bCommonwealth record \(APP 11\.2\(c\)\)",
             r"\brequired by or under an Australian law or a court or tribunal order\b",
             r"\bAPP 11\.2\(d\)",

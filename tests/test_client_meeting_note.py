@@ -120,7 +120,10 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, DO_NOT + r"leave raw audio or transcript retention, destruction or de-identification solely to firm policy\b")
         self.assert_sentence(
             step,
+            r"\bWhere the firm is an APP entity\b",
             r"\bAPP 11\.2\(c\) and APP 11\.2\(d\)",
+            r"\breasonable steps\b",
+            r"\bdestroy or de-identify\b",
             r"\bCommonwealth record\b",
             r"\brequired by or under an Australian law or a court or tribunal order\b",
         )
