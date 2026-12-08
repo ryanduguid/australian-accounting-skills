@@ -29,7 +29,7 @@ The site's [PCG 2021/4 risk scorer](https://duguid.com.au/tools/business-calcula
 
 ## Tax calculators
 
-The `pcg-2021-4` command comes from the released [`australian-tax-calculators` 2.0.0](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0) ([source at its tagged commit](https://github.com/ryanduguid/australian-accounting/tree/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators)), the executable `aus-accounting-mcp` 0.14.2 also runs for its tax worksheets. It is installed separately, and `pip` does not install it. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS`, and verify both before extracting anything:
+The `pcg-2021-4` command comes from the released [`australian-tax-calculators` 2.0.0](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0) ([source at its tagged commit](https://github.com/ryanduguid/australian-accounting/tree/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators)), the executable `aus-accounting-mcp` 0.14.2 also runs for its tax worksheets. Installing `aus-accounting-mcp` does not install the calculator executable. This skill uses the separately installed, verified `australian-tax-calculators` release described below. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS`, and verify both before extracting anything:
 
 ```text
 gh release download australian-tax-calculators/v2.0.0 --repo ryanduguid/australian-accounting --pattern SHA256SUMS --pattern <archive>
