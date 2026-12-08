@@ -353,7 +353,27 @@ class LegalSourceGateTests(unittest.TestCase):
         "1.1.0": ("c4a716a25f065ccc957c5db83dec711251cb4121", "0.11.0"),
         "1.2.0": ("31ecb4022aa0127ae9f672798d1d9fbfe6388e85", "0.12.0"),
         "1.4.0": ("007d4271766269f50c22d0224b94b49e70ccfd17", "0.13.0"),
+        "2.0.0": ("9746ff44bddbdd3db2e30ab9d96ef639b8df813b", "0.14.2"),
     }
+
+    #: Skills already repinned to 2.0.0 during the staged migration (removed in final batch).
+    MIGRATED_2_0_0 = frozenset({
+        "au-aml-ctf-client-coverage",
+        "au-asic-company-changes",
+        "au-ato-penalties-interest",
+        "au-capital-gains",
+        "au-car-expenses",
+        "au-company-tax",
+        "au-depreciation-schedule",
+        "au-division-293",
+        "au-division-296",
+        "au-employee-share-schemes",
+        "au-etp-redundancy",
+        "au-final-pay-lsl-review",
+        "au-financial-statements",
+        "au-foreign-income",
+        "au-foreign-pensions",
+    })
 
     #: The aus-accounting-mcp release each commit the plugin may start is.
     PLUGIN_SERVERS = {"704cbd9eb79a4608d607028c4cde67ae98b956e7": "0.13.0"}
@@ -367,11 +387,16 @@ class LegalSourceGateTests(unittest.TestCase):
             self.fail("the plugin must start aus-accounting-mcp from a pinned commit")
         server = self.PLUGIN_SERVERS.get(commit.group(1))
         self.assertIsNotNone(server, "add the plugin's aus-accounting-mcp commit to PLUGIN_SERVERS")
-        accepted = {version for version, (_, runs) in self.RELEASES.items() if runs == server}
+        server_accepted = {version for version, (_, runs) in self.RELEASES.items() if runs == server}
         for path in sorted(SKILLS.glob("*/SKILL.md")):
+            skill = path.parent.name
+            # Temporarily allow 2.0.0 only for skills in MIGRATED_2_0_0; MCP-backed calculator
+            # execution for MIGRATED_2_0_0 requires the 0.14.2 plugin repin in Batch 4 (no release
+            # tagged until Batch 4 lands).
+            accepted = {"2.0.0"} if skill in self.MIGRATED_2_0_0 else server_accepted
             pins = set(re.findall(r"australian-tax-calculators/v(\d+\.\d+\.\d+)", path.read_text(encoding="utf-8")))
             for version in pins:
-                with self.subTest(skill=path.parent.name, version=version):
+                with self.subTest(skill=skill, version=version):
                     self.assertIn(version, accepted)
 
     def assert_pinned_package_release(
@@ -430,7 +455,7 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_skills_route_business_costs_and_cars_to_the_released_calculators(self) -> None:
         depreciation = self.assert_released_calculators(
             "au-depreciation-schedule", "business-capital-expenditure", "balancing-adjustment", "trade-in",
-            "depreciation-low-value-pool", "depreciation-small-business-pool", version="1.4.0",
+            "depreciation-low-value-pool", "depreciation-small-business-pool", version="2.0.0",
         )
         # The pool commands take step 4's established amounts; pool entry and taxable use stay with the step.
         pools = depreciation[depreciation.index("4. Apply the pools.") : depreciation.index("5. Apply caps.")]
@@ -441,7 +466,7 @@ class LegalSourceGateTests(unittest.TestCase):
         # 0.12.0 runs the executable only by the released digest or one the operator names.
         self.assertIn("From `aus-accounting-mcp` 0.12.0 that worksheet runs", depreciation)
         self.assertIn("the value in `AUS_TAX_CALCULATORS_SHA256`", depreciation)
-        self.assertIn("An earlier server, such as 0.11.0 or 0.12.0, accepts only an earlier release and refuses this one; the development plugin starts 0.13.0.", depreciation)
+        self.assertIn("An earlier server, such as 0.11.0, 0.12.0 or 0.13.0, accepts only an earlier release and refuses this one; the development plugin starts 0.14.2.", depreciation)
         # s 40-880: the 5 year rule and the start-up exception from the Act; the judgements stay the reviewer's.
         step = depreciation[depreciation.index("6a. **Business capital expenditure.**") : depreciation.index("7. Keep capital works")]
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/40-880", step)
@@ -454,7 +479,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("so it refuses until the executable in [Tax calculators](#tax-calculators) is on `PATH`", depreciation)
         self.assertIn("Prefer the variable, naming the executable verified as that section describes", depreciation)
 
-        cars = self.assert_released_calculators("au-car-expenses", "balancing-adjustment")
+        cars = self.assert_released_calculators("au-car-expenses", "balancing-adjustment", version="2.0.0")
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/40-370", cars)
         self.assertIn("a car claimed only by the cents per kilometre method has nothing assessable or deductible (s 40-370(1) Note 2)", cars)
         self.assertIn("give `asset` as `car`, one row per income year held with its `method` and `days_held`", cars)
@@ -563,7 +588,7 @@ class LegalSourceGateTests(unittest.TestCase):
         sup = self.assert_released_calculators(
             "au-smsf-death-benefits", "super-benefit-tax", "super-withholding", version="1.4.0"
         )
-        pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="1.4.0")
+        pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="2.0.0")
         for text in (sup, pen):
             self.assertIn("`worksheet-catalogue` command", text)
             self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -600,7 +625,7 @@ class LegalSourceGateTests(unittest.TestCase):
             "au-small-business-income-offset", "small-business-income-offset", version="1.4.0"
         )
         ncl = self.assert_released_calculators("au-non-commercial-losses", "non-commercial-losses", version="1.4.0")
-        dt = self.assert_released_calculators("au-financial-statements", "deferred-tax", version="1.4.0")
+        dt = self.assert_released_calculators("au-financial-statements", "deferred-tax", version="2.0.0")
         for text in (individual, psi, sbito, ncl, dt):
             self.assertIn("`worksheet-catalogue` command", text)
             self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -682,11 +707,11 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("returned a 1,560.00 minimum and a 65.00 additional contribution", sgc)
 
     def test_individual_and_super_skills_route_the_1_3_0_commands(self) -> None:
-        ess = self.assert_released_calculators("au-employee-share-schemes", "ess-discount")
+        ess = self.assert_released_calculators("au-employee-share-schemes", "ess-discount", version="2.0.0")
         foreign = self.assert_released_calculators(
-            "au-foreign-income", "foreign-income-conversion", "foreign-income-tax-offset"
+            "au-foreign-income", "foreign-income-conversion", "foreign-income-tax-offset", version="2.0.0"
         )
-        pension = self.assert_released_calculators("au-foreign-pensions", "foreign-pension-upp")
+        pension = self.assert_released_calculators("au-foreign-pensions", "foreign-pension-upp", version="2.0.0")
         individual = self.assert_released_calculators("au-individual-return", "minors-income", "help-indexation")
         smsf = self.assert_released_calculators("au-smsf-year-end", "smsf-tax")
         death = self.assert_released_calculators("au-smsf-death-benefits", "transfer-balance")
@@ -715,7 +740,7 @@ class LegalSourceGateTests(unittest.TestCase):
 
     def test_capital_gains_routes_cost_base_adjustments_to_the_1_2_0_release(self) -> None:
         text = self.assert_released_calculators(
-            "au-capital-gains", "cgt-parcels", "capital-gains", "cgt-cost-base-adjustments", version="1.4.0"
+            "au-capital-gains", "cgt-parcels", "capital-gains", "cgt-cost-base-adjustments", version="2.0.0"
         )
         self.assertIn("`worksheet-catalogue` command", text)
         self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -728,7 +753,8 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_skills_route_the_1_1_0_commands_to_the_pinned_release(self) -> None:
         for name, commands in self.ROUTES_1_1_0.items():
             with self.subTest(skill=name):
-                text = self.assert_released_calculators(name, *commands, version="1.4.0")
+                version = "2.0.0" if name in self.MIGRATED_2_0_0 else "1.4.0"
+                text = self.assert_released_calculators(name, *commands, version=version)
                 # The route reads each worksheet's own scope and keeps the client out of the input.
                 self.assertIn("`worksheet-catalogue` command", text)
                 identifiers = (
@@ -1330,7 +1356,12 @@ class LegalSourceGateTests(unittest.TestCase):
             "au-etp-redundancy": ("notice-period", "long-service-leave"),
             "au-mit-amit-trustee": ("cgt-cost-base-adjustments", "non-resident-withholding"),
         }
-        texts = {name: self.assert_released_calculators(name, *commands) for name, commands in routes.items()}
+        texts = {
+            name: self.assert_released_calculators(
+                name, *commands, version="2.0.0" if name in self.MIGRATED_2_0_0 else "1.4.0"
+            )
+            for name, commands in routes.items()
+        }
         for name, text in texts.items():
             with self.subTest(skill=name):
                 # Every figure quoted is the released executable's output on fabricated facts.

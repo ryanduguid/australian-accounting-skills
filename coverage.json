@@ -1085,6 +1085,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_legal_source_gates.py",
           "test_xero_close_skills_and_prompts.py"
         ],
         "inventory": []
