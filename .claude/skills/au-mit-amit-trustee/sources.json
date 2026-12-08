@@ -23,7 +23,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "An agent read the worksheet catalogue the 1.4.0 executable returns for `cgt-cost-base-adjustments` on 8 December 2026: its scope statement, inputs, periods and refusals. It applies an AMIT cost base net amount it is given and does not work out the trustee's estimate. Human review pending. On 8 December 2026 an agent read the worksheet catalogue entries for non-resident-withholding in the verified 2.0.0 Windows executable and ran catalogue examples on 2.0.0 (quoted fabricated examples remain dated 26 November 2026 from 1.4.0 unless re-verified on 2.0.0). They work out the facts they are given and decide no position. Human review pending.",
+      "limitations": "An agent read the worksheet catalogue the 2.0.0 executable returns for `cgt-cost-base-adjustments` on 8 December 2026: its scope statement, inputs, periods and refusals. It applies an AMIT cost base net amount it is given and does not work out the trustee's estimate. Human review pending. On 8 December 2026 an agent read the worksheet catalogue entries for non-resident-withholding in the verified 2.0.0 Windows executable and ran catalogue examples on 2.0.0 (quoted fabricated examples remain dated 26 November 2026 from 1.4.0 unless re-verified on 2.0.0). They work out the facts they are given and decide no position. Human review pending.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/tree/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators",
       "http_status": 200,
       "fetched_at": "2026-12-08",

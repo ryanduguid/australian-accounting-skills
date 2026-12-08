@@ -20,9 +20,9 @@ prompts and 2 figures cards covering 7 lodged return fields.
   `aus-accounting-mcp` `0.14.2` (`f3006a1`) and repins all 50
   calculator-routed skills to `australian-tax-calculators` `2.0.0` (`9746ff4`),
   documenting the `luxury-car-tax` refund `supplied_in` requirement in
-  `bas-preparation`, NSW `payroll-tax` reconciliation (`other_refunds`) and
-  8-jurisdiction `payroll-tax-group` support in `au-payroll-tax-states`,
-  `psi-test` `client` grouping in `au-psi-review` and the expanded
+  `bas-preparation`, `payroll-tax` reconciliation (`other_refunds`) in NSW,
+  Vic, SA, Tas, ACT and NT and 8-jurisdiction `payroll-tax-group` support in
+  `au-payroll-tax-states`, `psi-test` `client` grouping in `au-psi-review` and the expanded
   `resident-tax` range (2019-20 to 2027-28) in `au-individual-return`.
 - **Workflows, artwork and simplifications:** applies Puritanical audit
   simplifications (#591), replaces ivory with platinum artwork (#578, #579),
