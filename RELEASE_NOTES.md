@@ -1,3 +1,41 @@
+# v0.10.0
+
+Inventory grows to 118 skills, 252 fabricated validation cards, 170 routing
+prompts and 2 figures cards covering 7 lodged return fields.
+
+## Highlights
+
+- **New Xero close, rules and final-pay skills and prompt library:** adds
+  `au-xero-health-check`, `au-client-rules-profile`, `au-xero-gst-bas-review`,
+  `au-final-pay-lsl-review` and `au-stripe-payout-reconciliation`, together with
+  the safety-tagged [Australian accounting prompt library](docs/prompt-library.md)
+  (#592).
+- **Practice standards and tool boundaries:** integrates 10 vendor-neutral
+  Australian accounting-agent operating standards across
+  [Practice standards](docs/practice-standards.md), shared rules,
+  [firm context](templates/firm-CLAUDE.md.example),
+  [Related command-line tools](docs/integrations.md) and close/reconciliation
+  skills (#593).
+- **MCP server and calculator repin:** updates the Claude Code plugin to
+  `aus-accounting-mcp` `0.14.2` (`f3006a1`) and repins all 50
+  calculator-routed skills to `australian-tax-calculators` `2.0.0` (`9746ff4`),
+  documenting the `luxury-car-tax` refund `supplied_in` requirement in
+  `bas-preparation`, `payroll-tax` reconciliation (`other_refunds`) in NSW,
+  Vic, SA, Tas, ACT and NT and 8-jurisdiction `payroll-tax-group` support in
+  `au-payroll-tax-states`, `psi-test` `client` grouping in `au-psi-review` and the expanded
+  `resident-tax` range (2019-20 to 2027-28) in `au-individual-return`.
+- **Workflows, artwork and simplifications:** applies Puritanical audit
+  simplifications (#591), replaces ivory with platinum artwork (#578, #579),
+  wires `release-policy` `check-llms` into CI (#588) and starts single-skill
+  uploads from the release skills bundle (#585).
+
+At this release, `accounting-skills check-citations` resolved 2,246 of 2,246
+citations (275 of 275 rulings and guidance, 1,971 of 1,971 legislative
+sections; 1,965 found in their Act index, 5 listed exceptions, 0 absent, 1 in
+an Act with no index). `accounting-skills validate-validation` checked 252
+validation cards across 118 skills (23 result records: 8 confirmed, 13
+observed, 2 legacy), 170 routing prompts and 2 figures cards (7 lodged fields).
+
 # v0.9.0
 
 The not-for-profit workflow now uses `charity-check` for the client's own ABN
