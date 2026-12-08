@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 120 skills, 1034 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 21 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 122 skills, 1053 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 23 skills with an unreachable source, 13 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -50,6 +50,7 @@ Totals: 120 skills, 1034 indexed primary sources of which 341 have a recorded hu
 | [`au-dssp`](../.claude/skills/au-dssp/SKILL.md) | [2](../.claude/skills/au-dssp/sources.json) | 2026-11-02 (2 of 2) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-employee-share-schemes`](../.claude/skills/au-employee-share-schemes/SKILL.md) | [3](../.claude/skills/au-employee-share-schemes/sources.json) | 2026-11-02 (1 of 3) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-etp-redundancy`](../.claude/skills/au-etp-redundancy/SKILL.md) | [5](../.claude/skills/au-etp-redundancy/sources.json) | 2026-10-14 (3 of 5) | 0 | 0 | 1 | 1 | 0 | 0 |
+| [`au-family-group-engagement`](../.claude/skills/au-family-group-engagement/SKILL.md) | [12](../.claude/skills/au-family-group-engagement/sources.json) | none (0 of 12) | 6 | 0 | 1 | 0 | 0 | 0 |
 | [`au-family-trust-election`](../.claude/skills/au-family-trust-election/SKILL.md) | [5](../.claude/skills/au-family-trust-election/sources.json) | none (0 of 5) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-final-pay-lsl-review`](../.claude/skills/au-final-pay-lsl-review/SKILL.md) | [5](../.claude/skills/au-final-pay-lsl-review/sources.json) | none (0 of 5) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-financial-statements`](../.claude/skills/au-financial-statements/SKILL.md) | [9](../.claude/skills/au-financial-statements/sources.json) | 2026-10-29 (1 of 9) | 0 | 0 | 3 | 1 | 0 | 1 |
@@ -76,6 +77,7 @@ Totals: 120 skills, 1034 indexed primary sources of which 341 have a recorded hu
 | [`au-pre-lodgement-review`](../.claude/skills/au-pre-lodgement-review/SKILL.md) | [16](../.claude/skills/au-pre-lodgement-review/sources.json) | 2026-10-15 (6 of 16) | 0 | 0 | 3 | 0 | 0 | 0 |
 | [`au-primary-production`](../.claude/skills/au-primary-production/SKILL.md) | [29](../.claude/skills/au-primary-production/sources.json) | 2026-11-02 (13 of 29) | 0 | 0 | 2 | 1 | 0 | 0 |
 | [`au-private-ruling-application`](../.claude/skills/au-private-ruling-application/SKILL.md) | [6](../.claude/skills/au-private-ruling-application/sources.json) | 2026-11-02 (6 of 6) | 0 | 0 | 1 | 1 | 0 | 0 |
+| [`au-professional-clearance`](../.claude/skills/au-professional-clearance/SKILL.md) | [7](../.claude/skills/au-professional-clearance/sources.json) | none (0 of 7) | 4 | 0 | 1 | 0 | 0 | 0 |
 | [`au-professional-firm-profits`](../.claude/skills/au-professional-firm-profits/SKILL.md) | [4](../.claude/skills/au-professional-firm-profits/sources.json) | 2026-11-02 (2 of 4) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-property-development-income`](../.claude/skills/au-property-development-income/SKILL.md) | [7](../.claude/skills/au-property-development-income/sources.json) | 2026-11-02 (6 of 7) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-psi-review`](../.claude/skills/au-psi-review/SKILL.md) | [6](../.claude/skills/au-psi-review/sources.json) | 2026-10-14 (2 of 6) | 0 | 0 | 2 | 1 | 0 | 0 |

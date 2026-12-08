@@ -170,12 +170,14 @@ These 5 preparation-only workflows and the [Australian accounting prompt library
 
 ## Additions from 9 December 2026
 
-These preparation-only workflows extend month-end and quarterly close control checks to the 5 Australian statutory and payroll clearing accounts using deterministic integer-cent orchestration (`close-control clearing-tieout`), and add practice-wide AI governance, confidentiality and privacy controls alongside an upgraded meeting-consent review.
+These preparation-only workflows extend month-end and quarterly close control checks to the 5 Australian statutory and payroll clearing accounts using deterministic integer-cent orchestration (`close-control clearing-tieout`), add practice-wide AI governance, confidentiality and privacy controls alongside an upgraded meeting-consent review, and add family-group engagement scoping and incoming professional clearance preparation.
 
 | Skill | Use it for |
 | --- | --- |
 | [`au-ai-governance-tpb-privacy`](../.claude/skills/au-ai-governance-tpb-privacy/SKILL.md) | Review practice AI governance across the 4 authority levels, *Privacy Act 1988* APP 1.7 to 1.9 applicability (commencing 10 December 2026, including s 6E(1A) AML/CTF carve-in), *Privacy (Tax File Number) Rule 2015* safeguards, `TPB(GS) 55/2026` / APES 110 confidentiality separation and 12-point vendor due diligence without declaring compliance |
 | [`au-clearing-account-tieout`](../.claude/skills/au-clearing-account-tieout/SKILL.md) | Reconcile `gst_control`, `paygw_payable`, `super_payable`, `wages_payable` and `ato_ica` in exact integer cents via `close-control clearing-tieout` for human review, keeping STP reporting distinct from ATO payment proof and clearing-house remittances distinct from fund receipt |
+| [`au-family-group-engagement`](../.claude/skills/au-family-group-engagement/SKILL.md) | Separate multi-entity Australian family-group instructing parties, legal clients, instructing authorities, trustee/appointor/beneficial roles, fee payers, non-designated vs designated AML/CTF routing (`au-aml-ctf-*`), Code item 6 cross-entity consents, APES 305 (2024) terms and Code Determination s 45 disclosures into a draft schedule |
+| [`au-professional-clearance`](../.claude/skills/au-professional-clearance/SKILL.md) | Prepare incoming professional clearance requests under APES 110 Section 320 (including `AUST 320.2.1` non-member predecessors, `R320.4` to `R320.8`, alternative `R320.6` steps confirming clearance is not predecessor permission to accept, client-owned records vs working papers and `Corporations Act 2001` s 286 lien limits) |
 
 Also included:
 

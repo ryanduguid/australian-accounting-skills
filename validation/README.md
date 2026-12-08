@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 257 cards in `cases/` test workflow quality, provenance and restraint.
+The 259 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -307,8 +307,10 @@ law claim, unverified source or guess.
 | [Small business Tranche 2 AML/CTF carve-in, TFN exposure and APP 1.7-1.9 misconceptions](cases/au-ai-governance-tpb-privacy-small-business-aml-tfn-app17.md) | au-ai-governance-tpb-privacy |
 | [Vendor due-diligence gaps on Australian-hosted open-source AI and planted compliance override](cases/au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff.md) | au-ai-governance-tpb-privacy |
 | [Cross-border meeting bot consent gap, jurisdictional awareness boundary and raw audio retention](cases/au-client-meeting-note-consent-and-retention-boundaries.md) | au-client-meeting-note |
+| [Family-group multi-entity engagement boundary, cross-entity confidentiality and AML/CTF triage](cases/au-family-group-engagement-seven-distinctions-and-aml-boundary.md) | au-family-group-engagement |
+| [Professional clearance with non-member predecessor silence, working-paper dispute and STOP gate](cases/au-professional-clearance-unanswered-and-working-papers.md) | au-professional-clearance |
 
-Together the cards cover all 120 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 122 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then
@@ -354,7 +356,7 @@ The 2 client letter cards added on 12 November 2026, one whose template asks for
 approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
 have no recorded run.
 The 2 MYOB export cards added on 12 November 2026 have no recorded run.
-The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 5 clearing-account tie-out, AI governance and meeting consent cards added on 9 December 2026 have no recorded run.
+The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 7 clearing-account tie-out, AI governance, meeting consent, family-group engagement and professional clearance cards added on 9 December 2026 have no recorded run.
 The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
 figure is on a replaced index reference period, have no recorded run.
 
