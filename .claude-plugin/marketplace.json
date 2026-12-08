@@ -44,6 +44,7 @@
         "./.claude/skills/au-business-formation",
         "./.claude/skills/au-capital-gains",
         "./.claude/skills/au-car-expenses",
+        "./.claude/skills/au-clearing-account-tieout",
         "./.claude/skills/au-client-acceptance",
         "./.claude/skills/au-client-departure",
         "./.claude/skills/au-client-email-triage",

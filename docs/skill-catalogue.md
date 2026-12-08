@@ -168,6 +168,14 @@ These 5 preparation-only workflows and the [Australian accounting prompt library
 | [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | Six-step Australian Xero pre-BAS GST review across exact 11 AU TaxType codes, control-account tie-outs and unplaced-line exceptions |
 | [`au-xero-health-check`](../.claude/skills/au-xero-health-check/SKILL.md) | Read-only Australian Xero file diagnostic health check: duplicate contacts, ABN checksums, dormant accounts, GST anomalies, stale bank lines and duplicate bills |
 
+## Additions from 9 December 2026
+
+This preparation-only workflow extends month-end and quarterly close control checks to the 5 Australian statutory and payroll clearing accounts using deterministic integer-cent orchestration (`close-control clearing-tieout`).
+
+| Skill | Use it for |
+| --- | --- |
+| [`au-clearing-account-tieout`](../.claude/skills/au-clearing-account-tieout/SKILL.md) | Reconcile `gst_control`, `paygw_payable`, `super_payable`, `wages_payable` and `ato_ica` in exact integer cents via `close-control clearing-tieout` for human review, keeping STP reporting distinct from ATO payment proof and clearing-house remittances distinct from fund receipt |
+
 Also included:
 
 - [`templates/firm-CLAUDE.md.example`](../templates/firm-CLAUDE.md.example): a starter `CLAUDE.md` for an accounting firm's repo.

@@ -685,3 +685,7 @@
   skill: au-stripe-payout-reconciliation
   not: [marketplace-settlements, reconciliation-break-trace]
   prompt: Reconcile our September Stripe payouts to bank deposits by rebuilding gross sales, merchant fees and GST, refunds, disputes and timing variances through the clearing account.
+- id: clearing-account-tieout
+  skill: au-clearing-account-tieout
+  not: [month-end-close, au-ato-account-reconciliation, bas-preparation]
+  prompt: Reconcile our GST control, PAYG withholding payable, superannuation payable, wages payable and ATO Integrated Client Account clearing balances in exact cents against BAS W2, STP YTD totals, clearing-house submissions and the ATO statement.

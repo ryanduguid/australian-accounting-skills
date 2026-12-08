@@ -11,8 +11,8 @@ abstract: >-
   and contracting workflows, with source verification, reconciliation
   checks and human review boundaries. This record identifies the published
   v0.10.0 release, with one hundred and eighteen skills, under the Apache
-  License, Version 2.0. Cite the exact commit when using later changes on the
-  development branch. Earlier releases
+  License, Version 2.0. The development branch is ahead of it with one hundred
+  and nineteen skills; cite its exact commit when using later changes. Earlier releases
   retain their original citation records and licences in their tagged revisions.
 version: 0.10.0
 date-released: 2026-12-08
