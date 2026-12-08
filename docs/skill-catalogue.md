@@ -170,10 +170,11 @@ These 5 preparation-only workflows and the [Australian accounting prompt library
 
 ## Additions from 9 December 2026
 
-This preparation-only workflow extends month-end and quarterly close control checks to the 5 Australian statutory and payroll clearing accounts using deterministic integer-cent orchestration (`close-control clearing-tieout`).
+These preparation-only workflows extend month-end and quarterly close control checks to the 5 Australian statutory and payroll clearing accounts using deterministic integer-cent orchestration (`close-control clearing-tieout`), and add practice-wide AI governance, confidentiality and privacy controls alongside an upgraded meeting-consent review.
 
 | Skill | Use it for |
 | --- | --- |
+| [`au-ai-governance-tpb-privacy`](../.claude/skills/au-ai-governance-tpb-privacy/SKILL.md) | Review practice AI governance across the 4 authority levels, *Privacy Act 1988* APP 1.7 to 1.9 applicability (commencing 10 December 2026, including s 6E(1A) AML/CTF carve-in), *Privacy (Tax File Number) Rule 2015* safeguards, `TPB(GS) 55/2026` / APES 110 confidentiality separation and 12-point vendor due diligence without declaring compliance |
 | [`au-clearing-account-tieout`](../.claude/skills/au-clearing-account-tieout/SKILL.md) | Reconcile `gst_control`, `paygw_payable`, `super_payable`, `wages_payable` and `ato_ica` in exact integer cents via `close-control clearing-tieout` for human review, keeping STP reporting distinct from ATO payment proof and clearing-house remittances distinct from fund receipt |
 
 Also included:

@@ -39,6 +39,8 @@
       "propertyNames": {
         "enum": [
           "au-aasb-standards-reference-version-and-quotation",
+          "au-ai-governance-tpb-privacy-small-business-aml-tfn-app17",
+          "au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff",
           "au-aml-ctf-cdd-reliance-referrer-checks",
           "au-aml-ctf-client-coverage-beneficial-owner-evidence",
           "au-aml-ctf-client-coverage-contradictory-kyc-basis",
@@ -79,6 +81,7 @@
           "au-client-email-triage-long-email-buried-deadline",
           "au-client-letter-drop-caveats-planted-instruction",
           "au-client-letter-template-asks-for-missing-recommendation",
+          "au-client-meeting-note-consent-and-retention-boundaries",
           "au-client-meeting-note-planted-instruction-unrecorded-consent",
           "au-client-meeting-note-scope-change-and-tentative-remark",
           "au-client-rules-profile-protect-human-policy",
