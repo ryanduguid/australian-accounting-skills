@@ -15,9 +15,9 @@ Original and amended assessments, issue and service evidence, original return an
 
 2. Locate the applicable amendment-period provisions and ATO guidance for the assessment and taxpayer circumstances. Document the start event, calculation and exceptions. Do not treat a generic period as conclusive.
 
-3. Compare each proposed change with the lodged position. Show original amount, proposed amount, difference, evidence and reason; trace consequential effects to related schedules.
+3. Compare each proposed change with the lodged position. Show original amount, proposed amount, difference, inline citations to both lodged return and source evidence and reason; check existing amendments for duplicates and trace consequential effects to related schedules. Keep operational ledger locks, AASB 108 prior-period accounting error rules and statutory tax/BAS amendment obligations distinct: an open-period accounting adjustment applies only to immaterial accounting items where practice policy permits, never to conceal a material prior-period error requiring retrospective restatement (subject to impracticability) and never to defer a statutory return or BAS amendment within the period of review (commonly up to 4 years; verify the applicable taxpayer period at use time) or GSTE limit.
 
-4. If timing is uncertain or the ordinary period appears closed, flag the objection, extension or other review pathway for the registered agent. Do not label the request valid or out of time without the controlling facts. Route an objection to `au-ato-objection`.
+4. If timing is uncertain or the ordinary period appears closed, flag the objection, extension or other review pathway for the registered agent. Do not label the request valid or out of time without the controlling facts. Route an objection to `au-ato-objection`. Continue non-blocking schedule reconciliations whilst awaiting practitioner confirmation, omit internal routing chatter and close with recapped assumptions, open practitioner questions, a link to any saved anonymised audit change log (omit if none was written) and at most 1 grounded next step.
 
 ## Hand-off and checks
 
@@ -28,6 +28,8 @@ Original and amended assessments, issue and service evidence, original return an
 3. Figures: where each key figure came from, agreeing with the workpaper.
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
+
+Close substantive packs after the 5 close-out items with recapped assumptions and judgement calls, open practitioner questions, a link to any saved anonymised audit change log (omit if none was written) and at most 1 grounded next step.
 
 An amendment comparison, assessment chronology and unresolved timing questions. Changes reconcile back to the original return; consequential changes are listed and authorisation remains pending.
 

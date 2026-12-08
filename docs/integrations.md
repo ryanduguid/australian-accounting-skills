@@ -58,10 +58,14 @@ metadata declares `UNLICENSED`, and its README requires `myobBusinessId` on each
 MYOB API tool with Alfe-managed OAuth. These are provider specific details to
 recheck at use time, not an instruction to install it or copy its code. See the [package metadata](https://registry.npmjs.org/@alfe.ai%2Fmyob-mcp).
 
+## Tool-first hierarchy and Australian practice-software boundaries
+
+Follow a deterministic tool-first order alongside [Practice standards for Australian accounting workflows](practice-standards.md):
+
+1. **Deterministic local calculators and CLI validators** (`aus-accounting-mcp`, `australian-tax-calculators`, `accounting-skills`, `monthly-close-control-plane`, `review-ready-gate`, `payday-super-checker`, `solomons-sword`, `the-wip-tally`, `workpaper-renderer`): prefer local execution and verified workbook formula engines over manual arithmetic or browser steps.
+2. **Confirmed read-only connectors or structured exports** (`xero-exports`, `myob-exports`): inspect tool scopes and export metadata before relying on retrieved ledgers.
+3. **SSO and SAML practice environments**: `Xero`, `MYOB`, `QuickBooks Online AU`, `BGL Simple Fund 360`, `FYI`, `Active Workpapers` and `Xero Practice Manager` sit behind firm-specific authentication, workspace URLs and permission roles. Obtain explicit firm and tenant context and confirm platform access authorisation independently rather than guessing URLs, workspace names or UI state. Separately, where client information is disclosed to a relevant third party (including an external AI provider depending on configuration and use), registered tax and BAS agents must hold recorded client permission under `TPB(GS) 55/2026` (paragraph 23).
+
 ## Firm-template deliverables
 
-`au-tax-research` can prepare a draft in a supplied Word, Excel or PowerPoint
-template. Configure the template paths and versions and secure output location
-in the [firm context example](../templates/firm-CLAUDE.md.example). The requested
-layout must preserve citations, source-version evidence and open review items.
-Record rendering and recalculation checks separately from the reviewer's decision.
+`au-tax-research`, close packs and workbook skills can prepare a draft in a supplied Word, Excel or PowerPoint template. Configure the template paths and versions and secure output location in the [firm context example](../templates/firm-CLAUDE.md.example). Keep template layouts, column widths, row heights, number formats, styles, live formulas and naming conventions intact unless changes are authorised, preserving citations, source-version evidence and open review items. Record rendering, recalculation and duplicate checks alongside any authorised PII-free audit change log separately from the reviewer's decision; offer an explicit error review before treating unreviewed workbooks as complete.

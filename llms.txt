@@ -152,6 +152,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 
 - [README.md](README.md): the worked BAS tie-out example and the install routes.
 - [docs/skill-catalogue.md](docs/skill-catalogue.md): what each skill is for.
+- [docs/practice-standards.md](docs/practice-standards.md): Australian accounting-agent operating standards (evidence, inline citations, change logs, workbook integrity, multi-record matching, closed periods and tool boundaries).
 - [docs/prompt-library.md](docs/prompt-library.md): copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` Australian accounting prompts.
 - [docs/installation.md](docs/installation.md): install, uninstall and versioning.
 - [docs/bas-walkthrough.md](docs/bas-walkthrough.md): first run, end to end.

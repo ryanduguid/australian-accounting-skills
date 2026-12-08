@@ -103,9 +103,15 @@ recommends nothing; the Boundaries below apply to it unchanged.
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-The workbook, a dated assumptions log naming the source and owner of every
-driver, and a review note stating the scenario, the checks run and the
-unresolved items with owner and next action. Use the firm-approved secure
+Deliver 3 distinct artefacts: the workbook; a dated assumptions log naming
+the source and owner of every driver; and a review note stating the scenario,
+the checks run and the unresolved items with owner and next action. After the 5 close-out items, recap
+accounting assumptions and judgement calls, list open practitioner questions, link
+to any saved anonymised audit change log (omit when none was created), propose at most
+1 grounded next step and explicitly offer an error review before treating
+unreviewed workbooks as complete. Omit internal skill or plugin chatter, place
+inline cell citations beside claims and disclose itemised component lines
+behind every aggregated summary. Use the firm-approved secure
 client-data location. If none is configured, ask before creating a path beside
 a checkout. Confirm the selected path is outside every version-control
 checkout, not merely ignored by one; do not change `.gitignore`, output
@@ -114,7 +120,16 @@ locations or repository configuration without explicit approval.
 ## Checks before handing over
 
 - Every calculation cell is a formula, and every editable driver is a named
-  input on the Assumptions sheet and styled as one
+  input on the Assumptions sheet and styled as one; missing assumptions stay
+  blank and `UNVERIFIED`, never replaced with silent defaults
+- Supplied and firm template layouts, column widths, row heights, styles,
+  number formats, formulas and naming conventions stay intact unless changes
+  are instructed, using native formula-preserving tools and verifying
+  recalculation state
+- Prior schedules or ratios are reused only after confirming matching audience,
+  purpose and metric definitions; workbook error findings rank most
+  consequential first with exact cell locator, issue, authority/evidence and
+  concrete replacement formula
 - Each check row evaluates to zero in every period
 - In a three-way forecast, the opening balance sheet ties to the trial
   balance, and `check_balance` and `check_cash` are zero in every month
