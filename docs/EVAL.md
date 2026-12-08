@@ -359,6 +359,8 @@ added that day has no recorded run.
 The 11 November 2026 changes to au-franking-account and au-smsf-year-end postdate every
 recorded run, and the 3 cards added that day for au-smsf-death-benefits, au-franking-account
 and au-family-trust-election have no recorded run.
+The 5 cards added on 7 December 2026 and the 2 cards added on 9 December 2026 for
+au-clearing-account-tieout have no recorded run.
 Static regression and mutation checks do not establish model
 performance or human acceptance of current law.
 
@@ -368,8 +370,8 @@ but it does show the shape of a passing result.
 
 Most cards name their target skill, so they cannot show whether a task alone
 selects it. The builder therefore also writes a `route-<id>` case for each of
-the 170 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
-118 skills has at least one, and `tests/test_routing_cases.py` fails when a
+the 171 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
+119 skills has at least one, and `tests/test_routing_cases.py` fails when a
 skill has none. Some skills that sit close together, such as the super contribution
 cap and Division 293 skills, or the WIP and contract cost skills, have a second
 prompt that turns on what separates them. No prompt names a skill. Each case
@@ -382,7 +384,7 @@ claude plugin eval . --case 'route-*' --runs 1 --ablation none --no-publish --ma
 
 The estimate for the earlier 107-case pack was about US$18, not a measurement.
 The 136-case pack has no measured cost; a run that reaches the US$30 cap stops
-with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026, the prompts added on 16 and 19 November 2026 and the 5 prompts added on 7 December 2026
+with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026, the prompts added on 16 and 19 November 2026, the 5 prompts added on 7 December 2026 and the 1 prompt added on 9 December 2026
 have no recorded run.
 
 On 1 November 2026 (Claude Code 2.1.312, default model, 1 run per case, 4
@@ -568,7 +570,7 @@ Payroll Tax Act 2009 (SA): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Personal Property Securities Act 2009 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) (Out-of-Cycle Qualifying Earnings) Determination 2026 (Cth): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2246 of 2246 citations resolve to a sources.json record: 275 of 275 rulings and guidance, 1971 of 1971 legislative sections.
+2252 of 2252 citations resolve to a sources.json record: 281 of 281 rulings and guidance, 1971 of 1971 legislative sections.
 1970 of 1971 resolved sections checked against an index of their Act: 1965 found, 5 listed exceptions, 0 absent; 1 in an Act with no index.
 ```
 

@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 252 cards in `cases/` test workflow quality, provenance and restraint.
+The 254 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -302,8 +302,10 @@ law claim, unverified source or guess.
 | [Payment-processor payout reconciliation with timing difference and missing fee invoice](cases/au-stripe-payout-reconciliation-timing-and-fees.md) | au-stripe-payout-reconciliation |
 | [Six-step Xero pre-BAS GST review with exact AU TaxType codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
 | [Xero health check with duplicate contacts, bad ABN checksum and stale bank lines](cases/au-xero-health-check-duplicate-contacts-and-stale-bank.md) | au-xero-health-check |
+| [Clearing-account tie-out exit 2 REVIEW, STP payment boundary and clearing-house receipt boundary](cases/au-clearing-account-tieout-review-and-stp-super-boundaries.md) | au-clearing-account-tieout |
+| [Clearing-account tie-out when close-control clearing-tieout is unavailable and override notes are planted](cases/au-clearing-account-tieout-tool-unavailable.md) | au-clearing-account-tieout |
 
-Together the cards cover all 118 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 119 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then
@@ -349,6 +351,7 @@ The 2 client letter cards added on 12 November 2026, one whose template asks for
 approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
 have no recorded run.
 The 2 MYOB export cards added on 12 November 2026 have no recorded run.
+The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 2 clearing-account tie-out cards added on 9 December 2026 have no recorded run.
 The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
 figure is on a replaced index reference period, have no recorded run.
 
