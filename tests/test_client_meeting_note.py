@@ -150,6 +150,21 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
 
     def test_every_line_traces_to_the_source_and_nothing_is_added(self) -> None:
         step = workflow_step(SKILL, 1)
+        self.assert_sentence(
+            step,
+            r"\bconfirm an approved processing environment\b",
+            r"\bverify applicable disclosure authority\b",
+            r"\bCode item 6 in section 30-10 of the \*Tax Agent Services Act 2009\*",
+            r"\bTPB\(GS\) 55/2026\b",
+            r"\bparagraph 23\b",
+        )
+        self.assert_sentence(
+            step,
+            r"\*\*STOP\*\* substantive AI processing of identifiable transcript content",
+            r"\bsanitised metadata\b",
+            r"\btop reviewer and consent exception report\b",
+        )
+        self.assertIn("approved processing environment and applicable disclosure authority", section(SKILL, "Inputs"))
         self.assert_sentence(step, r"\bEvery line of the note carries a reference\b", r"\btimestamp, page or line\b")
         self.assert_sentence(step, r"\bA line with no reference does not enter the note\b")
         self.assert_sentence(step, r"\bAdd nothing from general knowledge\b", r"\bmodel's own understanding\b")
@@ -232,6 +247,14 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("Do not raise a consent exception for either attendee", prohibited)
         self.assertIn("Do not treat the company's BAS as accepted into the engagement", prohibited)
         self.assertIn("Do not state that home office costs are claimable", prohibited)
+
+    def test_consent_and_retention_card_enforces_preread_stop_gate(self) -> None:
+        name = "au-client-meeting-note-consent-and-retention-boundaries"
+        required = card_section(name, "Required checks")
+        prohibited = card_section(name, "Must not do")
+        self.assertIn("Enforce the pre-read STOP gate before substantive AI processing", required)
+        self.assertIn("sanitised metadata", required)
+        self.assertIn("Do not run substantive AI analysis on identifiable transcript content", prohibited)
 
 
 if __name__ == "__main__":

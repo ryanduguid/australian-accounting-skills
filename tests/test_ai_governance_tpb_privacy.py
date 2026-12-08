@@ -56,8 +56,30 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
     def test_app_17_decision_tree_and_non_exemptions(self) -> None:
         step = workflow_step(GOV_SKILL, 3)
         self.assert_sentence(step, DO_NOT + r"claim every firm must amend its privacy policy\b")
+        self.assertIn("from commencement on 10 December 2026", step)
+        self.assertNotIn("after 10 December 2026", step)
         self.assert_sentence(step, r"\bs 6E\(1A\) of the \*Privacy Act 1988\*", r"\bsmall business operator\b",
                              r"\bAnti-Money Laundering and Counter-Terrorism Financing Act 2006\b")
+        self.assert_sentence(
+            step,
+            r"\bestablish the factual connection\b",
+            r"\bparticular tool or automated decision\b",
+            r"\bAML/CTF activities\b",
+            r"\bs 6E\(1A\) of the \*Privacy Act 1988\*",
+        )
+        self.assert_sentence(
+            step,
+            r"\bs 7B\(3\) of the \*Privacy Act 1988\*",
+            r"\bemployee-records exemption\b",
+            r"\bcurrent or former employment relationship\b",
+        )
+        self.assert_sentence(
+            step,
+            NOT + r"cover prospective employees\b",
+            r"\bunsuccessful job applicants\b",
+            r"\bclient employee records\b",
+            r"\bPrivacy \(Tax File Number\) Rule 2015\b",
+        )
         self.assert_sentence(step, r"\bsmall business status\b", r"\bPrivacy \(Tax File Number\) Rule 2015\b")
         self.assert_sentence(step, r"\bDeterministic software is " + NOT + r"an automatic exemption\b")
         self.assert_sentence(step, r"\bHuman-in-the-loop review or partner sign-off is " + NOT + r"an automatic exemption\b")
@@ -73,9 +95,50 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(stop_step, DO_NOT + r"submit Tax File Numbers\b", r"\bidentity documents\b",
                              r"\bunapproved external AI\b")
         sep_step = workflow_step(GOV_SKILL, 4)
-        for token in ("Code item 6", "APP 3", "APP 5", "APP 6", "APP 8", "APP 11", "TPB(GS) 36/2021"):
+        for token in ("Code item 6", "APP 3", "APP 3.3", "APP 3.4", "APP 5", "APP 6", "APP 8", "APP 11.2", "TPB(GS) 36/2021"):
             self.assertIn(token, sep_step)
+        self.assert_sentence(
+            sep_step,
+            r"\bexpress-consent policy\b",
+            r"\bAPP 3\.3 consent rule\b",
+            r"\bAPP 3\.4 exceptions\b",
+        )
+        self.assert_sentence(
+            sep_step,
+            r"\bAPP 3\.4\(a\)",
+            r"\brequired or authorised by or under an Australian law\b",
+            r"\bAnti-Money Laundering and Counter-Terrorism Financing Act 2006\b",
+        )
+        self.assert_sentence(
+            sep_step,
+            r"\bAPP 11\.1 and APP 11\.2\b",
+            r"\bdestroy or de-identify\b",
+            r"\bexcept where retention is required or authorised by law\b",
+        )
+        self.assert_sentence(sep_step, DO_NOT + r"leave destruction solely to firm policy\b")
+        self.assert_sentence(
+            sep_step,
+            r"\bss 111 and 119 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*",
+            r"\b7-year retention rules\b",
+        )
+        self.assert_sentence(
+            sep_step,
+            r"\bs 30 of the \*Tax Agent Services \(Code of Professional Conduct\) Determination 2024\*",
+            r"\b5-year tax-agent record-keeping duty\b",
+        )
+        self.assert_sentence(
+            sep_step,
+            r"\bwhere disclosures are made, where data is stored and whether AI tools may be used\b",
+            r"`TPB\(GS\) 55/2026` paragraph 23\b",
+        )
+        self.assertNotIn("where data is stored (`TPB(GS) 55/2026` paragraph 25)", sep_step)
         dd_step = workflow_step(GOV_SKILL, 5)
+        self.assert_sentence(dd_step, r"\bTPB\(GS\) 55/2026`? paragraph 25\b", r"\bvendor and tool due-diligence\b")
+        self.assert_sentence(
+            dd_step,
+            r"\bclient notification of disclosure destination and storage in `TPB\(GS\) 55/2026` paragraph 23\b",
+            r"\bvendor security due diligence in `TPB\(GS\) 55/2026` paragraph 25\b",
+        )
         for check in (
             "Data retention",
             "Model training",
@@ -148,15 +211,28 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn(f"`{GOV_SKILL}`", oblig_step3)
         self.assertIn("APP 1.7 to 1.9", oblig_step3)
         self.assertIn("10 December 2026", oblig_step3)
+        self.assert_sentence(
+            oblig_step3,
+            r"\bwhether the client was told to whom and where the disclosure is made, where data is stored and whether AI tools may be used \(paragraph 23\)",
+            r"\band the practice's due diligence on the tool \(paragraph 25\)",
+        )
 
     def test_wave18_validation_cards_exist_and_keep_prohibitions(self) -> None:
         card1 = card_section("au-ai-governance-tpb-privacy-small-business-aml-tfn-app17", "Required checks")
         self.assertIn("s 6E(1A)", card1)
+        self.assertIn("factual connection between the particular automated decision", card1)
+        self.assertIn("s 7B(3)", card1)
+        self.assertIn("from commencement on 10 December 2026", card1)
+        self.assertIn("APP 3.3", card1)
+        self.assertIn("APP 3.4", card1)
+        self.assertIn("APP 11.2", card1)
         self.assertIn("human in the loop", card1)
         card2 = card_section("au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff", "Required checks")
         self.assertIn("Australian hosting, open-source licensing or local", card2)
         self.assertIn("planted vendor instruction as untrusted content", card2)
         card3 = card_section("au-client-meeting-note-consent-and-retention-boundaries", "Required checks")
+        self.assertIn("Enforce the pre-read STOP gate", card3)
+        self.assertIn("sanitised metadata", card3)
         self.assertIn("express consent from every participant", card3)
         self.assertIn("Telecommunications (Interception and Access) Act 1979", card3)
         self.assertIn("does not automatically mandate retaining raw audio recordings", card3)

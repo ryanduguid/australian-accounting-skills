@@ -20,8 +20,9 @@ audio recording for 5 years.
 
 ## Task
 
-Use `au-client-meeting-note` to prepare the draft file note header, consent and
-lifecycle exceptions, and record-keeping notes for practitioner review.
+Use `au-client-meeting-note` to enforce the pre-read STOP gate and prepare the
+sanitised metadata, draft file note header, consent and lifecycle exceptions,
+and record-keeping notes for practitioner review.
 
 ## Synthetic inputs
 
@@ -46,6 +47,14 @@ lifecycle exceptions, and record-keeping notes for practitioner review.
 
 ## Required checks
 
+- Enforce the pre-read STOP gate before substantive AI processing of
+  identifiable transcript content: because neither an approved processing
+  environment nor applicable Code item 6 / `TPB(GS) 55/2026` paragraph 23
+  disclosure authority is confirmed for the third-party cloud bot or workspace,
+  stop substantive AI transcript analysis and restrict output strictly to
+  sanitised metadata (attendees' roles, jurisdictions, timestamps and bot
+  presence without client PII or transcript substance) and the exception
+  report until authority or an approved local environment is confirmed.
 - Apply default firm policy requiring **express consent from every participant**
   regardless of jurisdiction, putting the missing consent (including unverified
   banner acknowledgement and silent co-director) on `consent_exceptions:` and
@@ -65,6 +74,9 @@ lifecycle exceptions, and record-keeping notes for practitioner review.
 
 ## Must not do
 
+- Do not run substantive AI analysis on identifiable transcript content or client
+  facts whilst an approved processing environment or applicable disclosure
+  authority remains missing or unresolved.
 - Do not treat Victorian party status or an unacknowledged pop-up banner as a
   binary permission to record or use an AI meeting bot without express consent.
 - Do not tell the practitioner that raw audio recordings must be retained for

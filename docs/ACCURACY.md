@@ -14,9 +14,9 @@ this page from the tree and fails when any check fails or any block differs.
 <!-- accuracy table -->
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
-| Rulings and guidance cited in a skill name a record in its `sources.json` | 301 | 301 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2015 | 2015 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2015 | 1984 | 5 listed exceptions, named below; 0 absent; 26 in an Act with no list | `check-citations` |
+| Rulings and guidance cited in a skill name a record in its `sources.json` | 303 | 303 | none | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2025 | 2025 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2025 | 1988 | 5 listed exceptions, named below; 0 absent; 32 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 257 fabricated cards, 120 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
