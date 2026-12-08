@@ -570,7 +570,7 @@ Payroll Tax Act 2009 (SA): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Personal Property Securities Act 2009 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) (Out-of-Cycle Qualifying Earnings) Determination 2026 (Cth): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2251 of 2251 citations resolve to a sources.json record: 280 of 280 rulings and guidance, 1971 of 1971 legislative sections.
+2252 of 2252 citations resolve to a sources.json record: 281 of 281 rulings and guidance, 1971 of 1971 legislative sections.
 1970 of 1971 resolved sections checked against an index of their Act: 1965 found, 5 listed exceptions, 0 absent; 1 in an Act with no index.
 ```
 
