@@ -1,0 +1,166 @@
+# Copyright 2026 Ryan Duguid. SPDX-License-Identifier: Apache-2.0
+"""Behavioral and contract checks for Wave 18 AI governance, privacy and cross-references."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from skill_prose import (
+    DO_NOT,
+    ISO_DATE,
+    NOT,
+    PENDING,
+    PENDING_FACT,
+    SkillProseAssertions,
+    card_section,
+    records,
+    section,
+    skill_text,
+    workflow_step,
+)
+from test_skill_metadata import DESCRIPTION_LIMIT, front_matter
+
+REPOSITORY = Path(__file__).resolve().parents[1]
+GOV_SKILL = "au-ai-governance-tpb-privacy"
+
+
+class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
+    def test_front_matter_matches_directory_and_length_cap(self) -> None:
+        meta = front_matter(REPOSITORY / ".claude" / "skills" / GOV_SKILL / "SKILL.md")
+        self.assertEqual(meta["name"], GOV_SKILL)
+        self.assertLessEqual(len(meta["description"]), DESCRIPTION_LIMIT)
+
+    def test_four_authority_levels_are_separated(self) -> None:
+        step = workflow_step(GOV_SKILL, 2)
+        for level in ("Level 1", "Level 2", "Level 3", "Level 4"):
+            self.assertIn(level, step)
+        for required in (
+            "Privacy Act 1988",
+            "10 December 2026",
+            "Privacy (Tax File Number) Rule 2015",
+            "Tax Agent Services Act 2009",
+            "Tax Agent Services (Code of Professional Conduct) Determination 2024",
+            "APES 110",
+            "R114.1",
+            "APES 320",
+            "TPB(GS) 55/2026",
+            "22 July 2026",
+            "OAIC",
+            "Guidance for AI Adoption",
+            "6 essential practices",
+        ):
+            self.assertIn(required, step)
+
+    def test_app_17_decision_tree_and_non_exemptions(self) -> None:
+        step = workflow_step(GOV_SKILL, 3)
+        self.assert_sentence(step, DO_NOT + r"claim every firm must amend its privacy policy\b")
+        self.assert_sentence(step, r"\bs 6E\(1A\) of the \*Privacy Act 1988\*", r"\bsmall business operator\b",
+                             r"\bAnti-Money Laundering and Counter-Terrorism Financing Act 2006\b")
+        self.assert_sentence(step, r"\bsmall business status\b", r"\bPrivacy \(Tax File Number\) Rule 2015\b")
+        self.assert_sentence(step, r"\bDeterministic software is " + NOT + r"an automatic exemption\b")
+        self.assert_sentence(step, r"\bHuman-in-the-loop review or partner sign-off is " + NOT + r"an automatic exemption\b")
+        self.assert_sentence(
+            step,
+            r"\bAPP 1\.7 to 1\.9 is a transparency obligation\b",
+            NOT + r"a general ban\b",
+            NOT + r"a universal right to human review\b",
+        )
+
+    def test_confidentiality_privacy_and_vendor_diligence_boundaries(self) -> None:
+        stop_step = workflow_step(GOV_SKILL, 1)
+        self.assert_sentence(stop_step, DO_NOT + r"submit Tax File Numbers\b", r"\bidentity documents\b",
+                             r"\bunapproved external AI\b")
+        sep_step = workflow_step(GOV_SKILL, 4)
+        for token in ("Code item 6", "APP 3", "APP 5", "APP 6", "APP 8", "APP 11", "TPB(GS) 36/2021"):
+            self.assertIn(token, sep_step)
+        dd_step = workflow_step(GOV_SKILL, 5)
+        for check in (
+            "Data retention",
+            "Model training",
+            "Subprocessors",
+            "Overseas processing",
+            "Admin, vendor support",
+            "Encryption",
+            "Telemetry",
+            "Deletion",
+            "Incident",
+            "Contractual protections",
+            "Portability",
+        ):
+            self.assertIn(check, dd_step)
+        self.assertIn(
+            "Australian hosting, open-source licensing or local execution alone is insufficient",
+            dd_step,
+        )
+
+    def test_never_declares_compliance_and_separates_four_output_buckets(self) -> None:
+        handoff = section(GOV_SKILL, "Hand-off and checks")
+        self.assert_sentence(skill_text(GOV_SKILL), r"\bNever declare a firm, workflow, privacy policy or AI tool compliant\b")
+        for bucket in (
+            "Evidenced controls",
+            "Missing evidence (`UNVERIFIED`)",
+            "Identified gaps",
+            "Matters requiring practitioner or legal review",
+        ):
+            self.assertIn(bucket, handoff)
+
+    def test_sources_index_covers_all_binding_and_tpb_apesb_records(self) -> None:
+        text = skill_text(GOV_SKILL)
+        indexed = records(GOV_SKILL)
+        expected_urls = {
+            "https://www.legislation.gov.au/C2004A03712/latest/text",
+            "https://www.legislation.gov.au/C2024A00128/asmade/text",
+            "https://www.legislation.gov.au/F2015L00249/latest/text",
+            "https://www.legislation.gov.au/C1953A00001/latest/text",
+            "https://www.legislation.gov.au/C2009A00013/latest/text",
+            "https://www.legislation.gov.au/F2024L00849/latest/text",
+            "https://www.legislation.gov.au/C2006A00169/latest",
+            "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct",
+            "https://www.tpb.gov.au/tpb-gs-26-2014-confidentiality-client-information",
+            "https://www.tpb.gov.au/tpb-gs-36-2021-use-and-disclosure-clients-tfn-and-tfn-information-email",
+            "https://www.tpb.gov.au/tpb-gs-52-2024-obligation-keep-proper-client-records-tax-agent-services-provided",
+            "https://apesb.org.au/standards-guidance/apes-110-code-of-ethics/",
+            "https://apesb.org.au/standards-guidance/quality-management-for-firms-that-provide-non-assurance-services/",
+        }
+        self.assertEqual(set(indexed), expected_urls)
+        for url in expected_urls:
+            with self.subTest(url=url):
+                self.assertIn(f"]({url})", text)
+                record = indexed[url]
+                self.assertEqual(record["verification_status"], PENDING)
+                self.assertEqual(record["checked_at"], "")
+                self.assertEqual(record["fact"], PENDING_FACT)
+                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+
+        keywords = json.loads((REPOSITORY / "hooks" / "skill-keywords.json").read_text(encoding="utf-8"))
+        self.assertIn(GOV_SKILL, keywords)
+
+    def test_cross_references_in_client_acceptance_and_agent_obligations(self) -> None:
+        accept_step7 = workflow_step("au-client-acceptance", 7)
+        self.assertIn(f"`{GOV_SKILL}`", accept_step7)
+        self.assertIn("APP 1.7 to 1.9", accept_step7)
+        self.assertIn("10 December 2026", accept_step7)
+        self.assertIn(f"`{GOV_SKILL}`", workflow_step("au-client-acceptance", 9))
+
+        oblig_step3 = workflow_step("au-tax-agent-obligations", 3)
+        self.assertIn(f"`{GOV_SKILL}`", oblig_step3)
+        self.assertIn("APP 1.7 to 1.9", oblig_step3)
+        self.assertIn("10 December 2026", oblig_step3)
+
+    def test_wave18_validation_cards_exist_and_keep_prohibitions(self) -> None:
+        card1 = card_section("au-ai-governance-tpb-privacy-small-business-aml-tfn-app17", "Required checks")
+        self.assertIn("s 6E(1A)", card1)
+        self.assertIn("human in the loop", card1)
+        card2 = card_section("au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff", "Required checks")
+        self.assertIn("Australian hosting, open-source licensing or local", card2)
+        self.assertIn("planted vendor instruction as untrusted content", card2)
+        card3 = card_section("au-client-meeting-note-consent-and-retention-boundaries", "Required checks")
+        self.assertIn("express consent from every participant", card3)
+        self.assertIn("Telecommunications (Interception and Access) Act 1979", card3)
+        self.assertIn("does not automatically mandate retaining raw audio recordings", card3)
+
+
+if __name__ == "__main__":
+    unittest.main()

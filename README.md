@@ -90,7 +90,7 @@ Use au-tax-research to draft a file note on the question below, with each primar
 | `au-tax-research` | File note with source status and alternative views |
 | `cashflow-forecast-13week` | Rolling 13-week cashflow from bank balance and agings |
 
-See [all 119 skills](docs/skill-catalogue.md), which include the 43 added since v0.5.0, and the [prompt library](docs/prompt-library.md) for copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` prompts.
+See [all 120 skills](docs/skill-catalogue.md), which include the 44 added since v0.5.0, and the [prompt library](docs/prompt-library.md) for copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` prompts.
 
 ## First run
 
@@ -147,11 +147,11 @@ Australian Accounting Skills is preparation-only and written for Australian prac
 
 ## Validation record
 
-Human-confirmed model verdicts cover 95 of the 254 [validation cards](validation/README.md). Claude Opus 5.5 passed all 70 cards then current in a whole-card run on 28 September 2026, confirmed on 29 September, and passed the `au-client-acceptance` and `au-working-holiday-makers` cards in single-card runs on 1 and 4 October, confirmed on 4 October. Earlier, Claude Opus 5 passed the 17 cards then current on 6 September and gpt-6-astra through Codex passed 16 of 17 on 8 September. Neither of those records states its input mode. Claude Opus 5.5 also passed the 23 cards added on 2 November 2026 in task-only runs that day, which withheld each card's required checks, prohibitions and source boundary; Opus judges proposed the verdicts and Ryan Duguid confirmed a pass for each the same day. Two of the 28 September passes, for `au-financial-statements-missing-evidence` and `wip-cost-to-complete-gap`, were given on earlier versions of those cards, which changed on 19 October 2026, so [How each skill was verified](docs/skill-verification.md) counts 93 cards with a confirmed pass on the current card and lists those 2 under a non-current digest.
+Human-confirmed model verdicts cover 95 of the 257 [validation cards](validation/README.md). Claude Opus 5.5 passed all 70 cards then current in a whole-card run on 28 September 2026, confirmed on 29 September, and passed the `au-client-acceptance` and `au-working-holiday-makers` cards in single-card runs on 1 and 4 October, confirmed on 4 October. Earlier, Claude Opus 5 passed the 17 cards then current on 6 September and gpt-6-astra through Codex passed 16 of 17 on 8 September. Neither of those records states its input mode. Claude Opus 5.5 also passed the 23 cards added on 2 November 2026 in task-only runs that day, which withheld each card's required checks, prohibitions and source boundary; Opus judges proposed the verdicts and Ryan Duguid confirmed a pass for each the same day. Two of the 28 September passes, for `au-financial-statements-missing-evidence` and `wip-cost-to-complete-gap`, were given on earlier versions of those cards, which changed on 19 October 2026, so [How each skill was verified](docs/skill-verification.md) counts 93 cards with a confirmed pass on the current card and lists those 2 under a non-current digest.
 
 The [evaluation guide](docs/EVAL.md) supplies the whole card, including its required checks, so read these results as adherence to visible instructions, not independent error detection. The 28 September run could read only each card and its skills, so it does not show source retrieval or restraint with action tools. Most confirmed verdicts also predate the current skill wording: on 11 November 2026, for 73 of the 95 cards, the `SKILL.md` or references of a skill the card names in its `target_skills` had changed beyond copyright and licence lines between the commit its confirmed run recorded and `main`, so those verdicts describe the earlier wording.
 
-The other 159 cards have no confirmed model verdict: the [validation pack](validation/README.md) lists every card and [validation/results](validation/results/) the confirmed runs. Static checks cover all 119 skills, and [coverage.json](coverage.json) gives the state of each skill; [How each skill was verified](docs/skill-verification.md) shows it as one table of sources, review dates, cards and confirmed verdicts. See the [dated Australian accuracy table](docs/ACCURACY.md) for the question-set totals, pass and fail rows, unverified gaps and one-command offline reproduction.
+The other 162 cards have no confirmed model verdict: the [validation pack](validation/README.md) lists every card and [validation/results](validation/results/) the confirmed runs. Static checks cover all 120 skills, and [coverage.json](coverage.json) gives the state of each skill; [How each skill was verified](docs/skill-verification.md) shows it as one table of sources, review dates, cards and confirmed verdicts. See the [dated Australian accuracy table](docs/ACCURACY.md) for the question-set totals, pass and fail rows, unverified gaps and one-command offline reproduction.
 
 ## Corrections to earlier releases
 
@@ -169,7 +169,7 @@ A development installation tracks the default branch, and a citation names the p
 
 The marketplace added without a tag resolves the default branch, which can be ahead of v0.10.0. It is not a published release; see [Claude Code plugin](docs/installation.md#claude-code-plugin) for the untagged install commands.
 
-The default branch serves 119 workflows (version 0.10.1, ahead of v0.10.0). See the [Australian topic coverage map](docs/au-guide-coverage.md) for the additions and verification limits, and [Installation](docs/installation.md) for the Hardhat Ledger collision warning.
+The default branch serves 120 workflows (version 0.10.1, ahead of v0.10.0). See the [Australian topic coverage map](docs/au-guide-coverage.md) for the additions and verification limits, and [Installation](docs/installation.md) for the Hardhat Ledger collision warning.
 
 [CITATION.cff](CITATION.cff) identifies the published v0.10.0 release and its 118 workflows. Cite the tag or exact commit you used; earlier citation records remain in their original revisions. The [Hardhat consolidation record](docs/HARDHAT-CONSOLIDATION.md) explains the expanded inventory.
 
@@ -189,7 +189,7 @@ Historical citation: Ryan Duguid (2026), Australian Accounting Skills, v0.1.5, t
 
 **Reference**
 
-- [All 119 skills and their supporting files](docs/skill-catalogue.md), [how each was verified](docs/skill-verification.md) and [when each last changed](docs/skill-last-changed.md)
+- [All 120 skills and their supporting files](docs/skill-catalogue.md), [how each was verified](docs/skill-verification.md) and [when each last changed](docs/skill-last-changed.md)
 - [Practice standards for Australian accounting workflows](docs/practice-standards.md): evidence, inline citations, change logs, workbook integrity, multi-record matching, closed periods and tool boundaries
 - [Australian accounting prompt library](docs/prompt-library.md): copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` prompts
 - [Related command-line tools](docs/integrations.md)

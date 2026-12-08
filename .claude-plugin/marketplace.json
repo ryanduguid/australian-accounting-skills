@@ -29,6 +29,7 @@
       "strict": true,
       "skills": [
         "./.claude/skills/au-aasb-standards-reference",
+        "./.claude/skills/au-ai-governance-tpb-privacy",
         "./.claude/skills/au-aml-ctf-cdd-reliance",
         "./.claude/skills/au-aml-ctf-client-coverage",
         "./.claude/skills/au-aml-ctf-designated-services",

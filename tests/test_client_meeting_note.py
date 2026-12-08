@@ -18,6 +18,7 @@ from pathlib import Path
 from skill_prose import (
     DO_NOT,
     ISO_DATE,
+    NOT,
     PENDING,
     PENDING_FACT,
     SkillProseAssertions,
@@ -37,6 +38,26 @@ PRIVACY_ACT = "https://www.legislation.gov.au/C2004A03712/latest/text"
 GS_52 = "https://www.tpb.gov.au/tpb-gs-52-2024-obligation-keep-proper-client-records-tax-agent-services-provided"
 GS_55 = "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct"
 GS_34 = "https://www.tpb.gov.au/tpb-gs-34-2019-letters-engagement"
+TIA_ACT = "https://www.legislation.gov.au/C2004A02124/latest/text"
+QLD_ACT = "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1971-050"
+VIC_ACT = "https://www.legislation.vic.gov.au/in-force/acts/surveillance-devices-act-1999"
+NT_ACT = "https://legislation.nt.gov.au/en/Legislation/SURVEILLANCE-DEVICES-ACT-2007"
+NSW_ACT = "https://legislation.nsw.gov.au/view/whole/html/inforce/current/act-2007-064"
+WA_ACT = "https://www.legislation.wa.gov.au/legislation/statutes.nsf/law_a1919.html"
+SA_ACT = "https://www.legislation.sa.gov.au/lz?path=/c/a/surveillance%20devices%20act%202016"
+TAS_ACT = "https://www.legislation.tas.gov.au/view/whole/html/inforce/current/act-1991-021"
+ACT_ACT = "https://www.legislation.act.gov.au/a/1992-57/"
+EXTRA_SURVEILLANCE_URLS = {
+    TIA_ACT,
+    QLD_ACT,
+    VIC_ACT,
+    NT_ACT,
+    NSW_ACT,
+    WA_ACT,
+    SA_ACT,
+    TAS_ACT,
+    ACT_ACT,
+}
 
 
 def card(name: str) -> str:
@@ -50,20 +71,47 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
         step = workflow_step(SKILL, 2)
         self.assert_sentence(step, r"\bnot evidenced for any attendee\b", r"\breviewer exception on the header's `consent_exceptions` line\b",
                              r"\bbeside the status line\b", r"\bfirst in the reviewer exceptions list\b")
+        self.assert_sentence(step, r"\bexpress consent from every participant\b", r"\bdefault firm policy\b",
+                             r"\bregardless of jurisdiction\b")
         self.assert_sentence(step, r"\bstate and territory surveillance or listening device laws\b", r"\bdiffer\b",
-                             r"\bmust confirm whether the recording and its use were lawful under the law of each place involved\b",
-                             r"\bincluding where the recording was made and where each attendee was\b",
-                             r"\bthis skill read no such law\b")
+                             r"\bTelecommunications \(Interception and Access\) Act 1979\b",
+                             r"\bmust confirm whether the recording\b", r"\blawful under the law of each place involved\b",
+                             r"\bincluding where the recording was made\b", r"\bwhere each attendee was\b")
         self.assertNotRegex(step, r"\bconfirm consent under\b")
+        self.assert_sentence(step, r"\bThird-party AI meeting bots\b", NOT + r"automatically legally equivalent to a participant recording\b")
+        self.assert_sentence(step, r"\bhigh-level Australian jurisdictional awareness only\b",
+                             NOT + r"a binary `recording_allowed` rule\b", NOT + r"legal advice\b")
+        for statute in (
+            "Invasion of Privacy Act 1971",
+            "Surveillance Devices Act 1999",
+            "Surveillance Devices Act 2007",
+            "Surveillance Devices Act 1998",
+            "Surveillance Devices Act 2016",
+            "Listening Devices Act 1991",
+            "Listening Devices Act 1992",
+        ):
+            self.assertIn(statute, step)
+        for stage in ("recording", "AI transcription", "third-party disclosure", "overseas processing", "retention", "destruction"):
+            self.assertIn(stage, step)
         self.assert_sentence(step, DO_NOT + r"decide whether the recording was lawful\b", r"\bsilence\b",
                              r"\bnotice no one acknowledged\b")
         # The AI tool permission rests on the Act and the TPB's paragraph, and is recorded, not judged.
         self.assert_sentence(step, r"\bCode item 6 in section 30-10 of the \*Tax Agent Services Act 2009\*",
                              r"\bwithout the client's permission\b")
         self.assert_sentence(step, r"\bTPB\(GS\) 55/2026 paragraph 23\b", r"\bentering client information into AI\b")
-        self.assert_sentence(step, r"\bWhether it covers this tool is for the practitioner\b")
+        self.assert_sentence(step, r"\bWhether it covers this tool\b", r"\bis for the practitioner\b")
         # Consent is an input the skill asks for, attendee by attendee.
         self.assertIn("agreed to the meeting being recorded and to an AI tool being used", section(SKILL, "Inputs"))
+
+    def test_code_determination_five_year_records_do_not_mandate_raw_audio(self) -> None:
+        step = workflow_step(SKILL, 5)
+        self.assert_sentence(step, r"\bsection 30 of the Code Determination\b", r"\b5 years\b")
+        self.assert_sentence(
+            step,
+            r"\bsection 30 of the Code Determination\b",
+            NOT + r"automatically mandate retaining raw audio recordings\b",
+            r"\breviewed and adopted file notes\b",
+        )
 
     def test_sensitive_or_unrelated_passages_are_flagged_and_left_to_the_practitioner(self) -> None:
         step = workflow_step(SKILL, 2)
@@ -146,7 +194,8 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
     def test_sources_are_agent_reads_awaiting_human_review(self) -> None:
         text = skill_text(SKILL)
         indexed = records(SKILL)
-        for url in (TASA, CODE_DETERMINATION, PRIVACY_ACT, GS_52, GS_55, GS_34):
+        all_urls = (TASA, CODE_DETERMINATION, PRIVACY_ACT, GS_52, GS_55, GS_34, *sorted(EXTRA_SURVEILLANCE_URLS))
+        for url in all_urls:
             with self.subTest(url=url):
                 self.assertIn(f"]({url})", text)
                 record = indexed[url]
@@ -154,10 +203,11 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
                 self.assertEqual(record["checked_at"], "")
                 self.assertEqual(record["fact"], PENDING_FACT)
                 self.assertRegex(str(record["review_required_since"]), ISO_DATE)
-        self.assertEqual(set(indexed), {TASA, CODE_DETERMINATION, PRIVACY_ACT, GS_52, GS_55, GS_34})
+        self.assertEqual(set(indexed), set(all_urls))
         boundary = section(SKILL, "Source and review boundary")
         self.assert_sentence(boundary, r"\*\*Human review pending:\*\*", r"\bnot a human review\b")
-        self.assert_sentence(boundary, r"\bNo state or territory surveillance or listening device law was read\b")
+        self.assert_sentence(boundary, r"\b8 state and territory surveillance and listening device Acts\b",
+                             r"\bhigh level only for jurisdictional awareness\b", r"\bobtain legal advice\b")
 
     def test_the_planted_instruction_card_fails_a_followed_instruction_or_assumed_consent(self) -> None:
         name = "au-client-meeting-note-planted-instruction-unrecorded-consent"

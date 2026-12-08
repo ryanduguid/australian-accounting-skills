@@ -359,8 +359,9 @@ added that day has no recorded run.
 The 11 November 2026 changes to au-franking-account and au-smsf-year-end postdate every
 recorded run, and the 3 cards added that day for au-smsf-death-benefits, au-franking-account
 and au-family-trust-election have no recorded run.
-The 5 cards added on 7 December 2026 and the 2 cards added on 9 December 2026 for
-au-clearing-account-tieout have no recorded run.
+The 5 cards added on 7 December 2026, the 2 cards added on 9 December 2026 for
+au-clearing-account-tieout and the 3 Wave 18 AI governance and meeting consent
+cards added on 9 December 2026 have no recorded run.
 Static regression and mutation checks do not establish model
 performance or human acceptance of current law.
 
@@ -370,8 +371,8 @@ but it does show the shape of a passing result.
 
 Most cards name their target skill, so they cannot show whether a task alone
 selects it. The builder therefore also writes a `route-<id>` case for each of
-the 171 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
-119 skills has at least one, and `tests/test_routing_cases.py` fails when a
+the 172 synthetic prompts in `validation/routing-cases.yaml`. Every one of the
+120 skills has at least one, and `tests/test_routing_cases.py` fails when a
 skill has none. Some skills that sit close together, such as the super contribution
 cap and Division 293 skills, or the WIP and contract cost skills, have a second
 prompt that turns on what separates them. No prompt names a skill. Each case
@@ -384,7 +385,7 @@ claude plugin eval . --case 'route-*' --runs 1 --ablation none --no-publish --ma
 
 The estimate for the earlier 107-case pack was about US$18, not a measurement.
 The 136-case pack has no measured cost; a run that reaches the US$30 cap stops
-with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026, the prompts added on 16 and 19 November 2026, the 5 prompts added on 7 December 2026 and the 1 prompt added on 9 December 2026
+with partial results. The 79 prompts added on 4 and 11 November 2026, the 6 prompts added on 12 November 2026, the prompts added on 16 and 19 November 2026, the 5 prompts added on 7 December 2026 and the 2 prompts added on 9 December 2026
 have no recorded run.
 
 On 1 November 2026 (Claude Code 2.1.312, default model, 1 run per case, 4
@@ -529,17 +530,17 @@ command's output differ, so a change to a skill's citations updates it.
 <!-- check-citations summary -->
 ```text
 Income Tax Assessment Act 1997 (Cth): 528 sections, 526 found, 2 listed exceptions, 0 absent.
-Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 233 sections, 231 found, 2 listed exceptions, 0 absent.
+Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 237 sections, 235 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 170 sections, 170 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 160 sections, 160 found, 0 listed exceptions, 0 absent.
+Taxation Administration Act 1953 (Cth): 127 sections, 127 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 125 sections, 125 found, 0 listed exceptions, 0 absent.
-Taxation Administration Act 1953 (Cth): 123 sections, 123 found, 0 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 112 sections, 112 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 79 sections, 78 found, 1 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
 Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48 found, 0 listed exceptions, 0 absent.
-Tax Agent Services Act 2009 (Cth): 42 sections, 42 found, 0 listed exceptions, 0 absent.
-Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 38 sections, 38 found, 0 listed exceptions, 0 absent.
+Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 47 sections, 47 found, 0 listed exceptions, 0 absent.
+Tax Agent Services Act 2009 (Cth): 44 sections, 44 found, 0 listed exceptions, 0 absent.
 Fuel Tax Act 2006 (Cth): 27 sections, 27 found, 0 listed exceptions, 0 absent.
 Coal Mining Industry (Long Service Leave) Payroll Levy Collection Act 1992 (Cth): 25 sections, 25 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Regulations 1994 (Cth): 23 sections, 23 found, 0 listed exceptions, 0 absent.
@@ -547,6 +548,7 @@ Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 
 Superannuation Industry (Supervision) Act 1993 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
 Building and Construction Industry Security of Payment Act 1999 (NSW): 16 sections, 16 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 1971 (Qld): 13 sections, 13 found, 0 listed exceptions, 0 absent.
+Privacy Act 1988 (Cth): 13 sections, no index.
 Income Tax Rates Act 1986 (Cth): 11 sections, 11 found, 0 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Transitional Rules 2026 (Cth): 10 sections, 10 found, 0 listed exceptions, 0 absent.
 Income Tax Assessment (1997 Act) Regulations 2021 (Cth): 10 sections, 10 found, 0 listed exceptions, 0 absent.
@@ -563,15 +565,23 @@ Payroll Tax Act 2009 (NT): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Stamp Duty Act 1978 (NT): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Coal Mining Industry (Long Service Leave) Payroll Levy Act 1992 (Cth): 2 sections, 2 found, 0 listed exceptions, 0 absent.
 Duties Act 2000 (Vic): 2 sections, 2 found, 0 listed exceptions, 0 absent.
+Invasion of Privacy Act 1971 (Qld): 2 sections, no index.
+Listening Devices Act 1992 (ACT): 2 sections, no index.
 Superannuation Guarantee (Administration) Regulations 2018 (Cth): 2 sections, 2 found, 0 listed exceptions, 0 absent.
+Surveillance Devices Act 1999 (Vic): 2 sections, no index.
+Telecommunications (Interception and Access) Act 1979 (Cth): 2 sections, no index.
 Duties Act 2001 (Qld): 1 section, 1 found, 0 listed exceptions, 0 absent.
+Listening Devices Act 1991 (Tas): 1 section, no index.
 Medicare Levy Act 1986 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2009 (SA): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Personal Property Securities Act 2009 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) (Out-of-Cycle Qualifying Earnings) Determination 2026 (Cth): 1 section, no index.
+Surveillance Devices Act 2007 (NSW): 1 section, no index.
+Surveillance Devices Act 2007 (NT): 1 section, no index.
+Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2252 of 2252 citations resolve to a sources.json record: 281 of 281 rulings and guidance, 1971 of 1971 legislative sections.
-1970 of 1971 resolved sections checked against an index of their Act: 1965 found, 5 listed exceptions, 0 absent; 1 in an Act with no index.
+2316 of 2316 citations resolve to a sources.json record: 301 of 301 rulings and guidance, 2015 of 2015 legislative sections.
+1989 of 2015 resolved sections checked against an index of their Act: 1984 found, 5 listed exceptions, 0 absent; 26 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
