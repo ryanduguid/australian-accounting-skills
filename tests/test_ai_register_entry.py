@@ -26,6 +26,13 @@ class AiRegisterEntryTests(unittest.TestCase):
         readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
         self.assertIn("(docs/ai-register-entry.md)", readme)
 
+    def test_entry_names_current_validation_card_count(self) -> None:
+        readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
+        entry = (REPOSITORY / "docs" / "ai-register-entry.md").read_text(encoding="utf-8")
+        card_count = len(list((REPOSITORY / "validation" / "cases").glob("*.md")))
+        self.assertIn(f"of the {card_count} validation cards", entry)
+        self.assertIn(f"of the {card_count} [validation cards]", readme)
+
 
 if __name__ == "__main__":
     unittest.main()
