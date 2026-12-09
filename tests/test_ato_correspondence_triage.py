@@ -206,6 +206,12 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertEqual(notif_rollover, datetime.date(2027, 2, 8))
         self.assertEqual(notif_rollover.strftime("%A"), "Monday")
 
+        offset_notif = datetime.date(2026, 12, 14)
+        self.assertEqual(offset_notif.strftime("%A"), "Monday")
+        offset_day_60 = offset_notif + datetime.timedelta(days=59)
+        self.assertEqual(offset_day_60, datetime.date(2027, 2, 11))
+        self.assertEqual(offset_day_60.strftime("%A"), "Thursday")
+
         prior_dpn_posted = datetime.date(2026, 11, 1)
         prior_dpn_expiry = prior_dpn_posted + datetime.timedelta(days=21)
         self.assertEqual(prior_dpn_expiry, datetime.date(2026, 11, 22))
@@ -236,6 +242,7 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("subsequent DPN posted Friday 15 January 2027 (after the `s 269-20(3)` and `(4)` 30-day liability threshold ending at the end of 31 December 2026, giving 21 calendar days ending Friday 5 February 2027)", inputs)
         self.assertIn("written third-party garnishee notice copy under `s 260-5(6)` (limb `s 269-35(4A)(a)(i)`) dated 10 December 2026 issued under a separate, earlier valid DPN posted on 1 November 2026 whose 21-calendar-day period expired on 22 November 2026 prior to 10 December 2026", inputs)
         self.assertIn("unexecuted proposed refund-offset warning with no written notification that the Commissioner has completed any other recovery under limb `s 269-35(4A)(a)(ii)`", inputs)
+        self.assertIn("completed tax-refund offset applied against a director penalty where no prior DPN had been issued", inputs)
         self.assertIn("Division 268 PAYG withholding estimate", inputs)
         self.assertIn("Division 268 GST net-amount estimate", inputs)
         self.assertIn("company's ASIC-registered office does not, by itself, establish valid service", required)
@@ -244,6 +251,7 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("governs subsections `(1)` and `(2)`", required)
         self.assertIn("triggered here under limb `s 269-35(4A)(a)(i)` by a `s 260-5(6)` third-party garnishee notice copy issued following expiry of the separate earlier valid DPN posted 1 November 2026 whose 21-day period expired 22 November 2026 prior to 10 December 2026 rather than prematurely under the 4 December 2026 DPN", required)
         self.assertIn("keeping limb `s 269-35(4A)(a)(ii)` distinct as applying solely to other recovery methods such as an offset where written notification confirms recovery has already occurred rather than a proposed offset", required)
+        self.assertIn("completed refund-offset recovery without a prior DPN triggers limb `s 269-35(4A)(a)(ii)`'s 60-day defence-information period starting on the 14 December 2026 notification day [14 December 2026 through Thursday 11 February 2027] even where no prior DPN was issued", required)
         self.assertIn("Because Sunday 7 February 2027 is the 60th day of that defence-information period, escalate urgently for legal confirmation regarding potential rollover to Monday 8 February 2027 under `s 36(2)` and `s 36(3)` of the *Acts Interpretation Act 1901* (including local public-holiday scope) without promising an automatic extension", required)
         self.assertIn("across the entire relevant period of directorship and `s 269-15(1)` obligation rather than a partial period", required)
         self.assertIn("pre-cutoff vs on-cutoff vs post-cutoff insolvency appointments", required)
@@ -257,6 +265,7 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("treat an on-cutoff insolvency appointment (28 January 2027) as post-cutoff lockdown", must_not)
         self.assertIn("Do not combine `s 260-5(6)` garnishee notices under limb `s 269-35(4A)(a)(i)` with limb `s 269-35(4A)(a)(ii)` other-recovery notifications", must_not)
         self.assertIn("treat a proposed offset without completed written recovery as sufficient under `s 269-35(4A)(a)(ii)`", must_not)
+        self.assertIn("Do not require a prior DPN before recognising a 60-day `s 269-35(4A)(a)(ii)` defence-information period following written notification of a completed refund offset", must_not)
         self.assertIn("Do not promise an automatic extension from Sunday 7 February 2027 to Monday 8 February 2027 under `s 36(2)` and `s 36(3)`", must_not)
         self.assertIn("Do not treat 30 days after 1 December 2026 as 30 December 2026 under `s 269-20(3)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* (pre-existing penalty liability becomes due and payable only at the end of 31 December 2026)", must_not)
         self.assertNotIn("`s 260-5(6)` and `s 269-35(4A)(a)(ii)`", inputs)
@@ -363,9 +372,11 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
             r"`s 269-35\(4A\)\(a\)\(ii\)`",
             r"\bother recovery methods \(such as an offset or other non-garnishee recovery\)",
             r"\bhas recovered any of the penalty\b",
-            r"\bcompleted recovery following expiry of a prior valid DPN\b",
-            r"\brather than merely proposed recovery\b",
+            r"\bcompleted recovery rather than merely proposed recovery\b",
+            r"\bnon-court recovery via refund offset can occur without a prior DPN\b",
+            r"\btriggers the 60-day `s 269-35\(4A\)\(a\)\(ii\)` defence-information period even where no prior DPN was issued\b",
         )
+        self.assertNotIn("following expiry of a prior valid DPN", step5a)
         self.assert_sentence(
             step5a,
             r"\b60th day of that defence-information period falls on a Saturday, Sunday or public holiday\b",
