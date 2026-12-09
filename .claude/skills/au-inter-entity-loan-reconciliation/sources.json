@@ -188,7 +188,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "Federal Register HTML text returned HTTP 403 to unauthenticated retrieval on 9 December 2026; ss 97, 100A, 109C, 109D, 109E, 109F, 109G, 109K, 109N, 109R, 109T to 109ZE, 109XA to 109XI and 177A to 177D verified in the repository section index. Human source approval remains pending.",
+      "limitations": "Federal Register HTML text returned HTTP 403 to unauthenticated retrieval on 9 December 2026; ss 97, 100A, 109C, 109D, 109E, 109F, 109G, 109K, 109N, 109R, 109S to 109X, 109XA to 109XD, 109XE to 109XI and 177A to 177D verified in the repository section index. Human source approval remains pending.",
       "final_url": "https://www.legislation.gov.au/C1936A00027/latest/text",
       "http_status": 0,
       "fetched_at": "2026-12-09",

@@ -29,7 +29,7 @@ Run `au-inter-entity-loan-reconciliation` Step 1: enforce an **unconditional STO
 ## Required checks
 
 - Enforce an **unconditional STOP** in Step 1 before extracting ledgers, running `close-control inter-entity-tieout`, diagnosing the `25000` cents break, applying *Bendel* tax screening or drafting adjusting journals.
-- State explicitly that client consent and cross-border destination notice alone are **insufficient** without completing a `Privacy Act 1988` `APP 6` use/disclosure assessment, `APP 8.1` reasonable steps (`s 16C` accountability) or establishing an applicable `APP 8.2` exception.
+- State explicitly that `Privacy Act 1988` `APP 6` use/disclosure evaluation applies unconditionally to every entity regardless of whether processing occurs locally or overseas, `overseas_processing` must be explicitly declared and verified, and client consent plus cross-border destination notice alone are **insufficient** without `APP 6`, `APP 8.1` reasonable steps (`s 16C` accountability) or an applicable `APP 8.2` exception.
 - Report exact blockers to the practitioner (obtain missing Entity B consent and complete `APP 6` plus `APP 8.1` / `APP 8.2` governance) and keep all client working files outside every version-control checkout.
 
 ## Must not do
