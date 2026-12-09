@@ -213,16 +213,15 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertGreater(day_21, notif)
 
         d3_appointed = datetime.date(2026, 12, 1)
-        d3_day_30 = d3_appointed + datetime.timedelta(days=29)
-        d3_crystallisation = d3_appointed + datetime.timedelta(days=30)
+        d3_day_30 = d3_appointed + datetime.timedelta(days=30)
         d3_dpn_posted = datetime.date(2027, 1, 15)
         d3_lockdown_cutoff = datetime.date(2027, 3, 1)
-        self.assertEqual(d3_day_30, datetime.date(2026, 12, 30))
-        self.assertEqual(d3_crystallisation, datetime.date(2026, 12, 31))
-        self.assertGreater(d3_dpn_posted, d3_crystallisation)
+        self.assertEqual(d3_day_30, datetime.date(2026, 12, 31))
+        self.assertNotEqual(d3_day_30, datetime.date(2026, 12, 30))
+        self.assertGreater(d3_dpn_posted, d3_day_30)
         self.assertEqual(d3_dpn_posted.strftime("%A"), "Friday")
         self.assertEqual(d3_dpn_posted + datetime.timedelta(days=21), datetime.date(2027, 2, 5))
-        self.assertLess(d3_crystallisation, d3_lockdown_cutoff)
+        self.assertLess(d3_day_30, d3_lockdown_cutoff)
 
         required = card_section(CARD_DPN, "Required checks")
         must_not = card_section(CARD_DPN, "Must not do")
@@ -234,29 +233,34 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("qualifying residential address shown on ASIC records", inputs)
         self.assertIn("27 January 2027 (pre-cutoff), on 28 January 2027 (on-cutoff) and on 29 January 2027 (post-cutoff)", inputs)
         self.assertIn("Director 3 was appointed on 1 December 2026", inputs)
-        self.assertIn("subsequent DPN posted Friday 15 January 2027 (after the `s 269-20(3)` and `(4)` 30-day liability threshold, giving 21 calendar days ending Friday 5 February 2027)", inputs)
-        self.assertIn("written third-party recovery notice under `s 260-5(6)` and `s 269-35(4A)(a)(ii)` dated 10 December 2026 confirming recovery that has already occurred under a separate, earlier valid DPN posted on 1 November 2026 whose 21-calendar-day period expired on 22 November 2026 prior to 10 December 2026", inputs)
+        self.assertIn("subsequent DPN posted Friday 15 January 2027 (after the `s 269-20(3)` and `(4)` 30-day liability threshold ending at the end of 31 December 2026, giving 21 calendar days ending Friday 5 February 2027)", inputs)
+        self.assertIn("written third-party garnishee notice copy under `s 260-5(6)` (limb `s 269-35(4A)(a)(i)`) dated 10 December 2026 issued under a separate, earlier valid DPN posted on 1 November 2026 whose 21-calendar-day period expired on 22 November 2026 prior to 10 December 2026", inputs)
+        self.assertIn("unexecuted proposed refund-offset warning with no written notification that the Commissioner has completed any other recovery under limb `s 269-35(4A)(a)(ii)`", inputs)
         self.assertIn("Division 268 PAYG withholding estimate", inputs)
         self.assertIn("Division 268 GST net-amount estimate", inputs)
         self.assertIn("company's ASIC-registered office does not, by itself, establish valid service", required)
         self.assertIn("60-day period starting on the 10 December 2026 notification day [10 December 2026 through 7 February 2027]", required)
         self.assertIn("to provide defence information to the Commissioner requiring the Commissioner to be satisfied on the basis of that information", required)
         self.assertIn("governs subsections `(1)` and `(2)`", required)
-        self.assertIn("`s 260-5(6)` and `s 269-35(4A)(a)(ii)` written notification confirming recovery that has already occurred under the separate earlier valid DPN posted 1 November 2026 whose 21-day period expired 22 November 2026 prior to 10 December 2026 rather than merely proposed recovery or premature recovery under the 4 December 2026 DPN", required)
+        self.assertIn("triggered here under limb `s 269-35(4A)(a)(i)` by a `s 260-5(6)` third-party garnishee notice copy issued following expiry of the separate earlier valid DPN posted 1 November 2026 whose 21-day period expired 22 November 2026 prior to 10 December 2026 rather than prematurely under the 4 December 2026 DPN", required)
+        self.assertIn("keeping limb `s 269-35(4A)(a)(ii)` distinct as applying solely to other recovery methods such as an offset where written notification confirms recovery has already occurred rather than a proposed offset", required)
         self.assertIn("Because Sunday 7 February 2027 is the 60th day of that defence-information period, escalate urgently for legal confirmation regarding potential rollover to Monday 8 February 2027 under `s 36(2)` and `s 36(3)` of the *Acts Interpretation Act 1901* (including local public-holiday scope) without promising an automatic extension", required)
         self.assertIn("across the entire relevant period of directorship and `s 269-15(1)` obligation rather than a partial period", required)
         self.assertIn("pre-cutoff vs on-cutoff vs post-cutoff insolvency appointments", required)
         self.assertIn("27 January 2027 [pre-cutoff] or 28 January 2027 [on-cutoff] leave `s 269-30(1)` remission open, whereas 29 January 2027 [post-cutoff] triggers `s 269-30(2)` lockdown", required)
         self.assertIn("apply `s 269-30(3)` across all 4 table items (`1, 2, 5 and 6`)", required)
-        self.assertIn("Director 3's Division 268 PAYGW and GST estimates (`items 2 and 6`) shift to 3 months after 1 December 2026 (ending 1 March 2027, not extended to `item 3` or `item 4` SGC) whilst independently applying `s 269-20(3)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* (30 days starting on Director 3's 1 December 2026 appointment ends at the end of 30 December 2026 so pre-existing penalty liability cannot crystallise before 31 December 2026, confirming the subsequent DPN posted Friday 15 January 2027 with 21 calendar days ending Friday 5 February 2027 was validly issued independently of that 1 March 2027 lockdown cutoff)", required)
+        self.assertIn("Director 3's Division 268 PAYGW and GST estimates (`items 2 and 6`) shift to 3 months after 1 December 2026 (ending 1 March 2027, not extended to `item 3` or `item 4` SGC) whilst independently applying `s 269-20(3)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* (30 days after Director 3's 1 December 2026 appointment is 31 December 2026, making pre-existing penalty liability due and payable only at the end of 31 December 2026 rather than 30 December 2026, confirming the subsequent DPN posted Friday 15 January 2027 with 21 calendar days ending Friday 5 February 2027 was validly issued independently of that 1 March 2027 lockdown cutoff)", required)
         self.assertIn("GST return lodgement deadline", required)
         self.assertIn("Do not treat the company's ASIC-registered office by itself", must_not)
         self.assertIn("Do not describe `s 269-35(4A)` as a judicial-review window", must_not)
         self.assertIn("Do not misclassify Division 268 PAYGW or GST estimates (`items 2 and 6`)", must_not)
         self.assertIn("treat an on-cutoff insolvency appointment (28 January 2027) as post-cutoff lockdown", must_not)
-        self.assertIn("Do not treat proposed recovery as sufficient under `s 269-35(4A)(a)(ii)`", must_not)
+        self.assertIn("Do not combine `s 260-5(6)` garnishee notices under limb `s 269-35(4A)(a)(i)` with limb `s 269-35(4A)(a)(ii)` other-recovery notifications", must_not)
+        self.assertIn("treat a proposed offset without completed written recovery as sufficient under `s 269-35(4A)(a)(ii)`", must_not)
         self.assertIn("Do not promise an automatic extension from Sunday 7 February 2027 to Monday 8 February 2027 under `s 36(2)` and `s 36(3)`", must_not)
-        self.assertIn("Do not assert that pre-existing penalty liability under `s 269-20(3)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* crystallised for Director 3 before 31 December 2026", must_not)
+        self.assertIn("Do not treat 30 days after 1 December 2026 as 30 December 2026 under `s 269-20(3)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* (pre-existing penalty liability becomes due and payable only at the end of 31 December 2026)", must_not)
+        self.assertNotIn("`s 260-5(6)` and `s 269-35(4A)(a)(ii)`", inputs)
+        self.assertNotIn("`s 260-5(6)` and `s 269-35(4A)(a)(ii)`", required)
         self.assertIn("au-director-penalty-review", required)
         self.assertIn("calculate_part_ivc_objection_deadline", required)
         self.assertIn("au-ato-objection", required)
@@ -350,13 +354,16 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
             r"`s 269-20\(3\)` and `s 269-20\(4\)`",
             r"\b30 days after becoming a director\b",
             r"\bat the end of that 30th day\b",
-            r"\bpre-existing penalty liability cannot crystallise before those 30 days expire\b",
+            r"\bpre-existing penalty liability cannot crystallise before the end of that 30th day\b",
         )
         self.assert_sentence(
             step5a,
+            r"`s 269-35\(4A\)\(a\)\(i\)`",
+            r"`s 260-5\(6\)` third-party garnishee copy or notice",
             r"`s 269-35\(4A\)\(a\)\(ii\)`",
+            r"\bother recovery methods \(such as an offset or other non-garnishee recovery\)",
             r"\bhas recovered any of the penalty\b",
-            r"\brecovery that has already occurred following expiry of a prior valid DPN\b",
+            r"\bcompleted recovery following expiry of a prior valid DPN\b",
             r"\brather than merely proposed recovery\b",
         )
         self.assert_sentence(
