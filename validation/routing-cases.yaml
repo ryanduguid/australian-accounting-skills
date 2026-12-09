@@ -709,3 +709,8 @@
   skill: au-inter-entity-loan-reconciliation
   not: [div7a-compliance, au-trust-distributions, au-clearing-account-tieout, reconciliation-break-trace]
   prompt: Tie out mirror loan and UPE sub-accounts between our family trust and private company, separate trustee capacity balances, diagnose a GST recharge drift and prior-year opening discrepancy, check Bendel before any MYR schedule and draft adjusting journals without clearing tax compliance automatically.
+
+- id: practice-register-reconciliation
+  skill: au-practice-register-reconciliation
+  not: [au-gst-registration-review, au-asic-company-changes, au-family-group-engagement, au-client-acceptance]
+  prompt: Reconcile our accounting firm client entity registers across our practice management system, cloud ledger, ATO Agent Portal and ASIC extract without exporting TFNs or personal details, catch ABN/ACN mismatches and GST basis or BAS frequency drift, verify APP 6 and APP 8 consent gates and draft register fixes without auto-updating portals.

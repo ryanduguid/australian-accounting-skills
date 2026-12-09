@@ -246,6 +246,12 @@
     "payroll tax states",
     "payroll tax"
   ],
+  "au-practice-register-reconciliation": [
+    "practice register reconciliation",
+    "entity register reconciliation",
+    "abn acn drift",
+    "close-control entity-register"
+  ],
   "au-pre-lodgement-review": [
     "pre lodgement review"
   ],
