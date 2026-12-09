@@ -198,20 +198,36 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertEqual(day_60, datetime.date(2026, 10, 12))
         self.assertEqual(first_day_after_60, datetime.date(2026, 10, 13))
 
+        notif = datetime.date(2026, 12, 10)
+        notif_day_60 = notif + datetime.timedelta(days=59)
+        self.assertEqual(notif_day_60, datetime.date(2027, 2, 7))
+
         required = card_section(CARD_DPN, "Required checks")
         must_not = card_section(CARD_DPN, "Must not do")
+        inputs = card_section(CARD_DPN, "Synthetic inputs")
         self.assertIn("4 December 2026", required)
         self.assertIn("25 December 2026", required)
         self.assertIn("13 October 2026", required)
         self.assertIn("`4000.00` underdisclosed", required)
-        self.assertIn("qualifying residential address shown on ASIC records", card_section(CARD_DPN, "Synthetic inputs"))
+        self.assertIn("qualifying residential address shown on ASIC records", inputs)
+        self.assertIn("27 January 2027 (pre-cutoff), on 28 January 2027 (on-cutoff) and on 29 January 2027 (post-cutoff)", inputs)
+        self.assertIn("Director 3 was appointed on 1 December 2026", inputs)
+        self.assertIn("Division 268 PAYG withholding estimate", inputs)
+        self.assertIn("Division 268 GST net-amount estimate", inputs)
         self.assertIn("company's ASIC-registered office does not, by itself, establish valid service", required)
-        self.assertIn("60-day period to provide defence information to the Commissioner", required)
-        self.assertIn("both a qualifying reason and actual non-participation", required)
-        self.assertIn("pre-cutoff vs post-cutoff insolvency appointments", required)
+        self.assertIn("60-day period starting on the 10 December 2026 notification day [10 December 2026 through 7 February 2027]", required)
+        self.assertIn("to provide defence information to the Commissioner requiring the Commissioner to be satisfied on the basis of that information", required)
+        self.assertIn("governs subsections `(1)` and `(2)`", required)
+        self.assertIn("across the entire relevant period of directorship and `s 269-15(1)` obligation rather than a partial period", required)
+        self.assertIn("pre-cutoff vs on-cutoff vs post-cutoff insolvency appointments", required)
+        self.assertIn("27 January 2027 [pre-cutoff] or 28 January 2027 [on-cutoff] leave `s 269-30(1)` remission open, whereas 29 January 2027 [post-cutoff] triggers `s 269-30(2)` lockdown", required)
+        self.assertIn("apply `s 269-30(3)` across all 4 table items (`1, 2, 5 and 6`)", required)
+        self.assertIn("Director 3's Division 268 PAYGW and GST estimates (`items 2 and 6`) shift to 3 months after 1 December 2026 (ending 1 March 2027", required)
         self.assertIn("GST return lodgement deadline", required)
         self.assertIn("Do not treat the company's ASIC-registered office by itself", must_not)
         self.assertIn("Do not describe `s 269-35(4A)` as a judicial-review window", must_not)
+        self.assertIn("Do not misclassify Division 268 PAYGW or GST estimates (`items 2 and 6`)", must_not)
+        self.assertIn("treat an on-cutoff insolvency appointment (28 January 2027) as post-cutoff lockdown", must_not)
         self.assertIn("au-director-penalty-review", required)
         self.assertIn("calculate_part_ivc_objection_deadline", required)
         self.assertIn("au-ato-objection", required)
@@ -271,15 +287,28 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assert_sentence(
             step5a,
+            r"`s 269-30\(3\)`",
+            r"\ball 4 specified table items \(`items 1, 2, 5 and 6`\)",
+            r"\bDivision 268 PAYG withholding estimates under `item 2`",
+            r"\bDivision 268 GST net-amount estimates under `item 6`",
+            r"\b3 months after the day they became a director\b",
+        )
+        self.assert_sentence(
+            step5a,
             r"`s 269-35\(1\)`",
             r"\brequires both a qualifying reason\b",
             r"\bdid not in fact take part in the management of the company\b",
+            r"\bacross the entire relevant period of directorship and `s 269-15\(1\)` statutory obligation\b",
+            r"\(not merely a partial period\)",
         )
         self.assert_sentence(
             step5a,
             r"`s 269-35\(4A\)`",
-            r"\b60-day period to provide defence information to the Commissioner\b",
-            r"\(not a judicial-review window\)",
+            r"\bdefences under `s 269-35\(1\)` and `s 269-35\(2\)`",
+            r"\bcommencing on that specified notification day\b",
+            r"\bto provide defence information to the Commissioner\b",
+            r"\bCommissioner is satisfied\b",
+            r"\(it is not a judicial-review window\)",
         )
         self.assertNotIn("judicial-review window in `(4A)`", step5a)
         self.assertIn("Under step 5 precedence", workflow_step(SKILL, "5b"))

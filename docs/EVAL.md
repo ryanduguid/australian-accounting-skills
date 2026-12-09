@@ -532,8 +532,8 @@ command's output differ, so a change to a skill's citations updates it.
 ```text
 Income Tax Assessment Act 1997 (Cth): 528 sections, 526 found, 2 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 277 sections, 275 found, 2 listed exceptions, 0 absent.
+Taxation Administration Act 1953 (Cth): 191 sections, 191 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 184 sections, 184 found, 0 listed exceptions, 0 absent.
-Taxation Administration Act 1953 (Cth): 183 sections, 183 found, 0 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 170 sections, 170 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 135 sections, 135 found, 0 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 114 sections, 114 found, 0 listed exceptions, 0 absent.
@@ -582,8 +582,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2549 of 2549 citations resolve to a sources.json record: 344 of 344 rulings and guidance, 2205 of 2205 legislative sections.
-2165 of 2205 resolved sections checked against an index of their Act: 2160 found, 5 listed exceptions, 0 absent; 40 in an Act with no index.
+2557 of 2557 citations resolve to a sources.json record: 344 of 344 rulings and guidance, 2213 of 2213 legislative sections.
+2173 of 2213 resolved sections checked against an index of their Act: 2168 found, 5 listed exceptions, 0 absent; 40 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
