@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 268 cards in `cases/` test workflow quality, provenance and restraint.
+The 271 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -318,8 +318,11 @@ law claim, unverified source or guess.
 | [Multi-account inter-entity loan tie-out, trustee-capacity guard and Bendel UPE gate](cases/au-inter-entity-loan-reconciliation-multi-account-bendel-upe.md) | au-inter-entity-loan-reconciliation |
 | [Inter-entity drift diagnosis, GST supply distinction, untrusted prompt defence and clearance boundary](cases/au-inter-entity-loan-reconciliation-drift-and-clearance-boundary.md) | au-inter-entity-loan-reconciliation |
 | [Unconditional privacy STOP gate for missing group consent and incomplete APP 6 / APP 8.1 safeguards](cases/au-inter-entity-loan-reconciliation-privacy-stop-and-overseas-app8.md) | au-inter-entity-loan-reconciliation |
+| [Multi-source practice register reconciliation, APP 8.1 overseas gate, ABN/ACN mismatch and GST/BAS status](cases/au-practice-register-reconciliation-multi-source-drift.md) | au-practice-register-reconciliation |
+| [Unverified fallback when close-control is unavailable, single tax-source boundary and ATO/ASIC clearance separation](cases/au-practice-register-reconciliation-unverified-and-compliance-boundary.md) | au-practice-register-reconciliation |
+| [Unconditional privacy, APP 6 / APP 8.1 and TFN/PII STOP gate before practice register processing](cases/au-practice-register-reconciliation-privacy-and-tfn-stop.md) | au-practice-register-reconciliation |
 
-Together the cards cover all 124 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 125 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then
@@ -365,7 +368,7 @@ The 2 client letter cards added on 12 November 2026, one whose template asks for
 approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
 have no recorded run.
 The 2 MYOB export cards added on 12 November 2026 have no recorded run.
-The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 12 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance, ATO correspondence triage and inter-entity loan reconciliation cards added on 9 December 2026 have no recorded run.
+The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 15 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance, ATO correspondence triage, inter-entity loan reconciliation and practice register reconciliation cards added on 9 December 2026 have no recorded run.
 The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
 figure is on a replaced index reference period, have no recorded run.
 
