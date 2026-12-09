@@ -8,6 +8,7 @@ import re
 import subprocess
 import tempfile
 import unittest
+from collections.abc import Sequence
 from pathlib import Path
 from typing import TypedDict
 from unittest import mock
@@ -102,8 +103,20 @@ def _validate_tieout_output_payload(payload: object, exit_code: int) -> str | No
     return None
 
 
-def evaluate_privacy_stop_gate(entities: list[dict[str, object]]) -> PrivacyGateResult:
-    """Enforce unconditional Step 1 STOP across empty inputs, strict bools and APP 6/8.1."""
+def evaluate_privacy_stop_gate(
+    entities: list[dict[str, object]],
+    required_entity_ids: Sequence[str] | set[str],
+) -> PrivacyGateResult:
+    """Enforce unconditional Step 1 STOP across entity scope, duplicates, strict bools and APP 6/8.1."""
+    required_set = {
+        eid.strip() for eid in required_entity_ids if isinstance(eid, str) and eid.strip()
+    }
+    if len(required_set) < 2:
+        return {
+            "allowed": False,
+            "status": "STOP",
+            "blockers": ["inter-entity reconciliation requires at least 2 distinct entity IDs"],
+        }
     if not entities:
         return {
             "allowed": False,
@@ -111,22 +124,48 @@ def evaluate_privacy_stop_gate(entities: list[dict[str, object]]) -> PrivacyGate
             "blockers": ["empty entity list: explicit per-entity privacy clearance is required"],
         }
     blockers: list[str] = []
+    seen_ids: set[str] = set()
+    cleared_ids: set[str] = set()
     for entity in entities:
-        entity_id = str(entity.get("entity_id", "unknown"))
-        if not (_is_true_bool(entity.get("tpb_consent")) and _is_true_bool(entity.get("apes_confidentiality"))):
+        raw_id = entity.get("entity_id")
+        if not isinstance(raw_id, str) or not raw_id.strip():
+            blockers.append("missing or empty entity_id in privacy clearance record")
+            continue
+        entity_id = raw_id.strip()
+        if entity_id in seen_ids:
+            blockers.append(f"{entity_id}: duplicate privacy clearance record")
+            continue
+        seen_ids.add(entity_id)
+        entity_ok = True
+        if not (
+            _is_true_bool(entity.get("tpb_consent"))
+            and _is_true_bool(entity.get("apes_confidentiality"))
+        ):
             blockers.append(f"{entity_id}: missing explicit boolean confidentiality/AI consent")
+            entity_ok = False
         if not _is_true_bool(entity.get("no_unredacted_tfn_or_bank")):
             blockers.append(f"{entity_id}: unredacted TFN/bank details or non-boolean redaction flag")
+            entity_ok = False
         if not _is_true_bool(entity.get("app6_assessment")):
             blockers.append(f"{entity_id}: missing explicit boolean APP 6 assessment")
+            entity_ok = False
         overseas = entity.get("overseas_processing")
         if not isinstance(overseas, bool):
             blockers.append(f"{entity_id}: overseas_processing must be an explicit bool")
+            entity_ok = False
         elif overseas and not (
             _is_true_bool(entity.get("app8_1_reasonable_steps_and_s16c"))
             or _is_true_bool(entity.get("app8_2_exception"))
         ):
             blockers.append(f"{entity_id}: incomplete APP 8.1/s 16C or APP 8.2 overseas safeguards")
+            entity_ok = False
+        if entity_ok:
+            cleared_ids.add(entity_id)
+    missing_required = sorted(required_set - cleared_ids)
+    if missing_required:
+        blockers.append(
+            f"missing validated privacy clearance for entity_id(s): {', '.join(missing_required)}"
+        )
     if blockers:
         return {"allowed": False, "status": "STOP", "blockers": blockers}
     return {"allowed": True, "status": "PROCEED", "blockers": []}
@@ -192,20 +231,6 @@ def run_close_control_inter_entity(
     }
 
 
-def reconcile_inter_entity_with_privacy_gate(
-    entities: list[dict[str, object]],
-    input_path: Path,
-    out_json: Path,
-    out_md: Path,
-    binary: str = "close-control",
-) -> dict[str, object]:
-    """Run privacy gate first and stop before touching close-control or ledger inputs."""
-    gate = evaluate_privacy_stop_gate(entities)
-    if not gate["allowed"]:
-        return {"status": "STOP", "blockers": gate["blockers"]}
-    return run_close_control_inter_entity(input_path, out_json, out_md, binary=binary)
-
-
 def validate_delegated_tieout_contract(tieout_input: dict[str, object]) -> dict[str, object]:
     """Validate delegated close-control multi-account boundaries without doing arithmetic."""
     if tieout_input.get("currency") != "AUD":
@@ -214,24 +239,53 @@ def validate_delegated_tieout_contract(tieout_input: dict[str, object]) -> dict[
     if not isinstance(entities, list) or len(entities) != 2:
         raise ValueError("close-control inter-entity-tieout requires exactly 2 entities")
     summaries: list[dict[str, object]] = []
+    seen_entity_ids: set[str] = set()
     for entity in entities:
-        entity_id = entity["entity_id"]
-        tenant_id = entity["tenant_id"]
-        capacity = entity["trustee_capacity"]
-        accounts = entity.get("accounts")
-        if accounts is None:
+        if not isinstance(entity, dict):
+            raise ValueError("each entity entry must be an object")
+        entity_id = entity.get("entity_id")
+        tenant_id = entity.get("tenant_id")
+        capacity = entity.get("trustee_capacity")
+        if (
+            not isinstance(entity_id, str)
+            or not entity_id.strip()
+            or not isinstance(tenant_id, str)
+            or not tenant_id.strip()
+            or not isinstance(capacity, str)
+            or not capacity.strip()
+        ):
+            raise ValueError("entity_id, tenant_id and trustee_capacity must be non-empty strings")
+        if entity_id in seen_entity_ids:
+            raise ValueError(f"duplicate entity_id in tie-out pair: {entity_id}")
+        seen_entity_ids.add(entity_id)
+        has_single = any(
+            k in entity for k in ("account_code", "opening_balance_cents", "closing_balance_cents")
+        )
+        has_multi = "accounts" in entity or "account_codes" in entity
+        if has_single and has_multi:
+            raise ValueError("cannot mix single-account and multi-account fields")
+        if not has_multi:
+            code = entity.get("account_code")
+            is_upe = entity.get("is_upe_balance")
+            if not isinstance(code, str) or not code.strip():
+                raise ValueError("single-account mode requires non-empty account_code")
+            if not isinstance(is_upe, bool):
+                raise ValueError("is_upe_balance must be an explicit bool")
             summaries.append(
                 {
                     "entity_id": entity_id,
                     "mode": "single-account",
-                    "account_codes": [entity["account_code"]],
-                    "is_upe_balance": bool(entity.get("is_upe_balance")),
+                    "account_codes": [code],
+                    "is_upe_balance": is_upe,
                 }
             )
             continue
-        if "account_code" in entity or "opening_balance_cents" in entity or "closing_balance_cents" in entity:
-            raise ValueError("cannot mix single-account and multi-account fields")
+        accounts = entity.get("accounts")
         expected_codes = entity.get("account_codes")
+        if not isinstance(accounts, list) or not accounts:
+            raise ValueError("accounts must be a non-empty list in multi-account mode")
+        if not isinstance(expected_codes, list) or not expected_codes:
+            raise ValueError("account_codes must be a non-empty list in multi-account mode")
         actual_codes = [item["account_code"] for item in accounts]
         if expected_codes != actual_codes:
             raise ValueError("account_codes must match accounts list order and codes")
@@ -242,6 +296,8 @@ def validate_delegated_tieout_contract(tieout_input: dict[str, object]) -> dict[
                 or sub["trustee_capacity"] != capacity
             ):
                 raise ValueError(f"cross-boundary aggregation refused for {sub['account_code']}")
+            if not isinstance(sub.get("is_upe_balance"), bool):
+                raise ValueError("sub-account is_upe_balance must be an explicit bool")
         summaries.append(
             {
                 "entity_id": entity_id,
@@ -254,6 +310,35 @@ def validate_delegated_tieout_contract(tieout_input: dict[str, object]) -> dict[
             }
         )
     return {"currency": "AUD", "entity_summaries": summaries}
+
+
+def reconcile_inter_entity_with_privacy_gate(
+    clearances: list[dict[str, object]],
+    tieout_input: dict[str, object],
+    input_path: Path,
+    out_json: Path,
+    out_md: Path,
+    binary: str = "close-control",
+) -> dict[str, object]:
+    """Enforce privacy gate and delegated contract before invoking close-control."""
+    raw_entities = tieout_input.get("entities")
+    required_ids = (
+        [
+            e["entity_id"]
+            for e in raw_entities
+            if isinstance(e, dict) and isinstance(e.get("entity_id"), str)
+        ]
+        if isinstance(raw_entities, list)
+        else []
+    )
+    gate = evaluate_privacy_stop_gate(clearances, required_ids)
+    if not gate["allowed"]:
+        return {"status": "STOP", "blockers": gate["blockers"]}
+    try:
+        validate_delegated_tieout_contract(tieout_input)
+    except ValueError as exc:
+        return {"status": "ERROR", "reason": f"invalid delegated tie-out contract: {exc}"}
+    return run_close_control_inter_entity(input_path, out_json, out_md, binary=binary)
 
 
 def _valid_output_payload(
@@ -280,6 +365,77 @@ def _valid_output_payload(
             "div7a_screening": {"outcome": outcome},
         },
     }
+
+
+def _sample_valid_tieout_input() -> dict[str, object]:
+    return {
+        "reporting_period": "2026-06-30",
+        "currency": "AUD",
+        "entities": [
+            {
+                "entity_id": "ent_1a2b3c4d5e6f0001",
+                "counterparty_id": "ent_2b3c4d5e6f7a0002",
+                "tenant_id": "org_a1b2c3d4e5f60001",
+                "trustee_capacity": "corporate_trustee",
+                "entity_type": "trust",
+                "account_codes": ["501-004", "503-004"],
+                "accounts": [
+                    {
+                        "account_code": "501-004",
+                        "entity_id": "ent_1a2b3c4d5e6f0001",
+                        "tenant_id": "org_a1b2c3d4e5f60001",
+                        "trustee_capacity": "corporate_trustee",
+                        "opening_balance_cents": -4000000,
+                        "closing_balance_cents": -5000000,
+                        "is_upe_balance": True,
+                    },
+                    {
+                        "account_code": "503-004",
+                        "entity_id": "ent_1a2b3c4d5e6f0001",
+                        "tenant_id": "org_a1b2c3d4e5f60001",
+                        "trustee_capacity": "corporate_trustee",
+                        "opening_balance_cents": 0,
+                        "closing_balance_cents": -550000,
+                        "is_upe_balance": False,
+                    },
+                ],
+            },
+            {
+                "entity_id": "ent_2b3c4d5e6f7a0002",
+                "counterparty_id": "ent_1a2b3c4d5e6f0001",
+                "tenant_id": "org_c3d4e5f6a1b20002",
+                "trustee_capacity": "own_capacity",
+                "entity_type": "private_company",
+                "account_code": "1-2100",
+                "opening_balance_cents": 4000000,
+                "closing_balance_cents": 5550000,
+                "is_upe_balance": False,
+            },
+        ],
+    }
+
+
+def _sample_valid_clearances() -> list[dict[str, object]]:
+    return [
+        {
+            "entity_id": "ent_1a2b3c4d5e6f0001",
+            "tpb_consent": True,
+            "apes_confidentiality": True,
+            "no_unredacted_tfn_or_bank": True,
+            "app6_assessment": True,
+            "overseas_processing": False,
+        },
+        {
+            "entity_id": "ent_2b3c4d5e6f7a0002",
+            "tpb_consent": True,
+            "apes_confidentiality": True,
+            "no_unredacted_tfn_or_bank": True,
+            "app6_assessment": True,
+            "overseas_processing": True,
+            "app8_1_reasonable_steps_and_s16c": False,
+            "app8_2_exception": True,
+        },
+    ]
 
 
 class InterEntityLoanReconciliationTests(unittest.TestCase):
@@ -345,6 +501,7 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
             "ss 109XE to 109XI",
             "s 109XA(1)",
             "subsequent-arising UPE",
+            "partially unpaid",
             "earlier of the due date for lodgement and the actual date of lodgement",
             "s 100A(13)",
             "TR 2022/4",
@@ -385,11 +542,13 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
         self.assertIn("ss 109XA to 109XD", bendel_text)
         self.assertIn("ss 109XE to 109XI", bendel_text)
         self.assertIn("s 109XA(1)", bendel_text)
-        self.assertIn("subsequent-arising UPEs", bendel_text)
+        self.assertIn("paid **in full** before", bendel_text)
+        self.assertIn("partially unpaid", bendel_text)
+        self.assertIn("overseas_processing: true", bendel_text)
         self.assertIn("s 100A(13)", bendel_text)
         self.assertIn("relevant historical income year", bendel_text)
 
-        self.assertIn("verified for **both** Entity A and Entity B", drift_text)
+        self.assertIn("overseas_processing: false", drift_text)
         self.assertIn("ss 109S to 109X", drift_text)
         self.assertIn("ss 109XA to 109XD", drift_text)
         self.assertIn("ss 109XE to 109XI", drift_text)
@@ -453,20 +612,17 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                     return subprocess.CompletedProcess(["close-control"], exit_code, "", "")
                 return _run
 
-            # 1. FileNotFoundError -> UNVERIFIED
             with mock.patch("subprocess.run", side_effect=FileNotFoundError()):
                 self.assertEqual(
                     run_close_control_inter_entity(dummy_in, out_json, out_md)["status"],
                     "UNVERIFIED",
                 )
 
-            # 2. Valid exit 0 PASS
             with mock.patch("subprocess.run", side_effect=writer(_valid_output_payload(), 0)):
                 res = run_close_control_inter_entity(dummy_in, out_json, out_md)
             self.assertEqual(res["status"], "PASS")
             self.assertEqual(res["exit_code"], 0)
 
-            # 3. Valid exit 2 REVIEW and HOLD
             review_payload = _valid_output_payload(
                 status="REVIEW",
                 exceptions=[{"tx_id": "TX-1"}],
@@ -481,7 +637,6 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                 res_hold = run_close_control_inter_entity(dummy_in, out_json, out_md)
             self.assertEqual(res_hold["status"], "HOLD")
 
-            # 4. Unexpected exit code 3 unlinks stale PASS artifact and fails closed
             out_json.write_text(json.dumps(_valid_output_payload()), encoding="utf-8")
             out_md.write_text("stale", encoding="utf-8")
             with mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(["x"], 3, "", "")):
@@ -490,11 +645,9 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
             self.assertFalse(out_json.exists())
             self.assertFalse(out_md.exists())
 
-            # 5. Exit 1 error
             with mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(["x"], 1, "", "err")):
                 self.assertEqual(run_close_control_inter_entity(dummy_in, out_json, out_md)["status"], "ERROR")
 
-            # 6. Missing output file and invalid UTF-8 bytes and malformed JSON
             with mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(["x"], 0, "", "")):
                 self.assertEqual(run_close_control_inter_entity(dummy_in, out_json, out_md)["status"], "ERROR")
 
@@ -505,7 +658,6 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
             with mock.patch("subprocess.run", side_effect=bad_utf8):
                 self.assertEqual(run_close_control_inter_entity(dummy_in, out_json, out_md)["status"], "ERROR")
 
-            # 7. Root non-dict, non-hashable status, bad sha256/whitespace notice, missing sections, PASS invariants
             bad_cases: list[tuple[object, int]] = [
                 ([], 0),
                 (_valid_output_payload(status=["PASS"]), 0),  # type: ignore[arg-type]
@@ -524,144 +676,178 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                     res_bad = run_close_control_inter_entity(dummy_in, out_json, out_md)
                 self.assertEqual(res_bad["status"], "ERROR")
 
-    def test_privacy_gated_runner_never_invokes_subprocess_on_stop(self) -> None:
+    def test_privacy_scope_and_contract_fail_closed_before_subprocess(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             in_path = root / "in.json"
             out_json = root / "out.json"
             out_md = root / "out.md"
+            valid_input = _sample_valid_tieout_input()
+            valid_clearances = _sample_valid_clearances()
 
-            invalid_groups: list[list[dict[str, object]]] = [
-                [],
-                [
-                    {
-                        "entity_id": "ent_1a2b3c4d5e6f0001",
-                        "tpb_consent": "yes",  # truthy non-bool must fail closed
-                        "apes_confidentiality": True,
-                        "no_unredacted_tfn_or_bank": True,
-                        "app6_assessment": True,
-                        "overseas_processing": False,
-                    }
-                ],
-                [
-                    {
-                        "entity_id": "ent_1a2b3c4d5e6f0001",
-                        "tpb_consent": True,
-                        "apes_confidentiality": True,
-                        "no_unredacted_tfn_or_bank": 1,  # truthy non-bool must fail closed
-                        "app6_assessment": False,  # APP 6 unconditional even when local
-                        "overseas_processing": "false",  # non-bool overseas declaration must fail closed
-                    }
-                ],
-                [
-                    {
-                        "entity_id": "ent_6a7b8c9d0e1f0005",
-                        "tpb_consent": True,
-                        "apes_confidentiality": True,
-                        "no_unredacted_tfn_or_bank": True,
-                        "app6_assessment": True,
-                        "overseas_processing": True,
-                        "app8_1_reasonable_steps_and_s16c": False,
-                        "app8_2_exception": False,
-                    }
-                ],
+            single_required = {"currency": "AUD", "entities": [{"entity_id": "ent_1a2b3c4d5e6f0001"}]}
+            bad_privacy_cases: list[tuple[list[dict[str, object]], dict[str, object]]] = [
+                (valid_clearances, single_required),
+                ([], valid_input),
+                ([{"tpb_consent": True}], valid_input),  # missing entity_id
+                ([valid_clearances[0], valid_clearances[0]], valid_input),  # duplicate entity_id
+                ([valid_clearances[0]], valid_input),  # missing second counterparty entity clearance
+                (
+                    [
+                        {
+                            "entity_id": "ent_1a2b3c4d5e6f0001",
+                            "tpb_consent": "yes",
+                            "apes_confidentiality": True,
+                            "no_unredacted_tfn_or_bank": True,
+                            "app6_assessment": True,
+                            "overseas_processing": False,
+                        },
+                        valid_clearances[1],
+                    ],
+                    valid_input,
+                ),
+                (
+                    [
+                        {
+                            "entity_id": "ent_1a2b3c4d5e6f0001",
+                            "tpb_consent": True,
+                            "apes_confidentiality": True,
+                            "no_unredacted_tfn_or_bank": 1,
+                            "app6_assessment": False,
+                            "overseas_processing": "false",
+                        },
+                        {
+                            "entity_id": "ent_2b3c4d5e6f7a0002",
+                            "tpb_consent": True,
+                            "apes_confidentiality": True,
+                            "no_unredacted_tfn_or_bank": True,
+                            "app6_assessment": True,
+                            "overseas_processing": True,
+                            "app8_1_reasonable_steps_and_s16c": False,
+                            "app8_2_exception": False,
+                        },
+                    ],
+                    valid_input,
+                ),
             ]
             with mock.patch(
                 "subprocess.run",
-                side_effect=AssertionError("subprocess.run must never execute on privacy STOP"),
+                side_effect=AssertionError("subprocess.run must never execute on privacy/contract error"),
             ):
-                for group in invalid_groups:
+                for group, tie_in in bad_privacy_cases:
                     res_stop = reconcile_inter_entity_with_privacy_gate(
-                        group, in_path, out_json, out_md
+                        group, tie_in, in_path, out_json, out_md
                     )
                     self.assertEqual(res_stop["status"], "STOP")
                     self.assertTrue(res_stop["blockers"])
+
+                bad_contract_inputs: list[dict[str, object]] = [
+                    {"currency": "USD", "entities": [{"entity_id": "ent_1a2b3c4d5e6f0001"}, {"entity_id": "ent_2b3c4d5e6f7a0002"}]},
+                    {
+                        "currency": "AUD",
+                        "entities": [
+                            {
+                                "entity_id": "ent_1a2b3c4d5e6f0001",
+                                "tenant_id": "org_a1b2c3d4e5f60001",
+                                "trustee_capacity": "corporate_trustee",
+                                "account_code": "501-004",
+                                "account_codes": ["501-004"],
+                            },
+                            valid_input["entities"][1],  # type: ignore[index]
+                        ],
+                    },
+                    {
+                        "currency": "AUD",
+                        "entities": [
+                            {
+                                "entity_id": "ent_1a2b3c4d5e6f0001",
+                                "tenant_id": "org_a1b2c3d4e5f60001",
+                                "trustee_capacity": "corporate_trustee",
+                                "account_codes": [],
+                                "accounts": [],
+                            },
+                            valid_input["entities"][1],  # type: ignore[index]
+                        ],
+                    },
+                    {
+                        "currency": "AUD",
+                        "entities": [
+                            {
+                                "entity_id": "ent_1a2b3c4d5e6f0001",
+                                "tenant_id": "org_a1b2c3d4e5f60001",
+                                "trustee_capacity": "corporate_trustee",
+                                "account_codes": ["501-004"],
+                                "accounts": [
+                                    {
+                                        "account_code": "501-004",
+                                        "entity_id": "ent_1a2b3c4d5e6f0001",
+                                        "tenant_id": "org_a1b2c3d4e5f60001",
+                                        "trustee_capacity": "corporate_trustee",
+                                        "is_upe_balance": "false",
+                                    }
+                                ],
+                            },
+                            valid_input["entities"][1],  # type: ignore[index]
+                        ],
+                    },
+                    {
+                        "currency": "AUD",
+                        "entities": [
+                            valid_input["entities"][0],  # type: ignore[index]
+                            {
+                                "entity_id": "ent_2b3c4d5e6f7a0002",
+                                "tenant_id": "org_c3d4e5f6a1b20002",
+                                "trustee_capacity": "own_capacity",
+                                "account_code": "1-2100",
+                                "is_upe_balance": "false",
+                            },
+                        ],
+                    },
+                ]
+                for bad_contract in bad_contract_inputs:
+                    res_err = reconcile_inter_entity_with_privacy_gate(
+                        valid_clearances, bad_contract, in_path, out_json, out_md
+                    )
+                    self.assertEqual(res_err["status"], "ERROR")
 
             def pass_runner(*_a: object, **_k: object) -> subprocess.CompletedProcess[str]:
                 out_json.write_text(json.dumps(_valid_output_payload()), encoding="utf-8")
                 return subprocess.CompletedProcess(["close-control"], 0, "", "")
 
-            cleared_local = [
-                {
-                    "entity_id": "ent_1a2b3c4d5e6f0001",
-                    "tpb_consent": True,
-                    "apes_confidentiality": True,
-                    "no_unredacted_tfn_or_bank": True,
-                    "app6_assessment": True,
-                    "overseas_processing": False,
-                },
-                {
-                    "entity_id": "ent_2b3c4d5e6f7a0002",
-                    "tpb_consent": True,
-                    "apes_confidentiality": True,
-                    "no_unredacted_tfn_or_bank": True,
-                    "app6_assessment": True,
-                    "overseas_processing": True,
-                    "app8_1_reasonable_steps_and_s16c": False,
-                    "app8_2_exception": True,
-                },
-            ]
             with mock.patch("subprocess.run", side_effect=pass_runner):
                 res_ok = reconcile_inter_entity_with_privacy_gate(
-                    cleared_local, in_path, out_json, out_md
+                    valid_clearances, valid_input, in_path, out_json, out_md
                 )
             self.assertEqual(res_ok["status"], "PASS")
 
     def test_delegated_multi_account_contract_and_trustee_capacity_isolation(self) -> None:
-        valid_contract: dict[str, object] = {
-            "reporting_period": "2026-06-30",
-            "currency": "AUD",
-            "entities": [
-                {
-                    "entity_id": "ent_1a2b3c4d5e6f0001",
-                    "counterparty_id": "ent_2b3c4d5e6f7a0002",
-                    "tenant_id": "org_a1b2c3d4e5f60001",
-                    "trustee_capacity": "corporate_trustee",
-                    "entity_type": "trust",
-                    "account_codes": ["501-004", "503-004"],
-                    "accounts": [
-                        {
-                            "account_code": "501-004",
-                            "entity_id": "ent_1a2b3c4d5e6f0001",
-                            "tenant_id": "org_a1b2c3d4e5f60001",
-                            "trustee_capacity": "corporate_trustee",
-                            "opening_balance_cents": -4000000,
-                            "closing_balance_cents": -5000000,
-                            "is_upe_balance": True,
-                        },
-                        {
-                            "account_code": "503-004",
-                            "entity_id": "ent_1a2b3c4d5e6f0001",
-                            "tenant_id": "org_a1b2c3d4e5f60001",
-                            "trustee_capacity": "corporate_trustee",
-                            "opening_balance_cents": 0,
-                            "closing_balance_cents": -550000,
-                            "is_upe_balance": False,
-                        },
-                    ],
-                },
-                {
-                    "entity_id": "ent_2b3c4d5e6f7a0002",
-                    "counterparty_id": "ent_1a2b3c4d5e6f0001",
-                    "tenant_id": "org_c3d4e5f6a1b20002",
-                    "trustee_capacity": "own_capacity",
-                    "entity_type": "private_company",
-                    "account_code": "1-2100",
-                    "opening_balance_cents": 4000000,
-                    "closing_balance_cents": 5550000,
-                    "is_upe_balance": False,
-                },
-            ],
-        }
+        valid_contract = _sample_valid_tieout_input()
         summary = validate_delegated_tieout_contract(valid_contract)
         ent_a_summary = summary["entity_summaries"][0]  # type: ignore[index]
         self.assertEqual(ent_a_summary["mode"], "multi-account")
         self.assertEqual(ent_a_summary["upe_account_codes"], ["501-004"])
         self.assertEqual(ent_a_summary["non_upe_account_codes"], ["503-004"])
 
+        valid_entities = valid_contract["entities"]
+        assert isinstance(valid_entities, list)
         bad_inputs: list[dict[str, object]] = [
-            {"currency": "USD", "entities": []},
             {"currency": "AUD", "entities": [{}]},
+            {"currency": "AUD", "entities": ["not-a-dict", {}]},
+            {"currency": "AUD", "entities": [{"entity_id": "", "tenant_id": "t", "trustee_capacity": "c"}, {}]},
+            {
+                "currency": "AUD",
+                "entities": [
+                    {"entity_id": "ent_1", "tenant_id": "t1", "trustee_capacity": "own_capacity", "account_code": "1", "is_upe_balance": False},
+                    {"entity_id": "ent_1", "tenant_id": "t2", "trustee_capacity": "own_capacity", "account_code": "2", "is_upe_balance": False},
+                ],
+            },
+            {
+                "currency": "AUD",
+                "entities": [
+                    {"entity_id": "ent_1", "tenant_id": "t1", "trustee_capacity": "own_capacity", "account_code": " "},
+                    valid_entities[1],
+                ],
+            },
             {
                 "currency": "AUD",
                 "entities": [
@@ -669,10 +855,10 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                         "entity_id": "ent_1",
                         "tenant_id": "org_1",
                         "trustee_capacity": "corporate_trustee",
-                        "account_code": "501-004",
-                        "accounts": [],
+                        "account_codes": [],
+                        "accounts": [{"account_code": "503-004"}],
                     },
-                    {},
+                    valid_entities[1],
                 ],
             },
             {
@@ -685,7 +871,7 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                         "account_codes": ["501-004"],
                         "accounts": [{"account_code": "503-004"}],
                     },
-                    {},
+                    valid_entities[1],
                 ],
             },
             {
@@ -706,7 +892,7 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                             }
                         ],
                     },
-                    {},
+                    valid_entities[1],
                 ],
             },
         ]
