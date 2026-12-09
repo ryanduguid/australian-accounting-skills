@@ -74,11 +74,14 @@ practitioner.
   `au-aml-ctf-designated-services` and route **all** designated-service
   customers (including pre-commencement customers: under *AML/CTF Act 2006*
   `s 36(3)`, **both** `s 28(1)` initial CDD and `s 30(2)(b)` customer-level
-  ML/TF risk review are conditionally disapplied until `s 36(4)(a)` SMR or
-  `s 36(4)(b)` a significant change in the nature and purpose of the business
-  relationship creates medium or high ML/TF risk, whilst remaining `s 30`
-  ongoing CDD, practice risk assessment, register coverage and `s 41` SMR still
-  apply) through `au-aml-ctf-risk-assessment`, `au-aml-ctf-client-coverage` and
+  ML/TF risk review are conditionally disapplied; `s 36(4)` expressly
+  re-applies **only `s 28(1)`** upon `s 36(4)(a)` SMR or `s 36(4)(b)` a
+  significant change in the nature and purpose of the business relationship
+  creating medium or high ML/TF risk, whilst under `s 36(2)` pre-commencement
+  status ceases (and `s 30(2)(b)` disapplication ends) when the
+  reporting entity **complies with `s 28(1)`**, not merely when the trigger
+  arises, leaving remaining `s 30` ongoing CDD, practice risk assessment,
+  register coverage and `s 41` SMR intact) through `au-aml-ctf-risk-assessment`, `au-aml-ctf-client-coverage` and
   `au-aml-ctf-cdd-reliance` without inventing a 5th CDD procedure, mapping
   beneficial ownership (25% or more direct/indirect ownership or control without
   ownership, layered structures, corporate trustees and appointors) where in

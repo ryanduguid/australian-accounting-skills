@@ -77,8 +77,11 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
             map_step,
             r"`s 36\(1\)\(b\)` and `s 36\(3\)` of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\* disapply \*\*both\*\* `s 28\(1\)`",
             r"`s 30\(2\)\(b\)`",
+            r"`s 36\(4\)` expressly re-applies \*\*only `s 28\(1\)`\*\*",
             r"`s 36\(4\)\(b\)`",
             r"\bsignificant change in the nature and purpose of the business relationship\b",
+            r"`s 36\(2\)` pre-commencement customer status ceases when the reporting entity \*\*complies with `s 28\(1\)`\*\*",
+            r"\bdisapplication ends\b",
         )
         self.assert_sentence(
             map_step,
@@ -120,6 +123,7 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assertIn("`au-professional-clearance`", step)
         self.assertIn("`au-client-acceptance`", step)
+        self.assertIn("s 36(2)", section(FAM_SKILL, "Hand-off and checks"))
         out_step = workflow_step(FAM_SKILL, 4)
         self.assertIn("Entity and authority matrix:", out_step)
         self.assertIn("Draft engagement-schedule matrix:", out_step)
@@ -162,6 +166,9 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("au-aml-ctf-designated-services", required)
         self.assertIn("pre-commencement customers", required)
         self.assertIn("s 30(2)(b)", required)
+        self.assertIn("only `s 28(1)`", required)
+        self.assertIn("s 36(2)", required)
+        self.assertIn("complies with `s 28(1)`", required)
         self.assertIn("s 36(4)(b)", required)
         self.assertIn("significant change in the nature and purpose of the business relationship", required)
         self.assertIn("factors to consider", required)
