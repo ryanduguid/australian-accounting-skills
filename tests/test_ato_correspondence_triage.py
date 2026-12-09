@@ -204,6 +204,14 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("25 December 2026", required)
         self.assertIn("13 October 2026", required)
         self.assertIn("`4000.00` underdisclosed", required)
+        self.assertIn("qualifying residential address shown on ASIC records", card_section(CARD_DPN, "Synthetic inputs"))
+        self.assertIn("company's ASIC-registered office does not, by itself, establish valid service", required)
+        self.assertIn("60-day period to provide defence information to the Commissioner", required)
+        self.assertIn("both a qualifying reason and actual non-participation", required)
+        self.assertIn("pre-cutoff vs post-cutoff insolvency appointments", required)
+        self.assertIn("GST return lodgement deadline", required)
+        self.assertIn("Do not treat the company's ASIC-registered office by itself", must_not)
+        self.assertIn("Do not describe `s 269-35(4A)` as a judicial-review window", must_not)
         self.assertIn("au-director-penalty-review", required)
         self.assertIn("calculate_part_ivc_objection_deadline", required)
         self.assertIn("au-ato-objection", required)
@@ -217,6 +225,64 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("TPB(GS) 55/2026", gap_required)
         self.assertIn("approved-form `s 388-52` lodgement rollover", gap_required)
         self.assertIn("Do not infer or guess a DPN posting date", gap_must_not)
+
+    def test_step5_precedence_and_director_specific_s269_50_service_and_defences(self) -> None:
+        step5 = workflow_step(SKILL, 5)
+        self.assert_sentence(
+            step5,
+            r"\bUnless steps 5a\b",
+            r"\b5b\b",
+            r"\bverified statutory computation\b",
+            r"\bnever invent dates\b",
+            r"\bthat statutory calculation takes precedence\b",
+        )
+        step5a = workflow_step(SKILL, "5a")
+        self.assertIn("Under step 5 precedence", step5a)
+        self.assert_sentence(
+            step5a,
+            r"\bcompany's ASIC-registered office\b",
+            NOT + r"by itself, establish valid service on an individual director under `s 269-50`",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bqualifying place of residence or business\b",
+            r"\bwithin the last 7 days\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"`s 28A`",
+            r"\bonly the company's ASIC-registered office is shown\b",
+            r"\bservice status `UNVERIFIED`",
+            r"\burgent legal referral\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bs 269-30\(2\)",
+            r"\bafter\*\* the applicable statutory cutoff\b",
+            r"\bpre-cutoff insolvency appointment\b",
+            r"\bdistinct from the underlying reporting deadline itself\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bDivision 268 PAYG withholding estimate\b",
+            r"\b3 months after the underlying payment due day\b",
+            r"\bDivision 268 GST net-amount estimate\b",
+            r"\b3 months after the GST return lodgement deadline\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"`s 269-35\(1\)`",
+            r"\brequires both a qualifying reason\b",
+            r"\bdid not in fact take part in the management of the company\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"`s 269-35\(4A\)`",
+            r"\b60-day period to provide defence information to the Commissioner\b",
+            r"\(not a judicial-review window\)",
+        )
+        self.assertNotIn("judicial-review window in `(4A)`", step5a)
+        self.assertIn("Under step 5 precedence", workflow_step(SKILL, "5b"))
 
     def test_sources_record_live_and_federal_register_checks_without_claiming_human_review(self) -> None:
         recs = records(SKILL)

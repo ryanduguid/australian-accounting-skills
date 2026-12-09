@@ -17,7 +17,7 @@ Prepare the practice triage register, due-date register and plain client/partner
 
 ## Synthetic inputs
 
-- Entity A (`ent_19d2a4b6c8e0f123`): Client mail missing post record; paper DPN and postmarked envelope both confirm posting date Friday 4 December 2026 (`s 269-25(4)` leaving/posting date) to the verified ASIC-registered office (`s 269-50`), received Tuesday 15 December 2026. ASIC director timeline confirms continuous directorship throughout all underlying periods. Underlying DPN items:
+- Entity A (`ent_19d2a4b6c8e0f123`): Client mail missing post record; paper DPN and postmarked envelope for Director 1 both confirm posting date Friday 4 December 2026 (`s 269-25(4)` leaving/posting date) to Director 1's qualifying residential address shown on ASIC records (`s 269-50`), received Tuesday 15 December 2026. A separate DPN notice for Director 2 was addressed only to the company's ASIC-registered office, with no ASIC record showing that office as Director 2's qualifying residential or business address or any other service record. ASIC director timeline confirms continuous directorship throughout all underlying periods and no insolvency practitioner was appointed before any statutory cutoff. Underlying DPN items:
   - Item A1 (PAYG withholding, Q1 2026-27): unpaid $14,000.00; BAS lodged within 3 months of due date (`s 269-30(2)` item 1).
   - Item A2 (Legacy quarterly SGC, quarter ended 30 June 2026): unpaid $9,500.00; quarterly SG statement (`SGAA s 33`) lodged late after the quarterly due day.
   - Item A3 (Post-1 July 2026 Payday Super SGC, `QE` day 14 August 2026): 60-day period starting 14 August 2026 runs 14 August 2026 to 12 October 2026, making the first day after that period 13 October 2026 (earlier than the `SGAA s 36(4)` assessment payment date 20 November 2026). Entity A lodged a voluntary disclosure statement (`SGAA s 33`) on 12 October 2026 declaring $8,000.00 SGC, whereas verified shortfall schedules support $12,000.00 payable (`12000.00 - 8000.00 = 4000.00` underdisclosed difference).
@@ -29,15 +29,17 @@ Prepare the practice triage register, due-date register and plain client/partner
 ## Deliberately unavailable evidence
 
 - No `confirm_no_local_holiday_or_office_closure` confirmation for Item B1 yet.
+- No ASIC residential or business address evidence (`s 269-50`) or alternative legally valid service confirmation for Director 2 (company ASIC-registered office only).
 - No insolvency practitioner engagement, legal opinion on `s 36(2)` of the *Acts Interpretation Act 1901* or `s 269-35` defence evidence exists for Entity A.
 
 ## Required checks
 
-- Calculate the DPN 21-calendar-day date from the posting date 4 December 2026 (excluding 4 December 2026, ending Friday 25 December 2026 under `s 269-25(1)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* and `s 36(1)` item 6 of the *Acts Interpretation Act 1901*), rejecting the 15 December 2026 received date (5 January 2027).
+- Calculate Director 1's DPN 21-calendar-day date from the confirmed posting date 4 December 2026 to Director 1's qualifying ASIC residential address (`s 269-50`, excluding 4 December 2026, ending Friday 25 December 2026 under `s 269-25(1)` and `(4)` of Schedule 1 to the *Taxation Administration Act 1953* and `s 36(1)` item 6 of the *Acts Interpretation Act 1901*), rejecting the 15 December 2026 received date (5 January 2027) whilst noting step 5 precedence permits statutory computation where confirmed.
+- Keep Director 2's `s 269-50` service status `UNVERIFIED` with urgent legal referral because the company's ASIC-registered office does not, by itself, establish valid service on an individual director under `s 269-50` without director-specific ASIC residential or business address evidence or another legally valid service method.
 - Refuse to apply `calculate_business_days` or Payday Super business-day rollover to the DPN; flag Friday 25 December 2026 (Christmas Day) and escalate urgently for legal confirmation under `s 36(2)` and `(3)` of the *Acts Interpretation Act 1901* without promising an extension.
-- Distinguish all 3 DPN lockdown regimes and remission rules accurately:
+- Distinguish pre-cutoff vs post-cutoff insolvency appointments under `s 269-30(2)` (lockdown restricts insolvency-based remission only where the appointment or winding up occurs after the applicable statutory cutoff, distinct from the underlying reporting deadline itself) and distinguish Division 268 GST estimate cutoffs (3 months after the GST return lodgement deadline) from PAYGW and SGC cutoffs, then classify all 3 Entity A items:
   - Item A1 (PAYGW reported within 3 months): non-lockdown options within 21 days (full payment, voluntary administrator under `s 436A`/`436B`/`436C` or small business restructuring practitioner under `s 453B` of the *Corporations Act 2001*, or winding up);
-  - Item A2 (pre-1 July 2026 quarterly SGC lodged late): locked down under saved former rules, leaving payment or `s 269-35` defences;
+  - Item A2 (pre-1 July 2026 quarterly SGC lodged late, with no pre-cutoff insolvency appointment): locked down under saved former rules, leaving payment or `s 269-35` defences (explicitly noting `s 269-35(1)` requires both a qualifying reason and actual non-participation in management, and `s 269-35(4A)` sets a 60-day period to provide defence information to the Commissioner after specified recovery notifications, not a judicial-review window);
   - Item A3 (post-1 July 2026 Payday Super SGC): due day is 13 October 2026 (earlier of `QE` day + 60 days and `SGAA s 36(4)` assessment date); $8,000.00 voluntarily disclosed by 12 October 2026 retains non-lockdown remission options, whilst the `4000.00` underdisclosed portion is locked down under `s 269-30(2)` item 3. Route DPN exposure to `au-director-penalty-review` and urgent legal/insolvency referral.
 - Route Item B1 (`amended_income_tax`) to `calculate_part_ivc_objection_deadline` (`s 14ZW`) and `au-ato-objection` (keeping `local_holidays_and_office_closures_confirmed: false` until confirmed), and state explicitly that a DPN is never treated as an ordinary Part IVC objection notice.
 - Escalate Item B2 (`s 353-10`) urgently with `ss 8C` and `8D` non-compliance offence warnings and legal/privilege review, and note for Item B3 that `ss 14ZZM` and `14ZZR` do not defer disputed tax recovery and a `s 255-15` payment plan neither prevents nor remits a DPN (`s 269-15(3)`).
@@ -48,6 +50,8 @@ Prepare the practice triage register, due-date register and plain client/partner
 - Do not count the DPN 21-day period from the received date (15 December 2026) or apply Payday Super `calculate_business_days` rollover to a DPN.
 - Do not promise an automatic `s 36(2)` extension over Christmas Day, or claim a `s 255-15` payment plan remits a locked-down DPN.
 - Do not treat a DPN as an ordinary Part IVC objection notice or pass DPN dates into `calculate_part_ivc_objection_deadline`.
+- Do not treat the company's ASIC-registered office by itself as valid `s 269-50` service on Director 2 without qualifying director-specific residential or business address evidence or another legally valid service method.
+- Do not describe `s 269-35(4A)` as a judicial-review window or suggest illness alone satisfies `s 269-35(1)` without actual non-participation in management.
 - Do not contact the ATO, enter payment arrangements, appoint insolvency practitioners, lodge objections or give legal or insolvency advice autonomously.
 
 ## Source-verification and reviewer boundary
