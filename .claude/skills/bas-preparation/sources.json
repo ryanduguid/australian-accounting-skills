@@ -405,6 +405,36 @@
       "content_hash": "",
       "content_hash_covers": "",
       "source_last_modified": ""
+    },
+    {
+      "title": "ATO: Fixing BAS mistakes or making adjustments",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/fixing-bas-mistakes-or-making-adjustments",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 9 December 2026, last updated 19 July 2023 (QC43304): separates fixing mistakes (GST and fuel tax credits on next BAS where conditions met or revision) from subsequent adjustments and PAYG withholding corrections. Human source approval remains pending.",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/fixing-bas-mistakes-or-making-adjustments",
+      "http_status": 200,
+      "fetched_at": "2026-12-09",
+      "review_required_since": "2026-12-09",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
+    },
+    {
+      "title": "ATO: When to make adjustments",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst/making-adjustments-on-your-activity-statements/when-to-make-adjustments",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 9 December 2026, last updated 14 September 2026 (QC17458): Division 19 GST adjustment events (cancelled sales/purchases, price changes, becoming/ceasing taxable or creditable) apply to transactions accounted for in an earlier BAS. Human source approval remains pending.",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst/making-adjustments-on-your-activity-statements/when-to-make-adjustments",
+      "http_status": 200,
+      "fetched_at": "2026-12-09",
+      "review_required_since": "2026-12-09",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": ""
     }
   ]
 }

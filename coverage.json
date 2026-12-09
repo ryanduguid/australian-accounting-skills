@@ -3,7 +3,7 @@
   "note": "Derived from the tree by the build-coverage command in tools/accounting-skills. Do not edit by hand. The native CI job and the coverage-matrix pre-commit hook rebuild this file and fail on any difference. The reviewed field is the earliest recorded human review date across the sources for a skill. The fetched field is the earliest of their last recorded retrieval-attempt dates. A retrieval is not a human review. The reviewed_count field is how many of the indexed sources carry a human review date. The confirmed_pass and confirmed_fail fields list the skill's cards with a human-confirmed verdict in validation/results whose rubric digest matches the card as it is now; confirmed_noncurrent_digest lists cards with a confirmed verdict whose rubric digest does not match the current card, whether or not the current card also has a verdict; the card's history is not checked. One card version confirmed both pass and fail is refused, as is a status other than prepared, observed or confirmed. Legacy records without a status are not counted.",
   "totals": {
     "skills": 122,
-    "sources_indexed": 1053,
+    "sources_indexed": 1055,
     "skills_source_exempt": 7,
     "skills_with_unreachable_sources": 23,
     "skills_with_sources_moved_since_review": 13,
@@ -3033,7 +3033,7 @@
     {
       "skill": "bas-preparation",
       "sources": {
-        "indexed": 27,
+        "indexed": 29,
         "exempt": false,
         "reviewed": "2026-10-14",
         "reviewed_count": 5,
@@ -3042,13 +3042,14 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 16,
+        "cases": 17,
         "case_ids": [
           "bas-export-manifest-rounding",
           "bas-g10-g11",
           "bas-gst-credit-and-attribution",
           "bas-gst-fees-and-evidence",
           "bas-gst-missing-and-zero",
+          "bas-preparation-bank-hold-and-post-bas-review",
           "bas-preparation-connector-without-exports",
           "bas-preparation-deferred-gst-partly-creditable",
           "bas-preparation-gst-screening-leads",
@@ -3082,7 +3083,8 @@
           "test_practice_standards.py",
           "test_skill_metadata.py",
           "test_source_refresh.py",
-          "test_worked_examples.py"
+          "test_worked_examples.py",
+          "test_year_end_and_bas_alignment.py"
         ],
         "inventory": []
       }
@@ -3373,7 +3375,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_legal_source_gates.py"
+          "test_legal_source_gates.py",
+          "test_year_end_and_bas_alignment.py"
         ],
         "inventory": []
       }
@@ -3960,7 +3963,8 @@
           "test_myob_exports.py",
           "test_practice_standards.py",
           "test_review_state_routes.py",
-          "test_worked_examples.py"
+          "test_worked_examples.py",
+          "test_year_end_and_bas_alignment.py"
         ],
         "inventory": []
       }

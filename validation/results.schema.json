@@ -222,6 +222,7 @@
           "bas-gst-credit-and-attribution",
           "bas-gst-fees-and-evidence",
           "bas-gst-missing-and-zero",
+          "bas-preparation-bank-hold-and-post-bas-review",
           "bas-preparation-connector-without-exports",
           "bas-preparation-deferred-gst-partly-creditable",
           "bas-preparation-gst-screening-leads",
