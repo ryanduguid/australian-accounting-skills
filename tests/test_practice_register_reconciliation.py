@@ -499,11 +499,14 @@ def validate_delegated_entity_register_contract(payload: dict[str, object]) -> d
         raise ValueError("Payload root keys must match schema_version, as_of, sources")
 
     schema_version = payload["schema_version"]
-    if isinstance(schema_version, bool) or schema_version != EXPECTED_SCHEMA_VERSION:
+    if type(schema_version) is not int or schema_version != EXPECTED_SCHEMA_VERSION:
         raise ValueError("schema_version must equal integer 1")
 
     as_of = _validate_non_empty_str(payload["as_of"], "as_of")
-    date.fromisoformat(as_of)
+    try:
+        date.fromisoformat(as_of)
+    except ValueError:
+        raise ValueError("Invalid as_of date format") from None
 
     sources = payload["sources"]
     if not isinstance(sources, list) or len(sources) < 2:
@@ -623,7 +626,7 @@ def _validate_entity_register_output_payload(
         raise RuntimeError("close-control entity-register output root must be a JSON object")
 
     top_schema_version = loaded.get("schema_version")
-    if isinstance(top_schema_version, bool) or top_schema_version != EXPECTED_SCHEMA_VERSION:
+    if type(top_schema_version) is not int or top_schema_version != EXPECTED_SCHEMA_VERSION:
         raise RuntimeError("Output schema_version missing or unsupported")
 
     status = loaded.get("status")
@@ -635,7 +638,7 @@ def _validate_entity_register_output_payload(
     if returncode == 0:
         if status != "PASS" or signoff:
             raise RuntimeError(
-                f"Exit code 0 requires PASS with requires_manager_signoff=False, got {status!r}"
+                "Exit code 0 requires PASS with requires_manager_signoff=False"
             )
     elif status not in {"REVIEW", "HOLD"} or not signoff:
         raise RuntimeError(
@@ -651,7 +654,7 @@ def _validate_entity_register_output_payload(
         raise RuntimeError("evidence_payload must be an object")
 
     payload_schema_version = evidence_payload.get("schema_version")
-    if isinstance(payload_schema_version, bool) or payload_schema_version != EXPECTED_SCHEMA_VERSION:
+    if type(payload_schema_version) is not int or payload_schema_version != EXPECTED_SCHEMA_VERSION:
         raise RuntimeError("evidence_payload.schema_version missing or unsupported")
 
     policy_version = evidence_payload.get("policy_version")
@@ -759,7 +762,11 @@ def run_close_control_entity_register(
         out_json.parent.mkdir(parents=True, exist_ok=True)
         out_md.parent.mkdir(parents=True, exist_ok=True)
         out_json.write_text(raw_json, encoding="utf-8")
-        out_md.write_text(raw_md, encoding="utf-8")
+        try:
+            out_md.write_text(raw_md, encoding="utf-8")
+        except OSError:
+            out_json.unlink(missing_ok=True)
+            raise
 
     return {
         "status": parsed["status"],
@@ -1238,6 +1245,10 @@ class DelegatedContractValidationTests(unittest.TestCase):
         bad_ver["schema_version"] = True
         cases.append(("schema_version", bad_ver))
 
+        bad_ver_float = _sample_payload()
+        bad_ver_float["schema_version"] = 1.0
+        cases.append(("schema_version", bad_ver_float))
+
         bad_date = _sample_payload()
         bad_date["as_of"] = 20260630
         cases.append(("non-empty string", bad_date))
@@ -1245,6 +1256,12 @@ class DelegatedContractValidationTests(unittest.TestCase):
         bad_date_empty = _sample_payload()
         bad_date_empty["as_of"] = ""
         cases.append(("ASCII/PII", bad_date_empty))
+
+        bad_date_invalid = _sample_payload()
+        bad_date_invalid["as_of"] = "1999-99-99"
+        with self.assertRaisesRegex(ValueError, "Invalid as_of date format") as date_ctx:
+            validate_delegated_entity_register_contract(bad_date_invalid)
+        self.assertNotIn("1999-99-99", str(date_ctx.exception))
 
         few_sources = _sample_payload()
         few_sources["sources"] = [few_sources["sources"][0]]  # type: ignore[index]
@@ -1651,10 +1668,25 @@ class DelegationAndToctouTests(unittest.TestCase):
                 ),
                 (
                     0,
+                    "schema_version",
+                    _sample_output_json(input_path=in_path, schema_version=1.0),
+                ),
+                (
+                    0,
                     "evidence_payload.schema_version",
                     _sample_output_json(input_path=in_path, payload_schema_version=2),
                 ),
+                (
+                    0,
+                    "evidence_payload.schema_version",
+                    _sample_output_json(input_path=in_path, payload_schema_version=1.0),
+                ),
                 (0, "must be a string", {**_sample_output_json(input_path=in_path), "status": ["PASS"]}),
+                (
+                    0,
+                    "requires PASS",
+                    _sample_output_json(input_path=in_path, status="CUSTOM_SECRET_STATUS"),
+                ),
                 (
                     0,
                     "strict boolean",
@@ -1755,8 +1787,43 @@ class DelegationAndToctouTests(unittest.TestCase):
                 ),
             ]
             for rc, pattern, payload in bad_json_cases:
-                with self.subTest(pattern=pattern), self.assertRaisesRegex(RuntimeError, pattern):
+                with self.subTest(pattern=pattern), self.assertRaisesRegex(RuntimeError, pattern) as err:
                     run_with_staged_bytes(rc, json.dumps(payload).encode("utf-8"))
+                self.assertNotIn("CUSTOM_SECRET_STATUS", str(err.exception))
+
+            orig_write_text = Path.write_text
+
+            def fail_final_md_write(
+                self_path: Path,
+                data: str,
+                encoding: str | None = None,
+                errors: str | None = None,
+                newline: str | None = None,
+            ) -> int:
+                if self_path == out_md:
+                    raise OSError("simulated out_md failure")
+                return orig_write_text(
+                    self_path, data, encoding=encoding, errors=errors, newline=newline
+                )
+
+            def writer_ok(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+                staged_json = Path(cmd[cmd.index("--out-json") + 1])
+                staged_md = Path(cmd[cmd.index("--out-md") + 1])
+                staged_json.write_bytes(json.dumps(valid_payload).encode("utf-8"))
+                staged_md.write_bytes(_render_matching_md(valid_payload).encode("utf-8"))
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+
+            with (
+                patch(
+                    "tests.test_practice_register_reconciliation.subprocess.run",
+                    side_effect=writer_ok,
+                ),
+                patch.object(Path, "write_text", new=fail_final_md_write),
+                self.assertRaisesRegex(OSError, "simulated out_md failure"),
+            ):
+                run_close_control_entity_register(in_path, out_json, out_md)
+            self.assertFalse(out_json.exists())
+            self.assertFalse(out_md.exists())
 
 
 class SkillContentAndRepoContractTests(unittest.TestCase):
@@ -1791,6 +1858,8 @@ class SkillContentAndRepoContractTests(unittest.TestCase):
             "s 7B(3)",
             "Privacy (Tax File Number) Rule 2015",
             "individuals' TFN information",
+            "broader statutory offences",
+            "unconditional TFN-free practice policy",
             "TPB(GS) 36/2021",
             "ss 8WA",
             "8WB",
