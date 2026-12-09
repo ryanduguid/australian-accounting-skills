@@ -705,3 +705,7 @@
   skill: au-xero-mcp-safety-guardrails
   not: [xero-exports, au-xero-health-check, au-ai-governance-tpb-privacy]
   prompt: Enforce read-only OAuth scope checks, server-side tool allowlists, tenant_id pinning across our family group and rollback revocation controls before connecting an AI assistant to our Xero MCP server.
+- id: inter-entity-loan-reconciliation
+  skill: au-inter-entity-loan-reconciliation
+  not: [div7a-compliance, au-trust-distributions, au-clearing-account-tieout, reconciliation-break-trace]
+  prompt: Tie out mirror loan and UPE sub-accounts between our family trust and private company, separate trustee capacity balances, diagnose a GST recharge drift and prior-year opening discrepancy, check Bendel before any MYR schedule and draft adjusting journals without clearing tax compliance automatically.
