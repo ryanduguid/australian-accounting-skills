@@ -14,9 +14,9 @@ this page from the tree and fails when any check fails or any block differs.
 <!-- accuracy table -->
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
-| Rulings and guidance cited in a skill name a record in its `sources.json` | 335 | 335 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2105 | 2105 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2105 | 2068 | 5 listed exceptions, named below; 0 absent; 32 in an Act with no list | `check-citations` |
+| Rulings and guidance cited in a skill name a record in its `sources.json` | 341 | 341 | none | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2115 | 2115 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2115 | 2078 | 5 listed exceptions, named below; 0 absent; 32 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 260 fabricated cards, 122 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
@@ -56,7 +56,7 @@ have no recorded run.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 122 skills | 82 | 40 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 122 skills | 111 | 11 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1055 sources (115 skills; 7 exempt) | 341 reviewed | 714 unreviewed; 68 unreachable across 23 skills; 15 changed since review across 13 skills |
+| Primary sources: human review and availability | 1060 sources (115 skills; 7 exempt) | 341 reviewed | 719 unreviewed; 68 unreachable across 23 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
