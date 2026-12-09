@@ -14,10 +14,10 @@ this page from the tree and fails when any check fails or any block differs.
 <!-- accuracy table -->
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
-| Rulings and guidance cited in a skill name a record in its `sources.json` | 303 | 303 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2030 | 2030 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2030 | 1993 | 5 listed exceptions, named below; 0 absent; 32 in an Act with no list | `check-citations` |
-| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 257 fabricated cards, 120 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
+| Rulings and guidance cited in a skill name a record in its `sources.json` | 335 | 335 | none | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2103 | 2103 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2103 | 2066 | 5 listed exceptions, named below; 0 absent; 32 in an Act with no list | `check-citations` |
+| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 259 fabricated cards, 122 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
 The listed exceptions, each with its reason as
@@ -47,16 +47,16 @@ have no recorded run.
 <!-- validation accuracy table -->
 | Australian question set or gate | Inventory | Passed | Failing, excluded or not run |
 | --- | --- | --- | --- |
-| Validation cards: current confirmed verdicts | 257 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 129 not run |
+| Validation cards: current confirmed verdicts | 259 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 131 not run |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
-| Validation cards: superseded rubric digests | 257 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
-| Validation cards: observed-only (unconfirmed) | 257 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
-| Validation cards: no recorded model run | 257 cards | 0 | 129 cards not run |
-| Routing cases (skill selection) | 172 prompts (120 skills) | 0 JSON result records | All 172 prompts checked structurally; 0 records in `validation/results/` |
+| Validation cards: superseded rubric digests | 259 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
+| Validation cards: observed-only (unconfirmed) | 259 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
+| Validation cards: no recorded model run | 259 cards | 0 | 131 cards not run |
+| Routing cases (skill selection) | 174 prompts (122 skills) | 0 JSON result records | All 174 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
-| Skills: current confirmed card passes | 120 skills | 82 | 38 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
-| Skills: Python behavioural test gates | 120 skills | 109 | 11 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1034 sources (113 skills; 7 exempt) | 341 reviewed | 693 unreviewed; 58 unreachable across 21 skills; 15 changed since review across 13 skills |
+| Skills: current confirmed card passes | 122 skills | 82 | 40 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
+| Skills: Python behavioural test gates | 122 skills | 111 | 11 skills have no test in `tests/`, named below |
+| Primary sources: human review and availability | 1053 sources (115 skills; 7 exempt) | 341 reviewed | 712 unreviewed; 68 unreachable across 23 skills; 15 changed since review across 13 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs

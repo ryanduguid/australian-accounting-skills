@@ -693,3 +693,11 @@
   skill: au-ai-governance-tpb-privacy
   not: [au-client-acceptance, au-tax-agent-obligations, au-client-meeting-note]
   prompt: Review our accounting firm's AI governance and automated software privacy policy obligations ahead of 10 December 2026 under APP 1.7 to 1.9, including small business AML/CTF carve-in, TFN Rule safeguards, Code item 6 client confidentiality permissions and a 12-point vendor due-diligence checklist.
+- id: family-group-engagement
+  skill: au-family-group-engagement
+  not: [au-client-acceptance, au-aml-ctf-client-coverage, au-professional-clearance]
+  prompt: We want one combined engagement letter for our family trading company, discretionary family trust, SMSF and spouse individual return, billed to the company. Separate legal clients, check instructing authority and confidentiality permissions, and screen which entities actually need AML/CTF customer due diligence.
+- id: professional-clearance
+  skill: au-professional-clearance
+  not: [au-client-departure, au-client-acceptance, au-family-group-engagement]
+  prompt: Our incoming company client wants us to replace its prior non-member accountant, who has ignored 2 handover requests and is withholding internal tax working papers over an unpaid fee. Check written authority, draft the clearance request, evaluate threats and separate client records from working papers.

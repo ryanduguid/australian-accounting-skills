@@ -144,6 +144,12 @@
     "employment termination payment",
     "redundancy"
   ],
+  "au-family-group-engagement": [
+    "family group engagement",
+    "family group",
+    "multi-entity engagement",
+    "apes 305"
+  ],
   "au-family-trust-election": [
     "family trust election"
   ],
@@ -241,6 +247,12 @@
   ],
   "au-private-ruling-application": [
     "private ruling application"
+  ],
+  "au-professional-clearance": [
+    "professional clearance",
+    "ethical clearance",
+    "predecessor accountant",
+    "apes 110 section 320"
   ],
   "au-professional-firm-profits": [
     "professional firm profits"
