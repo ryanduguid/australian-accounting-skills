@@ -557,8 +557,8 @@ Income Tax Assessment (1997 Act) Regulations 2021 (Cth): 10 sections, 10 found, 
 Payroll Tax Act 2011 (ACT): 10 sections, 10 found, 0 listed exceptions, 0 absent.
 Taxation Administration Regulations 2017 (Cth): 10 sections, 10 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (Vic): 9 sections, 9 found, 0 listed exceptions, 0 absent.
+Acts Interpretation Act 1901 (Cth): 7 sections, no index.
 Fringe Benefits Tax Assessment Act 1986 (Cth): 6 sections, 6 found, 0 listed exceptions, 0 absent.
-Acts Interpretation Act 1901 (Cth): 5 sections, no index.
 Coal Mining Industry (Long Service Leave) Administration Act 1992 (Cth): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Fair Work Act 2009 (Cth): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Pay-roll Tax Assessment Act 2002 (WA): 5 sections, 5 found, 0 listed exceptions, 0 absent.
@@ -582,8 +582,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2536 of 2536 citations resolve to a sources.json record: 344 of 344 rulings and guidance, 2192 of 2192 legislative sections.
-2155 of 2192 resolved sections checked against an index of their Act: 2150 found, 5 listed exceptions, 0 absent; 37 in an Act with no index.
+2538 of 2538 citations resolve to a sources.json record: 344 of 344 rulings and guidance, 2194 of 2194 legislative sections.
+2155 of 2194 resolved sections checked against an index of their Act: 2150 found, 5 listed exceptions, 0 absent; 39 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
