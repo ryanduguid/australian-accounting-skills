@@ -349,7 +349,13 @@ def reconcile_inter_entity_with_privacy_gate(
         validate_delegated_tieout_contract(on_disk_payload)
     except ValueError as exc:
         return {"status": "ERROR", "reason": f"invalid delegated tie-out contract: {exc}"}
-    return run_close_control_inter_entity(input_path, out_json, out_md, binary=binary)
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        snapshot_path = Path(tmp_dir) / "validated-tieout-input.json"
+        snapshot_path.write_text(
+            json.dumps(on_disk_payload, sort_keys=True),
+            encoding="utf-8",
+        )
+        return run_close_control_inter_entity(snapshot_path, out_json, out_md, binary=binary)
 
 
 def _valid_output_payload(
@@ -868,7 +874,13 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                     )
                     self.assertEqual(res_err["status"], "ERROR")
 
-            def pass_runner(*_a: object, **_k: object) -> subprocess.CompletedProcess[str]:
+            observed_inputs: list[tuple[Path, str]] = []
+
+            def pass_runner(
+                cmd: list[str], *_a: object, **_k: object
+            ) -> subprocess.CompletedProcess[str]:
+                input_arg = Path(cmd[cmd.index("--input") + 1])
+                observed_inputs.append((input_arg, input_arg.read_text(encoding="utf-8")))
                 out_json.write_text(json.dumps(_valid_output_payload()), encoding="utf-8")
                 return subprocess.CompletedProcess(["close-control"], 0, "", "")
 
@@ -878,6 +890,37 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                     valid_clearances, in_path, out_json, out_md
                 )
             self.assertEqual(res_ok["status"], "PASS")
+            self.assertEqual(len(observed_inputs), 1)
+            snap_path, snap_text = observed_inputs[0]
+            self.assertNotEqual(snap_path, in_path)
+            self.assertEqual(snap_path.name, "validated-tieout-input.json")
+            self.assertEqual(json.loads(snap_text), valid_input)
+
+            # TOCTOU regression: mutating original input_path after validation does not reach tool
+            observed_inputs.clear()
+            original_validator = validate_delegated_tieout_contract
+
+            def mutate_on_disk_after_validation(doc: dict[str, object]) -> dict[str, object]:
+                result = original_validator(doc)
+                in_path.write_text(json.dumps(uncleared_on_disk), encoding="utf-8")
+                return result
+
+            in_path.write_text(json.dumps(valid_input), encoding="utf-8")
+            with (
+                mock.patch(
+                    f"{__name__}.validate_delegated_tieout_contract",
+                    side_effect=mutate_on_disk_after_validation,
+                ),
+                mock.patch("subprocess.run", side_effect=pass_runner),
+            ):
+                res_toctou = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+            self.assertEqual(res_toctou["status"], "PASS")
+            toctou_snap_path, toctou_snap_text = observed_inputs[0]
+            self.assertNotEqual(toctou_snap_path, in_path)
+            self.assertNotIn("ent_9a8b7c6d5e4f0009", toctou_snap_text)
+            self.assertEqual(json.loads(toctou_snap_text), valid_input)
 
     def test_delegated_multi_account_contract_and_trustee_capacity_isolation(self) -> None:
         valid_contract = _sample_valid_tieout_input()
