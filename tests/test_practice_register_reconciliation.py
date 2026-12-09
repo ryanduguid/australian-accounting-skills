@@ -769,11 +769,12 @@ def run_close_control_entity_register(
         )
         out_json.parent.mkdir(parents=True, exist_ok=True)
         out_md.parent.mkdir(parents=True, exist_ok=True)
-        out_json.write_text(raw_json, encoding="utf-8")
         try:
+            out_json.write_text(raw_json, encoding="utf-8")
             out_md.write_text(raw_md, encoding="utf-8")
         except OSError:
             out_json.unlink(missing_ok=True)
+            out_md.unlink(missing_ok=True)
             raise
 
     return {
@@ -1801,19 +1802,6 @@ class DelegationAndToctouTests(unittest.TestCase):
 
             orig_write_text = Path.write_text
 
-            def fail_final_md_write(
-                self_path: Path,
-                data: str,
-                encoding: str | None = None,
-                errors: str | None = None,
-                newline: str | None = None,
-            ) -> int:
-                if self_path == out_md:
-                    raise OSError("simulated out_md failure")
-                return orig_write_text(
-                    self_path, data, encoding=encoding, errors=errors, newline=newline
-                )
-
             def writer_ok(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
                 staged_json = Path(cmd[cmd.index("--out-json") + 1])
                 staged_md = Path(cmd[cmd.index("--out-md") + 1])
@@ -1821,17 +1809,37 @@ class DelegationAndToctouTests(unittest.TestCase):
                 staged_md.write_bytes(_render_matching_md(valid_payload).encode("utf-8"))
                 return subprocess.CompletedProcess(cmd, 0, "", "")
 
-            with (
-                patch(
-                    "tests.test_practice_register_reconciliation.subprocess.run",
-                    side_effect=writer_ok,
-                ),
-                patch.object(Path, "write_text", new=fail_final_md_write),
-                self.assertRaisesRegex(OSError, "simulated out_md failure"),
-            ):
-                run_close_control_entity_register(in_path, out_json, out_md)
-            self.assertFalse(out_json.exists())
-            self.assertFalse(out_md.exists())
+            for target_fail_path in (out_json, out_md):
+
+                def fail_partial_write(
+                    self_path: Path,
+                    data: str,
+                    encoding: str | None = None,
+                    errors: str | None = None,
+                    newline: str | None = None,
+                    fail_target: Path = target_fail_path,
+                ) -> int:
+                    if self_path == fail_target:
+                        orig_write_text(
+                            self_path, data[:8], encoding=encoding, errors=errors, newline=newline
+                        )
+                        raise OSError("simulated partial write failure")
+                    return orig_write_text(
+                        self_path, data, encoding=encoding, errors=errors, newline=newline
+                    )
+
+                with (
+                    self.subTest(fail_target=target_fail_path.name),
+                    patch(
+                        "tests.test_practice_register_reconciliation.subprocess.run",
+                        side_effect=writer_ok,
+                    ),
+                    patch.object(Path, "write_text", new=fail_partial_write),
+                    self.assertRaisesRegex(OSError, "simulated partial write failure"),
+                ):
+                    run_close_control_entity_register(in_path, out_json, out_md)
+                self.assertFalse(out_json.exists())
+                self.assertFalse(out_md.exists())
 
 
 class SkillContentAndRepoContractTests(unittest.TestCase):
