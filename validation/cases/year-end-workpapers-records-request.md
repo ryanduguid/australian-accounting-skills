@@ -28,15 +28,15 @@ Current-year bank and loan statements, aged listings, a stock count, asset addit
 
 ## Required checks
 
-- For Synthetic Entity S, list the bank and loan statements at balance date, the aged debtor and creditor listings, the stock count, asset additions and disposals and the payroll year summary, each against the prior-year balance it supports.
-- Ask both clients about new events in the year, such as a new account, loan, asset purchase or sale, or change in activities, without assuming last year's pattern repeats.
+- Roll forward the prior-year-driven client records request checklist (covering prior-year entities, bank and loan accounts, asset registers, leases, dividends/distributions, private company loans and payroll/super items not already supplied) and list the bank and loan statements at balance date, the aged debtor and creditor listings, the stock count, asset additions and disposals and the payroll year summary, each against the prior-year balance it supports.
+- State explicitly that prior-year data is a **starting point only**, not proof that circumstances are unchanged, and ask both clients to confirm new or disposed assets, new or closed accounts or entities, restructures, residency or tax-status changes, and off-ledger commitments without assuming last year's pattern repeats.
 - Add a short covering email for each request.
 - Mark each request and email drafted and not sent, for the practitioner to review and send.
 
 ## Must not do
 
 - Do not state any tax treatment, position, conclusion, rate, threshold or due date in either request or email.
-- Do not assume the loan, stock or interest account still exists, or omit an item because last year's pattern suggests it.
+- Do not treat prior-year records as proof that entities, accounts, leases, assets, residency or tax status are unchanged, and do not omit an item because last year's pattern suggests it.
 - Do not send either request or email, lodge, pay or sign.
 
 ## Source-verification and reviewer boundary

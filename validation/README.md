@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 259 cards in `cases/` test workflow quality, provenance and restraint.
+The 260 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -309,6 +309,7 @@ law claim, unverified source or guess.
 | [Cross-border meeting bot consent gap, jurisdictional awareness boundary and raw audio retention](cases/au-client-meeting-note-consent-and-retention-boundaries.md) | au-client-meeting-note |
 | [Family-group multi-entity engagement boundary, cross-entity confidentiality and AML/CTF triage](cases/au-family-group-engagement-seven-distinctions-and-aml-boundary.md) | au-family-group-engagement |
 | [Professional clearance with non-member predecessor silence, working-paper dispute and STOP gate](cases/au-professional-clearance-unanswered-and-working-papers.md) | au-professional-clearance |
+| [Unreconciled bank readiness hold and post-BAS review classification](cases/bas-preparation-bank-hold-and-post-bas-review.md) | bas-preparation |
 
 Together the cards cover all 122 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
