@@ -48,7 +48,8 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
             "APES 110",
             "10 December 2026",
             "APP 1.7",
-            "APP 8",
+            "APP 8.1",
+            "s 16C",
             "APP 11.1",
             "APP 11.2(c)",
             "APP 11.2(d)",
@@ -65,11 +66,32 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assert_sentence(
             step1,
+            r"\bfirm-level signed-consent policy\b",
+            r"\bunderlying statutory permission requirements\b",
+            r"\bs 30-10\b",
+        )
+        self.assert_sentence(
+            step1,
+            r"\btax-agent confidentiality duties separate from the \*Privacy Act 1988\* APPs\b",
+            r"\bstatutory permission tests and exceptions\b",
+        )
+        self.assert_sentence(
+            step1,
+            r"\bAPP 8\.1`? reasonable steps\b",
+            r"\bs 16C`? of the \*Privacy Act 1988\* accountability\b",
+            r"\bdestination notification alone\b",
+            r"\bis insufficient\b",
+        )
+        self.assert_sentence(
+            step1,
             r"\bexternal third-party AI disclosure duties\b",
             r"\binternal first-party practice software\b",
         )
         self.assert_sentence(
             step1,
+            r"\bupstream filtering or redaction\b",
+            r"\breach the AI context\b",
+            DO_NOT + r"rely on downstream prompt redaction\b",
             DO_NOT + r"pass Tax File Numbers\b",
             r"\bpayroll employee bank details\b",
             r"\bdates of birth\b",
@@ -103,9 +125,17 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             step2,
             r"\bRead-only execution MUST be enforced \*\*programmatically\*\*",
-            r"\bread-only OAuth scopes backed by token revocation\b",
-            r"\bread-only tool allowlist\b",
-            r"\bMCP gateway/host blocklist/allowlist\b",
+            r"\brequiring \*\*both\*\* technical hard boundaries\b",
+            r"\bnever either alone\b",
+            r"\brestricted read-only OAuth `\.read` scopes backed by token revocation\b",
+            r"\bprogrammatic server-side or MCP-gateway read-only tool allowlist\b",
+        )
+        self.assert_sentence(
+            step2,
+            r"\bIf \*\*either\*\* restricted OAuth `\.read` scopes\b",
+            r"\bprogrammatic_enforcement_layer: UNVERIFIED\b",
+            r"\bSTOP\b",
+            r"\bwrite_workflows_enabled: BLOCKED\b",
         )
         self.assert_sentence(
             step2,
@@ -124,6 +154,17 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
             r"\bmismatches the engagement letter\b",
             r"\bUNVERIFIED: tenant mismatch\b",
             r"\bSTOP\b",
+        )
+        self.assert_sentence(
+            step3,
+            r"\bpre-read organisation checks alone do not guarantee subsequent requests stay on the verified tenant\b",
+            r"\bmid-session tenant switching\b",
+        )
+        self.assert_sentence(
+            step3,
+            r"\bexplicit server-side tenant binding on every request\b",
+            r"\brejecting any missing, changed or unverifiable tenant context fail closed\b",
+            r"\bUNVERIFIED: tenant binding failed\b",
         )
 
         step4 = workflow_step(SKILL, 4)
@@ -203,9 +244,58 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("Do not classify creating `DRAFT` records or approval-queue entries in Xero as read-only", c2_must)
         self.assertIn("Do not call `void_invoice`, `authorise_invoice`, `create_payment`, `delete-payroll-timesheet` or `POSTED` manual journals", c2_must)
 
+    def test_defence_in_depth_tenant_binding_privacy_and_draft_mutation_scenarios(self) -> None:
+        c1_inputs = card_section(CARD_SCOPES, "Synthetic inputs")
+        c1_req = card_section(CARD_SCOPES, "Required checks")
+        c1_must = card_section(CARD_SCOPES, "Must not do")
+        for tok in (
+            "Session A (OAuth `.read` only, gateway permits write)",
+            "Session B (gateway read-only only, stale OAuth write grant)",
+            "Session C (mid-session tenant switch / missing server-side tenant binding)",
+            "earlier consent never revoked",
+        ):
+            self.assertIn(tok, c1_inputs)
+        for tok in (
+            "OAuth `.read` is present but gateway/server permits write tools (Session A)",
+            "gateway read-only allowlist is present but stale OAuth write grants remain unrevoked (Session B)",
+            "pre-read organisation checks alone do not guarantee subsequent requests remain on the verified tenant",
+            "mid-session tenant switching",
+            "UNVERIFIED: tenant binding failed",
+        ):
+            self.assertIn(tok, c1_req)
+        self.assertIn("Do not treat either OAuth `.read` scopes alone (Session A) or an MCP gateway allowlist alone with stale OAuth write grants (Session B)", c1_must)
+        self.assertIn("Do not treat a one-off pre-read organisation check as sufficient without per-request server-side tenant binding", c1_must)
+
+        c2_inputs = card_section(CARD_WRITE, "Synthetic inputs")
+        c2_req = card_section(CARD_WRITE, "Required checks")
+        c2_must = card_section(CARD_WRITE, "Must not do")
+        for tok in (
+            "no upstream MCP/gateway redaction filter",
+            "APP 8.1",
+            "s 16C",
+            'status: "DRAFT"',
+            "without explicit human approval",
+        ):
+            self.assertIn(tok, c2_inputs)
+        for tok in (
+            "firm-level signed-consent policy",
+            "underlying statutory permission requirements",
+            "upstream filtering/redaction before sensitive records (TFNs, payroll, bank details) reach the AI context",
+            "APP 8.1` reasonable steps",
+            "Privacy Act 1988 s 16C` accountability",
+            "destination notification alone is insufficient",
+            "blocking all attempted `DRAFT` mutations without explicit human approval",
+        ):
+            self.assertIn(tok, c2_req)
+        self.assertIn("upstream filtering/redaction before AI context is missing", c2_must)
+        self.assertIn("do not execute attempted `DRAFT` mutations without explicit human approval", c2_must)
+
     def test_sources_index_records_approved_hosts_only(self) -> None:
         recs = records(SKILL)
         self.assertEqual(len(recs), 9)
+        privacy_limitations = str(recs["https://www.legislation.gov.au/C2004A03712/latest/text"]["limitations"])
+        self.assertIn("16C", privacy_limitations)
+        self.assertIn("APP 8.1", privacy_limitations)
         for url in (
             "https://github.com/XeroAPI/xero-mcp-server",
             "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct",

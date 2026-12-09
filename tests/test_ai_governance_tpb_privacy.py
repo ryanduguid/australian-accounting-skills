@@ -277,10 +277,12 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
             "64C to 64F",
             "64G to 64J",
             "104A to 104G",
+            "104A to 104C",
+            "all the circumstances",
             "104C",
-            "50% base penalty amount",
+            "50% base penalty amount of the relevant shortfall amount",
             "116A to 116D",
-            "75% base penalty amount",
+            "75% base penalty amount of the relevant shortfall amount",
             "51AA",
             "84A to 84B",
             "s 284-15(1)",
@@ -304,6 +306,28 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assert_sentence(
             step7,
+            r"\b104A to 104C\b",
+            r"\ball the circumstances\b",
+            r"\*\*may\*\* constitute recklessness rather than automatically establishing it\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bs 284-90\(1\)`? item 2\b",
+            r"\b50% base penalty amount of the relevant shortfall amount\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bpara 104C\b",
+            r"\bcontemporaneous records\b",
+            r"\*\*may\*\* be relevant evidence\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bs 284-90\(1\)`? item 1\b",
+            r"\b75% base penalty amount of the relevant shortfall amount\b",
+        )
+        self.assert_sentence(
+            step7,
             r"\b51AA",
             r"\bs 284-15\(1\)",
             r"\bAI use is \*\*irrelevant\*\* to the objective reasonably arguable position test\b",
@@ -319,7 +343,12 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
             "MT 2008/2DC",
             "12B to 12C",
             "104A to 104G",
+            "all the circumstances",
+            "may constitute recklessness rather than automatically establishing it",
+            "`50%` base penalty amount of the relevant shortfall amount",
+            "may be relevant evidence",
             "116A to 116D",
+            "`75%` base penalty amount of the relevant shortfall amount",
             "51AA",
         ):
             self.assertIn(token, card4_req)
