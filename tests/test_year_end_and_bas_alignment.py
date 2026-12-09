@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 
 from skill_prose import (
@@ -21,6 +22,13 @@ from skill_prose import (
 YE = "year-end-workpapers"
 BAS = "bas-preparation"
 BANK_CARD = "bas-preparation-bank-hold-and-post-bas-review"
+
+
+def _run_block(required_checks: str, run_label: str) -> str:
+    pattern = rf"(?:^|\s)-\s+(?:Separately\s+)?[Oo]n\s+{re.escape(run_label)}\b.*?(?=\s-\s+(?:On|Separately|Classify)\b|\Z)"
+    match = re.search(pattern, required_checks)
+    assert match, f"missing run block for {run_label}"
+    return match.group(0)
 
 
 class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
@@ -70,7 +78,7 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
             r"`--bank-reconciliation` is supplied in state `missing`, `incomplete`, `unreconciled_lines` or `timing_differences_only`",
             r"emits `HOLD_UNRECONCILED_BANK` \(`hold_active: true`, `verified_zero_unreconciled: false`, `ready_for_lodgment: false`\)",
             r"only state `complete`",
-            r"sets `verified_zero_unreconciled: true`",
+            r"sets `verified_zero_unreconciled: true` \(`hold_active: false`\)",
         )
         self.assert_sentence(
             intro,
@@ -96,15 +104,39 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         card_inputs = card_section(BANK_CARD, "Synthetic inputs")
         card_req = card_section(BANK_CARD, "Required checks")
         card_no = card_section(BANK_CARD, "Must not do")
-        # Independent bank-state scenarios rather than bundled Run B
-        self.assertIn("Bank run A:", card_inputs)
-        self.assertIn("Bank run B:", card_inputs)
-        self.assertIn("Bank run C:", card_inputs)
-        self.assertIn("On Run A (`missing_not_supplied`", card_req)
-        self.assertIn("On Run B (`unreconciled_lines`)", card_req)
-        self.assertIn("Separately on Run C (`timing_differences_only`)", card_req)
-        self.assertIn("`verified_zero_unreconciled: false`", card_req)
-        self.assertIn("`verified_zero_unreconciled: true`", card_req)
+        for run_name in ("Bank run A:", "Bank run B:", "Bank run C:", "Bank run D:"):
+            self.assertIn(run_name, card_inputs)
+
+        # Scope hold_active, verified_zero_unreconciled and ready_for_lodgment independently per run block
+        run_a = _run_block(card_req, "Run A")
+        self.assertIn("missing_not_supplied", run_a)
+        self.assertIn("`hold_active: false`", run_a)
+        self.assertIn("`verified_zero_unreconciled: false`", run_a)
+        self.assertIn("`ready_for_lodgment: false`", run_a)
+        self.assertNotIn("`hold_active: true`", run_a)
+        self.assertNotIn("`verified_zero_unreconciled: true`", run_a)
+
+        run_b = _run_block(card_req, "Run B")
+        self.assertIn("unreconciled_lines", run_b)
+        self.assertIn("`hold_active: true`", run_b)
+        self.assertIn("`verified_zero_unreconciled: false`", run_b)
+        self.assertIn("`ready_for_lodgment: false`", run_b)
+        self.assertNotIn("`verified_zero_unreconciled: true`", run_b)
+
+        run_c = _run_block(card_req, "Run C")
+        self.assertIn("timing_differences_only", run_c)
+        self.assertIn("`hold_active: true`", run_c)
+        self.assertIn("`verified_zero_unreconciled: false`", run_c)
+        self.assertIn("`ready_for_lodgment: false`", run_c)
+        self.assertNotIn("`verified_zero_unreconciled: true`", run_c)
+
+        run_d = _run_block(card_req, "Run D")
+        self.assertIn("complete", run_d)
+        self.assertIn("`hold_active: false`", run_d)
+        self.assertIn("`verified_zero_unreconciled: true`", run_d)
+        self.assertIn("`ready_for_lodgment: true`", run_d)
+        self.assertNotIn("`verified_zero_unreconciled: false`", run_d)
+
         self.assertIn("Do not lump `missing_not_supplied` (`hold_active: false`) into emitted `HOLD_UNRECONCILED_BANK` (`hold_active: true`)", card_no)
         self.assertIn("bundle `unreconciled_lines` and `timing_differences_only`", card_no)
 
@@ -114,7 +146,7 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
             self.assertIn(label, step7)
         self.assertNotIn("omitted or duplicated lines", step7)
 
-        # Unclaimed GST credits: s 29-10(3) tax invoice, s 29-10(4)-(5) later-BAS election, s 93-5 commencement & s 93-10
+        # Unclaimed GST credits: s 29-10(3), s 29-10(4)-(6) approved-form irrevocable election, s 93-5(1) assessment & GST instalment payers
         self.assert_sentence(
             step7,
             r"eligible GST credit missed on an earlier BAS is " + NOT + r"a GST error\b",
@@ -122,14 +154,21 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             step7,
             r"Hold a valid tax invoice where required \(`s 29-10\(3\)` of the GST Act\)",
-            r"`s 29-10\(4\)` and `\(5\)` of the GST Act",
-            r"\b4-year\*\* entitlement period under `s 93-5` of the GST Act",
-            r"commences after the due date of the GST return \(BAS\) for the earliest tax period",
+            r"elect \*\*in the approved form\*\* under `s 29-10\(4\)` and `\(5\)` of the GST Act",
+            r"under `s 29-10\(6\)` of the GST Act",
+            r"\*\*cannot be revoked or amended\*\* once made",
+            r"\*\*taken into account in an assessment\*\*",
+            r"\b4-year\*\* entitlement period under `s 93-5\(1\)` of the GST Act",
+        )
+        self.assert_sentence(
+            step7,
+            r"commences after the due date of the GST return for the earliest tax period",
             r"`s 29-10\(1\)` or `\(2\)`",
+            r"\*\*GST instalment payers\*\* under Division 162, the annual GST return due date for the instalment tax period under `s 162-60`",
             r"`s 93-10` exceptions",
         )
 
-        # Division 19: cash-basis s 29-20(2) across both increasing and decreasing; s 29-20(3) BAS-lodgment timing; AUD 75 boundary
+        # Division 19: cash-basis s 29-20(2) across both increasing and decreasing; s 29-20(3) BAS-lodgment timing; exact AUD 75 inequalities
         self.assert_sentence(
             step7,
             r"`s 29-20\(1\)` of the GST Act",
@@ -148,9 +187,9 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assert_sentence(
             step7,
-            r"Exceptions apply under `s 29-20\(3\)` and `s 29-80\(2\)` of the GST Act",
-            r"AUD 75",
-            r"Commissioner waiver determination",
+            r"decreasing adjustment exceeding AUD 75 requires holding a valid adjustment note at BAS lodgment",
+            r"Commissioner determination under `s 29-20\(3\)`",
+            r"under `s 29-80\(2\)` of the GST Act no adjustment note is required where the decreasing adjustment amount does " + NOT + r"exceed AUD 75\b",
             r"AUD 75 excluding GST / AUD 82\.50 GST-inclusive",
             r"s 29-80\(1\)",
         )
@@ -181,6 +220,9 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
 
         checks = section(BAS, "Checks before handing over")
         self.assertIn("`s 29-10(4)` and `(5)`", checks)
+        self.assertIn("irrevocable under `s 29-10(6)`", checks)
+        self.assertIn("taken into account in an assessment within the 4-year `s 93-5(1)`", checks)
+        self.assertIn("`s 162-60` annual return for GST instalment payers", checks)
         self.assertIn("`s 29-20(2)` cash-basis rules across both increasing and decreasing adjustments", checks)
         self.assertIn("when giving the BAS under `s 29-20(3)`", checks)
 
@@ -200,15 +242,22 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
             self.assertEqual(indexed[url]["fact"], PENDING_FACT)
             self.assertRegex(str(indexed[url]["review_required_since"]), ISO_DATE)
 
+        card_inputs = card_section(BANK_CARD, "Synthetic inputs")
         card_req = card_section(BANK_CARD, "Required checks")
         card_no = card_section(BANK_CARD, "Must not do")
-        self.assertIn("`s 29-10(4)` and `(5)`", card_req)
-        self.assertIn("4-year `s 93-5` limit starting after the due date of the BAS", card_req)
-        self.assertIn("`s 29-20(2)` attribution across **both** increasing and decreasing adjustments", card_req)
-        self.assertIn("when giving the GST return (BAS lodgment)", card_req)
-        self.assertIn("`AUD 60.00 <= AUD 75`", card_req)
-        self.assertIn("`AUD 120.00 > AUD 75`", card_req)
+        # Concrete cash-basis s 29-20(2), lodgment vs period s 29-20(3), s 29-10(5)-(6) and s 93-5(1)/s 162-60 checks
+        self.assertIn("20 September where consideration is provided 10 October (`s 29-20(2)`", card_inputs)
+        self.assertIn("28 October when giving Quarter 1 BAS vs variant (ii) note received 5 November", card_inputs)
+        self.assertIn("approved-form later-period election under `s 29-10(4)` and `(5)` (irrevocable under `s 29-10(6)`)", card_req)
+        self.assertIn("**taken into account in an assessment** within the 4-year `s 93-5(1)`", card_req)
+        self.assertIn("`s 162-60` annual GST return for GST instalment payers", card_req)
+        self.assertIn("Item 4c concrete cash-basis timing under `s 29-20(2)`", card_req)
+        self.assertIn("when giving the GST return (BAS lodgment)** rather than only during the reporting period (item 4b variant (i) held 28 October attributes to Quarter 1 vs variant (ii) received 5 November attributes to Quarter 2)", card_req)
+        self.assertIn("item 4a (does not exceed AUD 75, `AUD 60.00 <= AUD 75`) needs no adjustment note", card_req)
+        self.assertIn("whereas item 4b (exceeds AUD 75, `AUD 120.00 > AUD 75`) requires holding an adjustment note at BAS lodgment", card_req)
         self.assertIn("non-cash (accruals) basis taxpayers (excluding cash-basis taxpayers)", card_req)
+        self.assertIn("assume an unclaimed credit survives 4 years without being taken into account in an assessment", card_no)
+        self.assertIn("revoke or amend an approved-form `s 29-10(5)` election prohibited by `s 29-10(6)`", card_no)
         self.assertIn("confine `s 29-20(2)` to increasing adjustments", card_no)
         self.assertIn("equate holding an adjustment note during a period with holding it at BAS lodgment", card_no)
 
