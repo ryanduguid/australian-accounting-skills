@@ -384,6 +384,12 @@
     "file health check",
     "dormant accounts"
   ],
+  "au-xero-mcp-safety-guardrails": [
+    "xero mcp",
+    "remote mcp",
+    "xero oauth scope",
+    "mcp safety guardrails"
+  ],
   "bas-preparation": [
     "bas preparation",
     "bas",

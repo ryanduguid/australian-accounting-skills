@@ -194,6 +194,9 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
             "https://www.tpb.gov.au/tpb-gs-52-2024-obligation-keep-proper-client-records-tax-agent-services-provided",
             "https://apesb.org.au/standards-guidance/apes-110-code-of-ethics/",
             "https://apesb.org.au/standards-guidance/quality-management-for-firms-that-provide-non-assurance-services/",
+            "https://www.ato.gov.au/law/view/document?DocID=AFS/using-ai-in-tax-affairs/00001&PiT=99991231235958",
+            "https://www.ato.gov.au/law/view/document?DocID=DMC/MT20081DC1/NAT/ATO/00001&PiT=99991231235958",
+            "https://www.ato.gov.au/law/view/document?DocID=DMC/MT20082DC1/NAT/ATO/00001&PiT=99991231235958",
         }
         self.assertEqual(set(indexed), expected_urls)
         for url in expected_urls:
@@ -246,6 +249,125 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("Telecommunications (Interception and Access) Act 1979", card3)
         self.assertIn("does not automatically mandate retaining raw audio recordings", card3)
         self.assertIn("APP 11.2(d) retention required by or under an Australian law", card3)
+
+    def test_ato_25_november_2026_draft_ai_guidance_step_and_card(self) -> None:
+        step2 = workflow_step(GOV_SKILL, 2)
+        self.assertIn("25 November 2026", step2)
+        self.assertIn("15 January 2027", step2)
+        self.assertIn("NOT operative final rulings", step2)
+
+        step7 = workflow_step(GOV_SKILL, 7)
+        for token in (
+            "Draft / Commissioner's preliminary view",
+            "25 November 2026",
+            "15 January 2027",
+            "AFS/using-ai-in-tax-affairs/00001",
+            "MT 2008/1DC",
+            "MT 2008/2DC",
+            "OECD AI system definition",
+            "agentic AI",
+            "embedded AI",
+            "delay ATO processing",
+            "in the approved form",
+            "12B to 12C",
+            "s 284-75(6)",
+            "29A to 29D",
+            "51A to 51B",
+            "64A to 64B",
+            "64C to 64F",
+            "64G to 64J",
+            "104A to 104G",
+            "104A to 104C",
+            "all the circumstances",
+            "104C",
+            "50% base penalty amount of the relevant shortfall amount",
+            "116A to 116D",
+            "75% base penalty amount of the relevant shortfall amount",
+            "51AA",
+            "84A to 84B",
+            "s 284-15(1)",
+            "contemporaneous records",
+        ):
+            self.assertIn(token, step7)
+
+        self.assert_sentence(
+            step7,
+            DO_NOT + r"present proposed draft amendments as operative final rulings",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bchecking 1 AI tool against another AI tool is \*\*insufficient\*\*",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bs 284-75\(6\)",
+            NOT + r"satisfy that requirement\b",
+            r"\bfabricated, falsified or altered\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\b104A to 104C\b",
+            r"\ball the circumstances\b",
+            r"\*\*may\*\* constitute recklessness rather than automatically establishing it\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bs 284-90\(1\)`? item 2\b",
+            r"\b50% base penalty amount of the relevant shortfall amount\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bpara 104C\b",
+            r"\bcontemporaneous records\b",
+            r"\*\*may\*\* be relevant evidence\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\bs 284-90\(1\)`? item 1\b",
+            r"\b75% base penalty amount of the relevant shortfall amount\b",
+        )
+        self.assert_sentence(
+            step7,
+            r"\b51AA",
+            r"\bs 284-15\(1\)",
+            r"\bAI use is \*\*irrelevant\*\* to the objective reasonably arguable position test\b",
+        )
+
+        card4_inputs = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Synthetic inputs")
+        for token in (
+            "AI Model A",
+            "AI Model B",
+            "RITC AI model",
+            "AI-generated supplier tax invoices",
+            "Notice of Assessment",
+            "verification logs",
+        ):
+            self.assertIn(token, card4_inputs)
+
+        card4_req = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Required checks")
+        card4_must = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Must not do")
+        for token in (
+            "Draft / Commissioner's preliminary view",
+            "15 January 2027",
+            "AFS/using-ai-in-tax-affairs/00001",
+            "MT 2008/1DC",
+            "MT 2008/2DC",
+            "12B to 12C",
+            "104A to 104G",
+            "104A to 104C",
+            "all the circumstances",
+            "may constitute recklessness rather than automatically establishing it",
+            "s 284-90(1)",
+            "`50%` base penalty amount of the relevant shortfall amount",
+            "para 104C",
+            "may be relevant evidence",
+            "116A to 116D",
+            "`75%` base penalty amount of the relevant shortfall amount",
+            "51AA",
+        ):
+            self.assertIn(token, card4_req)
+        self.assertIn("Do not cite `AFS/using-ai-in-tax-affairs/00001`, Draft `MT 2008/1DC` or Draft `MT 2008/2DC` as operative final rulings", card4_must)
+        self.assertIn("automatically establishing recklessness without assessing all the circumstances", card4_must)
 
 
 if __name__ == "__main__":

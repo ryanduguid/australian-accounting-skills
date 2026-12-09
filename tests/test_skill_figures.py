@@ -104,6 +104,12 @@ KEPT_FIGURES: dict[tuple[str, str], tuple[int, str]] = {
     ("au-franking-account/SKILL.md", "100%"): (
         1, "the franking percentage s 109RC(3)(b) of the Income Tax Assessment Act 1936 sets, as read in "
         "C2026C00454; test_cgt_gap_workflows.py pins the wording"),
+    ("au-ai-governance-tpb-privacy/SKILL.md", "50%"): (
+        1, "the recklessness base penalty percentage under s 284-90(1) item 2 of Schedule 1 to the TAA 1953, "
+        "referenced with Draft MT 2008/1DC paras 104A to 104G on 9 December 2026; test_ai_governance_tpb_privacy.py pins the wording"),
+    ("au-ai-governance-tpb-privacy/SKILL.md", "75%"): (
+        1, "the intentional disregard base penalty percentage under s 284-90(1) item 1 of Schedule 1 to the TAA 1953, "
+        "referenced with Draft MT 2008/1DC paras 116A to 116D on 9 December 2026; test_ai_governance_tpb_privacy.py pins the wording"),
 }
 
 

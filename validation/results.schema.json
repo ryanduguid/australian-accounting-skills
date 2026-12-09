@@ -39,6 +39,7 @@
       "propertyNames": {
         "enum": [
           "au-aasb-standards-reference-version-and-quotation",
+          "au-ai-governance-tpb-privacy-ato-draft-ai-penalties",
           "au-ai-governance-tpb-privacy-small-business-aml-tfn-app17",
           "au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff",
           "au-aml-ctf-cdd-reliance-referrer-checks",
@@ -219,6 +220,8 @@
           "au-working-holiday-makers-missing-evidence",
           "au-xero-gst-bas-review-tax-types-and-unplaced-lines",
           "au-xero-health-check-duplicate-contacts-and-stale-bank",
+          "au-xero-mcp-safety-guardrails-scopes-and-tenant-gate",
+          "au-xero-mcp-safety-guardrails-write-block-and-rollback",
           "bas-export-manifest-rounding",
           "bas-g10-g11",
           "bas-gst-credit-and-attribution",
