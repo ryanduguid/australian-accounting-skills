@@ -134,7 +134,7 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("complete", run_d)
         self.assertIn("`hold_active: false`", run_d)
         self.assertIn("`verified_zero_unreconciled: true`", run_d)
-        self.assertIn("`ready_for_lodgment: true`", run_d)
+        self.assertIn("`ready_for_lodgment: true` (when `status` is `PASS`)", run_d)
         self.assertNotIn("`verified_zero_unreconciled: false`", run_d)
 
         self.assertIn("Do not lump `missing_not_supplied` (`hold_active: false`) into emitted `HOLD_UNRECONCILED_BANK` (`hold_active: true`)", card_no)
@@ -251,7 +251,12 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("approved-form later-period election under `s 29-10(4)` and `(5)` (irrevocable under `s 29-10(6)`)", card_req)
         self.assertIn("**taken into account in an assessment** within the 4-year `s 93-5(1)`", card_req)
         self.assertIn("`s 162-60` annual GST return for GST instalment payers", card_req)
-        self.assertIn("Item 4c concrete cash-basis timing under `s 29-20(2)`", card_req)
+        self.assertIn(
+            "Item 4c concrete cash-basis timing under `s 29-20(2)`: both increasing and decreasing adjustments "
+            "where the taxpayer is liable to provide consideration attribute when consideration is provided "
+            "(10 October, Quarter 2) rather than merely upon 20 September awareness (`s 29-20(1)`)",
+            card_req,
+        )
         self.assertIn("when giving the GST return (BAS lodgment)** rather than only during the reporting period (item 4b variant (i) held 28 October attributes to Quarter 1 vs variant (ii) received 5 November attributes to Quarter 2)", card_req)
         self.assertIn("item 4a (does not exceed AUD 75, `AUD 60.00 <= AUD 75`) needs no adjustment note", card_req)
         self.assertIn("whereas item 4b (exceeds AUD 75, `AUD 120.00 > AUD 75`) requires holding an adjustment note at BAS lodgment", card_req)
