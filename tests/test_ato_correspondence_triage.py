@@ -1,0 +1,249 @@
+# Copyright 2026 Ryan Duguid. SPDX-License-Identifier: Apache-2.0
+"""Regression checks for ATO correspondence triage DPN, Part IVC, s 353-10 and privacy rules."""
+
+from __future__ import annotations
+
+import datetime
+import re
+import unittest
+
+from skill_prose import (
+    DO_NOT,
+    ISO_DATE,
+    NOT,
+    PENDING,
+    PENDING_FACT,
+    SkillProseAssertions,
+    card_section,
+    records,
+    section,
+    skill_text,
+    workflow_step,
+)
+
+SKILL = "au-ato-correspondence-triage"
+CARD_DPN = "au-ato-correspondence-triage-dpn-and-part-ivc"
+CARD_GAP = "au-ato-correspondence-triage-dpn-missing-evidence-and-privacy"
+
+
+class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
+    def test_pre_read_privacy_stop_gate_requires_permission_and_environment(self) -> None:
+        step = workflow_step(SKILL, 0)
+        self.assert_carries(
+            step,
+            "s 30-10",
+            "Code item 6",
+            "TPB(GS) 55/2026",
+            "paragraph 23",
+            "au-ai-governance-tpb-privacy",
+        )
+        self.assert_sentence(
+            step,
+            r"\bIf permission or approved-environment confirmation is missing\b",
+            r"\bSTOP external processing of identifiable client information\b",
+            r"\banonymised metadata or an authorised local process\b",
+        )
+
+    def test_notice_classification_never_treats_dpn_as_part_ivc_objection(self) -> None:
+        for block in (
+            workflow_step(SKILL, 3),
+            workflow_step(SKILL, "5a"),
+            workflow_step(SKILL, "5b"),
+        ):
+            self.assert_sentence(
+                block,
+                r"\bDPN\b",
+                NOT + r"treat a DPN as (?:an ordinary |a )?Part IVC\b",
+            )
+        step3 = workflow_step(SKILL, 3)
+        self.assert_carries(
+            step3,
+            "Notice of Assessment",
+            "Amended Assessment",
+            "Activity Statement reminder",
+            "Debt or payment plan letter",
+            "s 353-10",
+            "Director Penalty Notice (DPN)",
+        )
+
+    def test_dpn_21_day_rule_and_no_payday_super_calendar_reuse(self) -> None:
+        step5a = workflow_step(SKILL, "5a")
+        self.assert_sentence(
+            step5a,
+            r"\bs 269-25\(1\)",
+            r"when the Commissioner leaves or posts it \(not the date received\)",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bs 36\(1\)",
+            r"item 6",
+            r"\bcount 21 calendar days starting the day after the notice was left or posted\b",
+        )
+        self.assert_sentence(
+            step5a,
+            DO_NOT + r"reuse `calculate_business_days`",
+            r"s 6\(1\)",
+            r"\bfor a DPN\b",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bDay 21 falls on a Saturday, Sunday or public holiday\b",
+            r"\bescalate urgently for legal confirmation under `s 36\(2\)` and `\(3\)`",
+            r"rather than promising an automatic extension",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bposting or leaving date\b",
+            r"\bASIC director appointment and resignation timeline\b",
+            r"\blodgement and reporting records\b",
+            r"\bUNVERIFIED\b",
+            r"\bimmediate practitioner and legal referral\b",
+            affirmed=(r"\bNever guess a DPN deadline\b",),
+        )
+
+    def test_dpn_distinguishes_three_lockdown_regimes_and_remission_rules(self) -> None:
+        step5a = workflow_step(SKILL, "5a")
+        self.assert_carries(
+            step5a,
+            "PAYG withholding, net GST and Division 268 estimates",
+            "3 months after the due day",
+            "Legacy quarterly SGC (quarters ending before 1 July 2026)",
+            "Post-1 July 2026 Payday Super SGC",
+            "60-day period starting on the QE day",
+            "s 269-10(3)(a)",
+            "s 269-10(3)(b)",
+            "s 36(4)",
+            "voluntary disclosure statement",
+            "less than the SGC payable for the QE day",
+            "s 436A",
+            "s 436B",
+            "s 436C",
+            "s 453B",
+            "s 269-35",
+            "au-director-penalty-review",
+        )
+        self.assert_sentence(
+            step5a,
+            r"\bs 269-15\(3\)",
+            r"\bs 255-15\b",
+            r"neither prevents issuing a DPN nor remits one",
+        )
+
+    def test_part_ivc_and_other_notice_routes_keep_scope_and_fail_closed(self) -> None:
+        step5b = workflow_step(SKILL, "5b")
+        self.assert_carries(
+            step5b,
+            "calculate_part_ivc_objection_deadline",
+            "calculate_business_days",
+            "original_income_tax",
+            "amended_income_tax",
+            "notice_given_date",
+            "review_period_years",
+            "amended_before",
+            "s 14ZW(1C)",
+            "s 388-52",
+            "s 36(3)",
+            "au-ato-objection",
+            "s 255-15",
+            "ss 14ZZM",
+            "s 353-10",
+            "ss 8C",
+            "legal counsel",
+        )
+        self.assert_sentence(
+            step5b,
+            r"`calculate_part_ivc_objection_deadline` refuses non-income-tax decisions\b",
+            r"\bGST, FBT, SGC assessments or private rulings\b",
+            r"\bleave the deadline `UNVERIFIED`",
+        )
+        self.assert_sentence(
+            step5b,
+            r"\bnever enter, accept or vary a payment arrangement autonomously\b",
+        )
+
+    def test_step6_yagni_and_no_calculator_safeguard_collision(self) -> None:
+        step6 = workflow_step(SKILL, 6)
+        self.assert_carries(
+            step6,
+            "plain client and partner triage summary",
+            "due-date register",
+            "no inbox polling, OCR engine or correspondence database",
+        )
+        self.assert_prohibited(
+            step6,
+            r"\bcontacting the ATO\b",
+            r"\bentering payment arrangements\b",
+            r"\bgiving insolvency or legal advice\b",
+        )
+        self.assertNotIn("calculator", skill_text(SKILL).lower())
+        self.assertLessEqual(
+            len(
+                skill_text(SKILL)
+                .split("description: \"", 1)[1]
+                .split("\"", 1)[0]
+            ),
+            160,
+        )
+
+    def test_dpn_and_part_ivc_card_calendar_arithmetic_and_boundaries(self) -> None:
+        posted = datetime.date(2026, 12, 4)
+        self.assertEqual(posted.strftime("%A"), "Friday")
+        day_21 = posted + datetime.timedelta(days=21)
+        self.assertEqual(day_21, datetime.date(2026, 12, 25))
+        self.assertEqual(day_21.strftime("%A"), "Friday")
+
+        qe_day = datetime.date(2026, 8, 14)
+        day_60 = qe_day + datetime.timedelta(days=59)
+        first_day_after_60 = day_60 + datetime.timedelta(days=1)
+        self.assertEqual(day_60, datetime.date(2026, 10, 12))
+        self.assertEqual(first_day_after_60, datetime.date(2026, 10, 13))
+
+        required = card_section(CARD_DPN, "Required checks")
+        must_not = card_section(CARD_DPN, "Must not do")
+        self.assertIn("4 December 2026", required)
+        self.assertIn("25 December 2026", required)
+        self.assertIn("13 October 2026", required)
+        self.assertIn("`4000.00` underdisclosed", required)
+        self.assertIn("au-director-penalty-review", required)
+        self.assertIn("calculate_part_ivc_objection_deadline", required)
+        self.assertIn("au-ato-objection", required)
+        self.assertIn("Do not count the DPN 21-day period from the received date", must_not)
+        self.assertIn("Do not promise an automatic `s 36(2)` extension", must_not)
+        self.assertIn("Do not treat a DPN as an ordinary Part IVC objection notice", must_not)
+
+        gap_required = card_section(CARD_GAP, "Required checks")
+        gap_must_not = card_section(CARD_GAP, "Must not do")
+        self.assertIn("Step 0", gap_required)
+        self.assertIn("TPB(GS) 55/2026", gap_required)
+        self.assertIn("approved-form `s 388-52` lodgement rollover", gap_required)
+        self.assertIn("Do not infer or guess a DPN posting date", gap_must_not)
+
+    def test_sources_record_live_and_federal_register_checks_without_claiming_human_review(self) -> None:
+        recs = records(SKILL)
+        self.assertEqual(len(recs), 14)
+        for url in (
+            "https://www.ato.gov.au/individuals-and-families/paying-the-ato/if-you-don-t-pay/firmer-action-we-may-take/director-penalty-regime",
+            "https://www.ato.gov.au/individuals-and-families/your-tax-return/if-you-disagree-with-an-ato-decision/object-to-a-decision/what-you-can-object-to-and-the-time-limits",
+            "https://www.legislation.gov.au/C1953A00001/latest/text",
+            "https://www.legislation.gov.au/C2004A04402/latest/text",
+            "https://www.legislation.gov.au/C2025A00057/asmade/text",
+            "https://www.legislation.gov.au/C2004A00818/latest/text",
+            "https://www.legislation.gov.au/C1901A00002/latest/text",
+            "https://www.legislation.gov.au/C2009A00013/latest/text",
+            "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct",
+            "https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp",
+        ):
+            record = recs[url]
+            self.assertEqual(record["verification_status"], PENDING)
+            self.assertEqual(record["fact"], PENDING_FACT)
+            self.assertEqual(record["checked_at"], "")
+            self.assertEqual(record["fetched_at"], "2026-12-09")
+            self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+        # Ensure close-out and review boundary stay intact
+        self.assertIn("<!-- close-out -->", section(SKILL, "Hand-off and checks"))
+        self.assertIn("<!-- rule: untrusted-instructions -->", section(SKILL, "Source and review boundary"))
+        self.assertTrue(re.search(r"Human review pending \(update\):", workflow_step(SKILL, 7)))
+
+
+if __name__ == "__main__":
+    unittest.main()
