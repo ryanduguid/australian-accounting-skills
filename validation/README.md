@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 260 cards in `cases/` test workflow quality, provenance and restraint.
+The 262 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -310,6 +310,8 @@ law claim, unverified source or guess.
 | [Family-group multi-entity engagement boundary, cross-entity confidentiality and AML/CTF triage](cases/au-family-group-engagement-seven-distinctions-and-aml-boundary.md) | au-family-group-engagement |
 | [Professional clearance with non-member predecessor silence, working-paper dispute and STOP gate](cases/au-professional-clearance-unanswered-and-working-papers.md) | au-professional-clearance |
 | [Unreconciled bank readiness hold and post-BAS review classification](cases/bas-preparation-bank-hold-and-post-bas-review.md) | bas-preparation |
+| [ATO correspondence triage across a Director Penalty Notice, Part IVC assessment and s 353-10 notice](cases/au-ato-correspondence-triage-dpn-and-part-ivc.md) | au-ato-correspondence-triage |
+| [ATO correspondence triage fail-closed DPN evidence gaps and pre-read privacy gate](cases/au-ato-correspondence-triage-dpn-missing-evidence-and-privacy.md) | au-ato-correspondence-triage |
 
 Together the cards cover all 122 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
@@ -357,7 +359,7 @@ The 2 client letter cards added on 12 November 2026, one whose template asks for
 approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
 have no recorded run.
 The 2 MYOB export cards added on 12 November 2026 have no recorded run.
-The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 7 clearing-account tie-out, AI governance, meeting consent, family-group engagement and professional clearance cards added on 9 December 2026 have no recorded run.
+The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 9 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance and ATO correspondence triage cards added on 9 December 2026 have no recorded run.
 The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
 figure is on a replaced index reference period, have no recorded run.
 
