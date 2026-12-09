@@ -1,6 +1,6 @@
 # Accuracy checks
 
-Dated verification figures for Australian Accounting Skills, verified on 8
+Dated verification figures for Australian Accounting Skills, verified on 10
 December 2026. The `verify` workflow runs the citation, validation-pack,
 coverage-matrix and accuracy checks on every pull request and every push to
 `main`, and fails on any unmatched citation, absent section, unused exception,
@@ -33,15 +33,15 @@ The listed exceptions, each with its reason as
 
 ## Australian validation case set
 
-The fabricated validation pack covers 118 Australian accounting skills across
-252 workflow cards (`validation/cases/`), 170 skill-selection routing prompts
+The fabricated validation pack covers 125 Australian accounting skills across
+271 workflow cards (`validation/cases/`), 177 skill-selection routing prompts
 (`validation/routing-cases.yaml`) and 2 field-level figures cards
 (`validation/figures/`, 7 lodged return fields).
 
 Both passes and failing, excluded, unconfirmed or unrun items are listed below.
 In [Evaluating the skills](EVAL.md#task-only-trials), 20 routing prompts passed
 on 1 November 2026 and 37 passed on 2 November 2026 (recorded in prose only,
-without JSON result files); the remaining 133 routing prompts added afterwards
+without JSON result files); the remaining 140 routing prompts added afterwards
 have no recorded run.
 
 <!-- validation accuracy table -->
@@ -94,8 +94,8 @@ in [Current evidence and rerun](EVAL.md#current-evidence-and-rerun)).
 
 ## Unverified and untested gaps
 
-The 12 skills below currently have no Python behavioural test in `tests/` (all
-118 still carry structural metadata and validation-card checks, and [How each
+The 10 skills below currently have no Python behavioural test in `tests/` (all
+125 still carry structural metadata and validation-card checks, and [How each
 skill was verified](skill-verification.md) tracks per-skill source reviews and
 unreachable links):
 
@@ -127,7 +127,7 @@ failing check or stale table, and `1` on a usage or I/O error. Pass `--write`
 to refresh the generated blocks after updating skills, sources, cards or result
 records.
 
-On 7 December 2026, the full offline Python and Rust checks (`python -m unittest
+On 10 December 2026, the full offline Python and Rust checks (`python -m unittest
 discover -s tests -v`, `python tests/verify_skills_cli.py` and `cargo test
 --locked --all-targets`) also passed on this checkout.
 
@@ -139,7 +139,7 @@ checked](EVAL.md#how-citations-are-checked) gives the method and its limits.
 Static validation checks the cards and records are well formed; whether a model
 handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
-runs supply the grading rubric in the prompt, 157 of the 252 validation cards
-(33 observed only, 124 never run) and all 7 figures-card fields have no
-confirmed model verdict, and 656 of the 997 indexed primary sources have no
+runs supply the grading rubric in the prompt, 176 of the 271 validation cards
+(33 observed only, 143 never run) and all 7 figures-card fields have no
+confirmed model verdict, and 782 of the 1123 indexed primary sources have no
 recorded human review date.

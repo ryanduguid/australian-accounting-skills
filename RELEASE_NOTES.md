@@ -1,3 +1,60 @@
+# v0.11.0
+
+Inventory grows to 125 skills, 271 fabricated validation cards, 177 routing
+prompts and 2 figures cards covering 7 lodged return fields.
+
+## Highlights
+
+- **Close-control clearing, inter-entity and practice register skills:** adds
+  `au-clearing-account-tieout` (`close-control clearing-tieout` across 5
+  Australian clearing accounts in exact integer cents, BAS W2 vs STP YTD PAYGW
+  boundary and super clearing-house vs fund-receipt separation) (#600),
+  `au-inter-entity-loan-reconciliation` (`close-control inter-entity-tieout`
+  multi-account tie-outs, 6 drift causes, cross-entity privacy, APP 8 STOP gates
+  and the *Bendel* `[2026] HCA 18` UPE gate before `div7a-compliance` tooling)
+  (#606) and TFN-free `au-practice-register-reconciliation` (`close-control
+  entity-register` ABN mod-89, ACN mod-10 and GST/BAS status checks across
+  practice systems, separate from ABR/ATO/ASIC clearance) (#607).
+- **AI governance, TPB privacy and ATO 25 November 2026 Draft AI Guidance:**
+  adds `au-ai-governance-tpb-privacy` across 4 separated authority levels
+  (*Privacy Act 1988* APP 1.7 to 1.9 commencing 10 December 2026 and s 6E(1A)
+  Tranche 2 AML/CTF carve-in, *Privacy (Tax File Number) Rule 2015*, `TPB(GS)
+  55/2026` and APES 110/320, plus a 12-point vendor due-diligence checklist) and
+  upgrades `au-client-meeting-note`, `au-client-acceptance` and
+  `au-tax-agent-obligations` (#601); updates `au-ai-governance-tpb-privacy` with
+  the ATO's 25 November 2026 AI guidance labelled strictly as **Draft /
+  Commissioner's preliminary view** with public consultation closing **15
+  January 2027** (not operative final rulings): Draft Fact Sheet
+  `AFS/using-ai-in-tax-affairs/00001`, Draft `MT 2008/1DC` and Draft `MT
+  2008/2DC` (#605).
+- **Xero MCP safety guardrails:** adds `au-xero-mcp-safety-guardrails` enforcing
+  pre-connection `TPB(GS) 55/2026`, *Privacy Act 1988* and TFN STOP gates,
+  OAuth scope vs MCP tool separation, programmatic read-only allowlists,
+  `tenants[0]` cross-entity leak blocks, draft-only review and OAuth token
+  revocation recovery (#605).
+- **Wave 18 engagement and professional clearance workflows:** adds
+  `au-family-group-engagement` (7 legal-client, instructing-authority, role,
+  fee-payer, AML/CTF designated-service and cross-entity confidentiality
+  boundaries under APES 305 and Code Determination s 45) and
+  `au-professional-clearance` (APES 110 Section 320, `AUST 320.2.1`, `R320.6`
+  alternative enquiries, client-owned records vs working papers and
+  *Corporations Act 2001* s 286 lien limits), plus `au-client-acceptance`
+  cross-references (#602).
+- **ATO correspondence triage, year-end records and BAS alignment:** upgrades
+  `au-ato-correspondence-triage` with a `TPB(GS) 55/2026` pre-read STOP gate,
+  Division 269 DPN 21-calendar-day clock and 3 lockdown regimes, `s 353-10`
+  notices and Part IVC objection vs business-day routing (#604), and aligns
+  `year-end-workpapers` (prior-year records checklist) and `bas-preparation`
+  (`HOLD_UNRECONCILED_BANK` gate and post-BAS Division 19 and 21 adjustments vs
+  prior-period error rules) (#603).
+
+At this release, `accounting-skills check-citations` resolved 2,763 of 2,763
+citations (377 of 377 rulings and guidance, 2,386 of 2,386 legislative
+sections; 2,308 found in their Act index, 5 listed exceptions, 0 absent, 73 in
+an Act with no index). `accounting-skills validate-validation` checked 271
+validation cards across 125 skills (23 result records: 8 confirmed, 13
+observed, 2 legacy), 177 routing prompts and 2 figures cards (7 lodged fields).
+
 # v0.10.0
 
 Inventory grows to 118 skills, 252 fabricated validation cards, 170 routing
