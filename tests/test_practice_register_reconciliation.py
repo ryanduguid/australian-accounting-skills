@@ -43,6 +43,7 @@ DIGEST_SCOPE_NOTICE = (
     "authorship, authorisation, ABR/ASIC registration accuracy or practitioner sign-off."
 )
 
+EXPECTED_SCHEMA_VERSION = 1
 ALLOWED_POLICY_VERSIONS = frozenset({"entity-register-v1"})
 ROOT_KEYS = frozenset({"schema_version", "as_of", "sources"})
 SOURCE_KEYS = frozenset(
@@ -51,6 +52,7 @@ SOURCE_KEYS = frozenset(
 ENTITY_KEYS = frozenset(
     {"entity_id", "entity_type", "abn", "acn", "gst_basis", "bas_frequency", "group_id"}
 )
+ALL_SCHEMA_KEYS = ROOT_KEYS | SOURCE_KEYS | ENTITY_KEYS
 SCHEMA_DIGIT_KEYS = frozenset({"abn", "acn", "as_of", "source_fingerprint"})
 ALLOWED_SOURCE_KINDS = frozenset(
     {"practice_management", "ledger", "corporate_register", "tax_register", "other"}
@@ -210,86 +212,6 @@ class PrivacyGateResult(TypedDict):
     blockers: list[str]
 
 
-def _require_true_bool(value: object, message: str, blockers: list[str]) -> None:
-    if not isinstance(value, bool) or not value:
-        blockers.append(message)
-
-
-def evaluate_privacy_stop_gate(
-    clearances: list[dict[str, object]],
-    required_entity_ids: Sequence[str] | set[str],
-) -> PrivacyGateResult:
-    """Enforce unconditional per-entity TPB(GS) 55/2026, APES 110 s 114, APP 6 and APP 8 checks."""
-    blockers: list[str] = []
-    expected_ids: set[str] = set()
-    invalid_required = False
-    for raw_id in required_entity_ids:
-        if not isinstance(raw_id, str) or not raw_id.strip():
-            invalid_required = True
-        else:
-            expected_ids.add(raw_id.strip())
-    if invalid_required or not expected_ids:
-        blockers.append("Missing valid required entity_id scope for reconciliation")
-
-    seen_ids: set[str] = set()
-    for record in clearances:
-        if not isinstance(record, dict):
-            blockers.append("Privacy clearance record must be a mapping object")
-            continue
-        raw_eid = record.get("entity_id")
-        if not isinstance(raw_eid, str) or not raw_eid.strip():
-            blockers.append("Privacy clearance record missing non-empty entity_id")
-            continue
-        eid = raw_eid.strip()
-        if eid in seen_ids:
-            blockers.append(f"Duplicate privacy clearance record for {eid}")
-            continue
-        seen_ids.add(eid)
-
-        _require_true_bool(
-            record.get("tpb_consent"),
-            f"{eid}: missing boolean TPB(GS) 55/2026 / TASA s 30-10 Code item 6 consent",
-            blockers,
-        )
-        _require_true_bool(
-            record.get("apes_confidentiality"),
-            f"{eid}: missing boolean APES 110 Subsection 114 confidentiality clearance",
-            blockers,
-        )
-        _require_true_bool(
-            record.get("no_unredacted_tfn_or_pii"),
-            f"{eid}: unredacted TFN, BSB, bank detail, DOB or PII clearance failed",
-            blockers,
-        )
-        _require_true_bool(
-            record.get("app6_assessment"),
-            f"{eid}: missing mandatory Privacy Act 1988 APP 6 assessment",
-            blockers,
-        )
-
-        overseas = record.get("overseas_processing")
-        if not isinstance(overseas, bool):
-            blockers.append(f"{eid}: missing boolean overseas_processing declaration")
-        elif overseas:
-            app8_1 = record.get("app8_1_reasonable_steps_and_s16c")
-            app8_2 = record.get("app8_2_exception")
-            valid_app8_1 = isinstance(app8_1, bool) and app8_1
-            valid_app8_2 = isinstance(app8_2, bool) and app8_2
-            if not (valid_app8_1 or valid_app8_2):
-                blockers.append(
-                    f"{eid}: overseas_processing=True requires APP 8.1/s 16C or APP 8.2 safeguards"
-                )
-
-    for missing in sorted(expected_ids - seen_ids):
-        blockers.append(f"{missing}: missing per-entity privacy clearance record")
-
-    return {
-        "allowed": not blockers,
-        "status": "CLEAR" if not blockers else "STOP",
-        "blockers": blockers,
-    }
-
-
 def _has_bsb_pattern(value: str) -> bool:
     return bool(re.search(r"(?<!\d)\d{3}[-_ ]\d{3}(?!\d)", value))
 
@@ -306,54 +228,25 @@ def _has_digit_run_pii(value: str) -> bool:
     return False
 
 
-def _screen_ascii_safe(text: str, location: str) -> None:
-    if (
-        not text
-        or len(text) > 64
-        or not text.isascii()
-        or any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text)
-        or "@" in text
-        or "$" in text
-    ):
-        raise ValueError(f"Field {location!r} failed ASCII/PII boundary check")
+def _is_ascii_safe(text: str) -> bool:
+    return (
+        bool(text)
+        and len(text) <= 64
+        and text.isascii()
+        and not any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text)
+        and "@" not in text
+        and "$" not in text
+    )
 
 
-def _screen_token_string(text: str, location: str) -> None:
-    _screen_ascii_safe(text, location)
-    if not re.fullmatch(r"[A-Za-z0-9_.:-]+", text):
-        raise ValueError(f"Field {location!r} contains disallowed token characters")
-    if any(word in PII_WORDS for word in re.split(r"[^A-Za-z0-9]+", text.lower())):
-        raise ValueError(f"Field {location!r} contains disallowed PII word")
-    if _has_digit_run_pii(text) or _has_bsb_pattern(text):
-        raise ValueError(f"Field {location!r} failed TFN/BSB/digit-run PII screening")
-
-
-def _assert_no_disallowed_pii_keys_and_values(
-    value: object, parent_key: str | None = None, path: str = "root"
-) -> None:
-    if isinstance(value, str):
-        if parent_key in SCHEMA_DIGIT_KEYS:
-            _screen_ascii_safe(value, path)
-        else:
-            _screen_token_string(value, path)
-    elif isinstance(value, dict):
-        for key, child in value.items():
-            if not isinstance(key, str):
-                raise ValueError(f"Non-string object key at {path}")
-            norm = key.lower().replace("-", "_").replace(" ", "_")
-            if norm in DISALLOWED_PII_FIELDS:
-                raise ValueError(f"Disallowed PII key {key!r} at {path}")
-            _screen_token_string(key, f"{path}.<key>")
-            _assert_no_disallowed_pii_keys_and_values(child, norm, f"{path}.{key}")
-    elif isinstance(value, list):
-        for idx, item in enumerate(value):
-            _assert_no_disallowed_pii_keys_and_values(item, None, f"{path}[{idx}]")
-
-
-def _validate_non_empty_str(value: object, label: str) -> str:
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{label} must be a non-empty string")
-    return value.strip()
+def _is_safe_token_string(text: str) -> bool:
+    return (
+        _is_ascii_safe(text)
+        and bool(re.fullmatch(r"[A-Za-z0-9_.:-]+", text))
+        and not any(word in PII_WORDS for word in re.split(r"[^A-Za-z0-9]+", text.lower()))
+        and not _has_digit_run_pii(text)
+        and not _has_bsb_pattern(text)
+    )
 
 
 def _is_valid_source_suffix_seg(seg: str) -> bool:
@@ -366,9 +259,10 @@ def _is_valid_source_suffix_seg(seg: str) -> bool:
     return seg in SOURCE_SUFFIX_TAGS
 
 
-def _validate_source_id(value: str) -> None:
+def _is_valid_source_id(value: str) -> bool:
     lower_ok = (
-        3 <= len(value) <= 48
+        _is_safe_token_string(value)
+        and 3 <= len(value) <= 48
         and bool(re.fullmatch(r"[a-z0-9_]+", value))
         and not value.startswith("_")
         and not value.endswith("_")
@@ -385,13 +279,7 @@ def _validate_source_id(value: str) -> None:
         and all(_is_valid_source_suffix_seg(seg) for seg in value[len(prefix) :].split("_"))
         for prefix in SOURCE_CODED_PREFIXES
     )
-    if (
-        not lower_ok
-        or not (exact_ok or hex_ok or coded_ok)
-        or _has_digit_run_pii(value)
-        or _has_bsb_pattern(value)
-    ):
-        raise ValueError(f"Unsupported or PII-like source_id {value!r}")
+    return lower_ok and (exact_ok or hex_ok or coded_ok)
 
 
 def _is_coded_segment(seg: str) -> bool:
@@ -404,9 +292,11 @@ def _is_coded_segment(seg: str) -> bool:
     return seg.startswith("FY") and len(seg[2:]) in (2, 4) and seg[2:].isascii() and seg[2:].isdigit()
 
 
-def _validate_coded_id(
-    value: str, opaque_prefixes: tuple[str, ...], code_prefix: str, field: str
-) -> None:
+def _is_valid_coded_id(
+    value: str, opaque_prefixes: tuple[str, ...], code_prefix: str
+) -> bool:
+    if not _is_safe_token_string(value):
+        return False
     opaque_ok = any(
         value.startswith(prefix) and bool(re.fullmatch(r"[0-9a-f]{16,64}", value[len(prefix) :]))
         for prefix in opaque_prefixes
@@ -420,11 +310,163 @@ def _validate_coded_id(
             and all(_is_coded_segment(seg) for seg in rest.split("-"))
             and any("0" <= ch <= "9" for ch in rest)
         )
-    if not (opaque_ok or coded_ok) or _has_digit_run_pii(value) or _has_bsb_pattern(value):
-        raise ValueError(f"Field {field!r} must be a coded identifier without TFN/BSB/PII")
+    return opaque_ok or coded_ok
 
 
-def _parse_digit_identifier(raw: str, expected_len: int, field: str) -> str:
+def _require_true_bool(value: object, message: str, blockers: list[str]) -> None:
+    if not isinstance(value, bool) or not value:
+        blockers.append(message)
+
+
+def evaluate_privacy_stop_gate(
+    clearances: list[dict[str, object]],
+    required_entity_ids: Sequence[str] | set[str],
+) -> PrivacyGateResult:
+    """Enforce unconditional per-entity privacy checks without interpolating raw IDs."""
+    blockers: list[str] = []
+    expected_ids: set[str] = set()
+    invalid_required = False
+    for req_idx, raw_id in enumerate(required_entity_ids):
+        if (
+            not isinstance(raw_id, str)
+            or not raw_id.strip()
+            or not _is_valid_coded_id(raw_id.strip(), ("ent_",), "ENT")
+        ):
+            invalid_required = True
+            blockers.append(f"Invalid or uncoded required entity_id at index {req_idx}")
+        else:
+            expected_ids.add(raw_id.strip())
+    if not expected_ids and not invalid_required:
+        blockers.append("Missing valid required entity_id scope for reconciliation")
+
+    seen_ids: set[str] = set()
+    for idx, record in enumerate(clearances):
+        if not isinstance(record, dict):
+            blockers.append(f"Privacy clearance record at index {idx} must be a mapping object")
+            continue
+        raw_eid = record.get("entity_id")
+        if not isinstance(raw_eid, str) or not raw_eid.strip():
+            blockers.append(f"Privacy clearance record at index {idx} missing non-empty entity_id")
+            continue
+        eid = raw_eid.strip()
+        if not _is_valid_coded_id(eid, ("ent_",), "ENT"):
+            blockers.append(
+                f"Privacy clearance record at index {idx} contains uncoded or PII-like entity_id"
+            )
+            continue
+        if eid in seen_ids:
+            blockers.append(f"Duplicate privacy clearance record at index {idx}")
+            continue
+        seen_ids.add(eid)
+
+        _require_true_bool(
+            record.get("tpb_consent"),
+            f"Clearance record at index {idx}: missing boolean TPB(GS) 55/2026 / Code item 6 consent",
+            blockers,
+        )
+        _require_true_bool(
+            record.get("apes_confidentiality"),
+            f"Clearance record at index {idx}: missing boolean APES 110 s 114 confidentiality",
+            blockers,
+        )
+        _require_true_bool(
+            record.get("no_unredacted_tfn_or_pii"),
+            f"Clearance record at index {idx}: unredacted TFN, BSB, bank detail or PII check failed",
+            blockers,
+        )
+        _require_true_bool(
+            record.get("app6_assessment"),
+            f"Clearance record at index {idx}: missing mandatory Privacy Act 1988 APP 6 assessment",
+            blockers,
+        )
+
+        overseas = record.get("overseas_processing")
+        if not isinstance(overseas, bool):
+            blockers.append(
+                f"Clearance record at index {idx}: missing boolean overseas_processing declaration"
+            )
+        elif overseas:
+            app8_1 = record.get("app8_1_reasonable_steps_and_s16c")
+            app8_2 = record.get("app8_2_exception")
+            valid_app8_1 = isinstance(app8_1, bool) and app8_1
+            valid_app8_2 = isinstance(app8_2, bool) and app8_2
+            if not (valid_app8_1 or valid_app8_2):
+                blockers.append(
+                    f"Clearance record at index {idx}: overseas_processing=True requires APP 8.1/s 16C or APP 8.2"
+                )
+
+    for req_idx, expected_id in enumerate(sorted(expected_ids)):
+        if expected_id not in seen_ids:
+            blockers.append(
+                f"Missing privacy clearance record for required entity at index {req_idx}"
+            )
+
+    return {
+        "allowed": not blockers,
+        "status": "CLEAR" if not blockers else "STOP",
+        "blockers": blockers,
+    }
+
+
+def _screen_ascii_safe(text: str, location: str) -> None:
+    if not _is_ascii_safe(text):
+        raise ValueError(f"Field {location} failed ASCII/PII boundary check")
+
+
+def _screen_token_string(text: str, location: str) -> None:
+    _screen_ascii_safe(text, location)
+    if not re.fullmatch(r"[A-Za-z0-9_.:-]+", text):
+        raise ValueError(f"Field {location} contains disallowed token characters")
+    if any(word in PII_WORDS for word in re.split(r"[^A-Za-z0-9]+", text.lower())):
+        raise ValueError(f"Field {location} contains disallowed PII word")
+    if _has_digit_run_pii(text) or _has_bsb_pattern(text):
+        raise ValueError(f"Field {location} failed TFN/BSB/digit-run PII screening")
+
+
+def _assert_no_disallowed_pii_keys_and_values(
+    value: object, parent_key: str | None = None, path: str = "root"
+) -> None:
+    if isinstance(value, str):
+        if parent_key in SCHEMA_DIGIT_KEYS:
+            _screen_ascii_safe(value, path)
+        else:
+            _screen_token_string(value, path)
+    elif isinstance(value, dict):
+        for key_idx, (key, child) in enumerate(value.items()):
+            if not isinstance(key, str):
+                raise ValueError(f"Non-string object key at {path}")
+            norm = key.lower().replace("-", "_").replace(" ", "_")
+            safe_child_path = (
+                f"{path}.{key}" if key in ALL_SCHEMA_KEYS else f"{path}.field[{key_idx}]"
+            )
+            if norm in DISALLOWED_PII_FIELDS:
+                raise ValueError(f"Disallowed PII key at {safe_child_path}")
+            _screen_token_string(key, f"{path}.<key[{key_idx}]>")
+            _assert_no_disallowed_pii_keys_and_values(child, norm, safe_child_path)
+    elif isinstance(value, list):
+        for idx, item in enumerate(value):
+            _assert_no_disallowed_pii_keys_and_values(item, None, f"{path}[{idx}]")
+
+
+def _validate_non_empty_str(value: object, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{label} must be a non-empty string")
+    return value.strip()
+
+
+def _validate_source_id(value: str, idx: int) -> None:
+    if not _is_valid_source_id(value):
+        raise ValueError(f"Invalid source_id at source index {idx}")
+
+
+def _validate_coded_id(
+    value: str, opaque_prefixes: tuple[str, ...], code_prefix: str, location: str
+) -> None:
+    if not _is_valid_coded_id(value, opaque_prefixes, code_prefix):
+        raise ValueError(f"Field {location} must be a coded identifier without TFN/BSB/PII")
+
+
+def _parse_digit_identifier(raw: str, expected_len: int, location: str) -> str:
     prev_sep = True
     for idx, ch in enumerate(raw):
         if "0" <= ch <= "9":
@@ -432,10 +474,10 @@ def _parse_digit_identifier(raw: str, expected_len: int, field: str) -> str:
         elif ch in (" ", "-") and not prev_sep and idx + 1 < len(raw):
             prev_sep = True
         else:
-            raise ValueError(f"Field {field!r} must contain ASCII digits with single separators")
+            raise ValueError(f"Field {location} must contain ASCII digits with single separators")
     digits = "".join(ch for ch in raw if "0" <= ch <= "9")
     if len(digits) != expected_len:
-        raise ValueError(f"Field {field!r} must contain exactly {expected_len} digits")
+        raise ValueError(f"Field {location} must contain exactly {expected_len} digits")
     return digits
 
 
@@ -451,13 +493,13 @@ def _is_valid_abn(digits: str) -> bool:
 
 
 def validate_delegated_entity_register_contract(payload: dict[str, object]) -> dict[str, object]:
-    """Screen PII keys/values, coded IDs and TFN/ACN overlap without full ABN/ACN math."""
+    """Screen PII keys/values, coded IDs and TFN/ACN overlap without leaking caller strings."""
     _assert_no_disallowed_pii_keys_and_values(payload)
     if set(payload.keys()) != ROOT_KEYS:
         raise ValueError("Payload root keys must match schema_version, as_of, sources")
 
     schema_version = payload["schema_version"]
-    if isinstance(schema_version, bool) or schema_version != 1:
+    if isinstance(schema_version, bool) or schema_version != EXPECTED_SCHEMA_VERSION:
         raise ValueError("schema_version must equal integer 1")
 
     as_of = _validate_non_empty_str(payload["as_of"], "as_of")
@@ -475,61 +517,56 @@ def validate_delegated_entity_register_contract(payload: dict[str, object]) -> d
         if not set(source.keys()).issubset(SOURCE_KEYS):
             raise ValueError(f"sources[{idx}] contains unsupported keys")
         source_id = _validate_non_empty_str(source.get("source_id"), f"sources[{idx}].source_id")
-        _validate_source_id(source_id)
+        _validate_source_id(source_id, idx)
         if source_id in seen_sources:
-            raise ValueError(f"Duplicate source_id {source_id!r}")
+            raise ValueError(f"Duplicate source_id at source index {idx}")
         seen_sources.add(source_id)
 
         if "source_kind" in source and source["source_kind"] not in ALLOWED_SOURCE_KINDS:
-            raise ValueError(f"Unsupported source_kind in {source_id}")
+            raise ValueError(f"Unsupported source_kind at source index {idx}")
         if "source_fingerprint" in source:
             fp = _validate_non_empty_str(
-                source["source_fingerprint"], f"{source_id}.source_fingerprint"
+                source["source_fingerprint"], f"sources[{idx}].source_fingerprint"
             )
             if (
                 not re.fullmatch(r"[0-9a-f]{64}", fp)
                 or _has_digit_run_pii(fp)
                 or _has_bsb_pattern(fp)
             ):
-                raise ValueError(f"{source_id}.source_fingerprint must be 64 hex without PII runs")
+                raise ValueError(
+                    f"sources[{idx}].source_fingerprint must be 64 hex without PII runs"
+                )
 
         tracks_tax = source.get("tracks_tax_config")
         if not isinstance(tracks_tax, bool):
-            raise ValueError(f"{source_id}.tracks_tax_config must be a boolean")
+            raise ValueError(f"sources[{idx}].tracks_tax_config must be a boolean")
 
         entities = source.get("entities")
         if not isinstance(entities, list):
-            raise ValueError(f"{source_id}.entities must be a list")
+            raise ValueError(f"sources[{idx}].entities must be a list")
 
         for ent_idx, entity in enumerate(entities):
             total_entities += 1
+            loc = f"sources[{idx}].entities[{ent_idx}]"
             if not isinstance(entity, dict):
-                raise ValueError(f"{source_id}.entities[{ent_idx}] must be an object")
+                raise ValueError(f"{loc} must be an object")
             if not set(entity.keys()).issubset(ENTITY_KEYS):
-                raise ValueError(f"{source_id}.entities[{ent_idx}] contains unsupported keys")
-            entity_id = _validate_non_empty_str(
-                entity.get("entity_id"), f"{source_id}.entities[{ent_idx}].entity_id"
-            )
-            _validate_coded_id(
-                entity_id, ("ent_",), "ENT", f"{source_id}.entities[{ent_idx}].entity_id"
-            )
+                raise ValueError(f"{loc} contains unsupported keys")
+            entity_id = _validate_non_empty_str(entity.get("entity_id"), f"{loc}.entity_id")
+            _validate_coded_id(entity_id, ("ent_",), "ENT", f"{loc}.entity_id")
             entity_type = entity.get("entity_type")
             if entity_type not in ALLOWED_ENTITY_TYPES:
-                raise ValueError(f"{source_id}.entities[{ent_idx}].entity_type invalid")
+                raise ValueError(f"{loc}.entity_type invalid")
 
             abn_digits: str | None = None
             if "abn" in entity:
-                raw_abn = _validate_non_empty_str(entity["abn"], f"{source_id}.entities[{ent_idx}].abn")
-                abn_digits = _parse_digit_identifier(
-                    raw_abn, 11, f"{source_id}.entities[{ent_idx}].abn"
-                )
+                raw_abn = _validate_non_empty_str(entity["abn"], f"{loc}.abn")
+                abn_digits = _parse_digit_identifier(raw_abn, 11, f"{loc}.abn")
             if "acn" in entity:
                 if entity_type != "private_company":
                     raise ValueError("acn is only permitted on private_company entities")
-                raw_acn = _validate_non_empty_str(entity["acn"], f"{source_id}.entities[{ent_idx}].acn")
-                acn_digits = _parse_digit_identifier(
-                    raw_acn, 9, f"{source_id}.entities[{ent_idx}].acn"
-                )
+                raw_acn = _validate_non_empty_str(entity["acn"], f"{loc}.acn")
+                acn_digits = _parse_digit_identifier(raw_acn, 9, f"{loc}.acn")
                 if _is_valid_tfn9(acn_digits) and (
                     abn_digits is None
                     or not _is_valid_abn(abn_digits)
@@ -539,32 +576,36 @@ def validate_delegated_entity_register_contract(payload: dict[str, object]) -> d
                         "acn matched 9-digit TFN mod-11 pattern without matching valid company ABN"
                     )
             if "group_id" in entity:
-                gid = _validate_non_empty_str(
-                    entity["group_id"], f"{source_id}.entities[{ent_idx}].group_id"
-                )
-                _validate_coded_id(
-                    gid, ("grp_", "org_"), "GRP", f"{source_id}.entities[{ent_idx}].group_id"
-                )
+                gid = _validate_non_empty_str(entity["group_id"], f"{loc}.group_id")
+                _validate_coded_id(gid, ("grp_", "org_"), "GRP", f"{loc}.group_id")
 
             has_gst = "gst_basis" in entity
             has_bas = "bas_frequency" in entity
             if not tracks_tax and (has_gst or has_bas):
                 raise ValueError(
-                    f"{source_id} has tracks_tax_config=False and cannot supply GST/BAS fields"
+                    f"sources[{idx}] has tracks_tax_config=False and cannot supply GST/BAS fields"
                 )
             if has_gst and entity["gst_basis"] not in ALLOWED_GST_BASES:
-                raise ValueError(f"Unsupported gst_basis in {source_id}")
+                raise ValueError(f"Unsupported gst_basis at {loc}")
             if has_bas and entity["bas_frequency"] not in ALLOWED_BAS_FREQUENCIES:
-                raise ValueError(f"Unsupported bas_frequency in {source_id}")
+                raise ValueError(f"Unsupported bas_frequency at {loc}")
             gst_basis = entity.get("gst_basis")
             if gst_basis in {"cash", "accrual"} and not has_bas:
-                raise ValueError(f"{source_id}: gst_basis={gst_basis} requires bas_frequency")
+                raise ValueError(f"{loc}: gst_basis requires bas_frequency")
             if has_bas and gst_basis not in {"cash", "accrual"}:
-                raise ValueError(f"{source_id}: bas_frequency requires cash or accrual gst_basis")
+                raise ValueError(f"{loc}: bas_frequency requires cash or accrual gst_basis")
 
     if total_entities < 1:
         raise ValueError("At least 1 entity record across sources is required")
     return payload
+
+
+def _validate_distinct_artifact_paths(input_path: Path, out_json: Path, out_md: Path) -> None:
+    in_resolved = input_path.resolve()
+    json_resolved = out_json.resolve()
+    md_resolved = out_md.resolve()
+    if in_resolved == json_resolved or in_resolved == md_resolved or json_resolved == md_resolved:
+        raise ValueError("input_path, out_json and out_md must resolve to distinct file paths")
 
 
 def _validate_entity_register_output_payload(
@@ -572,6 +613,7 @@ def _validate_entity_register_output_payload(
     raw_text: str,
     *,
     expected_input_sha256: str,
+    md_text: str,
 ) -> dict[str, object]:
     try:
         loaded: object = json.loads(raw_text)
@@ -579,6 +621,10 @@ def _validate_entity_register_output_payload(
         raise RuntimeError(f"Malformed JSON output from close-control entity-register: {exc}") from exc
     if not isinstance(loaded, dict):
         raise RuntimeError("close-control entity-register output root must be a JSON object")
+
+    top_schema_version = loaded.get("schema_version")
+    if isinstance(top_schema_version, bool) or top_schema_version != EXPECTED_SCHEMA_VERSION:
+        raise RuntimeError("Output schema_version missing or unsupported")
 
     status = loaded.get("status")
     if not isinstance(status, str):
@@ -591,20 +637,26 @@ def _validate_entity_register_output_payload(
             raise RuntimeError(
                 f"Exit code 0 requires PASS with requires_manager_signoff=False, got {status!r}"
             )
-    elif status not in {"REVIEW", "HOLD"}:
-        raise RuntimeError(f"Exit code 2 requires REVIEW or HOLD status, got {status!r}")
+    elif status not in {"REVIEW", "HOLD"} or not signoff:
+        raise RuntimeError(
+            "Exit code 2 requires REVIEW or HOLD with requires_manager_signoff=True"
+        )
 
     scope_notice = loaded.get("digest_scope_notice")
-    if not isinstance(scope_notice, str) or scope_notice.strip() != DIGEST_SCOPE_NOTICE:
-        raise RuntimeError("digest_scope_notice missing required integrity-scope boundary wording")
+    if not isinstance(scope_notice, str) or scope_notice != DIGEST_SCOPE_NOTICE:
+        raise RuntimeError("digest_scope_notice missing exact integrity-scope boundary wording")
 
     evidence_payload = loaded.get("evidence_payload")
     if not isinstance(evidence_payload, dict):
         raise RuntimeError("evidence_payload must be an object")
 
+    payload_schema_version = evidence_payload.get("schema_version")
+    if isinstance(payload_schema_version, bool) or payload_schema_version != EXPECTED_SCHEMA_VERSION:
+        raise RuntimeError("evidence_payload.schema_version missing or unsupported")
+
     policy_version = evidence_payload.get("policy_version")
     if not isinstance(policy_version, str) or policy_version not in ALLOWED_POLICY_VERSIONS:
-        raise RuntimeError(f"Unknown or missing policy_version: {policy_version!r}")
+        raise RuntimeError("Unknown or missing policy_version")
     if "policy_version" in loaded and loaded["policy_version"] != policy_version:
         raise RuntimeError("Top-level policy_version disagrees with evidence_payload.policy_version")
 
@@ -619,9 +671,12 @@ def _validate_entity_register_output_payload(
     if not isinstance(evidence_sha256, str) or evidence_sha256 != expected_evidence_sha256:
         raise RuntimeError("evidence_sha256 does not match canonical evidence_payload digest")
 
+    if evidence_sha256 not in md_text or DIGEST_SCOPE_NOTICE not in md_text:
+        raise RuntimeError("Markdown output missing matching evidence_sha256 or DIGEST_SCOPE_NOTICE")
+
     gst_bas_status = evidence_payload.get("gst_bas_status")
     if not isinstance(gst_bas_status, str) or gst_bas_status not in ALLOWED_GST_BAS_STATUSES:
-        raise RuntimeError(f"Invalid or missing gst_bas_status: {gst_bas_status!r}")
+        raise RuntimeError("Invalid or missing gst_bas_status")
 
     summary = evidence_payload.get("summary")
     if not isinstance(summary, dict) or summary.get("gst_bas_status") != gst_bas_status:
@@ -637,8 +692,8 @@ def _validate_entity_register_output_payload(
 
     if returncode == 0 and (exc_count != 0 or gst_bas_status == "drift"):
         raise RuntimeError("Exit 0 PASS cannot carry exceptions or drift gst_bas_status")
-    if returncode == 2 and status == "REVIEW" and (exc_count == 0 or not signoff):
-        raise RuntimeError("Exit 2 REVIEW must report >= 1 exception and requires_manager_signoff=True")
+    if returncode == 2 and status == "REVIEW" and exc_count == 0:
+        raise RuntimeError("Exit 2 REVIEW must report >= 1 exception")
 
     return loaded
 
@@ -649,51 +704,63 @@ def run_close_control_entity_register(
     out_md: Path,
     binary: str = "close-control",
 ) -> dict[str, object]:
-    """Run close-control entity-register fail-closed without stale artifact reuse."""
+    """Run close-control entity-register via private staging, validating before publish."""
+    _validate_distinct_artifact_paths(input_path, out_json, out_md)
     out_json.unlink(missing_ok=True)
     out_md.unlink(missing_ok=True)
     expected_input_sha256 = hashlib.sha256(input_path.read_bytes()).hexdigest()
-    try:
-        proc = subprocess.run(
-            [
-                binary,
-                "entity-register",
-                "--input",
-                str(input_path),
-                "--out-json",
-                str(out_json),
-                "--out-md",
-                str(out_md),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
+
+    with tempfile.TemporaryDirectory() as stage_dir:
+        staged_json = Path(stage_dir) / "staged-workpaper.json"
+        staged_md = Path(stage_dir) / "staged-workpaper.md"
+        try:
+            proc = subprocess.run(
+                [
+                    binary,
+                    "entity-register",
+                    "--input",
+                    str(input_path),
+                    "--out-json",
+                    str(staged_json),
+                    "--out-md",
+                    str(staged_md),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except FileNotFoundError:
+            return {
+                "status": "UNVERIFIED",
+                "exit_code": None,
+                "reason": "UNVERIFIED: close-control entity-register not run",
+                "output": None,
+            }
+
+        if proc.returncode not in (0, 2):
+            raise RuntimeError(
+                f"close-control entity-register failed with unexpected exit code {proc.returncode}"
+            )
+        if not staged_json.is_file() or not staged_md.is_file():
+            raise RuntimeError("close-control entity-register did not emit out_json and out_md")
+
+        try:
+            raw_json = staged_json.read_text(encoding="utf-8")
+            raw_md = staged_md.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            raise RuntimeError(f"Unable to read staged outputs as UTF-8: {exc}") from exc
+
+        parsed = _validate_entity_register_output_payload(
+            proc.returncode,
+            raw_json,
+            expected_input_sha256=expected_input_sha256,
+            md_text=raw_md,
         )
-    except FileNotFoundError:
-        return {
-            "status": "UNVERIFIED",
-            "exit_code": None,
-            "reason": "UNVERIFIED: close-control entity-register not run",
-            "output": None,
-        }
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(raw_json, encoding="utf-8")
+        out_md.write_text(raw_md, encoding="utf-8")
 
-    if proc.returncode not in (0, 2):
-        raise RuntimeError(
-            f"close-control entity-register failed with unexpected exit code {proc.returncode}"
-        )
-    if not out_json.is_file() or not out_md.is_file():
-        raise RuntimeError("close-control entity-register did not emit out_json and out_md")
-
-    try:
-        raw_text = out_json.read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        raise RuntimeError(f"Unable to read out_json as UTF-8: {exc}") from exc
-
-    parsed = _validate_entity_register_output_payload(
-        proc.returncode,
-        raw_text,
-        expected_input_sha256=expected_input_sha256,
-    )
     return {
         "status": parsed["status"],
         "exit_code": proc.returncode,
@@ -703,18 +770,35 @@ def run_close_control_entity_register(
     }
 
 
-def _extract_entity_ids_from_payload(payload: dict[str, object]) -> set[str]:
-    entity_ids: set[str] = set()
+def _screen_and_extract_identifiers(payload: dict[str, object]) -> tuple[list[str], list[str]]:
+    """Screen source_id and entity_id values up front without leaking raw values into blockers."""
+    blockers: list[str] = []
+    entity_ids: list[str] = []
     sources = payload.get("sources")
     if isinstance(sources, list):
-        for source in sources:
-            if isinstance(source, dict) and isinstance(source.get("entities"), list):
-                for entity in source["entities"]:
-                    if isinstance(entity, dict):
-                        raw_id = entity.get("entity_id")
-                        if isinstance(raw_id, str) and raw_id.strip():
-                            entity_ids.add(raw_id.strip())
-    return entity_ids
+        for src_idx, source in enumerate(sources):
+            if not isinstance(source, dict):
+                continue
+            raw_sid = source.get("source_id")
+            if not isinstance(raw_sid, str) or not _is_valid_source_id(raw_sid.strip()):
+                blockers.append(f"Invalid or uncoded source_id at source index {src_idx}")
+            entities = source.get("entities")
+            if isinstance(entities, list):
+                for ent_idx, entity in enumerate(entities):
+                    if not isinstance(entity, dict):
+                        continue
+                    raw_eid = entity.get("entity_id")
+                    if (
+                        not isinstance(raw_eid, str)
+                        or not raw_eid.strip()
+                        or not _is_valid_coded_id(raw_eid.strip(), ("ent_",), "ENT")
+                    ):
+                        blockers.append(
+                            f"Invalid or uncoded entity_id at source index {src_idx}, entity index {ent_idx}"
+                        )
+                    else:
+                        entity_ids.append(raw_eid.strip())
+    return blockers, entity_ids
 
 
 def reconcile_practice_register_with_privacy_gate(
@@ -724,17 +808,18 @@ def reconcile_practice_register_with_privacy_gate(
     out_md: Path,
     binary: str = "close-control",
 ) -> dict[str, object]:
-    """Unlink stale outputs, screen privacy and value contracts on disk, snapshot and delegate."""
+    """Verify distinct paths, screen IDs/privacy/contracts on disk, snapshot and delegate."""
+    _validate_distinct_artifact_paths(input_path, out_json, out_md)
     out_json.unlink(missing_ok=True)
     out_md.unlink(missing_ok=True)
     try:
         raw_text = input_path.read_text(encoding="utf-8")
         loaded: object = json.loads(raw_text)
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         return {
             "status": "STOP",
             "exit_code": None,
-            "blockers": [f"Unable to load on-disk entity-register JSON cleanly: {exc}"],
+            "blockers": ["Unable to load on-disk entity-register JSON cleanly"],
             "output": None,
         }
 
@@ -746,7 +831,15 @@ def reconcile_practice_register_with_privacy_gate(
             "output": None,
         }
 
-    required_entity_ids = _extract_entity_ids_from_payload(loaded)
+    id_blockers, required_entity_ids = _screen_and_extract_identifiers(loaded)
+    if id_blockers:
+        return {
+            "status": "STOP",
+            "exit_code": None,
+            "blockers": id_blockers,
+            "output": None,
+        }
+
     gate = evaluate_privacy_stop_gate(clearances, required_entity_ids)
     if not gate["allowed"]:
         return {
@@ -787,7 +880,9 @@ def _sample_clearances(overseas: bool = True) -> list[dict[str, object]]:
 
 
 def _sample_payload() -> dict[str, object]:
-    # ABR-checked unregistered synthetic vectors (404 not_found on ABR as of 2026-12-10).
+    # ABR GetABN returned 404 not_found as of 2026-12-10 verifying ABN non-registration;
+    # ASIC ACN allocation was not separately queried against the ASIC register, so the ACNs
+    # below are checksum-valid synthetic placeholders not asserted to be ASIC-unallocated.
     synthetic_co_num = "".join(("99", "900", "000", "455"))
     synthetic_acn_num = "".join(("900", "000", "455"))
     synthetic_trust_num = "".join(("99", "900", "001", "071"))
@@ -851,6 +946,8 @@ def _sample_payload() -> dict[str, object]:
 def _sample_output_json(
     *,
     input_path: Path,
+    schema_version: object = 1,
+    payload_schema_version: object = 1,
     status: str = "PASS",
     requires_manager_signoff: bool | None = None,
     policy_version: str = "entity-register-v1",
@@ -866,7 +963,7 @@ def _sample_output_json(
         hashlib.sha256(input_path.read_bytes()).hexdigest() if input_sha256 is None else input_sha256
     )
     evidence_payload: dict[str, object] = {
-        "schema_version": 1,
+        "schema_version": payload_schema_version,
         "policy_version": policy_version,
         "as_of": "2026-06-30",
         "gst_bas_status": gst_bas_status,
@@ -883,13 +980,21 @@ def _sample_output_json(
         else evidence_sha256
     )
     return {
-        "schema_version": 1,
+        "schema_version": schema_version,
         "status": status,
         "requires_manager_signoff": signoff,
         "evidence_sha256": resolved_evidence_sha,
         "digest_scope_notice": scope_notice,
         "evidence_payload": evidence_payload,
     }
+
+
+def _render_matching_md(output_obj: dict[str, object]) -> str:
+    return (
+        f"# {output_obj['status']}\n"
+        f"- Evidence SHA-256: `{output_obj['evidence_sha256']}`\n"
+        f"- Digest scope: {output_obj['digest_scope_notice']}\n"
+    )
 
 
 class PrivacyGateTests(unittest.TestCase):
@@ -919,9 +1024,23 @@ class PrivacyGateTests(unittest.TestCase):
             )["allowed"]
         )
 
-    def test_rejects_missing_non_bool_duplicate_overseas_and_empty_scope(self) -> None:
+    def test_rejects_missing_non_bool_duplicate_overseas_and_never_echoes_pii(self) -> None:
+        empty_list_scope = evaluate_privacy_stop_gate(_sample_clearances(), [])
+        self.assertEqual(empty_list_scope["status"], "STOP")
+
         empty_scope = evaluate_privacy_stop_gate(_sample_clearances(), ["  "])
         self.assertEqual(empty_scope["status"], "STOP")
+
+        injected_eid = "ent_Alice_Smith_062-000"
+        pii_direct = evaluate_privacy_stop_gate(
+            [{"entity_id": injected_eid, "tpb_consent": True}],
+            [injected_eid],
+        )
+        self.assertEqual(pii_direct["status"], "STOP")
+        joined_blockers = "\n".join(pii_direct["blockers"])
+        self.assertNotIn("Alice", joined_blockers)
+        self.assertNotIn("Smith", joined_blockers)
+        self.assertNotIn("062-000", joined_blockers)
 
         non_dict_and_missing_id = evaluate_privacy_stop_gate(
             ["bad", {"entity_id": ""}, *_sample_clearances()],  # type: ignore[list-item]
@@ -937,12 +1056,15 @@ class PrivacyGateTests(unittest.TestCase):
         non_bool_flag = _sample_clearances()
         non_bool_flag[0]["app6_assessment"] = "yes"
         non_bool_flag[0]["overseas_processing"] = "true"
+        missing_eid = "ent_9999aaaa8888bbbb"
         bad_types = evaluate_privacy_stop_gate(
-            non_bool_flag, ["ent_1111aaaa2222bbbb", "ent_2222cccc3333dddd", "ent_missing"]
+            non_bool_flag, ["ent_1111aaaa2222bbbb", "ent_2222cccc3333dddd", missing_eid]
         )
-        self.assertTrue(any("APP 6" in b for b in bad_types["blockers"]))
-        self.assertTrue(any("overseas_processing" in b for b in bad_types["blockers"]))
-        self.assertTrue(any("ent_missing" in b for b in bad_types["blockers"]))
+        joined_types = "\n".join(bad_types["blockers"])
+        self.assertIn("APP 6", joined_types)
+        self.assertIn("overseas_processing", joined_types)
+        self.assertIn("required entity at index 2", joined_types)
+        self.assertNotIn(missing_eid, joined_types)
 
         missing_app8 = _sample_clearances(overseas=True)
         missing_app8[0]["app8_1_reasonable_steps_and_s16c"] = False
@@ -961,7 +1083,9 @@ class DelegatedContractValidationTests(unittest.TestCase):
         payload = _sample_payload()
         self.assertIs(validate_delegated_entity_register_contract(payload), payload)
 
-        # Synthetic ABR-checked unregistered company whose trailing 9 digits also pass TFN mod-11.
+        # ABR GetABN returned 404 not_found as of 2026-12-10 verifying ABN non-registration;
+        # ASIC ACN allocation was not separately queried against the ASIC register, so this ACN
+        # is a checksum-valid synthetic placeholder not asserted to be ASIC-unallocated.
         tfn9_overlap_abn = "".join(("25", "990", "000", "087"))
         tfn9_overlap_acn = "".join(("990", "000", "087"))
         minimal = {
@@ -995,28 +1119,39 @@ class DelegatedContractValidationTests(unittest.TestCase):
         }
         self.assertIs(validate_delegated_entity_register_contract(minimal), minimal)
 
-    def test_rejects_pii_keys_values_bad_coded_ids_and_uncorroborated_tfn_before_subprocess(
-        self,
-    ) -> None:
+    def test_rejects_pii_and_bad_coded_ids_without_echoing_raw_identifiers(self) -> None:
+        injected_source = "John_Doe_062-000"
+        injected_entity = "ent_Alice_Smith_062-000"
+
+        bad_source_val = _sample_payload()
+        bad_source_val["sources"][0]["source_id"] = injected_source  # type: ignore[index]
+        with self.assertRaises(ValueError) as src_ctx:
+            validate_delegated_entity_register_contract(bad_source_val)
+        self.assertNotIn("John", str(src_ctx.exception))
+        self.assertNotIn("Doe", str(src_ctx.exception))
+        self.assertNotIn("062-000", str(src_ctx.exception))
+
         bad_tfn = _sample_payload()
         bad_tfn["sources"][0]["entities"][0]["tfn"] = "redacted"  # type: ignore[index]
         with self.assertRaisesRegex(ValueError, "Disallowed PII key"):
             validate_delegated_entity_register_contract(bad_tfn)
+
+        bad_extra_key_pii = _sample_payload()
+        bad_extra_key_pii["sources"][0]["entities"][0]["Alice_Extra"] = "x"  # type: ignore[index]
+        with self.assertRaises(ValueError) as key_ctx:
+            validate_delegated_entity_register_contract(bad_extra_key_pii)
+        self.assertNotIn("Alice", str(key_ctx.exception))
 
         bad_key = _sample_payload()
         bad_key["sources"][0]["entities"][0][123] = "bad"  # type: ignore[index]
         with self.assertRaisesRegex(ValueError, "Non-string object key"):
             validate_delegated_entity_register_contract(bad_key)
 
-        bad_source_name = _sample_payload()
-        bad_source_name["sources"][0]["source_id"] = "Alice_PMS"  # type: ignore[index]
-        with self.assertRaisesRegex(ValueError, "PII word"):
-            validate_delegated_entity_register_contract(bad_source_name)
-
         bad_source_prefix = _sample_payload()
         bad_source_prefix["sources"][0]["source_id"] = "custom_pms_export"  # type: ignore[index]
-        with self.assertRaisesRegex(ValueError, "Unsupported or PII-like source_id"):
+        with self.assertRaisesRegex(ValueError, "Invalid source_id at source index 0") as s_ctx:
             validate_delegated_entity_register_contract(bad_source_prefix)
+        self.assertNotIn("custom_pms_export", str(s_ctx.exception))
 
         bad_fp_digits = _sample_payload()
         bad_fp_digits["sources"][0]["source_fingerprint"] = "12345678" + ("a" * 56)  # type: ignore[index]
@@ -1030,7 +1165,6 @@ class DelegatedContractValidationTests(unittest.TestCase):
 
         bad_entity_id = _sample_payload()
         bad_entity_id["sources"][0]["entities"][0]["entity_id"] = "ent_client_1"  # type: ignore[index]
-        bad_entity_id["sources"][1]["entities"][0]["entity_id"] = "ent_client_1"  # type: ignore[index]
         with self.assertRaisesRegex(ValueError, "coded identifier"):
             validate_delegated_entity_register_contract(bad_entity_id)
 
@@ -1061,17 +1195,37 @@ class DelegatedContractValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TFN mod-11"):
             validate_delegated_entity_register_contract(tfn_overlap_payload)
 
-        # Verify contaminated payload triggers ValueError BEFORE subprocess.run when called via gate.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
+            out_json = root / "out.json"
+            out_md = root / "out.md"
+
             bad_disk = root / "bad.json"
             bad_disk.write_text(json.dumps(tfn_overlap_payload), encoding="utf-8")
             with patch("tests.test_practice_register_reconciliation.subprocess.run") as run_mock:
                 with self.assertRaisesRegex(ValueError, "TFN mod-11"):
                     reconcile_practice_register_with_privacy_gate(
-                        bad_disk, _sample_clearances(), root / "out.json", root / "out.md"
+                        bad_disk, _sample_clearances(), out_json, out_md
                     )
                 run_mock.assert_not_called()
+
+            pii_id_payload = _sample_payload()
+            pii_id_payload["sources"][0]["source_id"] = injected_source  # type: ignore[index]
+            pii_id_payload["sources"][0]["entities"][0]["entity_id"] = injected_entity  # type: ignore[index]
+            pii_disk = root / "pii_ids.json"
+            pii_disk.write_text(json.dumps(pii_id_payload), encoding="utf-8")
+            with patch("tests.test_practice_register_reconciliation.subprocess.run") as run_mock:
+                stopped = reconcile_practice_register_with_privacy_gate(
+                    pii_disk, _sample_clearances(), out_json, out_md
+                )
+                run_mock.assert_not_called()
+            self.assertEqual(stopped["status"], "STOP")
+            blocker_blob = "\n".join(stopped["blockers"])  # type: ignore[arg-type]
+            self.assertNotIn("Alice", blocker_blob)
+            self.assertNotIn("Smith", blocker_blob)
+            self.assertNotIn("John", blocker_blob)
+            self.assertNotIn("Doe", blocker_blob)
+            self.assertNotIn("062-000", blocker_blob)
 
     def test_rejects_invalid_root_source_entity_and_tax_fields(self) -> None:
         cases: list[tuple[str, dict[str, object]]] = []
@@ -1175,16 +1329,17 @@ class DelegatedContractValidationTests(unittest.TestCase):
 
 
 class DelegationAndToctouTests(unittest.TestCase):
-    """Test close-control entity-register execution, fail-closed checks and TOCTOU defense."""
+    """Test staged execution, path safety, fail-closed outputs and TOCTOU defense."""
 
-    def test_pass_review_and_unverified_paths(self) -> None:
+    def test_pass_review_hold_and_unverified_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             input_path = root / "input.json"
-            out_json = root / "out.json"
-            out_md = root / "out.md"
+            out_json = root / "published" / "out.json"
+            out_md = root / "published" / "out.md"
             input_path.write_text(json.dumps(_sample_payload()), encoding="utf-8")
 
+            out_json.parent.mkdir(parents=True, exist_ok=True)
             out_json.write_text("stale", encoding="utf-8")
             out_md.write_text("stale", encoding="utf-8")
             with patch(
@@ -1198,47 +1353,87 @@ class DelegationAndToctouTests(unittest.TestCase):
             self.assertFalse(out_json.exists())
             self.assertFalse(out_md.exists())
 
-            def fake_pass(
-                cmd: list[str], **_kwargs: object
-            ) -> subprocess.CompletedProcess[str]:
-                snap = Path(cmd[cmd.index("--input") + 1])
-                out_json.write_text(json.dumps(_sample_output_json(input_path=snap)), encoding="utf-8")
-                out_md.write_text("# PASS", encoding="utf-8")
-                return subprocess.CompletedProcess(cmd, 0, "", "")
+            def fake_run(
+                *, status: str, rc: int, gst_bas_status: str, exceptions: list[dict[str, object]]
+            ) -> object:
+                def runner(
+                    cmd: list[str], **_kwargs: object
+                ) -> subprocess.CompletedProcess[str]:
+                    snap = Path(cmd[cmd.index("--input") + 1])
+                    staged_json = Path(cmd[cmd.index("--out-json") + 1])
+                    staged_md = Path(cmd[cmd.index("--out-md") + 1])
+                    self.assertNotEqual(staged_json.resolve(), out_json.resolve())
+                    self.assertNotEqual(staged_md.resolve(), out_md.resolve())
+                    payload = _sample_output_json(
+                        input_path=snap,
+                        status=status,
+                        gst_bas_status=gst_bas_status,
+                        exceptions=exceptions,
+                    )
+                    staged_json.write_text(json.dumps(payload), encoding="utf-8")
+                    staged_md.write_text(_render_matching_md(payload), encoding="utf-8")
+                    return subprocess.CompletedProcess(cmd, rc, "", "")
+
+                return runner
 
             with patch(
                 "tests.test_practice_register_reconciliation.subprocess.run",
-                side_effect=fake_pass,
+                side_effect=fake_run(
+                    status="PASS", rc=0, gst_bas_status="reconciled", exceptions=[]
+                ),
             ):
                 passed = reconcile_practice_register_with_privacy_gate(
                     input_path, _sample_clearances(), out_json, out_md
                 )
             self.assertEqual(passed["status"], "PASS")
             self.assertEqual(passed["exit_code"], 0)
-
-            def fake_review(
-                cmd: list[str], **_kwargs: object
-            ) -> subprocess.CompletedProcess[str]:
-                snap = Path(cmd[cmd.index("--input") + 1])
-                payload = _sample_output_json(
-                    input_path=snap,
-                    status="REVIEW",
-                    gst_bas_status="drift",
-                    exceptions=[{"classification": "gst_bas_config_drift"}],
-                )
-                out_json.write_text(json.dumps(payload), encoding="utf-8")
-                out_md.write_text("# REVIEW", encoding="utf-8")
-                return subprocess.CompletedProcess(cmd, 2, "", "")
+            self.assertTrue(out_json.is_file())
+            self.assertTrue(out_md.is_file())
 
             with patch(
                 "tests.test_practice_register_reconciliation.subprocess.run",
-                side_effect=fake_review,
+                side_effect=fake_run(
+                    status="REVIEW",
+                    rc=2,
+                    gst_bas_status="drift",
+                    exceptions=[{"classification": "gst_bas_config_drift"}],
+                ),
             ):
                 reviewed = reconcile_practice_register_with_privacy_gate(
                     input_path, _sample_clearances(), out_json, out_md
                 )
             self.assertEqual(reviewed["status"], "REVIEW")
             self.assertEqual(reviewed["exit_code"], 2)
+
+            with patch(
+                "tests.test_practice_register_reconciliation.subprocess.run",
+                side_effect=fake_run(status="HOLD", rc=2, gst_bas_status="not_assessed", exceptions=[]),
+            ):
+                held = reconcile_practice_register_with_privacy_gate(
+                    input_path, _sample_clearances(), out_json, out_md
+                )
+            self.assertEqual(held["status"], "HOLD")
+            self.assertEqual(held["exit_code"], 2)
+
+    def test_path_collision_refusal_does_not_unlink_input(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            input_path = root / "input.json"
+            out_json = root / "out.json"
+            out_md = root / "out.md"
+            original_text = json.dumps(_sample_payload())
+            input_path.write_text(original_text, encoding="utf-8")
+
+            for colliding_args in (
+                (input_path, input_path, out_md),
+                (input_path, out_json, input_path),
+                (input_path, out_json, out_json),
+            ):
+                with self.assertRaisesRegex(ValueError, "distinct file paths"):
+                    reconcile_practice_register_with_privacy_gate(
+                        colliding_args[0], _sample_clearances(), colliding_args[1], colliding_args[2]
+                    )
+                self.assertEqual(input_path.read_text(encoding="utf-8"), original_text)
 
     def test_privacy_stop_and_read_errors_unlink_stale_outputs_before_subprocess(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -1284,6 +1479,7 @@ class DelegationAndToctouTests(unittest.TestCase):
 
             for malformed in (
                 {"sources": "not-list"},
+                {"sources": [{"source_id": "xero", "entities": "not-list"}]},
                 {"sources": ["not-dict", {"entities": ["not-dict", {"entity_id": "  "}]}]},
             ):
                 bad_payload_file = root / "bad_extract.json"
@@ -1318,13 +1514,16 @@ class DelegationAndToctouTests(unittest.TestCase):
                 input_path.write_text(json.dumps(tampered), encoding="utf-8")
 
                 snapshot = Path(cmd[cmd.index("--input") + 1])
+                staged_json = Path(cmd[cmd.index("--out-json") + 1])
+                staged_md = Path(cmd[cmd.index("--out-md") + 1])
                 self.assertNotEqual(snapshot.resolve(), input_path.resolve())
                 snapshot_data = json.loads(snapshot.read_text(encoding="utf-8"))
                 for ent in snapshot_data["sources"][0]["entities"]:
                     observed_entity_ids.append(ent["entity_id"])
 
-                out_json.write_text(json.dumps(_sample_output_json(input_path=snapshot)), encoding="utf-8")
-                out_md.write_text("# PASS", encoding="utf-8")
+                payload = _sample_output_json(input_path=snapshot)
+                staged_json.write_text(json.dumps(payload), encoding="utf-8")
+                staged_md.write_text(_render_matching_md(payload), encoding="utf-8")
                 return subprocess.CompletedProcess(cmd, 0, "", "")
 
             with patch(
@@ -1341,7 +1540,7 @@ class DelegationAndToctouTests(unittest.TestCase):
             )
             self.assertNotIn("ent_ffffffff00001111", observed_entity_ids)
 
-    def test_fail_closed_on_bad_exit_codes_and_malformed_outputs(self) -> None:
+    def test_fail_closed_on_bad_exit_codes_staged_outputs_and_no_leftover_workpaper(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             in_path = root / "in.json"
@@ -1362,12 +1561,22 @@ class DelegationAndToctouTests(unittest.TestCase):
             ), self.assertRaisesRegex(RuntimeError, "did not emit"):
                 run_close_control_entity_register(in_path, out_json, out_md)
 
-            def run_with_bytes(rc: int, raw: bytes) -> None:
+            def run_with_staged_bytes(rc: int, raw_json: bytes, raw_md: bytes | None = None) -> None:
                 def writer(
                     cmd: list[str], **_kwargs: object
                 ) -> subprocess.CompletedProcess[str]:
-                    out_json.write_bytes(raw)
-                    out_md.write_text("# md", encoding="utf-8")
+                    staged_json = Path(cmd[cmd.index("--out-json") + 1])
+                    staged_md = Path(cmd[cmd.index("--out-md") + 1])
+                    staged_json.write_bytes(raw_json)
+                    if raw_md is None:
+                        try:
+                            obj = json.loads(raw_json.decode("utf-8"))
+                            md = _render_matching_md(obj) if isinstance(obj, dict) else "# md"
+                        except Exception:
+                            md = "# md"
+                        staged_md.write_text(md, encoding="utf-8")
+                    else:
+                        staged_md.write_bytes(raw_md)
                     return subprocess.CompletedProcess(cmd, rc, "", "")
 
                 with patch(
@@ -1377,16 +1586,74 @@ class DelegationAndToctouTests(unittest.TestCase):
                     run_close_control_entity_register(in_path, out_json, out_md)
 
             with self.assertRaisesRegex(RuntimeError, "UTF-8"):
-                run_with_bytes(0, b"\xff\xfe")
+                run_with_staged_bytes(0, b"\xff\xfe")
+            with self.assertRaisesRegex(RuntimeError, "UTF-8"):
+                run_with_staged_bytes(0, json.dumps(_sample_output_json(input_path=in_path)).encode("utf-8"), b"\xff\xfe")
             with self.assertRaisesRegex(RuntimeError, "Malformed JSON"):
-                run_with_bytes(0, b"{")
+                run_with_staged_bytes(0, b"{")
             with self.assertRaisesRegex(RuntimeError, "JSON object"):
-                run_with_bytes(0, b"[]")
+                run_with_staged_bytes(0, b"[]")
+
+            # Stale published outputs must be cleared and NOT remain on disk after failed output check.
+            out_json.write_text('{"status":"PASS"}', encoding="utf-8")
+            out_md.write_text("# stale", encoding="utf-8")
+            valid_payload = _sample_output_json(input_path=in_path)
+            with self.assertRaisesRegex(RuntimeError, "Markdown output"):
+                run_with_staged_bytes(0, json.dumps(valid_payload).encode("utf-8"), b"# no digest or notice")
+            self.assertFalse(out_json.exists())
+            self.assertFalse(out_md.exists())
+
+            with self.assertRaisesRegex(RuntimeError, "Markdown output"):
+                run_with_staged_bytes(
+                    0,
+                    json.dumps(valid_payload).encode("utf-8"),
+                    f"# {valid_payload['evidence_sha256']}\n".encode("utf-8"),
+                )
 
             bad_top_pv = _sample_output_json(input_path=in_path)
             bad_top_pv["policy_version"] = "entity-register-v2"
 
+            def _make_evidence_case(
+                *,
+                gst_bas_status: str = "reconciled",
+                summary_gst_status: str = "reconciled",
+                exception_count: object = 0,
+                exceptions: list[object] | None = None,
+            ) -> dict[str, object]:
+                ev: dict[str, object] = {
+                    "schema_version": 1,
+                    "policy_version": "entity-register-v1",
+                    "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
+                    "gst_bas_status": gst_bas_status,
+                    "summary": {
+                        "gst_bas_status": summary_gst_status,
+                        "exception_count": exception_count,
+                    },
+                    "exceptions": [] if exceptions is None else exceptions,
+                }
+                ev_sha = hashlib.sha256(json.dumps(ev, sort_keys=True).encode("utf-8")).hexdigest()
+                return {
+                    **_sample_output_json(input_path=in_path),
+                    "evidence_payload": ev,
+                    "evidence_sha256": ev_sha,
+                }
+
             bad_json_cases: list[tuple[int, str, dict[str, object]]] = [
+                (
+                    0,
+                    "schema_version",
+                    _sample_output_json(input_path=in_path, schema_version=2),
+                ),
+                (
+                    0,
+                    "schema_version",
+                    _sample_output_json(input_path=in_path, schema_version=True),
+                ),
+                (
+                    0,
+                    "evidence_payload.schema_version",
+                    _sample_output_json(input_path=in_path, payload_schema_version=2),
+                ),
                 (0, "must be a string", {**_sample_output_json(input_path=in_path), "status": ["PASS"]}),
                 (
                     0,
@@ -1404,11 +1671,28 @@ class DelegationAndToctouTests(unittest.TestCase):
                     ),
                 ),
                 (0, "requires PASS", _sample_output_json(input_path=in_path, status="REVIEW")),
-                (2, "REVIEW or HOLD", _sample_output_json(input_path=in_path, status="PASS")),
+                (2, "requires REVIEW or HOLD", _sample_output_json(input_path=in_path, status="PASS")),
+                (
+                    2,
+                    "requires_manager_signoff=True",
+                    _sample_output_json(
+                        input_path=in_path, status="HOLD", requires_manager_signoff=False
+                    ),
+                ),
+                (
+                    2,
+                    "requires_manager_signoff=True",
+                    _sample_output_json(
+                        input_path=in_path,
+                        status="REVIEW",
+                        requires_manager_signoff=False,
+                        exceptions=[{"classification": "gst_bas_config_drift"}],
+                    ),
+                ),
                 (
                     0,
                     "integrity-scope boundary",
-                    _sample_output_json(input_path=in_path, scope_notice="arbitrary text"),
+                    _sample_output_json(input_path=in_path, scope_notice=f" {DIGEST_SCOPE_NOTICE} "),
                 ),
                 (
                     0,
@@ -1439,83 +1723,17 @@ class DelegationAndToctouTests(unittest.TestCase):
                 (
                     0,
                     "summary.gst_bas_status",
-                    {
-                        **_sample_output_json(input_path=in_path),
-                        "evidence_payload": {
-                            "policy_version": "entity-register-v1",
-                            "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                            "gst_bas_status": "reconciled",
-                            "summary": {"gst_bas_status": "drift", "exception_count": 0},
-                            "exceptions": [],
-                        },
-                        "evidence_sha256": hashlib.sha256(
-                            json.dumps(
-                                {
-                                    "policy_version": "entity-register-v1",
-                                    "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                                    "gst_bas_status": "reconciled",
-                                    "summary": {"gst_bas_status": "drift", "exception_count": 0},
-                                    "exceptions": [],
-                                },
-                                sort_keys=True,
-                            ).encode("utf-8")
-                        ).hexdigest(),
-                    },
+                    _make_evidence_case(gst_bas_status="reconciled", summary_gst_status="drift"),
                 ),
                 (
                     0,
                     "exception_count",
-                    {
-                        **_sample_output_json(input_path=in_path),
-                        "evidence_payload": {
-                            "policy_version": "entity-register-v1",
-                            "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                            "gst_bas_status": "reconciled",
-                            "summary": {"gst_bas_status": "reconciled", "exception_count": True},
-                            "exceptions": [],
-                        },
-                        "evidence_sha256": hashlib.sha256(
-                            json.dumps(
-                                {
-                                    "policy_version": "entity-register-v1",
-                                    "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                                    "gst_bas_status": "reconciled",
-                                    "summary": {
-                                        "gst_bas_status": "reconciled",
-                                        "exception_count": True,
-                                    },
-                                    "exceptions": [],
-                                },
-                                sort_keys=True,
-                            ).encode("utf-8")
-                        ).hexdigest(),
-                    },
+                    _make_evidence_case(exception_count=True),
                 ),
                 (
                     0,
                     "exceptions count mismatch",
-                    {
-                        **_sample_output_json(input_path=in_path),
-                        "evidence_payload": {
-                            "policy_version": "entity-register-v1",
-                            "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                            "gst_bas_status": "reconciled",
-                            "summary": {"gst_bas_status": "reconciled", "exception_count": 1},
-                            "exceptions": [],
-                        },
-                        "evidence_sha256": hashlib.sha256(
-                            json.dumps(
-                                {
-                                    "policy_version": "entity-register-v1",
-                                    "input_sha256": hashlib.sha256(in_path.read_bytes()).hexdigest(),
-                                    "gst_bas_status": "reconciled",
-                                    "summary": {"gst_bas_status": "reconciled", "exception_count": 1},
-                                    "exceptions": [],
-                                },
-                                sort_keys=True,
-                            ).encode("utf-8")
-                        ).hexdigest(),
-                    },
+                    _make_evidence_case(exception_count=1, exceptions=[]),
                 ),
                 (
                     0,
@@ -1538,7 +1756,7 @@ class DelegationAndToctouTests(unittest.TestCase):
             ]
             for rc, pattern, payload in bad_json_cases:
                 with self.subTest(pattern=pattern), self.assertRaisesRegex(RuntimeError, pattern):
-                    run_with_bytes(rc, json.dumps(payload).encode("utf-8"))
+                    run_with_staged_bytes(rc, json.dumps(payload).encode("utf-8"))
 
 
 class SkillContentAndRepoContractTests(unittest.TestCase):
@@ -1559,6 +1777,9 @@ class SkillContentAndRepoContractTests(unittest.TestCase):
             "s 30-10",
             "APES 110",
             "APP 6.1(a)",
+            "APP 6.1(b)",
+            "APP 6.2",
+            "APP 6.3",
             "APP 8.1",
             "APP 8.2(b)",
             "s 16C",
@@ -1569,6 +1790,7 @@ class SkillContentAndRepoContractTests(unittest.TestCase):
             "s 6E(1A)",
             "s 7B(3)",
             "Privacy (Tax File Number) Rule 2015",
+            "individuals' TFN information",
             "TPB(GS) 36/2021",
             "ss 8WA",
             "8WB",
