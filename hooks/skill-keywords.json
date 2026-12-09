@@ -187,6 +187,13 @@
     "individual return",
     "individual tax return"
   ],
+  "au-inter-entity-loan-reconciliation": [
+    "inter-entity loan",
+    "inter-entity tieout",
+    "inter-entity tie-out",
+    "bendel upe",
+    "upe loan"
+  ],
   "au-land-tax": [
     "land tax"
   ],
