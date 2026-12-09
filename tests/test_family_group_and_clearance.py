@@ -70,8 +70,20 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             map_step,
             r"\bs 36 of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\*",
-            r"\bconditional relief from initial customer due diligence\b",
+            r"\bconditional relief\b",
             NOT + r"grant a blanket exemption\b",
+        )
+        self.assert_sentence(
+            map_step,
+            r"`s 36\(1\)\(b\)` and `s 36\(3\)` of the \*Anti-Money Laundering and Counter-Terrorism Financing Act 2006\* disapply \*\*both\*\* `s 28\(1\)`",
+            r"`s 30\(2\)\(b\)`",
+            r"`s 36\(4\)\(b\)`",
+            r"\bsignificant change in the nature and purpose of the business relationship\b",
+        )
+        self.assert_sentence(
+            map_step,
+            r"\bremaining ongoing customer due diligence duties under `s 30`",
+            r"`s 41`",
         )
         self.assert_sentence(
             map_step,
@@ -89,9 +101,13 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             step,
             r"`APES 305` paragraph 5\.2 identifies \*\*factors to consider\*\*",
+            r"\bany changes to legal or regulatory requirements\b",
             NOT + r"categorically require fresh written confirmation\b",
             r"\bconservative firm policy\b",
         )
+        self.assertNotIn("significant changes to standards, legal or regulatory requirements", step)
+        self.assertIn("sections 100 and 151(2)", step)
+        self.assertIn("transitional 30-day deadline measured from that application date", step)
         self.assertIn("1 October 2026", step)
         self.assertIn("within 30 days of the event", step)
         self.assertIn("as soon as reasonably practicable after the event", step)
@@ -145,7 +161,12 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("single family client", required)
         self.assertIn("au-aml-ctf-designated-services", required)
         self.assertIn("pre-commencement customers", required)
+        self.assertIn("s 30(2)(b)", required)
+        self.assertIn("s 36(4)(b)", required)
+        self.assertIn("significant change in the nature and purpose of the business relationship", required)
         self.assertIn("factors to consider", required)
+        self.assertIn("**any** changes to legal or regulatory requirements", required)
+        self.assertIn("sections 100 and 151(2)", required)
         self.assertIn("1 October 2026", required)
         self.assertIn("does NOT mandate a single combined multi-entity engagement", required)
 
@@ -163,10 +184,14 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             auth_step,
             r"\bAUST 320\.2\.1` extends the Section 320 obligations of a \*\*Member in Public Practice\*\*",
-            NOT + r"independently bind a non-Member predecessor accountant to `APES 110` or `R320\.7`",
+            NOT + r"independently bind a non-Member predecessor accountant to `APES 110`, `R320\.7` or `R320\.8\(b\)`",
         )
         self.assertIn("320.5 A1", auth_step)
-        self.assertIn("R320.8(b)", auth_step)
+        self.assert_sentence(
+            auth_step,
+            r"\bR320\.8\(b\)` requires a predecessor who is a \*\*Member in Public Practice\*\*",
+            NOT + r"independently bind the non-Member predecessor to `R320\.8\(b\)`",
+        )
         self.assert_sentence(auth_step, DO_NOT + r"contact or transmit any request\b")
 
         draft_step = workflow_step(CLR_SKILL, 3)
@@ -229,7 +254,7 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn(CLR_SKILL, keywords)
         required = card_section("au-professional-clearance-unanswered-and-working-papers", "Required checks")
         self.assertIn("AUST 320.2.1", required)
-        self.assertIn("does NOT independently bind the non-member predecessor to `R320.7`", required)
+        self.assertIn("does NOT independently bind the non-member predecessor to `R320.7` or `R320.8(b)`", required)
         self.assertIn("NOT the predecessor accountant's permission to accept", required)
         self.assertIn("without promising automatic transfer of all records", required)
 

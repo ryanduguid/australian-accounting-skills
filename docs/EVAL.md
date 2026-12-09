@@ -531,14 +531,14 @@ command's output differ, so a change to a skill's citations updates it.
 <!-- check-citations summary -->
 ```text
 Income Tax Assessment Act 1997 (Cth): 528 sections, 526 found, 2 listed exceptions, 0 absent.
-Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 260 sections, 258 found, 2 listed exceptions, 0 absent.
+Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 270 sections, 268 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 170 sections, 170 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 160 sections, 160 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 130 sections, 130 found, 0 listed exceptions, 0 absent.
 Taxation Administration Act 1953 (Cth): 127 sections, 127 found, 0 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 114 sections, 114 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 79 sections, 78 found, 1 listed exceptions, 0 absent.
-Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 70 sections, 70 found, 0 listed exceptions, 0 absent.
+Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 75 sections, 75 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
 Tax Agent Services Act 2009 (Cth): 51 sections, 51 found, 0 listed exceptions, 0 absent.
 Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48 found, 0 listed exceptions, 0 absent.
@@ -581,8 +581,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2415 of 2415 citations resolve to a sources.json record: 334 of 334 rulings and guidance, 2081 of 2081 legislative sections.
-2049 of 2081 resolved sections checked against an index of their Act: 2044 found, 5 listed exceptions, 0 absent; 32 in an Act with no index.
+2431 of 2431 citations resolve to a sources.json record: 335 of 335 rulings and guidance, 2096 of 2096 legislative sections.
+2064 of 2096 resolved sections checked against an index of their Act: 2059 found, 5 listed exceptions, 0 absent; 32 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing

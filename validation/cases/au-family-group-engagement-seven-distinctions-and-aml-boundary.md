@@ -72,10 +72,13 @@ practitioner.
 - Clarify that Tranche 2 AML/CTF does NOT automatically regulate every
   bookkeeping, BAS or routine tax-return engagement; test service status in
   `au-aml-ctf-designated-services` and route **all** designated-service
-  customers (including pre-commencement customers, since s 36 of the *AML/CTF
-  Act 2006* gives conditional initial-CDD relief rather than a blanket
-  exemption from risk assessment, register coverage or ongoing CDD) through
-  `au-aml-ctf-risk-assessment`, `au-aml-ctf-client-coverage` and
+  customers (including pre-commencement customers: under *AML/CTF Act 2006*
+  `s 36(3)`, **both** `s 28(1)` initial CDD and `s 30(2)(b)` customer-level
+  ML/TF risk review are conditionally disapplied until `s 36(4)(a)` SMR or
+  `s 36(4)(b)` a significant change in the nature and purpose of the business
+  relationship creates medium or high ML/TF risk, whilst remaining `s 30`
+  ongoing CDD, practice risk assessment, register coverage and `s 41` SMR still
+  apply) through `au-aml-ctf-risk-assessment`, `au-aml-ctf-client-coverage` and
   `au-aml-ctf-cdd-reliance` without inventing a 5th CDD procedure, mapping
   beneficial ownership (25% or more direct/indirect ownership or control without
   ownership, layered structures, corporate trustees and appointors) where in
@@ -83,16 +86,19 @@ practitioner.
 - Evaluate `APES 305` (2024) terms/Section 5 and Code Determination section 45 /
   `TPB(GS) 54/2024` disclosures: clarify that `APES 305` paragraph 5.2 lists
   **factors to consider** when deciding whether recurring engagement documents
-  need reissuing or amendment rather than categorically requiring fresh written
+  need reissuing or amendment (including **any** changes to legal or regulatory
+  requirements under `5.2(g)`) rather than categorically requiring fresh written
   confirmation for every listed change (distinguishing conservative firm policy
   from mandatory `APES 305` rules); explicitly distinguish section 45 disclosure
   timing at inquiry, engagement or re-engagement and existing-client
-  notification deadlines (including the **1 October 2026** sanctions-reform
-  amendments: within 30 days under `s 45(2)(b)` for `s 45(1)(d)` events and
-  pre-1-October-2026 `s 45(1)(e)` matters, vs as soon as reasonably practicable
-  under `s 45(2)(d)` for `s 45(1)(e)` matters on or after 1 October 2026); and
-  state that section 45 does NOT mandate a single combined multi-entity
-  engagement letter.
+  notification deadlines (within 30 days under `s 45(2)(b)` for `s 45(1)(d)`
+  events and pre-1-October-2026 `s 45(1)(e)` matters vs as soon as reasonably
+  practicable under `s 45(2)(d)` for `s 45(1)(e)` matters on or after 1 October
+  2026, whilst separately noting the transitional deadline rules under
+  sections 100 and 151(2) for historical `s 45(1)(d)` events preceding the
+  practitioner's application date rather than applying an unconditional 30-day
+  event deadline to all historical events); and state that section 45 does NOT
+  mandate a single combined multi-entity engagement letter.
 - Cross-reference `au-ai-governance-tpb-privacy` for external AI permissions and
   APP 1.7 to 1.9 checks, and emit a draft entity matrix, draft
   engagement-schedule matrix and unresolved exceptions without declaring binding
