@@ -499,7 +499,7 @@ def validate_delegated_entity_register_contract(payload: dict[str, object]) -> d
         raise ValueError("Payload root keys must match schema_version, as_of, sources")
 
     schema_version = payload["schema_version"]
-    if type(schema_version) is not int or schema_version != EXPECTED_SCHEMA_VERSION:
+    if isinstance(schema_version, bool) or not isinstance(schema_version, int) or schema_version != EXPECTED_SCHEMA_VERSION:
         raise ValueError("schema_version must equal integer 1")
 
     as_of = _validate_non_empty_str(payload["as_of"], "as_of")
@@ -626,7 +626,11 @@ def _validate_entity_register_output_payload(
         raise RuntimeError("close-control entity-register output root must be a JSON object")
 
     top_schema_version = loaded.get("schema_version")
-    if type(top_schema_version) is not int or top_schema_version != EXPECTED_SCHEMA_VERSION:
+    if (
+        isinstance(top_schema_version, bool)
+        or not isinstance(top_schema_version, int)
+        or top_schema_version != EXPECTED_SCHEMA_VERSION
+    ):
         raise RuntimeError("Output schema_version missing or unsupported")
 
     status = loaded.get("status")
@@ -654,7 +658,11 @@ def _validate_entity_register_output_payload(
         raise RuntimeError("evidence_payload must be an object")
 
     payload_schema_version = evidence_payload.get("schema_version")
-    if type(payload_schema_version) is not int or payload_schema_version != EXPECTED_SCHEMA_VERSION:
+    if (
+        isinstance(payload_schema_version, bool)
+        or not isinstance(payload_schema_version, int)
+        or payload_schema_version != EXPECTED_SCHEMA_VERSION
+    ):
         raise RuntimeError("evidence_payload.schema_version missing or unsupported")
 
     policy_version = evidence_payload.get("policy_version")
