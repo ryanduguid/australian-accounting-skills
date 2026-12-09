@@ -701,3 +701,7 @@
   skill: au-professional-clearance
   not: [au-client-departure, au-client-acceptance, au-family-group-engagement]
   prompt: Our incoming company client wants us to replace its prior non-member accountant, who has ignored 2 handover requests and is withholding internal tax working papers over an unpaid fee. Check written authority, draft the clearance request, evaluate threats and separate client records from working papers.
+- id: xero-mcp-safety-guardrails
+  skill: au-xero-mcp-safety-guardrails
+  not: [xero-exports, au-xero-health-check, au-ai-governance-tpb-privacy]
+  prompt: Enforce read-only OAuth scope checks, server-side tool allowlists, tenant_id pinning across our family group and rollback revocation controls before connecting an AI assistant to our Xero MCP server.

@@ -2,12 +2,12 @@
   "schema_version": 1,
   "note": "Derived from the tree by the build-coverage command in tools/accounting-skills. Do not edit by hand. The native CI job and the coverage-matrix pre-commit hook rebuild this file and fail on any difference. The reviewed field is the earliest recorded human review date across the sources for a skill. The fetched field is the earliest of their last recorded retrieval-attempt dates. A retrieval is not a human review. The reviewed_count field is how many of the indexed sources carry a human review date. The confirmed_pass and confirmed_fail fields list the skill's cards with a human-confirmed verdict in validation/results whose rubric digest matches the card as it is now; confirmed_noncurrent_digest lists cards with a confirmed verdict whose rubric digest does not match the current card, whether or not the current card also has a verdict; the card's history is not checked. One card version confirmed both pass and fail is refused, as is a status other than prepared, observed or confirmed. Legacy records without a status are not counted.",
   "totals": {
-    "skills": 122,
-    "sources_indexed": 1070,
+    "skills": 123,
+    "sources_indexed": 1082,
     "skills_source_exempt": 7,
-    "skills_with_unreachable_sources": 24,
+    "skills_with_unreachable_sources": 25,
     "skills_with_sources_moved_since_review": 14,
-    "skills_with_behavioural_gate": 112,
+    "skills_with_behavioural_gate": 113,
     "skills_with_only_the_seeded_case": 20,
     "skills_with_confirmed_pass": 82,
     "skills_with_confirmed_fail": 0,
@@ -46,7 +46,7 @@
     {
       "skill": "au-ai-governance-tpb-privacy",
       "sources": {
-        "indexed": 13,
+        "indexed": 16,
         "exempt": false,
         "reviewed": "",
         "reviewed_count": 0,
@@ -55,8 +55,9 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 2,
+        "cases": 3,
         "case_ids": [
+          "au-ai-governance-tpb-privacy-ato-draft-ai-penalties",
           "au-ai-governance-tpb-privacy-small-business-aml-tfn-app17",
           "au-ai-governance-tpb-privacy-vendor-diligence-and-planted-signoff"
         ],
@@ -3041,6 +3042,35 @@
       }
     },
     {
+      "skill": "au-xero-mcp-safety-guardrails",
+      "sources": {
+        "indexed": 9,
+        "exempt": false,
+        "reviewed": "",
+        "reviewed_count": 0,
+        "fetched": "2026-12-09",
+        "unreachable": 5,
+        "moved_since_review": []
+      },
+      "validation": {
+        "cases": 2,
+        "case_ids": [
+          "au-xero-mcp-safety-guardrails-scopes-and-tenant-gate",
+          "au-xero-mcp-safety-guardrails-write-block-and-rollback"
+        ],
+        "only_seeded_case": false,
+        "confirmed_pass": [],
+        "confirmed_fail": [],
+        "confirmed_noncurrent_digest": []
+      },
+      "gates": {
+        "behavioural": [
+          "test_xero_mcp_safety_guardrails.py"
+        ],
+        "inventory": []
+      }
+    },
+    {
       "skill": "bas-preparation",
       "sources": {
         "indexed": 34,
@@ -3932,7 +3962,8 @@
           "test_legal_source_gates.py",
           "test_myob_exports.py",
           "test_practice_review_steps.py",
-          "test_skill_safety_controls.py"
+          "test_skill_safety_controls.py",
+          "test_xero_mcp_safety_guardrails.py"
         ],
         "inventory": []
       }

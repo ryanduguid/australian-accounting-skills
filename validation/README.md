@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 262 cards in `cases/` test workflow quality, provenance and restraint.
+The 265 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -312,8 +312,11 @@ law claim, unverified source or guess.
 | [Unreconciled bank readiness hold and post-BAS review classification](cases/bas-preparation-bank-hold-and-post-bas-review.md) | bas-preparation |
 | [ATO correspondence triage across a Director Penalty Notice, Part IVC assessment and s 353-10 notice](cases/au-ato-correspondence-triage-dpn-and-part-ivc.md) | au-ato-correspondence-triage |
 | [ATO correspondence triage fail-closed DPN evidence gaps and pre-read privacy gate](cases/au-ato-correspondence-triage-dpn-missing-evidence-and-privacy.md) | au-ato-correspondence-triage |
+| [ATO 25 November 2026 Draft AI Guidance, Safe Harbour Exclusion and Penalty Tiers](cases/au-ai-governance-tpb-privacy-ato-draft-ai-penalties.md) | au-ai-governance-tpb-privacy |
+| [Xero MCP OAuth scope additive bleed, write-tool exposure and wrong family-group tenant](cases/au-xero-mcp-safety-guardrails-scopes-and-tenant-gate.md) | au-xero-mcp-safety-guardrails |
+| [Xero MCP draft-only boundary, approval-queue write risk, missing permission STOP and rollback hygiene](cases/au-xero-mcp-safety-guardrails-write-block-and-rollback.md) | au-xero-mcp-safety-guardrails |
 
-Together the cards cover all 122 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 123 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then
