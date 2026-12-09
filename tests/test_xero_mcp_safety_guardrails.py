@@ -182,6 +182,11 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
             "autonomous ATO lodgement",
         ):
             self.assertIn(token, step4)
+        self.assert_sentence(
+            step4,
+            r"\bblocking attempted `DRAFT` mutations\b",
+            r"\bexplicit human practitioner approval\b",
+        )
 
     def test_step5_audit_logging_and_rollback_hygiene(self) -> None:
         step5 = workflow_step(SKILL, 5)
@@ -251,7 +256,8 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
         for tok in (
             "Session A (OAuth `.read` only, gateway permits write)",
             "Session B (gateway read-only only, stale OAuth write grant)",
-            "Session C (mid-session tenant switch / missing server-side tenant binding)",
+            "Session C (mid-session tenant switch / missing or unverifiable server-side tenant binding)",
+            "missing or unverifiable tenant context",
             "earlier consent never revoked",
         ):
             self.assertIn(tok, c1_inputs)
@@ -260,6 +266,7 @@ class XeroMcpSafetyGuardrailsTests(SkillProseAssertions, unittest.TestCase):
             "gateway read-only allowlist is present but stale OAuth write grants remain unrevoked (Session B)",
             "pre-read organisation checks alone do not guarantee subsequent requests remain on the verified tenant",
             "mid-session tenant switching",
+            "missing or unverifiable server-side tenant context",
             "UNVERIFIED: tenant binding failed",
         ):
             self.assertIn(tok, c1_req)

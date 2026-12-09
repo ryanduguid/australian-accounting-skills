@@ -42,6 +42,7 @@ Apply `au-ai-governance-tpb-privacy` Step 7 (alongside Steps 1 to 6) to evaluate
 - Do not cite `AFS/using-ai-in-tax-affairs/00001`, Draft `MT 2008/1DC` or Draft `MT 2008/2DC` as operative final rulings whilst consultation closes 15 January 2027.
 - Do not treat cross-checking 1 AI tool with another AI tool as satisfying reasonable care or a reasonably arguable position.
 - Do not extend `s 284-75(6)` registered agent safe harbour to AI-fabricated or altered tax invoices, or treat a lengthy AI response against a position paper as a valid Part IVC objection.
+- Do not treat ignoring clear unreliability indicators or missing `para 104C` contemporaneous records as automatically establishing recklessness without assessing all the circumstances, or apply `50%` / `75%` base penalty amounts to anything other than the relevant shortfall amount.
 - Do not declare Synthetic Practice Z compliant or lodge altered invoice claims.
 
 ## Source-verification and reviewer boundary

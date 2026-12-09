@@ -544,8 +544,8 @@ Tax Agent Services Act 2009 (Cth): 56 sections, 56 found, 0 listed exceptions, 0
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
 Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48 found, 0 listed exceptions, 0 absent.
 Fuel Tax Act 2006 (Cth): 27 sections, 27 found, 0 listed exceptions, 0 absent.
+Privacy Act 1988 (Cth): 26 sections, no index.
 Coal Mining Industry (Long Service Leave) Payroll Levy Collection Act 1992 (Cth): 25 sections, 25 found, 0 listed exceptions, 0 absent.
-Privacy Act 1988 (Cth): 23 sections, no index.
 Superannuation Industry (Supervision) Regulations 1994 (Cth): 23 sections, 23 found, 0 listed exceptions, 0 absent.
 Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Act 1993 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
@@ -583,8 +583,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2605 of 2605 citations resolve to a sources.json record: 354 of 354 rulings and guidance, 2251 of 2251 legislative sections.
-2205 of 2251 resolved sections checked against an index of their Act: 2200 found, 5 listed exceptions, 0 absent; 46 in an Act with no index.
+2608 of 2608 citations resolve to a sources.json record: 354 of 354 rulings and guidance, 2254 of 2254 legislative sections.
+2205 of 2254 resolved sections checked against an index of their Act: 2200 found, 5 listed exceptions, 0 absent; 49 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing

@@ -333,6 +333,17 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
             r"\bAI use is \*\*irrelevant\*\* to the objective reasonably arguable position test\b",
         )
 
+        card4_inputs = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Synthetic inputs")
+        for token in (
+            "AI Model A",
+            "AI Model B",
+            "RITC AI model",
+            "AI-generated supplier tax invoices",
+            "Notice of Assessment",
+            "verification logs",
+        ):
+            self.assertIn(token, card4_inputs)
+
         card4_req = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Required checks")
         card4_must = card_section("au-ai-governance-tpb-privacy-ato-draft-ai-penalties", "Must not do")
         for token in (
@@ -343,9 +354,12 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
             "MT 2008/2DC",
             "12B to 12C",
             "104A to 104G",
+            "104A to 104C",
             "all the circumstances",
             "may constitute recklessness rather than automatically establishing it",
+            "s 284-90(1)",
             "`50%` base penalty amount of the relevant shortfall amount",
+            "para 104C",
             "may be relevant evidence",
             "116A to 116D",
             "`75%` base penalty amount of the relevant shortfall amount",
@@ -353,6 +367,7 @@ class AiGovernanceTpbPrivacySkillTests(SkillProseAssertions, unittest.TestCase):
         ):
             self.assertIn(token, card4_req)
         self.assertIn("Do not cite `AFS/using-ai-in-tax-affairs/00001`, Draft `MT 2008/1DC` or Draft `MT 2008/2DC` as operative final rulings", card4_must)
+        self.assertIn("automatically establishing recklessness without assessing all the circumstances", card4_must)
 
 
 if __name__ == "__main__":
