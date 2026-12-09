@@ -314,14 +314,25 @@ def validate_delegated_tieout_contract(tieout_input: dict[str, object]) -> dict[
 
 def reconcile_inter_entity_with_privacy_gate(
     clearances: list[dict[str, object]],
-    tieout_input: dict[str, object],
     input_path: Path,
     out_json: Path,
     out_md: Path,
     binary: str = "close-control",
 ) -> dict[str, object]:
-    """Enforce privacy gate and delegated contract before invoking close-control."""
-    raw_entities = tieout_input.get("entities")
+    """Read input_path from disk, enforce privacy gate and contract, then invoke close-control."""
+    try:
+        on_disk_payload = json.loads(input_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        return {
+            "status": "ERROR",
+            "reason": f"unreadable, invalid UTF-8 or malformed tie-out input JSON: {exc}",
+        }
+    if not isinstance(on_disk_payload, dict):
+        return {
+            "status": "ERROR",
+            "reason": "on-disk tie-out input JSON root must be an object",
+        }
+    raw_entities = on_disk_payload.get("entities")
     required_ids = (
         [
             e["entity_id"]
@@ -335,7 +346,7 @@ def reconcile_inter_entity_with_privacy_gate(
     if not gate["allowed"]:
         return {"status": "STOP", "blockers": gate["blockers"]}
     try:
-        validate_delegated_tieout_contract(tieout_input)
+        validate_delegated_tieout_contract(on_disk_payload)
     except ValueError as exc:
         return {"status": "ERROR", "reason": f"invalid delegated tie-out contract: {exc}"}
     return run_close_control_inter_entity(input_path, out_json, out_md, binary=binary)
@@ -734,9 +745,55 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                 "subprocess.run",
                 side_effect=AssertionError("subprocess.run must never execute on privacy/contract error"),
             ):
+                # Missing on-disk file, invalid UTF-8, malformed JSON and non-dict JSON all fail closed
+                res_missing_in = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+                self.assertEqual(res_missing_in["status"], "ERROR")
+
+                in_path.write_bytes(b"\xff\xfe\x00")
+                res_bad_utf8 = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+                self.assertEqual(res_bad_utf8["status"], "ERROR")
+
+                in_path.write_text("{not-json", encoding="utf-8")
+                res_bad_json = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+                self.assertEqual(res_bad_json["status"], "ERROR")
+
+                in_path.write_text("[]", encoding="utf-8")
+                res_list_in = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+                self.assertEqual(res_list_in["status"], "ERROR")
+
+                # On-disk input containing an uncleared entity ID fails closed as STOP
+                uncleared_on_disk = {
+                    "currency": "AUD",
+                    "entities": [
+                        valid_input["entities"][0],  # type: ignore[index]
+                        {
+                            "entity_id": "ent_9a8b7c6d5e4f0009",
+                            "counterparty_id": "ent_1a2b3c4d5e6f0001",
+                            "tenant_id": "org_c3d4e5f6a1b20002",
+                            "trustee_capacity": "own_capacity",
+                            "account_code": "1-2100",
+                            "is_upe_balance": False,
+                        },
+                    ],
+                }
+                in_path.write_text(json.dumps(uncleared_on_disk), encoding="utf-8")
+                res_uncleared = reconcile_inter_entity_with_privacy_gate(
+                    valid_clearances, in_path, out_json, out_md
+                )
+                self.assertEqual(res_uncleared["status"], "STOP")
+
                 for group, tie_in in bad_privacy_cases:
+                    in_path.write_text(json.dumps(tie_in), encoding="utf-8")
                     res_stop = reconcile_inter_entity_with_privacy_gate(
-                        group, tie_in, in_path, out_json, out_md
+                        group, in_path, out_json, out_md
                     )
                     self.assertEqual(res_stop["status"], "STOP")
                     self.assertTrue(res_stop["blockers"])
@@ -805,8 +862,9 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                     },
                 ]
                 for bad_contract in bad_contract_inputs:
+                    in_path.write_text(json.dumps(bad_contract), encoding="utf-8")
                     res_err = reconcile_inter_entity_with_privacy_gate(
-                        valid_clearances, bad_contract, in_path, out_json, out_md
+                        valid_clearances, in_path, out_json, out_md
                     )
                     self.assertEqual(res_err["status"], "ERROR")
 
@@ -814,9 +872,10 @@ class InterEntityLoanReconciliationTests(unittest.TestCase):
                 out_json.write_text(json.dumps(_valid_output_payload()), encoding="utf-8")
                 return subprocess.CompletedProcess(["close-control"], 0, "", "")
 
+            in_path.write_text(json.dumps(valid_input), encoding="utf-8")
             with mock.patch("subprocess.run", side_effect=pass_runner):
                 res_ok = reconcile_inter_entity_with_privacy_gate(
-                    valid_clearances, valid_input, in_path, out_json, out_md
+                    valid_clearances, in_path, out_json, out_md
                 )
             self.assertEqual(res_ok["status"], "PASS")
 
