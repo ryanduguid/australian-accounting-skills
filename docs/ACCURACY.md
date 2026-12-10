@@ -132,5 +132,5 @@ handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
 runs supply the grading rubric in the prompt, 176 of the 271 validation cards
 (33 observed only, 143 never run) and all 7 figures-card fields have no
-confirmed model verdict, and 782 of the 1123 indexed primary sources have no
+confirmed model verdict, and 784 of the 1125 indexed primary sources have no
 recorded human review date.

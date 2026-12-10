@@ -13,6 +13,7 @@ rows, and a classification that lands every skill in the same bucket.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import re
@@ -175,6 +176,58 @@ class CoverageMatrixTests(unittest.TestCase):
                 len(all_rows),
                 f"{gate_file} matches every skill, which means an inventory sweep is being counted as evidence",
             )
+
+    def test_remaining_skill_workflows_exercises_every_skill_constant_in_assertions(self) -> None:
+        """Each skill constant in test_remaining_skill_workflows.py is tested in a test_* method with assertions."""
+        target = REPOSITORY / "tests" / "test_remaining_skill_workflows.py"
+        tree = ast.parse(target.read_text(encoding="utf-8"), filename=str(target))
+        known_skills = {row["skill"] for row in rows()}
+
+        skill_constants: dict[str, str] = {}
+        for node in tree.body:
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)
+                and node.value.value in known_skills
+            ):
+                skill_constants[node.targets[0].id] = node.value.value
+
+        self.assertEqual(len(skill_constants), 10, f"expected 10 skill constants, found {sorted(skill_constants.values())}")
+
+        behavioural_assertions = {
+            "assert_sentence",
+            "assert_carries",
+            "assert_routes_to",
+            "assertRegex",
+            "assertIn",
+            "assertEqual",
+        }
+        exercised: set[str] = set()
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef):
+                continue
+            for item in node.body:
+                if not (isinstance(item, ast.FunctionDef) and item.name.startswith("test_")):
+                    continue
+                referenced = {
+                    sub.id
+                    for sub in ast.walk(item)
+                    if isinstance(sub, ast.Name) and sub.id in skill_constants
+                }
+                has_assertion = any(
+                    isinstance(sub, ast.Call)
+                    and isinstance(sub.func, ast.Attribute)
+                    and sub.func.attr in behavioural_assertions
+                    for sub in ast.walk(item)
+                )
+                if has_assertion:
+                    exercised.update(referenced)
+
+        missing = sorted(skill_constants[name] for name in skill_constants if name not in exercised)
+        self.assertEqual(missing, [], f"skill constants not exercised in behavioural test_* methods: {missing}")
 
     def test_seeded_case_flag_names_only_the_template_card(self) -> None:
         for row in rows():
