@@ -29,6 +29,15 @@ class WorkpaperTieOutTests(unittest.TestCase):
         self.assertIn("a source total that reaches no workpaper or statement line, is an exception", trace)
         self.assertIn("agreement in one direction does not clear it", trace)
 
+    def test_material_figures_require_explicit_source_receipts(self) -> None:
+        trace = step(skill_text(), "2. **Trace and agree both ways.**", "3. **Recalculate.**")
+        self.assertIn("**Figure-receipt provenance.**", trace)
+        self.assertIn("explicit source receipt", trace)
+        self.assertIn("source document or register with its row, line, cell or export timestamp", trace)
+        self.assertIn("deterministic CLI command and SHA-256 hash", trace)
+        self.assertIn("Refuse unsourced or AI-estimated figures", trace)
+        self.assertIn("mark any figure lacking a source receipt `UNVERIFIED`, exclude it from supported totals", trace)
+
     def test_narrative_figures_are_recomputed(self) -> None:
         recalculation = step(skill_text(), "3. **Recalculate.**", "4. **Check comparatives.**")
         self.assertIn("Recompute every figure quoted in narrative", recalculation)

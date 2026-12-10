@@ -55,7 +55,7 @@ have no recorded run.
 | Routing cases (skill selection) | 177 prompts (125 skills) | 0 JSON result records | All 177 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 125 skills | 82 | 43 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
-| Skills: Python behavioural test gates | 125 skills | 115 | 10 skills have no test in `tests/`, named below |
+| Skills: Python behavioural test gates | 125 skills | 125 | 0 skills have no test in `tests/`, named below |
 | Primary sources: human review and availability | 1125 sources (118 skills; 7 exempt) | 341 reviewed | 784 unreviewed; 94 unreachable across 27 skills; 17 changed since review across 14 skills |
 <!-- end validation accuracy table -->
 
@@ -94,22 +94,13 @@ in [Current evidence and rerun](EVAL.md#current-evidence-and-rerun)).
 
 ## Unverified and untested gaps
 
-The 10 skills below currently have no Python behavioural test in `tests/` (all
-125 still carry structural metadata and validation-card checks, and [How each
-skill was verified](skill-verification.md) tracks per-skill source reviews and
-unreachable links):
+All 125 skills now have a Python behavioural test in `tests/` as well as
+structural metadata and validation-card checks, and [How each skill was
+verified](skill-verification.md) tracks per-skill source reviews and
+unreachable links:
 
 <!-- skills without behavioural tests -->
-- `au-award-underpayment-review`
-- `au-dssp`
-- `au-gst-registration-review`
-- `au-private-ruling-application`
-- `au-property-development-income`
-- `au-restructure-rollovers`
-- `au-transfer-pricing`
-- `au-travel-expenses`
-- `au-trust-deed-review`
-- `contracting-exports`
+- none
 <!-- end skills without behavioural tests -->
 
 ## Reproduce

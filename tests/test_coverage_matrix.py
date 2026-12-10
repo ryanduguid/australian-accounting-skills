@@ -156,22 +156,25 @@ class CoverageMatrixTests(unittest.TestCase):
                     self.assertIn(f"`{card}` (`{path.name}`)", page)
         self.assertTrue(legacy, "no legacy record found, so the check is vacuous")
 
-    def test_behavioural_gates_separate_some_skills_from_others(self) -> None:
-        """Guard against a classification that has stopped discriminating.
-
-        Every skill is named by the inventory sweep, so a bug that counted
-        those as behavioural evidence would mark all 50 covered and read as a
-        clean bill of health. All-or-nothing in either direction means the
-        column has stopped carrying information.
-        """
-        gated = [row for row in rows() if row["gates"]["behavioural"]]
-        self.assertTrue(gated, "no skill has a behavioural gate, so the column is vacuous")
-        self.assertLess(
+    def test_behavioural_gates_cover_all_skills_without_counting_inventory_sweeps(self) -> None:
+        """Every skill has a behavioural gate, and no single sweep file covers all skills."""
+        all_rows = rows()
+        gated = [row for row in all_rows if row["gates"]["behavioural"]]
+        self.assertEqual(
             len(gated),
-            len(rows()),
-            "every skill reports a behavioural gate, which means the inventory sweep is "
-            "being counted as evidence",
+            len(all_rows),
+            "every skill should carry at least one Python behavioural test gate",
         )
+        counts: dict[str, int] = {}
+        for row in all_rows:
+            for gate_file in row["gates"]["behavioural"]:
+                counts[gate_file] = counts.get(gate_file, 0) + 1
+        for gate_file, count in counts.items():
+            self.assertLess(
+                count,
+                len(all_rows),
+                f"{gate_file} matches every skill, which means an inventory sweep is being counted as evidence",
+            )
 
     def test_seeded_case_flag_names_only_the_template_card(self) -> None:
         for row in rows():
