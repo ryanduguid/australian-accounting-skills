@@ -92,11 +92,12 @@ def _exercised_skill_constants(tree: ast.Module, skill_constants: dict[str, str]
                 if isinstance(stmt, ast.Assign):
                     derived = _skills_in_expr(stmt.value, skill_constants, tainted_locals)
                     for target in stmt.targets:
-                        if isinstance(target, ast.Name):
-                            if derived:
-                                tainted_locals[target.id] = set(derived)
-                            else:
-                                tainted_locals.pop(target.id, None)
+                        for sub_target in ast.walk(target):
+                            if isinstance(sub_target, ast.Name) and isinstance(sub_target.ctx, ast.Store):
+                                if derived and isinstance(target, ast.Name):
+                                    tainted_locals[sub_target.id] = set(derived)
+                                else:
+                                    tainted_locals.pop(sub_target.id, None)
                 elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
                     derived = (
                         _skills_in_expr(stmt.value, skill_constants, tainted_locals)
@@ -299,6 +300,15 @@ class CoverageMatrixTests(unittest.TestCase):
                 "    def test_fake(self) -> None:\n"
                 "        text = workflow_step(SAMPLE, 1)\n"
                 '        text = "unrelated"\n'
+                '        self.assertRegex(text, "unrelated")\n',
+            ),
+            (
+                "destructuring-stale-taint",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        text = workflow_step(SAMPLE, 1)\n"
+                '        text, unused = ("unrelated", None)\n'
                 '        self.assertRegex(text, "unrelated")\n',
             ),
             (
