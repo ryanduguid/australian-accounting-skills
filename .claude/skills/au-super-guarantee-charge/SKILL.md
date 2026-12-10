@@ -33,6 +33,45 @@ Employer type and directors, the periods in scope, employee list with eligibilit
 
 7. **Cross-check only where the tools fit.** If the `aus-accounting` MCP tools are available in this session, they can cross-check receipt timing for QE days only: run `review_payday_super_contributions` over all the employer's related rows with an explicit `as_at` date, or `build_payday_super_evidence_pack` for the review files; both take at most 200 rows, so for a larger employer skip them and record that. `calculate_tax_worksheet` with `quarterly_sg` can cross-check a required contribution only within its stated scope: 2025-26, one complete quarter for one eligible employee. None of them calculates a charge component. Record what it consumed and returned, including its version and every `UNKNOWN` result, keep its own labels as its own and record any disagreement as an exception. Always complete steps 2 to 4 as written; the cross-check never replaces them.
 
+## Payday Super pathways and penalty reference
+
+For QE days on or after **1 July 2026** (commencing under Schedule 1 item 182 of the *Treasury Laws Amendment (Payday Superannuation) Act 2025*), screen the applicable receipt-period pathway, authority level and penalty layer separately:
+
+### Receipt-period pathways and exclusions
+
+- **Standard deadline (7 business days) and 12-month preceding window:** under SGAA s 18C(1), timely contributions cover both the usual period (from the QE day to the 7th business day after it, requiring fund receipt with enough information to allocate) and the 12-month period ending on the day before the QE day. For Payday Super deadlines, a business day excludes Saturdays, Sundays and any statewide or territory-wide public holiday anywhere in Australia, irrespective of the employer's location.
+- **First contributions (20 business days):** under SGAA s 18C(2) item 1, the extended usual period runs to the 20th business day after the QE day for the first eligible contribution to a particular complying fund or RSA for a new employee or a new fund after ceasing contributions to another fund or RSA.
+- **Qualifying recommenced contributions (20 business days):** also under SGAA s 18C(2) item 1, the 20-business-day extended usual period applies to the first eligible contribution to a particular complying fund or RSA after an employee recommences employment, where statutory conditions are evidenced.
+- **Eligible out-of-cycle payments:** governed by SGAA s 18C(2) item 2 and s 18C(3). Under the [*Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026*](https://www.legislation.gov.au/F2026L00784/asmade/text) (F2026L00784), where qualifying conditions and an actual subsequent regular qualifying-earnings payment are evidenced, the deadline aligns to the end of the usual period for the first subsequent standard QE day.
+- **ATO exceptional-circumstances determinations:** under SGAA s 18C(2) item 3 and s 18C(4), a Commissioner determination extends the deadline to the later of the extended usual period for the QE day or 20 business days starting on the day after the determination is made.
+- **Overlapping-deadline bunching and alignment:** under SGAA s 18C(2) item 4, where the current usual period ends before the latest due day of an earlier contribution already applied to an earlier QE day, the deadline aligns to that earlier contribution's latest due day where actual allocation is evidenced.
+- **Defined-benefit exclusions:** defined benefit superannuation schemes follow separate statutory rules under the SGAA (including benefit certificates and notional employer contribution rules) rather than the standard accumulation Payday Super contribution-receipt model; verify the applicable defined-benefit provisions before assessing any shortfall.
+- **`SBSCH` closure:** the Small Business Superannuation Clearing House (`SBSCH`) closes as Payday Super commences from 1 July 2026 (verify exact cut-off and transition dates on ato.gov.au at use time). Employers previously using `SBSCH` must transition to an alternative SuperStream-compliant clearing house or payment channel, and clearing-house remittance remains distinct from fund receipt.
+
+### Authority hierarchy
+
+Keep 5 authority layers distinct and record which layer supports each position:
+1. **Legislation:** Acts of Parliament (*Superannuation Guarantee (Administration) Act 1992*, *Treasury Laws Amendment (Payday Superannuation) Act 2025*, *Taxation Administration Act 1953*).
+2. **Legislative instruments:** subordinate legislation such as the *Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026* (F2026L00784, made under SGAA s 18C(3)) and the [*Superannuation Guarantee (Administration) Regulations 2018*](https://www.legislation.gov.au/F2018L01289/latest/text).
+3. **Commissioner determinations:** formal determinations made under statutory powers such as SGAA s 18C(4) (exceptional circumstances). Note that SGAA s 18C(4) determinations are themselves legislative instruments, notwithstanding their separate operational classification here.
+4. **Administrative guidance:** ATO web guidance pages on Payday Super timing, voluntary disclosures and clearing-house transition.
+5. **First-year compliance concessions:** ATO compliance approach in PCG 2026/1 (effective for QE days from 1 July 2026 to 30 June 2027 only).
+
+Administrative guidance and first-year compliance concessions **do not amend the statutory due date or the law**; the ATO remains required to apply the statute to an identified shortfall.
+
+### Charge components, interest and post-assessment penalties (from 1 July 2026)
+
+Keep each Payday Super charge component, interest charge and post-assessment penalty separate (quarters ending on or before 30 June 2026 remain on the pre-1 July 2026 quarterly SGC and Part 7 penalty regime):
+
+| Layer | Statutory citation | Effective date | Nature and distinction |
+| --- | --- | --- | --- |
+| Individual final SG shortfall | SGAA s 16B(2)(a), s 18D | QE days from 1 July 2026 | Starts from the base shortfall remaining after timely contributions, reduced by eligible late contributions received no later than the day before the assessment is made in receipt order (potentially to nil, even where notional earnings or uplift still apply) |
+| Individual notional earnings | SGAA s 16B(2)(b), s 19A | QE days from 1 July 2026 | Daily compounding earnings component inside SGC calculated using the GIC rate; distinct from post-assessment GIC |
+| Administrative uplift | SGAA s 16B(2)(c), s 19B | QE days from 1 July 2026 | Uplift component inside SGC, reducible under s 19B(3) via pre-assessment voluntary disclosure (s 33) |
+| Choice loading | SGAA s 16B(2)(d), s 20A (capped by s 20C) | QE days from 1 July 2026 | Choice-of-fund non-compliance loading inside SGC; distinct from late-payment uplift and notional earnings |
+| General interest charge (GIC) | SGAA s 49. Calculation under *Taxation Administration Act 1953* Part IIA | Where assessed SGC remains unpaid after its due date | Liability triggered under SGAA s 49 where assessed SGC remains unpaid after its due date; under SGAA s 49(3), GIC accrues from the beginning of the due date itself and is calculated under TAA 1953 Part IIA (distinct from SGAA s 19A notional earnings; non-deductible) |
+| Post-assessment late payment penalties | SGAA ss 59A-59E | Unpaid Payday Super SGC assessments from 1 July 2026 | Notice to pay (s 59A) followed by post-assessment late payment penalty mechanics (ss 59B-59E); distinct from SGC and GIC, and non-deductible |
+
 ## Tax calculators
 
 The `quarterly-sg` command comes from the released [`australian-tax-calculators` 2.0.0](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0) ([source at its tagged commit](https://github.com/ryanduguid/australian-accounting/tree/9746ff44bddbdd3db2e30ab9d96ef639b8df813b/packages/australian-tax-calculators)), the executable `aus-accounting-mcp` 0.14.2 also runs for its tax worksheets. Installing `aus-accounting-mcp` does not install the calculator executable. This skill uses the separately installed, verified `australian-tax-calculators` release described below. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS`, and verify both before extracting anything:

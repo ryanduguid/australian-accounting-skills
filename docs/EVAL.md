@@ -538,7 +538,7 @@ Taxation Administration Act 1953 (Cth): 219 sections, 219 found, 0 listed except
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 196 sections, 196 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 141 sections, 141 found, 0 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 114 sections, 114 found, 0 listed exceptions, 0 absent.
-Superannuation Guarantee (Administration) Act 1992 (Cth): 84 sections, 83 found, 1 listed exceptions, 0 absent.
+Superannuation Guarantee (Administration) Act 1992 (Cth): 113 sections, 112 found, 1 listed exceptions, 0 absent.
 Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 81 sections, 81 found, 0 listed exceptions, 0 absent.
 Tax Agent Services Act 2009 (Cth): 63 sections, 63 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
@@ -584,8 +584,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2763 of 2763 citations resolve to a sources.json record: 377 of 377 rulings and guidance, 2386 of 2386 legislative sections.
-2313 of 2386 resolved sections checked against an index of their Act: 2308 found, 5 listed exceptions, 0 absent; 73 in an Act with no index.
+2793 of 2793 citations resolve to a sources.json record: 378 of 378 rulings and guidance, 2415 of 2415 legislative sections.
+2342 of 2415 resolved sections checked against an index of their Act: 2337 found, 5 listed exceptions, 0 absent; 73 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
