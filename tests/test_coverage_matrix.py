@@ -91,21 +91,39 @@ def _exercised_skill_constants(tree: ast.Module, skill_constants: dict[str, str]
             for stmt in item.body:
                 if isinstance(stmt, ast.Assign):
                     derived = _skills_in_expr(stmt.value, skill_constants, tainted_locals)
-                    if derived:
-                        for target in stmt.targets:
-                            if isinstance(target, ast.Name):
+                    for target in stmt.targets:
+                        if isinstance(target, ast.Name):
+                            if derived:
                                 tainted_locals[target.id] = set(derived)
-                elif isinstance(stmt, ast.AnnAssign) and stmt.value is not None and isinstance(stmt.target, ast.Name):
-                    derived = _skills_in_expr(stmt.value, skill_constants, tainted_locals)
+                            else:
+                                tainted_locals.pop(target.id, None)
+                elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                    derived = (
+                        _skills_in_expr(stmt.value, skill_constants, tainted_locals)
+                        if stmt.value is not None
+                        else set()
+                    )
                     if derived:
                         tainted_locals[stmt.target.id] = set(derived)
+                    else:
+                        tainted_locals.pop(stmt.target.id, None)
                 for sub in ast.walk(stmt):
                     if (
                         isinstance(sub, ast.Call)
                         and isinstance(sub.func, ast.Attribute)
                         and sub.func.attr in BEHAVIOURAL_ASSERTIONS
                     ):
-                        for arg in (*sub.args, *(kw.value for kw in sub.keywords)):
+                        outcome_args = (
+                            list(sub.args[:2])
+                            if sub.func.attr == "assertRegex"
+                            else list(sub.args[:1])
+                        )
+                        outcome_args.extend(
+                            kw.value
+                            for kw in sub.keywords
+                            if kw.arg in {"text", "expected_regex"}
+                        )
+                        for arg in outcome_args:
                             exercised.update(_skills_in_expr(arg, skill_constants, tainted_locals))
     return exercised
 
@@ -264,17 +282,39 @@ class CoverageMatrixTests(unittest.TestCase):
         self.assertEqual(missing, [], f"skill constants not exercised in behavioural test_* methods: {missing}")
 
     def test_exercised_skill_constants_rejects_unasserted_skill_reads(self) -> None:
-        """A test method that reads a skill but only makes an unrelated assertion is not counted."""
-        synthetic = ast.parse(
-            'SAMPLE = "synthetic-skill"\n'
-            "class FakeTests(unittest.TestCase):\n"
-            "    def test_fake(self) -> None:\n"
-            "        workflow_step(SAMPLE, 1)\n"
-            "        self.assertEqual(1, 1)\n"
-        )
-        constants = _skill_constants(synthetic, {"synthetic-skill"})
-        self.assertEqual(constants, {"SAMPLE": "synthetic-skill"})
-        self.assertEqual(_exercised_skill_constants(synthetic, constants), set())
+        """Unasserted reads, overwritten locals and diagnostic msg= args are not counted."""
+        cases = [
+            (
+                "unasserted-read",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        workflow_step(SAMPLE, 1)\n"
+                "        self.assertEqual(1, 1)\n",
+            ),
+            (
+                "stale-taint",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        text = workflow_step(SAMPLE, 1)\n"
+                '        text = "unrelated"\n'
+                '        self.assertRegex(text, "unrelated")\n',
+            ),
+            (
+                "msg-keyword-only",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                '        self.assertRegex("fixed", "fixed", msg=workflow_step(SAMPLE, 1))\n',
+            ),
+        ]
+        for label, source in cases:
+            with self.subTest(case=label):
+                synthetic = ast.parse(source)
+                constants = _skill_constants(synthetic, {"synthetic-skill"})
+                self.assertEqual(constants, {"SAMPLE": "synthetic-skill"})
+                self.assertEqual(_exercised_skill_constants(synthetic, constants), set())
 
     def test_seeded_case_flag_names_only_the_template_card(self) -> None:
         for row in rows():
