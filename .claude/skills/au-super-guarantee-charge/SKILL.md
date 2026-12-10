@@ -39,7 +39,7 @@ For QE days on or after **1 July 2026** (commencing under Schedule 1 item 182 of
 
 ### Receipt-period pathways and exclusions
 
-- **Standard deadline (7 business days):** under SGAA s 18C(1), the usual period runs from the QE day to the 7th business day after it (fund receipt with enough information to allocate).
+- **Standard deadline (7 business days) and 12-month preceding window:** under SGAA s 18C(1), timely contributions cover both the usual period (from the QE day to the 7th business day after it, requiring fund receipt with enough information to allocate) and the 12-month period ending on the day before the QE day. For Payday Super deadlines, a business day excludes Saturdays, Sundays and any statewide or territory-wide public holiday anywhere in Australia, irrespective of the employer's location.
 - **First contributions (20 business days):** under SGAA s 18C(2) item 1, the extended usual period runs to the 20th business day after the QE day for the first eligible contribution to a particular complying fund or RSA for a new employee or a new fund after ceasing contributions to another fund or RSA.
 - **Qualifying recommenced contributions (20 business days):** also under SGAA s 18C(2) item 1, the 20-business-day extended usual period applies to the first eligible contribution to a particular complying fund or RSA after an employee recommences employment, where statutory conditions are evidenced.
 - **Eligible out-of-cycle payments:** governed by SGAA s 18C(2) item 2 and s 18C(3). Under the [*Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026*](https://www.legislation.gov.au/F2026L00784/asmade/text) (F2026L00784), where qualifying conditions and an actual subsequent regular qualifying-earnings payment are evidenced, the deadline aligns to the end of the usual period for the first subsequent standard QE day.
@@ -53,7 +53,7 @@ For QE days on or after **1 July 2026** (commencing under Schedule 1 item 182 of
 Keep 5 authority layers distinct and record which layer supports each position:
 1. **Legislation:** Acts of Parliament (*Superannuation Guarantee (Administration) Act 1992*, *Treasury Laws Amendment (Payday Superannuation) Act 2025*, *Taxation Administration Act 1953*).
 2. **Legislative instruments:** subordinate legislation such as the *Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026* (F2026L00784, made under SGAA s 18C(3)) and the [*Superannuation Guarantee (Administration) Regulations 2018*](https://www.legislation.gov.au/F2018L01289/latest/text).
-3. **Commissioner determinations:** formal determinations made under statutory powers such as SGAA s 18C(4) (exceptional circumstances).
+3. **Commissioner determinations:** formal determinations made under statutory powers such as SGAA s 18C(4) (exceptional circumstances). Note that SGAA s 18C(4) determinations are themselves legislative instruments, notwithstanding their separate operational classification here.
 4. **Administrative guidance:** ATO web guidance pages on Payday Super timing, voluntary disclosures and clearing-house transition.
 5. **First-year compliance concessions:** ATO compliance approach in PCG 2026/1 (effective for QE days from 1 July 2026 to 30 June 2027 only).
 
@@ -65,11 +65,11 @@ Keep each Payday Super charge component, interest charge and post-assessment pen
 
 | Layer | Statutory citation | Effective date | Nature and distinction |
 | --- | --- | --- | --- |
-| Individual final SG shortfall | SGAA s 16B(2)(a), s 18D | QE days from 1 July 2026 | Unpaid or late individual SG amount after applying contributions in receipt order |
+| Individual final SG shortfall | SGAA s 16B(2)(a), s 18D | QE days from 1 July 2026 | Starts from the base shortfall remaining after timely contributions, reduced by eligible late contributions received before assessment in receipt order (potentially to nil, even where notional earnings or uplift still apply) |
 | Individual notional earnings | SGAA s 16B(2)(b), s 19A | QE days from 1 July 2026 | Daily compounding earnings component inside SGC calculated using the GIC rate; distinct from post-assessment GIC |
 | Administrative uplift | SGAA s 16B(2)(c), s 19B | QE days from 1 July 2026 | Uplift component inside SGC, reducible under s 19B(3) via pre-assessment voluntary disclosure (s 33) |
 | Choice loading | SGAA s 16B(2)(d), s 20A (capped by s 20C) | QE days from 1 July 2026 | Choice-of-fund non-compliance loading inside SGC; distinct from late-payment uplift and notional earnings |
-| General interest charge (GIC) | *Taxation Administration Act 1953* Part IIA | On unpaid assessed SGC after due date | Post-assessment statutory interest on unpaid SGC (distinct from SGAA s 19A notional earnings; non-deductible) |
+| General interest charge (GIC) | SGAA s 49. Calculation under *Taxation Administration Act 1953* Part IIA | On unpaid assessed SGC after due date | Operative liability under SGAA s 49 on unpaid assessed SGC, calculated under TAA 1953 Part IIA (distinct from SGAA s 19A notional earnings; non-deductible) |
 | Post-assessment late payment penalties | SGAA ss 59A-59E | Unpaid Payday Super SGC assessments from 1 July 2026 | Notice to pay (s 59A) followed by post-assessment late payment penalty mechanics (ss 59B-59E); distinct from SGC and GIC, and non-deductible |
 
 ## Tax calculators
