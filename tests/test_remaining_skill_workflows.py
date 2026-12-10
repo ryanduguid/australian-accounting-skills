@@ -9,6 +9,7 @@ workflow requirements are passed via `affirmed=` so a negated rule fails.
 
 from __future__ import annotations
 
+import re
 import unittest
 
 from skill_prose import (
@@ -34,10 +35,13 @@ CONTRACTING_EXPORTS = "contracting-exports"
 
 class _RoutingMixin(SkillProseAssertions):
     def assert_routes_to(self, text: str, *routes: str) -> None:
-        """Each route is a backticked sibling skill name in `text` whose SKILL.md exists."""
+        """Each route is an affirmatively routed backticked sibling skill in `text` whose SKILL.md exists."""
         for route in routes:
             with self.subTest(route=route):
-                self.assertIn(route, text)
+                self.assert_sentence(
+                    text,
+                    affirmed=(rf"\b(?:route|send|pass|carry|feed|feeds|go|goes|using)\b[^.]*?{re.escape(route)}",),
+                )
                 self.assertTrue((SKILLS / route.strip("`") / "SKILL.md").is_file())
 
 
@@ -520,6 +524,17 @@ class PolarityGuardTests(SkillProseAssertions, unittest.TestCase):
                 result = unittest.TestResult()
                 _Check().run(result)
                 self.assertFalse(result.wasSuccessful(), f"inverted text unexpectedly passed: {inverted!r}")
+
+    def test_negated_route_fails_assert_routes_to(self) -> None:
+        negated = "Do not route to `au-car-expenses`."
+
+        class _RouteCheck(_RoutingMixin, unittest.TestCase):
+            def runTest(self) -> None:
+                self.assert_routes_to(negated, "`au-car-expenses`")
+
+        result = unittest.TestResult()
+        _RouteCheck().run(result)
+        self.assertFalse(result.wasSuccessful(), f"negated route unexpectedly passed: {negated!r}")
 
 
 if __name__ == "__main__":

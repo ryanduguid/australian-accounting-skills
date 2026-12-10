@@ -6,6 +6,8 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from skill_prose import SkillProseAssertions, affirms
+
 REPOSITORY = Path(__file__).resolve().parents[1]
 SKILL = "workpaper-tie-out"
 
@@ -20,7 +22,7 @@ def step(text: str, start: str, end: str) -> str:
     return text[begin : text.index(end, begin)]
 
 
-class WorkpaperTieOutTests(unittest.TestCase):
+class WorkpaperTieOutTests(SkillProseAssertions, unittest.TestCase):
     def test_the_trace_runs_both_ways(self) -> None:
         trace = step(skill_text(), "2. **Trace and agree both ways.**", "3. **Recalculate.**")
         self.assertIn("Agree each statement amount to its workpaper, and the workpaper to its source export.", trace)
@@ -31,19 +33,55 @@ class WorkpaperTieOutTests(unittest.TestCase):
 
     def test_material_figures_require_explicit_source_receipts(self) -> None:
         trace = step(skill_text(), "2. **Trace and agree both ways.**", "3. **Recalculate.**")
-        self.assertIn("**Figure-receipt provenance.**", trace)
-        self.assertIn("explicit source receipt", trace)
-        self.assertIn("primary source document or register with its row, line, cell or export timestamp", trace)
-        self.assertIn("underlying primary-source inputs with their SHA-256 hashes", trace)
-        self.assertIn("exact executed CLI command", trace)
-        self.assertIn("calculation output with its SHA-256 digest", trace)
-        self.assertIn("Reproducibility and hashing do not substitute for primary-source verification", trace)
-        self.assertIn("reproducible calculation over invented or unverified inputs remains `UNVERIFIED`", trace)
-        self.assertIn("Refuse unsourced or AI-estimated figures", trace)
-        self.assertIn("mark any figure lacking a complete source receipt `UNVERIFIED`", trace)
-        self.assertIn("exclude it from supported totals", trace)
-        self.assertIn("log it on the exceptions list", trace)
-        self.assertIn("until the reviewer supplies the primary-source evidence to clear it", trace)
+        self.assert_carries(trace, "**Figure-receipt provenance.**")
+        self.assert_sentence(
+            trace,
+            affirmed=(
+                r"\bmust carry an explicit source receipt\b",
+                r"\bprimary source document or register with its row, line, cell or export timestamp\b",
+                r"\bunderlying primary-source inputs with their SHA-256 hashes\b",
+                r"\bexact executed CLI command\b",
+                r"\bcalculation output with its SHA-256 digest\b",
+            ),
+        )
+        self.assert_sentence(
+            trace,
+            r"\bReproducibility and hashing do not substitute for primary-source verification\b",
+            affirmed=(r"\breproducible calculation over invented or unverified inputs remains `UNVERIFIED`",),
+        )
+        self.assert_sentence(
+            trace,
+            affirmed=(
+                r"\bRefuse unsourced or AI-estimated figures\b",
+                r"\bmark any figure lacking a complete source receipt `UNVERIFIED`",
+                r"\bexclude it from supported totals\b",
+                r"\blog it on the exceptions list\b",
+                r"\buntil the reviewer supplies the primary-source evidence to clear it\b",
+            ),
+        )
+
+    def test_figure_receipt_provenance_rejects_negated_mutations(self) -> None:
+        mutations = [
+            (
+                "Do not exclude it from supported totals.",
+                r"\bexclude it from supported totals\b",
+            ),
+            (
+                "Do not log it on the exceptions list.",
+                r"\blog it on the exceptions list\b",
+            ),
+        ]
+        for mutated, pattern in mutations:
+            with self.subTest(mutated=mutated):
+                self.assertFalse(affirms(mutated, pattern))
+
+                class _Check(SkillProseAssertions, unittest.TestCase):
+                    def runTest(self) -> None:
+                        self.assert_sentence(mutated, affirmed=(pattern,))
+
+                result = unittest.TestResult()
+                _Check().run(result)
+                self.assertFalse(result.wasSuccessful(), f"mutated text unexpectedly passed: {mutated!r}")
 
     def test_narrative_figures_are_recomputed(self) -> None:
         recalculation = step(skill_text(), "3. **Recalculate.**", "4. **Check comparatives.**")
