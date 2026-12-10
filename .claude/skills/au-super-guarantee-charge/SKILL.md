@@ -65,11 +65,11 @@ Keep each Payday Super charge component, interest charge and post-assessment pen
 
 | Layer | Statutory citation | Effective date | Nature and distinction |
 | --- | --- | --- | --- |
-| Individual final SG shortfall | SGAA s 16B(2)(a), s 18D | QE days from 1 July 2026 | Starts from the base shortfall remaining after timely contributions, reduced by eligible late contributions received before assessment in receipt order (potentially to nil, even where notional earnings or uplift still apply) |
+| Individual final SG shortfall | SGAA s 16B(2)(a), s 18D | QE days from 1 July 2026 | Starts from the base shortfall remaining after timely contributions, reduced by eligible late contributions received no later than the day before the assessment is made in receipt order (potentially to nil, even where notional earnings or uplift still apply) |
 | Individual notional earnings | SGAA s 16B(2)(b), s 19A | QE days from 1 July 2026 | Daily compounding earnings component inside SGC calculated using the GIC rate; distinct from post-assessment GIC |
 | Administrative uplift | SGAA s 16B(2)(c), s 19B | QE days from 1 July 2026 | Uplift component inside SGC, reducible under s 19B(3) via pre-assessment voluntary disclosure (s 33) |
 | Choice loading | SGAA s 16B(2)(d), s 20A (capped by s 20C) | QE days from 1 July 2026 | Choice-of-fund non-compliance loading inside SGC; distinct from late-payment uplift and notional earnings |
-| General interest charge (GIC) | SGAA s 49. Calculation under *Taxation Administration Act 1953* Part IIA | On unpaid assessed SGC after due date | Operative liability under SGAA s 49 on unpaid assessed SGC, calculated under TAA 1953 Part IIA (distinct from SGAA s 19A notional earnings; non-deductible) |
+| General interest charge (GIC) | SGAA s 49. Calculation under *Taxation Administration Act 1953* Part IIA | Where assessed SGC remains unpaid after its due date | Liability triggered under SGAA s 49 where assessed SGC remains unpaid after its due date; under SGAA s 49(3), GIC accrues from the beginning of the due date itself and is calculated under TAA 1953 Part IIA (distinct from SGAA s 19A notional earnings; non-deductible) |
 | Post-assessment late payment penalties | SGAA ss 59A-59E | Unpaid Payday Super SGC assessments from 1 July 2026 | Notice to pay (s 59A) followed by post-assessment late payment penalty mechanics (ss 59B-59E); distinct from SGC and GIC, and non-deductible |
 
 ## Tax calculators
