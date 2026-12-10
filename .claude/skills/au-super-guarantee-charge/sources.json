@@ -278,6 +278,38 @@
       "content_hash_covers": "",
       "source_last_modified": "",
       "content_url": ""
+    },
+    {
+      "title": "Superannuation Guarantee (Administration)(Out-of-Cycle Qualifying Earnings) Determination 2026",
+      "url": "https://www.legislation.gov.au/F2026L00784/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Referenced from contractor-super-tpar on 10 December 2026 for qualifying earnings paid from 1 July 2026. Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "final_url": "https://www.legislation.gov.au/F2026L00784/asmade/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-10",
+      "review_required_since": "2026-12-10",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "Superannuation Guarantee (Administration) Regulations 2018",
+      "url": "https://www.legislation.gov.au/F2018L01289/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Referenced from stp-finalisation on 10 December 2026 for Payday Super subordinate legislation. Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "final_url": "https://www.legislation.gov.au/F2018L01289/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-10",
+      "review_required_since": "2026-12-10",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }
