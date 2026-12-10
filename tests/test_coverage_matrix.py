@@ -13,6 +13,7 @@ rows, and a classification that lands every skill in the same bucket.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import re
@@ -34,6 +35,98 @@ def matrix() -> dict[str, Any]:
 
 def rows() -> list[dict[str, Any]]:
     return matrix()["skills"]
+
+
+SKILL_READERS = frozenset(
+    {"workflow_step", "section", "raw_section", "skill_text", "read_skill", "table_row", "markdown_fence"}
+)
+BEHAVIOURAL_ASSERTIONS = frozenset({"assert_sentence", "assert_carries", "assert_routes_to", "assertRegex"})
+
+
+def _skill_constants(tree: ast.Module, known_skills: set[str]) -> dict[str, str]:
+    constants: dict[str, str] = {}
+    for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+            and node.value.value in known_skills
+        ):
+            constants[node.targets[0].id] = node.value.value
+    return constants
+
+
+def _skills_in_expr(
+    expr: ast.AST,
+    skill_constants: dict[str, str],
+    tainted_locals: dict[str, set[str]],
+) -> set[str]:
+    found: set[str] = set()
+    for node in ast.walk(expr):
+        if isinstance(node, ast.Name) and node.id in tainted_locals:
+            found.update(tainted_locals[node.id])
+        elif (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in SKILL_READERS
+        ):
+            for arg in (*node.args, *(kw.value for kw in node.keywords)):
+                for sub in ast.walk(arg):
+                    if isinstance(sub, ast.Name) and sub.id in skill_constants:
+                        found.add(sub.id)
+    return found
+
+
+def _exercised_skill_constants(tree: ast.Module, skill_constants: dict[str, str]) -> set[str]:
+    exercised: set[str] = set()
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for item in node.body:
+            if not (isinstance(item, ast.FunctionDef) and item.name.startswith("test_")):
+                continue
+            tainted_locals: dict[str, set[str]] = {}
+            for stmt in item.body:
+                if isinstance(stmt, ast.Assign):
+                    derived = _skills_in_expr(stmt.value, skill_constants, tainted_locals)
+                    for target in stmt.targets:
+                        for sub_target in ast.walk(target):
+                            if isinstance(sub_target, ast.Name) and isinstance(sub_target.ctx, ast.Store):
+                                if derived and isinstance(target, ast.Name):
+                                    tainted_locals[sub_target.id] = set(derived)
+                                else:
+                                    tainted_locals.pop(sub_target.id, None)
+                elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
+                    derived = (
+                        _skills_in_expr(stmt.value, skill_constants, tainted_locals)
+                        if stmt.value is not None
+                        else set()
+                    )
+                    if derived:
+                        tainted_locals[stmt.target.id] = set(derived)
+                    else:
+                        tainted_locals.pop(stmt.target.id, None)
+                for sub in ast.walk(stmt):
+                    if (
+                        isinstance(sub, ast.Call)
+                        and isinstance(sub.func, ast.Attribute)
+                        and sub.func.attr in BEHAVIOURAL_ASSERTIONS
+                    ):
+                        outcome_args = (
+                            list(sub.args[:2])
+                            if sub.func.attr == "assertRegex"
+                            else list(sub.args[:1])
+                        )
+                        outcome_args.extend(
+                            kw.value
+                            for kw in sub.keywords
+                            if kw.arg in {"text", "expected_regex"}
+                        )
+                        for arg in outcome_args:
+                            exercised.update(_skills_in_expr(arg, skill_constants, tainted_locals))
+    return exercised
 
 
 class CoverageMatrixTests(unittest.TestCase):
@@ -156,22 +249,82 @@ class CoverageMatrixTests(unittest.TestCase):
                     self.assertIn(f"`{card}` (`{path.name}`)", page)
         self.assertTrue(legacy, "no legacy record found, so the check is vacuous")
 
-    def test_behavioural_gates_separate_some_skills_from_others(self) -> None:
-        """Guard against a classification that has stopped discriminating.
-
-        Every skill is named by the inventory sweep, so a bug that counted
-        those as behavioural evidence would mark all 50 covered and read as a
-        clean bill of health. All-or-nothing in either direction means the
-        column has stopped carrying information.
-        """
-        gated = [row for row in rows() if row["gates"]["behavioural"]]
-        self.assertTrue(gated, "no skill has a behavioural gate, so the column is vacuous")
-        self.assertLess(
+    def test_behavioural_gates_cover_all_skills_without_counting_inventory_sweeps(self) -> None:
+        """Every skill has a behavioural gate, and no single sweep file covers all skills."""
+        all_rows = rows()
+        gated = [row for row in all_rows if row["gates"]["behavioural"]]
+        self.assertEqual(
             len(gated),
-            len(rows()),
-            "every skill reports a behavioural gate, which means the inventory sweep is "
-            "being counted as evidence",
+            len(all_rows),
+            "every skill should carry at least one Python behavioural test gate",
         )
+        counts: dict[str, int] = {}
+        for row in all_rows:
+            for gate_file in row["gates"]["behavioural"]:
+                counts[gate_file] = counts.get(gate_file, 0) + 1
+        for gate_file, count in counts.items():
+            self.assertLess(
+                count,
+                len(all_rows),
+                f"{gate_file} matches every skill, which means an inventory sweep is being counted as evidence",
+            )
+
+    def test_remaining_skill_workflows_exercises_every_skill_constant_in_assertions(self) -> None:
+        """Each skill constant in test_remaining_skill_workflows.py flows into a behavioural assertion."""
+        target = REPOSITORY / "tests" / "test_remaining_skill_workflows.py"
+        tree = ast.parse(target.read_text(encoding="utf-8"), filename=str(target))
+        known_skills = {row["skill"] for row in rows()}
+
+        skill_constants = _skill_constants(tree, known_skills)
+        self.assertEqual(len(skill_constants), 10, f"expected 10 skill constants, found {sorted(skill_constants.values())}")
+
+        exercised = _exercised_skill_constants(tree, skill_constants)
+        missing = sorted(skill_constants[name] for name in skill_constants if name not in exercised)
+        self.assertEqual(missing, [], f"skill constants not exercised in behavioural test_* methods: {missing}")
+
+    def test_exercised_skill_constants_rejects_unasserted_skill_reads(self) -> None:
+        """Unasserted reads, overwritten locals and diagnostic msg= args are not counted."""
+        cases = [
+            (
+                "unasserted-read",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        workflow_step(SAMPLE, 1)\n"
+                "        self.assertEqual(1, 1)\n",
+            ),
+            (
+                "stale-taint",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        text = workflow_step(SAMPLE, 1)\n"
+                '        text = "unrelated"\n'
+                '        self.assertRegex(text, "unrelated")\n',
+            ),
+            (
+                "destructuring-stale-taint",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                "        text = workflow_step(SAMPLE, 1)\n"
+                '        text, unused = ("unrelated", None)\n'
+                '        self.assertRegex(text, "unrelated")\n',
+            ),
+            (
+                "msg-keyword-only",
+                'SAMPLE = "synthetic-skill"\n'
+                "class FakeTests(unittest.TestCase):\n"
+                "    def test_fake(self) -> None:\n"
+                '        self.assertRegex("fixed", "fixed", msg=workflow_step(SAMPLE, 1))\n',
+            ),
+        ]
+        for label, source in cases:
+            with self.subTest(case=label):
+                synthetic = ast.parse(source)
+                constants = _skill_constants(synthetic, {"synthetic-skill"})
+                self.assertEqual(constants, {"SAMPLE": "synthetic-skill"})
+                self.assertEqual(_exercised_skill_constants(synthetic, constants), set())
 
     def test_seeded_case_flag_names_only_the_template_card(self) -> None:
         for row in rows():

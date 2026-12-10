@@ -7,7 +7,7 @@
     "skills_source_exempt": 7,
     "skills_with_unreachable_sources": 27,
     "skills_with_sources_moved_since_review": 14,
-    "skills_with_behavioural_gate": 115,
+    "skills_with_behavioural_gate": 125,
     "skills_with_only_the_seeded_case": 20,
     "skills_with_confirmed_pass": 82,
     "skills_with_confirmed_fail": 0,
@@ -390,7 +390,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -1044,7 +1046,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -1410,7 +1414,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2022,7 +2028,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2108,7 +2116,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2239,7 +2249,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2844,7 +2856,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2874,7 +2888,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -2904,7 +2920,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
@@ -3313,7 +3331,9 @@
         "confirmed_noncurrent_digest": []
       },
       "gates": {
-        "behavioural": [],
+        "behavioural": [
+          "test_remaining_skill_workflows.py"
+        ],
         "inventory": []
       }
     },
