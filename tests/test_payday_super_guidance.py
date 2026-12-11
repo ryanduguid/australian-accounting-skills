@@ -179,6 +179,23 @@ class PaydaySuperGuidanceTests(unittest.TestCase):
                     r"do not classify.{0,80}late.{0,80}7-business-day",
                 )
 
+    def test_sgc_step3_states_earliest_eligible_payday_allocation_rule(self) -> None:
+        """SGAA s 18D late-contribution wording must state earliest eligible payday and partial allocation."""
+        path = REPOSITORY / ".claude" / "skills" / "au-super-guarantee-charge" / "SKILL.md"
+        content = compact(path.read_text(encoding="utf-8"))
+        self.assertRegex(
+            content,
+            r"sgaa s 18d in the order the fund received them.{0,120}"
+            r"earliest eligible qe day \(payday\) with an unpaid shortfall first.{0,140}"
+            r"unused balance to successive eligible qe days without double-counting",
+        )
+        self.assertRegex(
+            content,
+            r"individual final sg shortfall \| sgaa s 16b\(2\)\(a\), s 18d \|.{0,300}"
+            r"earliest eligible qe day \(payday\) with an unpaid shortfall first.{0,140}"
+            r"unused balance allocated to successive eligible qe days without double-counting",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,68 @@
+# v0.12.0
+
+Inventory remains at 125 skills, 271 fabricated validation cards, 177 routing
+prompts and 2 figures cards covering 7 lodged return fields, whilst Python
+behavioural test coverage reaches 125 of 125 skills.
+
+## Highlights
+
+- **Workbook formula-risk checks, AASB 102 inventory tie-out and Payday Super
+  pathways:** adds workbook formula-risk checks across
+  `reconciliation-break-trace`, `au-clearing-account-tieout`,
+  `workpaper-tie-out` and `financial-modelling` (flagging `*IF`/`*IFS`
+  identifier coercion on numeric-text codes such as BSBs, ABNs and `'090'`
+  account codes, omitted 4th-argument `VLOOKUP` approximate-match defaults,
+  sheet-scoped defined-name shadowing and provisional What-If Data Table
+  formula-referenced axis hazards whilst preserving `financial-modelling`'s
+  restricted formula vocabulary); documents managed Excel custom-skills
+  OneDrive workflows, grounded calculation provenance, untrusted workbook
+  `rules` sheets and deterministic AI reconciliation verification across
+  identity, currency, period, entity, account, amount, uniqueness and
+  completeness beyond net-zero totals in `reconciliation-break-trace` and
+  `docs/bas-walkthrough.md`; adds AASB 102 periodic inventory tie-out guidance
+  in `year-end-workpapers` (specific identification under para 23, FIFO and
+  periodic vs perpetual weighted average under para 25, LIFO prohibition, full
+  roll-forward adjustments and separate NRV impairment testing); and expands
+  `au-super-guarantee-charge` and its `sources.json` with Payday Super pathways
+  and penalties (7-business-day standard, 20-business-day first and recommenced
+  contributions, out-of-cycle `F2026L00784`, exceptional-circumstances
+  determinations, overlapping-deadline alignment, defined-benefit exclusions,
+  `SBSCH` closure, the 5-layer authority hierarchy, SGAA `s 18D`, `s 19A`,
+  `s 19B`, `s 20A`/`s 20C`, TAA Part IIA GIC and `ss 59A-59E` late payment
+  penalties) (#609).
+- **Complete Python behavioural test coverage and workpaper figure provenance:**
+  adds deterministic Python behavioural tests in
+  `tests/test_remaining_skill_workflows.py` covering the remaining 10 skills
+  (`au-award-underpayment-review`, `au-dssp`, `au-gst-registration-review`,
+  `au-private-ruling-application`, `au-property-development-income`,
+  `au-restructure-rollovers`, `au-transfer-pricing`, `au-travel-expenses`,
+  `au-trust-deed-review` and `contracting-exports`), bringing Python behavioural
+  test coverage to 125 of 125 skills; adds a figure-receipt provenance rule to
+  `workpaper-tie-out` requiring every material figure carried into a workpaper,
+  tie-out matrix or summary to cite an explicit source receipt (source document
+  or register with row, line, cell or export timestamp, or deterministic CLI
+  command and SHA-256 hash) whilst refusing unsourced or AI-estimated figures;
+  and updates `coverage.json`, `docs/ACCURACY.md` and
+  `tests/test_coverage_matrix.py` (#610).
+- **SGAA `s 18D` late-contribution allocation clarification:** clarifies in
+  `au-super-guarantee-charge` (workflow step 3 and the Payday Super charge
+  components table) that eligible late contributions are applied in receipt
+  order to the earliest eligible QE day (payday) with an unpaid shortfall first,
+  carrying any unused balance to successive eligible QE days without
+  double-counting, with regression coverage in
+  `tests/test_payday_super_guidance.py` (#617).
+- **Dependency and workflow maintenance:** bumps `coverage` to `7.18.0` (#611),
+  `taiki-e/install-action` to `2.90.12` (#612), `sha2` to `0.11.3` in
+  `tools/accounting-skills` (#613) and `jiff` to `1.1.0` in
+  `tools/accounting-skills` (#614) and `fuzz` (#615).
+
+At this release, `accounting-skills check-citations` resolved 2,793 of 2,793
+citations (378 of 378 rulings and guidance, 2,415 of 2,415 legislative
+sections; 2,337 found in their Act index, 5 listed exceptions, 0 absent, 73 in
+an Act with no index). `accounting-skills validate-validation` checked 271
+validation cards across 125 skills (23 result records: 8 confirmed, 13
+observed, 2 legacy), 177 routing prompts and 2 figures cards (7 lodged fields).
+
 # v0.11.0
 
 Inventory grows to 125 skills, 271 fabricated validation cards, 177 routing
