@@ -47,7 +47,15 @@ client and the authorised reviewer.
    end 30 June; label periods so no reader assumes a calendar year.
 6. **Separate scenarios.** One switch drives each scenario; never edit formulas
    to switch cases. Present the base case and the stress case side by side and
-   state which assumption moves the answer.
+   state which assumption moves the answer. Keep this single-switch rule
+   primary. Provisional note for reviewing client workbooks that contain an
+   Excel What-If Data Table: treat a formula-referenced row or column input
+   axis as a hazard, because Excel substitutes values into the nominated input
+   cell and an axis driven by a formula (rather than a direct input cell on the
+   same dependency chain) can yield stale or mis-substituted table outputs;
+   verify each Data Table input reference and confirm calculation mode is
+   `Automatic` (not `Automatic except for data tables`) independently before
+   relying on its grid.
 7. **Tie the opening position.** Every opening balance traces to a source
    record (statement, ledger or schedule) named in the model's source log.
 

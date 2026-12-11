@@ -69,6 +69,14 @@ If `month-end-close`, `bas-preparation`, `au-xero-gst-bas-review`, `stp-finalisa
    - Separate operational period locks from AASB 108 error-correction rules and BAS amendment limits (GSTE vs statutory period of review via `bas-preparation` and `au-return-amendment`) before proposing any adjusting journal. Check existing registers for duplicates before drafting any proposal; never post a journal or lock a period.
    - Place exact internal pinpoints (account code, item ID, export filename/row) and verified primary ATO / Fair Work / TPB citations beside each material figure and rule, exposing underlying reconciling items and summation rules behind totals whilst omitting internal skill or plugin chatter from practitioner-facing outputs.
 
+### Workbook formula-risk checklist
+
+When clearing-account balances or reconciling schedules are compiled in Excel before running `close-control clearing-tieout`, inspect the workbook for 3 silent formula-defect classes:
+
+- **`*IF` / `*IFS` identifier coercion:** check `SUMIF`/`SUMIFS`, `COUNTIF`/`COUNTIFS` and `AVERAGEIF`/`AVERAGEIFS` criteria over numeric-text identifiers (BSBs, ABNs, `'090'` account codes and long invoice numbers), where Excel coerces text to numbers, merging distinct leading-zero codes or losing precision past 15 digits. Distinguish observed or potential identifier coercion from legitimate relational criteria (such as `">0"` or period date bounds).
+- **3-argument `VLOOKUP` approximate-match default:** flag `VLOOKUP` calls that omit the 4th `range_lookup` argument (defaulting to approximate match `TRUE`), which silently returns wrong matches on unsorted keys. Distinguish an omitted 4th argument on an identifier lookup from an intentional sorted threshold or bracket lookup (which should pass `TRUE` explicitly and verify sort order).
+- **Sheet-scoped defined-name shadowing:** check Name Manager for worksheet-scoped defined names that shadow a workbook-scoped name of the same identifier, causing formulas on that sheet to resolve to a different range or constant than the rest of the workbook.
+
 ## Fabricated acceptance example
 
 Fabricated from scratch (no figure here is a rate, threshold or benchmark): `ent_a0b1c2d3e4f5a6b7` (`period_end` 30 September 2026 in ISO `YYYY-MM-DD` format, `basis: "quarterly"`, Q1 FY 2026-27) runs `close-control clearing-tieout` across 3 `processed` accounts (`wages_payable` and `ato_ica` recorded explicitly in coverage as `not_applicable` for this Q1 review):
