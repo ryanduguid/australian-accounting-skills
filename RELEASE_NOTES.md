@@ -44,6 +44,13 @@ behavioural test coverage reaches 125 of 125 skills.
   command and SHA-256 hash) whilst refusing unsourced or AI-estimated figures;
   and updates `coverage.json`, `docs/ACCURACY.md` and
   `tests/test_coverage_matrix.py` (#610).
+- **SGAA `s 18D` late-contribution allocation clarification:** clarifies in
+  `au-super-guarantee-charge` (workflow step 3 and the Payday Super charge
+  components table) that eligible late contributions are applied in receipt
+  order to the earliest eligible QE day (payday) with an unpaid shortfall first,
+  carrying any unused balance to successive eligible QE days without
+  double-counting, with regression coverage in
+  `tests/test_payday_super_guidance.py` (#617).
 - **Dependency and workflow maintenance:** bumps `coverage` to `7.18.0` (#611),
   `taiki-e/install-action` to `2.90.12` (#612), `sha2` to `0.11.3` in
   `tools/accounting-skills` (#613) and `jiff` to `1.1.0` in
