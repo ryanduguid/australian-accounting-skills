@@ -1,6 +1,6 @@
 # Accuracy checks
 
-Dated verification figures for Australian Accounting Skills, verified on 10
+Dated verification figures for Australian Accounting Skills, verified on 11
 December 2026. The `verify` workflow runs the citation, validation-pack,
 coverage-matrix and accuracy checks on every pull request and every push to
 `main`, and fails on any unmatched citation, absent section, unused exception,
@@ -118,7 +118,7 @@ failing check or stale table, and `1` on a usage or I/O error. Pass `--write`
 to refresh the generated blocks after updating skills, sources, cards or result
 records.
 
-On 10 December 2026, the full offline Python and Rust checks (`python -m unittest
+On 11 December 2026, the full offline Python and Rust checks (`python -m unittest
 discover -s tests -v`, `python tests/verify_skills_cli.py` and `cargo test
 --locked --all-targets`) also passed on this checkout.
 

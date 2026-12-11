@@ -35,7 +35,7 @@ Before tagging:
 
 The workflow reruns the repository tests, the fabricated-pack validator and the exact 125-skill `skills@1.5.22` discovery check. It builds deterministic ZIP and tar.gz archives that include the hidden `.claude` and `.claude-plugin` trees, plus per-skill ZIP archives from `.claude/skills/*`. The archive helper fixes the timezone to UTC and Git text conversion to LF so the same tagged tree produces the same archive bytes on Linux and Windows. It generates an SPDX 2.3 SBOM, `SHA256SUMS`, GitHub provenance and SBOM attestations for the release archives.
 
-Publication is fail-closed. Before writing `SHA256SUMS`, the workflow requires exactly the ZIP, tar.gz, SPDX and skills bundle files (`australian-accounting-skills-<version>-skills.bundle.zip`); it creates the manifest without overwrite, requires the exact final 5-file inventory including `SHA256SUMS` and verifies every recorded digest. It then adds the provenance bundle (`.intoto.jsonl`), so a published release holds 6 files, as v0.9.0, v0.10.0 and v0.11.0 do. It inventories all releases, including drafts, before building; rechecks the remote annotated tag, exact `main` commit and release absence immediately before creating a draft; verifies the draft by release ID; and checks its notes, complete asset set and GitHub-recorded digests before publishing it by ID. It then requires the published release to be immutable and verifies the release and every downloaded asset against GitHub's release attestation. An existing release is never edited or overwritten, and a published tag must never be moved.
+Publication is fail-closed. Before writing `SHA256SUMS`, the workflow requires exactly the ZIP, tar.gz, SPDX and skills bundle files (`australian-accounting-skills-<version>-skills.bundle.zip`); it creates the manifest without overwrite, requires the exact final 5-file inventory including `SHA256SUMS` and verifies every recorded digest. It then adds the provenance bundle (`.intoto.jsonl`), so a published release holds 6 files, as v0.9.0, v0.10.0, v0.11.0 and v0.12.0 do. It inventories all releases, including drafts, before building; rechecks the remote annotated tag, exact `main` commit and release absence immediately before creating a draft; verifies the draft by release ID; and checks its notes, complete asset set and GitHub-recorded digests before publishing it by ID. It then requires the published release to be immutable and verifies the release and every downloaded asset against GitHub's release attestation. An existing release is never edited or overwritten, and a published tag must never be moved.
 
 ## Plugin directory branch
 
@@ -83,8 +83,8 @@ Those commands preserve the signer identity of the existing `v0.1.5` release.
 Releases cut after the specialised policy migration are signed by the policy's
 internal publication workflow. For the next release, update `tag` if the
 intended version changes and bind verification to the exact source and policy
-commit. Releases from `v0.5.0` to `v0.7.0` are signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`; `v0.8.0` and `v0.8.1` are signed at `d7039efe6d8c441f1f213c674902909e80535599`, `v0.8.2` at `0f369f970dc85b864cfbd0e5fccbde0033d8eb26`, and releases after `v0.8.2` at release-policy v0.6.0's `c804e3f9ddfbb9ca86963680ea52d1f97ce6c4be`. The commands verify `v0.11.0`, signed at
-`c804e3f9`; `v0.10.0` and `v0.9.0` were signed at `c804e3f9`, `v0.7.0` and `v0.6.0` were signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`, `v0.5.0` at `0f7ca4ce0ba2e7ea52fc611149a42cd5d0a26f6c`, `v0.4.0` at
+commit. Releases from `v0.5.0` to `v0.7.0` are signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`; `v0.8.0` and `v0.8.1` are signed at `d7039efe6d8c441f1f213c674902909e80535599`, `v0.8.2` at `0f369f970dc85b864cfbd0e5fccbde0033d8eb26`, and releases after `v0.8.2` at release-policy v0.6.0's `c804e3f9ddfbb9ca86963680ea52d1f97ce6c4be`. The commands verify `v0.12.0`, signed at
+`c804e3f9`; `v0.11.0`, `v0.10.0` and `v0.9.0` were signed at `c804e3f9`, `v0.7.0` and `v0.6.0` were signed at `ca5492bd09693be9e1fd47d980e2740ef8daf023`, `v0.5.0` at `0f7ca4ce0ba2e7ea52fc611149a42cd5d0a26f6c`, `v0.4.0` at
 `a601f1d8b143f92b0517f709216993660d21f480` and `v0.3.0` to `v0.3.2` at
 `87767ec809dc7f77bcd45808219adaf67841ae7b`, so verify each with its digest.
 Releases from `a601f1d` also carry the signed provenance
@@ -92,7 +92,7 @@ bundle `australian-accounting-skills-<version>.intoto.jsonl`, which the loop
 skips because it holds the attestation itself:
 
 ```bash
-tag=v0.11.0
+tag=v0.12.0
 repo=ryanduguid/australian-accounting-skills
 release_commit="$(git ls-remote "https://github.com/$repo.git" "refs/tags/$tag^{}" | cut -f1)"
 test -n "$release_commit"
