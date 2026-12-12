@@ -21,7 +21,8 @@ SKILL_FILE = SKILL_DIR / "SKILL.md"
 SOURCES_FILE = SKILL_DIR / "sources.json"
 
 OPAQUE_ENTITY_ID = re.compile(r"^ent_[0-9a-f]{16,64}$")
-EXPECTED_PASS_INPUT_SHA = "9e84de39b27c2239f3f1a1906655a0d9685a69fcc0bb730b5ba0ae64799ebb21"
+EXPECTED_REVIEW_INPUT_SHA = "9e84de39b27c2239f3f1a1906655a0d9685a69fcc0bb730b5ba0ae64799ebb21"
+EXPECTED_REVIEW_RESULT_SHA = "f2f826835b920a28637ff56bdeb2cef464d2e37f63974f00b1ff38068380185d"
 
 
 def collapsed(text: str) -> str:
@@ -46,6 +47,7 @@ def make_synthetic_five_account_fixture(
                 "reconciling_items": [
                     {
                         "item_id": "GST-2026-Q1",
+                        "evidence_ref": "REF-2026-01",
                         "category": "timing",
                         "description": "BAS accrual invoice cutoff timing",
                         "amount_cents": 80000,
@@ -68,6 +70,7 @@ def make_synthetic_five_account_fixture(
                 "reconciling_items": [
                     {
                         "item_id": "SG-2026-Q1",
+                        "evidence_ref": "REF-2026-02",
                         "category": "clearing_house_timing",
                         "description": "clearing house batch submitted before cutoff pending fund receipt",
                         "amount_cents": 320000,
@@ -82,6 +85,7 @@ def make_synthetic_five_account_fixture(
                 "reconciling_items": [
                     {
                         "item_id": "PAY-2026-01",
+                        "evidence_ref": "REF-2026-03",
                         "category": "unpaid_pay_run",
                         "description": "final fortnightly net pay run payable after cutoff",
                         "amount_cents": 1250000,
@@ -96,6 +100,7 @@ def make_synthetic_five_account_fixture(
                 "reconciling_items": [
                     {
                         "item_id": "ATO-2026-01",
+                        "evidence_ref": "REF-2026-04",
                         "category": "unallocated_payment",
                         "description": "ATO unallocated BAS payment awaiting offset posting",
                         "amount_cents": 62500,
@@ -193,6 +198,9 @@ class ClearingAccountTieoutSkillTests(unittest.TestCase):
             "input_sha256",
             "result_sha256",
             "reviewer_signoff_required",
+            "requires_manager_signoff",
+            "evidence_ref",
+            "arithmetic_status",
         ):
             with self.subTest(token=field_or_cat):
                 self.assertIn(field_or_cat, text)
@@ -271,7 +279,9 @@ class ClearingAccountTieoutSkillTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("target_skills:\n  - au-clearing-account-tieout", review_card)
         self.assertIn("ent_a0b1c2d3e4f5a6b7", review_card)
-        self.assertIn(EXPECTED_PASS_INPUT_SHA, review_card)
+        self.assertIn(EXPECTED_REVIEW_INPUT_SHA, review_card)
+        self.assertIn("exception_count: 3", review_card)
+        self.assertIn(EXPECTED_REVIEW_RESULT_SHA, SKILL_FILE.read_text(encoding="utf-8"))
         self.assertIn("is not proof of payment to the ATO", review_card)
         self.assertIn("**before opening identifiable client records**", review_card)
         self.assertIn("target_skills:\n  - au-clearing-account-tieout", unavailable_card)
@@ -304,6 +314,7 @@ class ClearingAccountTieoutSkillTests(unittest.TestCase):
             self.assertEqual(out0["status"], "PASS")
             self.assertEqual(out0["summary"]["accounts_reconciled"], 5)
             self.assertEqual(out0["summary"]["exception_count"], 0)
+            self.assertFalse(out0["requires_manager_signoff"])
 
             review_in = temp / "review.json"
             review_in.write_text(
@@ -319,7 +330,14 @@ class ClearingAccountTieoutSkillTests(unittest.TestCase):
             self.assertEqual(res2.returncode, 2, res2.stderr)
             out2 = json.loads(res2.stdout)
             self.assertEqual(out2["status"], "REVIEW")
-            self.assertEqual(out2["input_sha256"], EXPECTED_PASS_INPUT_SHA)
+            self.assertEqual(out2["input_sha256"], EXPECTED_REVIEW_INPUT_SHA)
+            self.assertEqual(out2["result_sha256"], EXPECTED_REVIEW_RESULT_SHA)
+            self.assertTrue(out2["requires_manager_signoff"])
+            self.assertEqual(out2["summary"]["exception_count"], 3)
+            self.assertEqual(out2["summary"]["accounts_review_clean"], 1)
+            super_row = next(a for a in out2["accounts"] if a["account_kind"] == "super_payable")
+            self.assertEqual(super_row["arithmetic_status"], "TIED")
+            self.assertEqual(super_row["status"], "REVIEW")
             self.assertEqual(out2["summary"]["total_unexplained_variance_cents"], 50000)
 
             bad_payload = copy.deepcopy(make_synthetic_five_account_fixture("ent_bad"))
