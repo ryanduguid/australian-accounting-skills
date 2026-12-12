@@ -160,7 +160,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "The Windows x86-64 archive matched SHA256SUMS on 13 December 2026. Both attestations matched the tagged commit. The executable reported australian-tax-calculators 2.1.1. Human review pending.",
+      "limitations": "The Windows x86-64 archive matched SHA256SUMS on 13 December 2026. Both attestations matched the tagged commit. The executable reported australian-tax-calculators 2.1.1. For a synthetic small entity with a document due on 30 June 2026, the executable returned 330.00 on lodgment on 28 July (28 days late) and 694.00 on 29 July (29 days late). Human review pending.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.1.1",
       "http_status": 200,
       "fetched_at": "2026-12-13",

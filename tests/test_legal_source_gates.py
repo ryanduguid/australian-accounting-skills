@@ -567,7 +567,9 @@ class LegalSourceGateTests(unittest.TestCase):
         pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="2.1.1")
         self.assertIn("penalty unit value at the start of each period", pen)
         self.assertIn("year or period ending most recently", pen)
-        self.assertIn("returned $330 and $694 respectively", pen)
+        self.assertIn("Start the first period on the due date", pen)
+        self.assertIn("due on 30 June 2026 and given on 28 July with one given on 29 July", pen)
+        self.assertIn("28 days late and the second is 29 days late", pen)
         self.assertIn("current GST turnover in the month the document was due", pen)
         self.assertIn("assessable income for the income year containing that date", pen)
         for text in (sup, pen):
@@ -776,7 +778,8 @@ class LegalSourceGateTests(unittest.TestCase):
         fhss = " ".join(skill_text("au-super-contribution-caps").split())
         self.assertIn("The Commissioner's determination governs", fhss)
         self.assertIn("its associated earnings are labelled `estimate`", fhss)
-        self.assertIn("after 31 December 2026, the last quarter whose shortfall interest charge rate", fhss)
+        self.assertIn("1 July 2018 to 31 March 2027", fhss)
+        self.assertIn("after 31 March 2027, the last quarter whose shortfall interest charge rate", fhss)
         self.assertIn("(`fhss.contribution_kind_invalid`)", fhss)
         self.assertIn("do not request, release or notify anything", fhss)
         self.assertIn("do not rely on its `fhss_tax_if_not_used` or `recontribution_required`", fhss)
@@ -1132,7 +1135,7 @@ class LegalSourceGateTests(unittest.TestCase):
         ),
         "au-ato-penalties-interest": (
             "business-calculators/ato-penalties-interest/",
-            "GIC after 31 December 2026 unless a rate is assumed, which makes the result an estimate",
+            "GIC after 31 March 2027 unless a rate is assumed, which makes the result an estimate",
         ),
         "au-payg-instalment-variation": (
             "business-calculators/payg-instalments/",
@@ -1353,9 +1356,10 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("so step 6 still ties each instalment to the tax account", texts["fbt-annual-workflow"])
         self.assertIn("any exclusion order and the designated employer stay with steps 2 and 6", texts["au-payroll-tax-states"])
         self.assertIn("Prorate the annual threshold for eligible days first", texts["au-payroll-tax-states"])
-        self.assertIn("× 50% = $500,000", texts["au-payroll-tax-states"])
+        self.assertIn("one fifth of the full annual threshold", texts["au-payroll-tax-states"])
+        self.assertIn("In all 8 jurisdictions give `interstate_wages` for every group member", texts["au-payroll-tax-states"])
         self.assertIn("`other_refunds` (`0.00` when none)", texts["au-payroll-tax-states"])
-        self.assertIn("New South Wales, Tasmania and the Northern Territory it reports whether any member is liable (`members_liable`)", texts["au-payroll-tax-states"])
+        self.assertIn("New South Wales, Victoria, South Australia, Tasmania, the Australian Capital Territory and the Northern Territory it reports whether any member is liable (`members_liable`)", texts["au-payroll-tax-states"])
         self.assertIn("`payroll_tax_group.nt_annual_unallowed`", texts["au-payroll-tax-states"])
         self.assertIn("only the land tax surcharge belongs in this workpaper", texts["au-land-tax"])
         self.assertIn("so step 5's record of them stands", texts["au-land-tax"])
