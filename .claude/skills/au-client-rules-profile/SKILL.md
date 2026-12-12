@@ -11,6 +11,8 @@ The firm's standing accounting and review policy document (Tier 1: Firm Policy),
 
 ## Workflow
 
+Keep the approved profile in the firm's secure client folder, outside every checkout, `.claude/skills/` and the plugin installation. Use the location the firm designated for this engagement. Never store client rules in a skill or copy them into a fresh installation.
+
 1. **Establish the two-tier hierarchy.** Separate rules into 2 explicit tiers:
    - **Tier 1 (Firm Policy):** firm-wide defaults governing workpaper standards, materiality thresholds, review sign-off gates, naming conventions and coding defaults.
    - **Tier 2 (Client Override):** entity-specific overrides that narrow, refine or document exceptions to Firm Policy for one client, always citing why the override applies and who approved it.
@@ -35,7 +37,9 @@ The firm's standing accounting and review policy document (Tier 1: Firm Policy),
 
 5. **Protect sensitive data and orchestrate existing tools.** Mask any Tax File Number (TFN) before persistence, logging and LLM submission. Exclude raw client TFNs, bank account numbers, passwords, API tokens and unnecessary personal identifiers from profile files. Coordinate downstream checks through documented local tools when installed (such as the bundled Python MCP server `aus-accounting-mcp` `0.14.2`, `close-control` for Trial Balance CSVs and `review-ready` for assembled workpaper folders) without embedding executable calculation scripts inside the profile.
 
-6. **Validate completeness and conflict resolution.** Confirm all 7 sections are present in the profile, every entry carries a valid `provenance` tag, no `human_authored` entry was modified by an agent, and all unresolved policy conflicts are listed with a human owner.
+6. **Check the profile before use and after each update.** Reopen the firm's copy for this engagement. Check all 7 sections and each rule's tier, provenance, author or source and status against steps 2 and 3. Compare every human rule with the last approved copy. If the profile or approved copy is missing, a rule fails a check or a human rule has changed without approval, stop applying the affected rules. List each gap or conflict with a human owner. Never restore defaults over the firm's copy.
+
+   For example, an approved client rule requires an invoice before coding a subscription. After a plugin update, an observed payment without an invoice remains a separate `agent_learned` proposal. Keep the invoice requirement and refer the missing evidence to the reviewer.
 
 ## Hand-off and checks
 
