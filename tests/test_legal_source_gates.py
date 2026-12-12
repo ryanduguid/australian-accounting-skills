@@ -568,6 +568,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("penalty unit value at the start of each period", pen)
         self.assertIn("year or period ending most recently", pen)
         self.assertIn("Start the first period on the due date", pen)
+        self.assertIn("any rate assumed for days after 31 March 2027", pen)
         self.assertIn("due on 30 June 2026 and given on 28 July with one given on 29 July", pen)
         self.assertIn("28 days late and the second is 29 days late", pen)
         self.assertIn("current GST turnover in the month the document was due", pen)
