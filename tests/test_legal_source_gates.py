@@ -567,6 +567,7 @@ class LegalSourceGateTests(unittest.TestCase):
         pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="2.1.1")
         self.assertIn("penalty unit value at the start of each period", pen)
         self.assertIn("year or period ending most recently", pen)
+        self.assertIn("returned $330 and $694 respectively", pen)
         self.assertIn("current GST turnover in the month the document was due", pen)
         self.assertIn("assessable income for the income year containing that date", pen)
         for text in (sup, pen):
@@ -1351,6 +1352,8 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("use it to check step 4's arithmetic only", texts["au-payg-instalment-variation"])
         self.assertIn("so step 6 still ties each instalment to the tax account", texts["fbt-annual-workflow"])
         self.assertIn("any exclusion order and the designated employer stay with steps 2 and 6", texts["au-payroll-tax-states"])
+        self.assertIn("Prorate the annual threshold for eligible days first", texts["au-payroll-tax-states"])
+        self.assertIn("× 50% = $500,000", texts["au-payroll-tax-states"])
         self.assertIn("`other_refunds` (`0.00` when none)", texts["au-payroll-tax-states"])
         self.assertIn("New South Wales, Tasmania and the Northern Territory it reports whether any member is liable (`members_liable`)", texts["au-payroll-tax-states"])
         self.assertIn("`payroll_tax_group.nt_annual_unallowed`", texts["au-payroll-tax-states"])
@@ -1365,6 +1368,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("The operator gives the due date: it never works one out from a review date", texts["au-asic-company-changes"])
         self.assertIn("does not decide the lock-out rules, so step 4 stays as written", texts["au-depreciation-schedule"])
         self.assertIn("it gave no deduction for 2025-26 and 24,000.00 for 2026-27", texts["au-company-tax"])
+        self.assertIn("30 November 2026 the verified 2.0.0 Windows executable", texts["au-company-tax"])
         self.assertIn("the policy, the estimates and the judgements stay with this step", texts["au-financial-statements"])
         # The practice's risk rating is recorded, never assigned by the command.
         self.assertIn("It takes the client's risk rating as recorded and never assigns one", texts["au-aml-ctf-client-coverage"])
@@ -1435,6 +1439,7 @@ class LegalSourceGateTests(unittest.TestCase):
         year-end-workpapers left its source exemption to hold the release records."""
         individual = self.assert_released_calculators("au-individual-return", "esic")
         nonresident = self.assert_released_calculators("au-nonresident-cgt", "foreign-resident-withholding")
+        self.assertIn('{"kind": "foreign_resident_withholding"}', nonresident)
         workpapers = self.assert_released_calculators("year-end-workpapers", "contract-register")
         for text in (individual, nonresident, workpapers):
             self.assertIn("(run on 26 November 2026 with the verified 1.4.0 Windows executable)", text)

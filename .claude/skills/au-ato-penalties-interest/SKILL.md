@@ -21,7 +21,7 @@ The ATO notice or account statement showing each liability, its original due dat
 
 5. For each late document, work through Schedule 1 section 286-80 of the Taxation Administration Act 1953 for the relevant period.
 
-   - Count each 28-day period or part of one, up to 5. Use the penalty unit value at the start of each period. Add the amounts before applying a multiplier.
+   - Count the days late, starting the day after the due date. Count each 28-day period or part of one, up to 5. Start the first period on the due date. Use the penalty unit value at the start of each period. Add the amounts before applying a multiplier.
    - For significant global entity status, identify the assessments, determinations, statements and group records in subsection (4A) available by the due date. Test the year or period ending most recently amongst those records. If several end on that day, qualifying in any one is enough. Recheck the exception in (4B) when the income year containing the due date is assessed. Test the separate minimum tax rule in (4C) where relevant.
    - For the ordinary size tests, check withholding status and current GST turnover in the month the document was due and assessable income for the income year containing that date. Apply the highest applicable multiplier once. Where evidence is missing or the review record conflicts with the applicable law, show each possible outcome and leave the result `UNVERIFIED`.
 
@@ -96,5 +96,7 @@ Open the relevant current or historical version for the work's actual period. Th
 ## Fabricated acceptance example
 
 A company lodged three activity statements late, one due before 1 July 2026 and two after, and its PAYG withholding records for those months are missing. Check whether a later 28-day period starts after the unit value changes. Reconcile each document separately. Missing withholding records do not establish the base multiplier.
+
+For a separate small entity with a base multiplier of 1, compare a document due on 30 June 2026 and given on 28 July with one given on 29 July. The first is 28 days late and the second is 29 days late. The verified 2.1.1 Windows executable returned $330 and $694 respectively on 13 December 2026. The second period adds $364.
 
 Copyright 2026 Ryan Duguid. From github.com/ryanduguid/australian-accounting-skills, Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.
