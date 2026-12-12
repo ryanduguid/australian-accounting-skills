@@ -53,15 +53,17 @@ class ReadmeAssetTests(unittest.TestCase):
                     )
 
     def test_readme_counts_the_skills_that_name_the_calculators(self) -> None:
-        """The README's count of skills naming the calculators must not drift."""
-        named = [
-            path
-            for path in sorted((REPOSITORY / ".claude" / "skills").glob("*/SKILL.md"))
-            if "australian-tax-calculators" in path.read_text(encoding="utf-8")
-        ]
+        """Every skill counted in the README must give the calculator download command."""
+        download = re.compile(r"^gh release download australian-tax-calculators/v\d+\.\d+\.\d+ ", re.MULTILINE)
+        named = 0
+        for path in sorted((REPOSITORY / ".claude" / "skills").glob("*/SKILL.md")):
+            text = path.read_text(encoding="utf-8")
+            if "australian-tax-calculators" in text:
+                named += 1
+                self.assertIsNotNone(download.search(text), f"{path} lacks the calculator download command")
         readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
-        self.assertIn(f"`australian-tax-calculators` in the {len(named)} skills that name it", readme)
-        self.assertIn(f"Each of the {len(named)} skills that name `australian-tax-calculators`", readme)
+        self.assertIn(f"`australian-tax-calculators` in the {named} skills that name it", readme)
+        self.assertIn(f"Each of the {named} skills that name `australian-tax-calculators`", readme)
 
 if __name__ == "__main__":
     unittest.main()
