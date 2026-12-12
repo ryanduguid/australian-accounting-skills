@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 125 skills, 1125 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 27 skills with an unreachable source, 14 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 125 skills, 1126 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 27 skills with an unreachable source, 14 skills with a source changed since review, 82 skills with a confirmed pass, 0 skills with a confirmed fail and 2 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -25,7 +25,7 @@ Totals: 125 skills, 1125 indexed primary sources of which 341 have a recorded hu
 | [`au-ato-account-reconciliation`](../.claude/skills/au-ato-account-reconciliation/SKILL.md) | [6](../.claude/skills/au-ato-account-reconciliation/sources.json) | none (0 of 6) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-ato-correspondence-triage`](../.claude/skills/au-ato-correspondence-triage/SKILL.md) | [14](../.claude/skills/au-ato-correspondence-triage/sources.json) | none (0 of 14) | 6 | 2 | 4 | 0 | 0 | 0 |
 | [`au-ato-objection`](../.claude/skills/au-ato-objection/SKILL.md) | [9](../.claude/skills/au-ato-objection/sources.json) | 2026-11-02 (7 of 9) | 0 | 0 | 1 | 1 | 0 | 0 |
-| [`au-ato-penalties-interest`](../.claude/skills/au-ato-penalties-interest/SKILL.md) | [11](../.claude/skills/au-ato-penalties-interest/sources.json) | 2026-09-30 (6 of 11) | 0 | 0 | 3 | 2 | 0 | 0 |
+| [`au-ato-penalties-interest`](../.claude/skills/au-ato-penalties-interest/SKILL.md) | [12](../.claude/skills/au-ato-penalties-interest/sources.json) | 2026-09-30 (6 of 12) | 0 | 0 | 3 | 2 | 0 | 0 |
 | [`au-award-underpayment-review`](../.claude/skills/au-award-underpayment-review/SKILL.md) | [6](../.claude/skills/au-award-underpayment-review/sources.json) | 2026-11-02 (1 of 6) | 5 | 0 | 1 | 1 | 0 | 0 |
 | [`au-bookkeeping`](../.claude/skills/au-bookkeeping/SKILL.md) | [6](../.claude/skills/au-bookkeeping/sources.json) | 2026-10-14 (1 of 6) | 0 | 0 | 6 | 2 | 0 | 0 |
 | [`au-business-acquisition-review`](../.claude/skills/au-business-acquisition-review/SKILL.md) | [5](../.claude/skills/au-business-acquisition-review/sources.json) | 2026-11-02 (5 of 5) | 0 | 0 | 2 | 1 | 0 | 0 |

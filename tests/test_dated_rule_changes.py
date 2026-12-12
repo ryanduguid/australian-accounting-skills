@@ -1920,20 +1920,21 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         privacy = readme.split("## Privacy")[1].split("## Alternatives")[0]
         self.assert_sentence(privacy, r"\*\*Your agent host\*\* decides where\b")
         self.assert_sentence(privacy, r"\bcloud model\b", r"\bnormally reach\b", r"\bcheck your host's configuration\b")
-        audited = "f3006a19f3eca29147738a8d300b62477196b950"  # aus-accounting-mcp v0.14.2
+        audited = "327660998bbc92ff999bb117207de90c8da4c884"  # aus-accounting-mcp v0.15.0
         plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         self.assertIn(f"@{audited}#", plugin["mcpServers"]["aus-accounting"]["args"][1])
-        self.assert_sentence(privacy, r"\bdefault branch starts? `aus-accounting-mcp` 0\.14\.2", rf"/commit/{audited}\)")
+        self.assert_sentence(privacy, r"\bdefault branch starts? `aus-accounting-mcp` 0\.15\.0", rf"/commit/{audited}\)")
         self.assert_sentence(privacy, r"\bAt 0\.14\.2\b", r"\bimport no network library apart from `asyncio`")
         # From 0.10.0 the Python australian-tax-calculators engine is gone: 4 engines from PyPI and lodgment-calendar.
         self.assert_sentence(privacy, r"\bthe 5 engines the plugin's command installs\b")
         self.assert_sentence(privacy, r"\btakes 4 engines from PyPI\b", r"\bbuilds the fifth, `lodgment-calendar`")
+        self.assert_sentence(privacy, r"`calculate_tax_worksheet` runs\b", r"`australian-tax-calculators` 2\.1\.1")
         # 0.14.2 runs only the 2.0.0 calculators executable, so the README must say what it runs and how.
         self.assert_sentence(privacy, r"\bimports `subprocess`", r"`calculate_tax_worksheet` runs\b", r"\bseparately installed `australian-tax-calculators` 2\.0\.0")
         self.assert_sentence(
             privacy, r"\btrace of 0\.6\.0\b", r"\b0 socket and 0 connect calls\b", r"\b12 calculation tools\b"
         )
-        self.assert_sentence(privacy, r"\btrace was not repeated for 0\.8\.0, 0\.9\.0, 0\.10\.0, 0\.12\.0, 0\.13\.0 or 0\.14\.2\b")
+        self.assert_sentence(privacy, r"\btrace was not repeated for 0\.8\.0, 0\.9\.0, 0\.10\.0, 0\.12\.0, 0\.13\.0, 0\.14\.2 or 0\.15\.0\b")
         self.assert_sentence(privacy, r"\b8 corpus tools\b", r"\bnot traced\b")
         self.assert_sentence(privacy, r"\btrace's method and output\b", r"\bnot published\b")
         self.assert_sentence(privacy, r"\bMCP SDK\b", r"\bnot pinned\b", r"\bdid not cover it\b")
