@@ -1,6 +1,6 @@
 # Accuracy checks
 
-Dated verification figures for Australian Accounting Skills, verified on 11
+Dated verification figures for Australian Accounting Skills, verified on 13
 December 2026. The `verify` workflow runs the citation, validation-pack,
 coverage-matrix and accuracy checks on every pull request and every push to
 `main`, and fails on any unmatched citation, absent section, unused exception,
@@ -15,8 +15,8 @@ this page from the tree and fails when any check fails or any block differs.
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 378 | 378 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2415 | 2415 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2415 | 2337 | 5 listed exceptions, named below; 0 absent; 73 in an Act with no list | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2416 | 2416 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2416 | 2338 | 5 listed exceptions, named below; 0 absent; 73 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 271 fabricated cards, 125 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
@@ -56,7 +56,7 @@ have no recorded run.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 125 skills | 82 | 43 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 125 skills | 125 | 0 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1125 sources (118 skills; 7 exempt) | 341 reviewed | 784 unreviewed; 94 unreachable across 27 skills; 17 changed since review across 14 skills |
+| Primary sources: human review and availability | 1126 sources (118 skills; 7 exempt) | 341 reviewed | 785 unreviewed; 94 unreachable across 27 skills; 17 changed since review across 14 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
@@ -132,5 +132,5 @@ handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
 runs supply the grading rubric in the prompt, 176 of the 271 validation cards
 (33 observed only, 143 never run) and all 7 figures-card fields have no
-confirmed model verdict, and 784 of the 1125 indexed primary sources have no
+confirmed model verdict, and 785 of the 1126 indexed primary sources have no
 recorded human review date.
