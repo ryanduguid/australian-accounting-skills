@@ -6,9 +6,9 @@ tested. The sections below give the commands. The MCP server is the optional
 
 | Route | Revision | MCP server | Terminal | Tested | Update |
 | --- | --- | --- | --- | --- | --- |
-| [Skills CLI from a release checkout](#tagged-125-workflow-release) | v0.12.0 tag | No | Yes | Previously copied all 107 skills from v0.7.0 on Linux on 15 November 2026 (same CLI command); not rerun on v0.12.0 | Not tested. Clone the new tag and run `add` again; the skills CLI README at v1.5.22 does not say whether `add` overwrites |
-| [Claude Code plugin at the release tag](#tagged-125-workflow-release) | v0.12.0 tag | Yes, `aus-accounting-mcp` 0.14.2 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.0.0 executable | No for `/plugin` in a session; yes for `claude plugin` | Previously delivered 107 skills from v0.7.0 on Claude Code 2.1.316 on Linux on 15 November 2026; not rerun on v0.12.0 | Remove the marketplace with `/plugin marketplace remove ryanduguid` and add it again at the new tag; not tested |
-| [Codex plugin at the release tag](#tagged-125-workflow-release) | v0.12.0 tag | No | Yes | Previously delivered 107 skills from v0.7.0 on Codex CLI 0.169.0 on Linux on 15 November 2026; not rerun on v0.12.0 | Not documented |
+| [Skills CLI from a release checkout](#tagged-125-workflow-release) | v0.12.0 tag | No | Yes | Skills CLI 1.5.22 copied all 125 skills on Linux | [Tested from v0.7.0](#upgrading-from-v070-to-v0120) with a new checkout |
+| [Claude Code plugin at the release tag](#tagged-125-workflow-release) | v0.12.0 tag | Yes, `aus-accounting-mcp` 0.14.2 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.0.0 executable | No for `/plugin` in a session; yes for `claude plugin` | Claude Code 2.1.341 installed all 125 skills on Linux | [Tested from v0.7.0](#upgrading-from-v070-to-v0120) by reinstalling the marketplace and plugin |
+| [Codex plugin at the release tag](#tagged-125-workflow-release) | v0.12.0 tag | No | Yes | Codex CLI 0.177.3 installed all 125 skills on Linux | [Tested from v0.7.0](#upgrading-from-v070-to-v0120) by removing the plugin and its marketplace first |
 | [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.12.0 tag (release bundle of skill ZIPs, or source ZIP as a fallback), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to check the checksum or build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026. Earlier, the v0.9.0 bundle's checksum and its 113 inner ZIPs were checked on Linux on 6 December 2026; no upload was tried | Not documented |
 | [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | v0.12.0 tag through the release bundle's skill ZIPs, or the default branch through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to check the checksum or build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
 | [Claude Code plugin, development](#claude-code-plugin) | Default branch | Yes, `aus-accounting-mcp` 0.14.2 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.0.0 executable | No for `/plugin` in a session; yes for `claude plugin` | `/context` measured the 97-skill listing at commit 472112e on 5 November 2026; `claude mcp list` reported the 0.9.0 server connected on Linux on 15 November 2026; the 0.12.0 server answered `tools/list` with 27 tools on Linux on 24 November 2026, the 0.13.0 server with 29 tools and the 1.4.0 executable on 26 November 2026, and the 0.14.2 server with 29 tools and its GST worksheet running the 2.0.0 Windows executable on 8 December 2026, none started through Claude Code | Not documented |
@@ -44,25 +44,45 @@ its tag, inside a session:
 /plugin install australian-accounting-skills@ryanduguid
 ```
 
-Or from a terminal (same route delivered v0.7.0's 107 skills on Claude Code 2.1.316 on
-15 November 2026):
+You can also install the Claude Code plugin from a terminal.
 
 ```bash
 claude plugin marketplace add ryanduguid/australian-accounting-skills#v0.12.0
 claude plugin install australian-accounting-skills@ryanduguid
 ```
 
-For the same release in Codex (same route delivered v0.7.0's 107 skills on Codex CLI 0.169.0
-the same day):
+Run these commands in a terminal to install the same release in Codex.
 
 ```bash
 codex plugin marketplace add ryanduguid/australian-accounting-skills --ref v0.12.0
 codex plugin add australian-accounting-skills@ryanduguid
 ```
 
-The Claude Code plugin carries the v0.12.0 tag's own MCP pin, `aus-accounting-mcp` 0.14.2 by its
-release commit, launched with `uvx`, so it needs Python 3.14 or later, uv and Git. To move to a later release, remove the marketplace with
-`/plugin marketplace remove ryanduguid` and add it again at the new tag.
+The Claude Code plugin in v0.12.0 starts `aus-accounting-mcp` 0.14.2 through `uvx`. It needs
+Python 3.14 or later, uv and Git. For tax worksheets, install the
+[2.0.0 calculator executable](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.0.0).
+The 2.1.1 executable paired with MCP 0.15.0 does not match this plugin’s pin.
+
+#### Upgrading from v0.7.0 to v0.12.0
+
+Save local edits separately before updating. These terminal commands were tested
+with unmodified files and a dedicated `ryanduguid` marketplace. If another plugin
+uses the marketplace, removing it could disrupt that plugin.
+
+- For the **Skills CLI**, clone v0.12.0 into a new directory. From the original project,
+  repeat the `add` command above with the new checkout path.
+- For **Claude Code**, run `claude plugin marketplace remove ryanduguid`, then repeat
+  the 2 Claude Code terminal commands above. The old cache remained on disk.
+  `claude plugin list --json` showed v0.12.0 enabled.
+- For **Codex**, run `codex plugin remove australian-accounting-skills@ryanduguid`,
+  then `codex plugin marketplace remove ryanduguid`. Repeat the 2 Codex commands above.
+
+On 12 December 2026, each clean install and upgrade ran in a separate Linux home
+directory. The v0.7.0 installs matched all 107 original `SKILL.md` files. After
+each upgrade and clean v0.12.0 install, SHA-256 checks matched all 502 files
+under `.claude/skills/` in the tagged checkout, including 125 `SKILL.md` files.
+For the Skills CLI, both project directories matched. For plugins, the checks
+covered the installed cache. These checks did not run a model or start the MCP server.
 
 ### Claude.ai or the Claude desktop app, without a terminal
 
