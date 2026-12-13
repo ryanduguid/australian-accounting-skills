@@ -637,6 +637,10 @@ fn names_that_are_not_unicode_are_refused() {
         refusal(v::discover_case_names(root.path())),
         "non-Unicode case name"
     );
+    assert_eq!(
+        refusal(v::inventory_validation_tree(root.path())),
+        "non-Unicode source path"
+    );
     let skill = root.path().join(".claude/skills").join(odd);
     fs::create_dir_all(&skill).unwrap();
     fs::write(skill.join("SKILL.md"), "").unwrap();
