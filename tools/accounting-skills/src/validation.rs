@@ -895,17 +895,25 @@ fn check_free_text(data: &Value) -> Result<()> {
     Ok(())
 }
 
-pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<()> {
+fn read_inventory(root: &Path, relative: &str) -> Result<String> {
+    let path = root.join(relative);
+    let target = present_expected_path(&path, root)?
+        .ok_or_else(|| format!("cannot read {}: file not found", path.display()))?;
+    read_utf8(&target)
+}
+
+/// Compare the published names and return the original paths for the installation check.
+pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<Vec<String>> {
     let marketplace = strict_json(
-        &read_utf8(&root.join(".claude-plugin/marketplace.json"))?,
+        &read_inventory(root, ".claude-plugin/marketplace.json")?,
         ".claude-plugin/marketplace.json",
     )?;
-    let declared = marketplace["plugins"]
+    let paths = marketplace["plugins"]
         .as_array()
         .filter(|a| a.len() == 1)
         .and_then(|a| strings(&a[0]["skills"]))
         .ok_or(".claude-plugin/marketplace.json does not declare one plugin and its skill list")?;
-    let declared = declared
+    let declared = paths
         .iter()
         .map(|s| {
             s.split('/')
@@ -914,7 +922,7 @@ pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<()> {
                 .to_owned()
         })
         .collect::<Vec<_>>();
-    let catalogue = read_utf8(&root.join("docs/skill-catalogue.md"))?;
+    let catalogue = read_inventory(root, "docs/skill-catalogue.md")?;
     let regex = Regex::new(r"(?m)^\| *\[?`([a-z0-9][a-z0-9-]*)`")?;
     let catalogue = regex
         .captures_iter(catalogue.as_str())
@@ -938,8 +946,24 @@ pub fn check_published_inventories(skills: &Names, root: &Path) -> Result<()> {
             .into());
         }
     }
+    Ok(paths)
+}
+
+fn check_install_paths(skills: &Names, root: &Path) -> Result<()> {
+    for path in check_published_inventories(skills, root)? {
+        if !path
+            .strip_prefix("./.claude/skills/")
+            .is_some_and(|name| skills.contains(name))
+        {
+            return Err(format!(
+                ".claude-plugin/marketplace.json: expected ./.claude/skills/<name>, got {path:?}"
+            )
+            .into());
+        }
+    }
     Ok(())
 }
+
 pub fn check_text(rel: &str, text: &str) -> Result<()> {
     for (index, line) in crate::splitlines(text).iter().enumerate() {
         if line.trim_end_matches([' ', '\t']) != *line {
@@ -1006,10 +1030,19 @@ fn check_tracked(expected_all: &Names, root: &Path, errors: &mut Vec<String>) {
 /// Adds each skill directory with a `SKILL.md`; on an error, `skills` keeps
 /// those found before it.
 fn discover_skills(root: &Path, skills: &mut Names) -> Result<()> {
+    for relative in [".claude", ".claude/skills"] {
+        let path = root.join(relative);
+        if path.try_exists()? && is_reparse_point(&path)? {
+            return Err(format!("{relative} must be a real directory").into());
+        }
+    }
     for directory in fs::read_dir(root.join(".claude/skills"))? {
         let directory = directory?;
         let path = directory.path();
-        if path.is_dir() && !is_reparse_point(&path)? && path.join("SKILL.md").is_file() {
+        if directory.file_type()?.is_dir()
+            && !is_reparse_point(&path)?
+            && present_expected_path(&path.join("SKILL.md"), root)?.is_some()
+        {
             skills.insert(
                 directory
                     .file_name()
@@ -1183,7 +1216,7 @@ pub fn main(root: &Path) -> Result<(u8, String)> {
     if let Err(e) = discover_skills(root, &mut skills) {
         errors.push(format!("cannot inventory target skills: {e}"));
     }
-    if let Err(e) = check_published_inventories(&skills, root) {
+    if let Err(e) = check_install_paths(&skills, root) {
         errors.push(e.to_string());
     }
     let ignored = ignored_paths(&expected_all.iter().cloned().collect::<Vec<_>>(), root)

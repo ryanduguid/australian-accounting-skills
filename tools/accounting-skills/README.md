@@ -394,8 +394,10 @@ accounting-skills validate-validation --root /path/to/checkout
 
 This read-only command validates the published skill inventory, strict card YAML,
 privacy rules, strict JSON and recorded-run provenance and preparation stages.
-It checks Git's staged inventory and ignored paths, refuses symlinks and Windows
-reparse points in the validation tree and never reads unexpected content files.
+It checks Git's staged inventory and ignored paths. Every marketplace entry must
+point to `./.claude/skills/<name>` exactly. A matching folder name elsewhere
+cannot satisfy this check. The command refuses links and Windows reparse
+points in the validation tree, marketplace, catalogue and published skill paths.
 It requires Git, with no Python runtime or network access.
 
 Privacy checks preserve HTML decoding, Unicode NFKC, format-character removal,

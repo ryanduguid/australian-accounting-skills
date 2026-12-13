@@ -773,6 +773,71 @@ fn a_marketplace_that_is_not_an_object_is_refused() {
     }
 }
 
+fn skill_inventory() -> tempfile::TempDir {
+    let root = tempdir().unwrap();
+    for (file, text) in [
+        (".claude/skills/bas-preparation/SKILL.md", "# BAS\n"),
+        ("docs/skill-catalogue.md", "| `bas-preparation` |\n"),
+        (
+            ".claude-plugin/marketplace.json",
+            r#"{"plugins":[{"skills":["./.claude/skills/bas-preparation"]}]}"#,
+        ),
+    ] {
+        let path = root.path().join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+    }
+    root
+}
+
+#[test]
+fn the_right_skill_name_in_the_wrong_directory_is_not_installable() {
+    let root = skill_inventory();
+    let marketplace = root.path().join(".claude-plugin/marketplace.json");
+    for path in [
+        "bas-preparation",
+        "./other/bas-preparation",
+        "./.claude/skills/other/bas-preparation",
+        "./.claude/skills/bas-preparation/",
+    ] {
+        let document = json!({"plugins": [{"skills": [path]}]});
+        fs::write(&marketplace, document.to_string()).unwrap();
+        let (_, output) = v::main(root.path()).unwrap();
+        assert!(
+            output.contains(&format!("expected ./.claude/skills/<name>, got {path:?}")),
+            "{output}"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn published_files_and_skill_roots_must_not_be_links() {
+    for relative in [
+        ".claude-plugin/marketplace.json",
+        "docs/skill-catalogue.md",
+        ".claude",
+        ".claude/skills",
+        ".claude/skills/bas-preparation/SKILL.md",
+    ] {
+        let root = skill_inventory();
+        let path = root.path().join(relative);
+        let target = root.path().join("original");
+        fs::rename(&path, &target).unwrap();
+        std::os::unix::fs::symlink(target, &path).unwrap();
+        let (_, output) = v::main(root.path()).unwrap();
+        let expected = if path.is_dir() {
+            format!("{relative} must be a real directory")
+        } else {
+            format!(
+                "symlink or reparse point is not permitted: {}",
+                path.display()
+            )
+        };
+        assert!(output.contains(&expected), "{relative}: {output}");
+    }
+}
+
 /// Python's `run` caught interrupts and unexpected exceptions; `cli` returns
 /// `main`'s status and refuses arguments it does not know.
 #[test]
