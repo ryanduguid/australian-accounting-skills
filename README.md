@@ -101,6 +101,7 @@ The first run is a synthetic BAS example, and the skills are prep-only workflow 
 An agent runtime is required. Ask it to prepare the BAS workpaper from the supplied reports and show the GST control-account tie-out.
 
 Follow the [first run and BAS walkthrough](docs/bas-walkthrough.md) for the complete example.
+The [G10, G11 and W1 to W5 examples](docs/bas-walkthrough.md#how-do-i-reconcile-g10-g11-and-w1-to-w5) show how to check a GST credit and investigate a $100 payroll difference.
 
 **Output:** net GST of $3,190.00 ties to the $3,190.00 movement, with exceptions retained and reviewer sign-off blank.
 

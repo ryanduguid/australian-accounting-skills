@@ -62,6 +62,38 @@ def evaluate(expression: str) -> Decimal:
 
 
 class WorkedExampleTests(unittest.TestCase):
+    def test_bas_walkthrough_keeps_payments_and_withholding_separate(self) -> None:
+        text = (REPOSITORY / "docs" / "bas-walkthrough.md").read_text(encoding="utf-8")
+        example = text.split("## How do I reconcile G10, G11 and W1 to W5?", 1)[1].split("\n## ", 1)[0]
+        rows = [
+            [cell.strip() for cell in line.strip("|").split("|")]
+            for line in example.splitlines() if line.startswith("|")
+        ]
+        purchases = [row for row in rows if row[-1] in {"G10", "G11"}]
+        self.assertEqual([row[-1] for row in purchases], ["G10", "G11", "G11"])
+        machine, materials, stock = purchases
+        self.assertIn(f"G10 is {machine[1]}.", example)
+        self.assertIn(f"G11 is {materials[1]} + {stock[1]} = 1,775.00.", example)
+        self.assertIn(f"total is {machine[1]} + 1,775.00 = 6,725.00.", example)
+        self.assertEqual(number(stock[2]), 0)
+        self.assertIn(f"1B is {machine[2]} + {materials[2]} = 575.00.", example)
+
+        labels = [row for row in rows if re.fullmatch("W[1-5]", row[0])]
+        self.assertEqual([row[0] for row in labels], ["W1", "W2", "W3", "W4", "W5"])
+        w1, w2, w3, w4, w5 = (row[-1] for row in labels)
+        self.assertEqual(w1, "9,000.00 - 600.00 = 8,400.00")
+        self.assertEqual((w2, w3, w4), ("1,000.00", "200.00", "47.00"))
+        self.assertEqual(w5, f"{w2} + {w3} + {w4} = 1,247.00")
+        prefill = re.search(rf"W1 is pre-filled at ({NUMBER}) and W2", example)
+        if prefill is None:
+            self.fail("missing W1 pre-fill")
+        gross = w1.split(" = ")[1]
+        equations = EQUATION.findall(example)
+        self.assertEqual(len(equations), 6)
+        self.assertIn((f"{gross} - {prefill[1]}", "100.00"), equations)
+        for expression, result in equations:
+            self.assertEqual(evaluate(expression), number(result), expression)
+
     def test_every_equation_adds_up(self) -> None:
         for skill in WORKED:
             equations = EQUATION.findall(worked_example(skill))
