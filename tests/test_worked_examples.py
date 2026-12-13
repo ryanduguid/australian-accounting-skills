@@ -72,22 +72,25 @@ class WorkedExampleTests(unittest.TestCase):
         purchases = [row for row in rows if row[-1] in {"G10", "G11"}]
         self.assertEqual([row[-1] for row in purchases], ["G10", "G11", "G11"])
         machine, materials, stock = purchases
-        self.assertIn(f"G10 is {machine[1]}", example)
-        self.assertIn(f"G11 is {materials[1]} + {stock[1]}", example)
-        self.assertIn("4,950.00 + 1,775.00 = 6,725.00", example)
+        self.assertIn(f"G10 is {machine[1]}.", example)
+        self.assertIn(f"G11 is {materials[1]} + {stock[1]} = 1,775.00.", example)
+        self.assertIn(f"total is {machine[1]} + 1,775.00 = 6,725.00.", example)
         self.assertEqual(number(stock[2]), 0)
-        self.assertIn(f"1B is {machine[2]} + {materials[2]}", example)
+        self.assertIn(f"1B is {machine[2]} + {materials[2]} = 575.00.", example)
 
         labels = [row for row in rows if re.fullmatch("W[1-5]", row[0])]
         self.assertEqual([row[0] for row in labels], ["W1", "W2", "W3", "W4", "W5"])
-        withholding = {row[0]: number(row[-1].split(" = ")[-1]) for row in labels}
-        self.assertEqual(withholding["W1"], number("8,400.00"))
-        self.assertEqual(withholding["W3"], 200)
-        self.assertEqual(withholding["W4"], 47)
-        self.assertEqual(withholding["W5"], sum(withholding[key] for key in ("W2", "W3", "W4")))
+        w1, w2, w3, w4, w5 = (row[-1] for row in labels)
+        self.assertEqual(w1, "9,000.00 - 600.00 = 8,400.00")
+        self.assertEqual((w2, w3, w4), ("1,000.00", "200.00", "47.00"))
+        self.assertEqual(w5, f"{w2} + {w3} + {w4} = 1,247.00")
+        prefill = re.search(rf"W1 is pre-filled at ({NUMBER}) and W2", example)
+        if prefill is None:
+            self.fail("missing W1 pre-fill")
+        gross = w1.split(" = ")[1]
         equations = EQUATION.findall(example)
         self.assertEqual(len(equations), 6)
-        self.assertIn(("8,400.00 - 8,300.00", "100.00"), equations)
+        self.assertIn((f"{gross} - {prefill[1]}", "100.00"), equations)
         for expression, result in equations:
             self.assertEqual(evaluate(expression), number(result), expression)
 
