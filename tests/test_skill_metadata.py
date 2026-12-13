@@ -657,6 +657,10 @@ class SkillMetadataTests(unittest.TestCase):
         version = (REPOSITORY / "VERSION").read_text(encoding="utf-8").strip()
         self.assertIn("resolves the default branch", readme)
         self.assertIn(version, readme)
+        clone = re.search(r"git clone --branch v(\d+\.\d+\.\d+) --depth 1 ", readme)
+        if clone is None:
+            self.fail("the install command must pin a published release")
+        self.assertIn(f"That copies the {RELEASED_INVENTORIES[clone[1]]} skills", readme)
 
     def test_citation_identifies_the_latest_published_release(self) -> None:
         """Development inventory must not replace a published release's identity."""

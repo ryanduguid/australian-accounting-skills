@@ -311,7 +311,12 @@ the run it last passed with its card and skill unchanged since: 13 from the
 [second](../validation/results/2026-11-02-nagaris-rerun-confirmed.json), 2 from the
 [third](../validation/results/2026-11-02-nagaris-rerun2-confirmed.json), 2 from
 [5d2f737](../validation/results/2026-11-02-nagaris-rerun3-confirmed.json) and 1 from
-[8393bd7](../validation/results/2026-11-02-nagaris-rerun5-confirmed.json). Confirmed verdicts now cover 95 of the 246 cards. The 4 and 5 November 2026 changes to
+[8393bd7](../validation/results/2026-11-02-nagaris-rerun5-confirmed.json).
+On 2 November 2026, confirmed verdicts covered 95 of the 246 cards.
+The [current results](ACCURACY.md#australian-validation-case-set) distinguish those
+historical passes from cards whose grading criteria have since changed.
+
+The 4 and 5 November 2026 changes to
 au-trust-distributions, au-super-contribution-caps, au-rental-property,
 au-financial-statements, au-pre-lodgement-review, au-aml-ctf-client-coverage,
 bas-preparation, workpaper-tie-out, au-smsf-year-end, au-tax-agent-obligations,
