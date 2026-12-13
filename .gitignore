@@ -51,6 +51,9 @@ exports/
 # The derived evidence matrix. accounting-skills build-coverage writes it, and
 # its --check mode fails when the file drifts from the tree.
 !/coverage.json
+# Reviewed mutation evidence for the README.
+!/.github/mutation-score/badge.json
+!/.github/mutation-score/report.md
 # The plugin's hook configuration and the keywords its rule hook matches.
 !/hooks/hooks.json
 !/hooks/skill-keywords.json
