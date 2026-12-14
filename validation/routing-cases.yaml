@@ -714,3 +714,11 @@
   skill: au-practice-register-reconciliation
   not: [au-gst-registration-review, au-asic-company-changes, au-family-group-engagement, au-client-acceptance]
   prompt: Reconcile our accounting firm client entity registers across our practice management system, cloud ledger, ATO Agent Portal and ASIC extract without exporting TFNs or personal details, catch ABN/ACN mismatches and GST basis or BAS frequency drift, verify APP 6 and APP 8 consent gates and draft register fixes without auto-updating portals.
+- id: luxury-car-tax-quoting-and-fuel-limit
+  skill: au-luxury-car-tax
+  not: [bas-preparation, au-car-expenses, fbt-annual-workflow]
+  prompt: Our dealership bought a hybrid sedan under an ABN quote as trading stock and then moved it to private director use. Check whether an increasing luxury car tax adjustment applies, whether the fuel-efficient threshold applies and how to tie labels 1E and 1F to the BAS.
+- id: wine-equalisation-tax-producer-rebate
+  skill: au-wine-equalisation-tax
+  not: [bas-preparation, au-gst-registration-review, tax-invoice-review]
+  prompt: Our winery sold bottled wine at the cellar door and bulk wine in tanks to a related distributor. Work out the wine equalisation tax taxable value, check whether the producer rebate covers the bulk wine and check how associated producers share the annual cap for BAS labels 1C and 1D.

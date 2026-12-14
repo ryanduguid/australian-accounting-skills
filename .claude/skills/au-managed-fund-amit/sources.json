@@ -23,6 +23,38 @@
         "source_last_modified": "2025-10-02",
         "checked_at": "2026-11-02"
       }
+    },
+    {
+      "title": "Income Tax Assessment Act 1997",
+      "url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 15 December 2026: ss 104-107A, 104-107D(2) and 276-455(3) of the ITAA 1997. Human source approval remains pending. Verify the compilation in force for the income year.",
+      "final_url": "https://www.legislation.gov.au/C2004A05138/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "Treasury Laws Amendment (Tax Reform No. 3) Act 2026",
+      "url": "https://www.legislation.gov.au/C2026A00112/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "No. 112, 2026, assented 2 December 2026; Schedule 4 commences 1 January 2027. Read by an agent on 15 December 2026 in the Federal Register as-made text: Schedule 4 amends ss 276-85, 276-105, 276-345 and 276-415 of the ITAA 1997, applying under item 102(1) to assessments for the income year that includes 1 July 2027 and later income years. Human source approval remains pending.",
+      "final_url": "https://www.legislation.gov.au/C2026A00112/asmade/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }

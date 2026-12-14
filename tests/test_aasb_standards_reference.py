@@ -101,7 +101,8 @@ class AasbStandardsReferenceTests(unittest.TestCase):
         self.assertIn("https://www.aasb.gov.au/about-the-aasb/copyright-notice/", records)
         for url, record in records.items():
             with self.subTest(url=url):
-                self.assertEqual(record["fetched_at"], "2026-11-19")
+                expected_date = "2026-12-15" if url.endswith("/C2026A00061/asmade/text") else "2026-11-19"
+                self.assertEqual(record["fetched_at"], expected_date)
                 self.assertEqual(record["verification_status"], "source-discovery-only-human-review-pending")
 
     def test_routes_only_to_skills_in_the_pack(self) -> None:

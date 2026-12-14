@@ -160,6 +160,22 @@
       "content_hash_covers": "",
       "source_last_modified": "",
       "content_url": ""
+    },
+    {
+      "title": "Treasury Laws Amendment (Financial Reporting System Reform) Act 2026",
+      "url": "https://www.legislation.gov.au/C2026A00061/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "No. 61, 2026; Schedule 1 Parts 1 and 3 commenced 1 December 2026 (External Reporting Australia start day). Read by an agent on 15 December 2026 in the Federal Register as-made text: establishes External Reporting Australia with Part 43 transitional and savings provisions continuing existing Australian Accounting Standards. Human source approval remains pending.",
+      "final_url": "https://www.legislation.gov.au/C2026A00061/asmade/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }

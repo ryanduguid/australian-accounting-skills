@@ -1,6 +1,6 @@
 # Australian Accounting Skills
 
-> One hundred and twenty-five agent skills for Australian public-practice, tax and contracting-business
+> One hundred and twenty-seven agent skills for Australian public-practice, tax and contracting-business
 > preparation, packaged as a Claude Code plugin marketplace and as portable
 > SKILL.md files. Each skill states its inputs, its evidence and tie-out checks,
 > and the decisions it hands to a person.
@@ -15,7 +15,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 
 ## Install
 
-- Claude Code plugin marketplace, delivering the 125 skills on `main`:
+- Claude Code plugin marketplace, delivering the 127 skills on `main`:
   `/plugin marketplace add ryanduguid/australian-accounting-skills` then
   `/plugin install australian-accounting-skills@ryanduguid`
 - Codex plugin, the same revision:
@@ -77,6 +77,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-inter-entity-loan-reconciliation](.claude/skills/au-inter-entity-loan-reconciliation/SKILL.md)
 - [au-land-tax](.claude/skills/au-land-tax/SKILL.md)
 - [au-lump-sum-arrears](.claude/skills/au-lump-sum-arrears/SKILL.md)
+- [au-luxury-car-tax](.claude/skills/au-luxury-car-tax/SKILL.md)
 - [au-main-residence](.claude/skills/au-main-residence/SKILL.md)
 - [au-managed-fund-amit](.claude/skills/au-managed-fund-amit/SKILL.md)
 - [au-medicare-review](.claude/skills/au-medicare-review/SKILL.md)
@@ -123,6 +124,7 @@ enforce that, so the runtime and the reviewer must check it happened.
 - [au-trust-distributions](.claude/skills/au-trust-distributions/SKILL.md)
 - [au-trust-losses](.claude/skills/au-trust-losses/SKILL.md)
 - [au-wfh-deductions](.claude/skills/au-wfh-deductions/SKILL.md)
+- [au-wine-equalisation-tax](.claude/skills/au-wine-equalisation-tax/SKILL.md)
 - [au-working-holiday-makers](.claude/skills/au-working-holiday-makers/SKILL.md)
 - [au-xero-gst-bas-review](.claude/skills/au-xero-gst-bas-review/SKILL.md)
 - [au-xero-health-check](.claude/skills/au-xero-health-check/SKILL.md)
