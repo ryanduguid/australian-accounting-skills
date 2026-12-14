@@ -1,3 +1,63 @@
+# v0.13.0
+
+Inventory remains at 125 skills, 271 fabricated validation cards, 177 routing
+prompts and 2 figures cards covering 7 lodged return fields. The Claude Code
+plugin now starts `aus-accounting-mcp` 0.15.0, and the 50 skills that name the
+calculators pair with `australian-tax-calculators` 2.1.1.
+
+## Highlights
+
+- **Calculators 2.1.1 and MCP 0.15.0:** pins the Claude Code plugin's MCP server
+  to the `aus-accounting-mcp` 0.15.0 release commit and moves the 50 calculator
+  workflows and their `sources.json` records to `australian-tax-calculators`
+  2.1.1. `au-ato-penalties-interest` now works failure to lodge penalties
+  through Schedule 1 section 286-80 of the Taxation Administration Act 1953,
+  `au-payroll-tax-states` sets out the Northern Territory threshold order, and
+  the first home super saver cut-off matches the released executable
+  (31 March 2027). Earlier checks keep their original dates and versions (#621).
+- **Workpaper tracing and client rules:** `workpaper-tie-out` labels each
+  figure as traced, supplied in the user's message or not in the sources, and
+  excludes the last 2 from supported totals. `au-client-rules-profile` keeps
+  the approved profile in the firm's own folder, outside any installation, and
+  rechecks it after each update (#618).
+- **Clearing accounts:** `au-clearing-account-tieout` keeps an account under
+  review when it ties but a reconciling item lacks an evidence reference, or
+  when it uses a rounding entry (#622).
+- **Worked examples and installation:** the BAS walkthrough reconciles
+  purchases and withholding (#624), and the installation guide records the
+  clean installs and upgrades tested on v0.12.0 (#619).
+- **Checks and maintenance:** tests check the calculator download command in
+  every skill that names the calculators (#620), validation checks that
+  marketplace entries point to the published skill folders (#623), the tooling
+  checks non-Unicode source paths and raises the Rust coverage floor to 89%
+  (#625), a manual mutation-score workflow publishes the verified score (#626),
+  and `serde_json` moves to 1.0.157 (#627).
+
+At this release, `docs/ACCURACY.md`, which CI recomputes from the tree, records
+2,794 of 2,794 citations resolved (378 of 378 rulings and guidance, 2,416 of
+2,416 legislative sections; 2,338 found in their Act index, 5 listed
+exceptions, 0 absent, 73 in an Act with no index) and 271 validation cards
+across 125 skills (23 result records: 8 confirmed, 13 observed, 2 legacy),
+177 routing prompts and 2 figures cards (7 lodged fields).
+
+## Corrections since v0.12.0
+
+Recorded 14 December 2026. The passages below were wrong in v0.12.0 when it was
+published and are corrected in v0.13.0 (#621).
+
+- `au-ato-penalties-interest` took the penalty unit value at the date of the
+  infringement and chose the multiplier by withholder size or significant
+  global entity status in the month the document was due. It now
+  uses the penalty unit value at the start of each 28-day period, adds the
+  amounts before applying one multiplier, and tests withholding status, GST
+  turnover, assessable income and significant global entity status for the
+  relevant period.
+- `au-payroll-tax-states` applied its general order to the Northern Territory:
+  apportion the threshold by the share of wages, then apply any phase-out to
+  total Australian wages. For the NT it now prorates the annual threshold for eligible days, reduces it by half
+  the excess Australian wages with a floor of zero, and only then applies the
+  NT share of wages.
+
 # v0.12.0
 
 Inventory remains at 125 skills, 271 fabricated validation cards, 177 routing
