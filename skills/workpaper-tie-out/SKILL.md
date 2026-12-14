@@ -22,6 +22,15 @@ If the folder is a BAS, month-end, or year-end pack using the filenames [Workpap
 2. **Trace and agree both ways.** Agree each statement amount to its workpaper, and the workpaper to its source export. Then work from the other end: trace each figure in each workpaper back to its source figure, and each source export total forward to the workpaper and statement line that uses it. A workpaper figure with no source, or a source total that reaches no workpaper or statement line, is an exception; agreement in one direction does not clear it. Exact figures. Note any rounding convention once and apply it consistently.
 
    **Figure-receipt provenance.** Every material figure carried into a workpaper, tie-out matrix or summary must carry an explicit source receipt: either the primary source document or register with its row, line, cell or export timestamp, or (for a derived figure) the underlying primary-source inputs with their SHA-256 hashes, the exact executed CLI command and the calculation output with its SHA-256 digest. Reproducibility and hashing do not substitute for primary-source verification: a reproducible calculation over invented or unverified inputs remains `UNVERIFIED`. Refuse unsourced or AI-estimated figures: mark any figure lacking a complete source receipt `UNVERIFIED`, exclude it from supported totals and log it on the exceptions list until the reviewer supplies the primary-source evidence to clear it.
+
+   Label each figure by the first rule it meets. Keep the tie-out status separate.
+
+   - **Traced** when you verified the figure against a complete receipt. Record the pinpoint. A missing workpaper or a conflicting record still needs review.
+   - **From your message** when the user supplies or confirms the figure independently of the draft and you cannot verify it. Record which message supplied it. Quoting a draft alone does not confirm its figures.
+   - **Not in the sources** for any other unsupported figure. Name the evidence needed to verify it.
+
+   Mark the last 2 groups `UNVERIFIED` and exclude them from supported totals. For example, a verified invoice for 260 at row 4 is Traced. A further 35 reported only in the user's message is From your message. An unexplained 10 in the draft is Not in the sources. Only 260 has support.
+
 3. **Recalculate.** Re-cast every schedule (columns and cross-adds), recompute derived figures: depreciation from the register's rates and dates, interest from stated terms, movements between opening and closing balances.
 
    Recompute from the underlying records independently of the preparer's result.
