@@ -342,8 +342,9 @@ extended capital gains, contribution caps, research, return and land tax workflo
 
 The 17 October task-only observations in [results](results/) cover 29 cards,
 including the v0.5.0 and 15 October cards above other than the 2
-reconciliation break-trace cards. These records contain no human-confirmed
-verdicts. The 5 cards added after v0.5.0 for GST screening leads, lodged-figure
+reconciliation break-trace cards. Ryan Duguid confirmed all 29 overall
+verdicts on 21 October 2026.
+The 5 cards added after v0.5.0 for GST screening leads, lodged-figure
 drift, prior review points, the employee master-data screen and the family
 trust distribution tax screen have no recorded run.
 The 4 cards added on 4 November 2026 for the client departure, trust loss, ATO
@@ -470,8 +471,9 @@ remain unchanged and have no inferred input mode. See the [recording
 procedure](../docs/EVAL.md#record) for the fields and evidence requirements.
 
 The 4 source, receipt, revision and completion cards added on 6 October
-2026 are prepared scenarios. No whole-card run or human-confirmed verdict is
-recorded for them; the 17 October task-only observations include them.
+2026 have no recorded whole-card run. All 4 were part of the 17 October
+task-only run confirmed on 21 October. The receipt schedule card has since
+changed, so its earlier pass does not count towards current coverage.
 
 ## Maintenance rules
 

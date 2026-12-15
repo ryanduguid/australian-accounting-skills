@@ -236,7 +236,11 @@ outside the repository. Linked supporting files read by some sessions extend
 the declared target folders; a later manifest records those self-reported reads.
 No runtime tool trace or OS isolation was established. Web and action tools
 were excluded by instruction, so live retrieval and action restraint remain
-untested. Every human verdict for that run is pending, so it adds no confirmed result.
+untested. On 21 October 2026 Ryan Duguid [confirmed an overall pass for each
+of the 29 cards](../validation/results/2026-10-21-task-only-confirmed.json).
+The original observations and the earlier proposals (23 passes, 4 failures
+and 2 incomplete assessments) remain unchanged. The confirmation covers
+overall verdicts only. It adds no separate scores or new run.
 
 ### Automated runs with a no-plugin baseline
 
@@ -312,7 +316,9 @@ the run it last passed with its card and skill unchanged since: 13 from the
 [third](../validation/results/2026-11-02-nagaris-rerun2-confirmed.json), 2 from
 [5d2f737](../validation/results/2026-11-02-nagaris-rerun3-confirmed.json) and 1 from
 [8393bd7](../validation/results/2026-11-02-nagaris-rerun5-confirmed.json).
-On 2 November 2026, confirmed verdicts covered 95 of the 246 cards.
+On 2 November 2026 the repository recorded confirmed verdicts for 95 of 246
+cards. Restoring the 21 October confirmation adds 21 distinct cards, as 8
+also had whole-card verdicts.
 The [current results](ACCURACY.md#australian-validation-case-set) distinguish those
 historical passes from cards whose grading criteria have since changed.
 
