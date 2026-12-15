@@ -54,7 +54,7 @@ class LuxuryCarTaxSkillTests(AffirmedProseAssertions, unittest.TestCase):
         self.assert_sentence(step4, r"\bs 5-20\(5\)(?!\w)", r"\bexclude modifications made solely for adapting the car for driving by or transporting a disabled person\b")
         self.assert_sentence(step4, r"\bs 5-20\(1A\)(?!\w)", r"\bSubdivision 38-P\b", r"\bs 5-20\(2\)(?!\w)")
         self.assert_sentence(step4, r"\bs 7-15\(1\)(?!\w)", r"\bcustoms value\b", r"\binternational transport\b", r"\binsurance\b", r"\bcustoms duty\b")
-        self.assert_sentence(step4, r"\bs 5-15\(2\)(?!\w)", r"\bpreviously payable\b")
+        self.assert_sentence(step4, r"\bfor taxable supplies, reduce LCT payable under s 5-15\(2\)(?!\w)", r"\bpreviously payable\b", r"\bs 7-10\(3\)(?!\w)")
 
         step5 = workflow_step(LCT, 5)
         self.assert_sentence(step5, r"\bs 9-5 of the \*A New Tax System \(Luxury Car Tax\) Act 1999\*",
@@ -67,7 +67,7 @@ class LuxuryCarTaxSkillTests(AffirmedProseAssertions, unittest.TestCase):
         step7 = workflow_step(LCT, 7)
         self.assert_sentence(step7, r"\bs 13-5\b", r"\bBAS labels 1E\b", r"\b1F\b")
         self.assert_sentence(step7, r"\bExclude original LCT payable on taxable importations from the BAS net amount and label 1E\b",
-                             r"\bs 13-5\b", r"\bDivision 7\b", r"\bs 13-10\b")
+                             r"\bs 13-5\b", r"\bSubdivision 13-B \(s 13-20\b", r"\bs 13-10\b")
 
     def test_lct_sources_and_routing_case(self) -> None:
         found = records(LCT)
@@ -102,31 +102,30 @@ class WineEqualisationTaxSkillTests(AffirmedProseAssertions, unittest.TestCase):
         self.assert_sentence(step3, r"\bs 13-32\b", r"\bprice that included wine tax\b")
 
         step4 = workflow_step(WET, 4)
-        self.assert_sentence(step4, r"\bapplications to own use connected with retail sales of grape wine\b",
-                             r"\bs 9-25\b", r"\bhalf retail price method \(s 9-35\)",
-                             r"\baverage wholesale price method \(s 9-40\b")
-        self.assert_sentence(step4, r"\bapplications to own use not connected with retail sales\b",
-                             r"\bs 9-45\b", r"\barm's-length wholesale selling price\b")
+        self.assert_sentence(step4, r"\bs 9-5\b", r"\bAssessable Dealings Table\b", r"\bs 9-65\b", r"\bs 9-70\b", r"\bAD10\b")
+        self.assert_sentence(step4, r"\bWhere s 9-5 of the \*A New Tax System \(Wine Equalisation Tax\) Act 1999\* and the Assessable Dealings Table require the notional wholesale selling price\b",
+                             r"\bs 9-25\b", r"\bhalf retail price method under s 9-35\b",
+                             r"\baverage wholesale price method under s 9-40\b", r"\bs 9-45\b")
         self.assert_sentence(step4, r"\bleave taxable value `UNVERIFIED`")
 
     def test_credits_producer_rebate_associated_producers_and_bas_tie_out(self) -> None:
         step5 = workflow_step(WET, 5)
         self.assert_sentence(step5, r"\bs 17-5\b", r"\bs 31-10\b", r"\bCR14\b", r"\bCR4\b")
-        self.assert_sentence(step5, r"\bs 13-32\b", r"\btax-paid wholesale resale stays taxable\b", r"\bCR4\b")
+        self.assert_sentence(step5, r"\bs 13-32\b", r"\bs 7-10\(1\)", r"\bs 7-5\b", r"\bCR4\b")
 
         step6 = workflow_step(WET, 6)
         self.assert_sentence(step6, r"\b1 July 2026\b", r"\bss 19-15\(2\), 19-15\(3\) and 19-25\(2\)(?!\w)",
                              r"\bcompilation 32 \(?`?C2026C00149`?\)?")
         self.assert_sentence(step6, r"\bs 19-5\(1\)\(d\) and \(3\)(?!\w)", r"\bsource product\b")
-        self.assert_sentence(step6, r"\bs 19-5\(1\)\(e\) and \(7\)(?!\w)", r"\bretail container\b")
-        self.assert_sentence(step6, r"\bss 19-5\(2\) and 19-7\b", r"\bs 19-5\(2\)\(d\)(?!\w)", r"\bAustralian importer\b")
+        self.assert_sentence(step6, r"\bat the time of the assessable dealing\b", r"\bs 19-5\(1\)\(e\) and \(7\)(?!\w)", r"\bretail container\b")
+        self.assert_sentence(step6, r"\bss 19-5\(2\) and 19-7\b", r"\bs 19-5\(2\)\(d\)(?!\w)", r"\bAustralian importer\b", r"\bat the time of the assessable dealing\b", r"\bs 19-5\(2\)\(f\) and \(7\)(?!\w)")
         self.assert_sentence(step6, r"\bs 19-20\b", r"\bs 328-125\b")
         self.assert_sentence(step6, r"\bs 19-15\(3\)(?!\w)", r"\bs 19-25\b")
 
         step7 = workflow_step(WET, 7)
         self.assert_sentence(step7, r"\bDivision 21 \(ss 21-5, 21-10 and 21-15\)",
                              r"\bBAS label 1C\b", r"\bBAS label 1D\b")
-        self.assert_sentence(step7, r"\bs 21-5\(2\)(?!\w)", r"\bcustoms dealings\b", r"\bexcluded from the BAS net amount and label 1C\b", r"\bDivision 23\b")
+        self.assert_sentence(step7, r"\bs 21-5\(2\)(?!\w)", r"\bAD4b, AD10 and AD14b\b", r"\bs 33-1\b", r"\bexcluded from the BAS net amount and label 1C\b", r"\bDivision 23\b")
         self.assert_sentence(step7, r"\bs 17-10\(1\) and \(2A\)(?!\w)", r"\bNew Zealand participant\b", r"\bapproved-form claim\b", r"\bnever via BAS label 1D\b")
         self.assert_sentence(step7, r"\bGST applies to the WET-inclusive price\b")
 
