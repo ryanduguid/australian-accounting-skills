@@ -171,9 +171,11 @@ jobs:
           tar -xzf "$archive" "$distribution/cargo-deny"
           echo "$PWD/$distribution" >> "$GITHUB_PATH"
 
-      - name: Check licences and dependency sources with cargo-deny
+      - name: Check advisories, licences and dependency sources
         if: matrix.os == 'ubuntu-latest'
-        run: cargo deny --locked --config "$GITHUB_WORKSPACE/deny.toml" check licenses sources
+        run: |
+          cargo deny --locked --config "$GITHUB_WORKSPACE/deny.toml" check advisories licenses sources
+          cargo deny --locked --manifest-path "$GITHUB_WORKSPACE/fuzz/Cargo.toml" --config "$GITHUB_WORKSPACE/deny.toml" check advisories
 
       - name: Restore the dependency build cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
