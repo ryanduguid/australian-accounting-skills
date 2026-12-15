@@ -300,10 +300,10 @@ class RestructureRolloversTests(_RoutingMixin, unittest.TestCase):
         self.assert_sentence(step6, r"\bmissing cost or market value is unknown, not zero\b")
 
         step8 = workflow_step(ROLLOVERS, 8)
-        self.assert_carries(step8, "Part IVA", "2026-27 Budget", "2 November 2026")
+        self.assert_carries(step8, "Part IVA", "Subdivision 126-Z", "1 July 2027 to 30 June 2030")
         self.assert_sentence(step8, affirmed=(r"\bflag Part IVA for the specialist on every pathway\b",))
-        self.assert_sentence(step8, r"\bnot yet law\b")
-        self.assert_sentence(step8, DO_NOT + r"use it in a current-law matrix\b")
+        self.assert_sentence(step8, r"\b2 December 2026\b", r"\b1 January 2027\b")
+        self.assert_sentence(step8, DO_NOT + r"use Subdivision 126-Z in a current-law matrix for transfers before 1 July 2027\b")
 
         step9 = workflow_step(ROLLOVERS, 9)
         self.assert_routes_to(

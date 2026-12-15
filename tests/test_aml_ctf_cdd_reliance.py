@@ -45,7 +45,7 @@ class CustomerDueDiligenceRelianceTests(AffirmedProseAssertions, unittest.TestCa
         step = workflow_step(SKILL, 1)
         self.assert_sentence(step, r"\bstop and route the service to `au-aml-ctf-designated-services`",
                              DO_NOT + r"decide whether a service is designated\b")
-        self.assert_sentence(step, r"\bcompilation 63 \(C2026C00447, in force from 1 October 2026\)",
+        self.assert_sentence(step, r"\bcompilation 64 \(C2026C00520, in force from 27 November 2026",
                              r"\bcompilation 1 \(F2026C00274, in force from 31 March 2026\)", r"\bon 19 November 2026\b")
         self.assert_sentence(step, r"\bSchedule 2 to that Amendment Act\b", r"\bcommenced on 31 March 2026\b",
                              r"\bitem 11 of its Schedule 3\b", r"\bPart 2\b", r"\bDivisions 2 to 6 of Part 10\b",
@@ -53,7 +53,7 @@ class CustomerDueDiligenceRelianceTests(AffirmedProseAssertions, unittest.TestCa
         self.assert_sentence(step, r"\bmust not commence to provide a designated service to a customer until\b",
                              r"\beach matter in s 28\(2\)")
         # What is in draft and what the Act leaves to the Rules, as read on the day.
-        self.assert_sentence(step, r"\bno later compilation of the Act or the AML/CTF Rules\b",
+        self.assert_sentence(step, r"\bcompilation 64 \(C2026C00520\) was the latest compilation of the Act\b",
                              r"\blisted no open consultation\b", r"\bclosed on 20 February 2026\b")
         self.assert_sentence(step, r"\bThis skill cites no draft instrument\b")
         self.assert_sentence(step, r"\bs 28\(2\)\(g\) of the AML/CTF Act\b", r"\bs 29\(a\), s 29\(c\)\(ii\) and s 29\(f\)",
@@ -72,7 +72,7 @@ class CustomerDueDiligenceRelianceTests(AffirmedProseAssertions, unittest.TestCa
         for letter in "abcdefg":
             with self.subTest(matter=letter):
                 self.assertRegex(step, rf"\({letter}\) ")
-        self.assert_sentence(step, r"\bpolitically exposed person or a person designated for targeted financial sanctions\b")
+        self.assert_sentence(step, r"\bis a politically exposed person\b", r"\bis a person designated for targeted financial sanctions\b")
         self.assert_sentence(step, r"\ba status: " + STATUSES)
         self.assert_sentence(step, r"\bNever mark a matter as established\b",
                              r"\bestablished on reasonable grounds is for that officer\b")

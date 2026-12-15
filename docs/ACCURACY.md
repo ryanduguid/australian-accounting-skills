@@ -15,48 +15,52 @@ this page from the tree and fails when any check fails or any block differs.
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 378 | 378 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2416 | 2416 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2416 | 2338 | 5 listed exceptions, named below; 0 absent; 73 in an Act with no list | `check-citations` |
-| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 271 fabricated cards, 125 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2591 | 2591 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2591 | 2377 | 14 listed exceptions, named below; 0 absent; 200 in an Act with no list | `check-citations` |
+| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 273 fabricated cards, 127 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
 The listed exceptions, each with its reason as
 `tools/accounting-skills/section-index/exceptions.txt` gives it:
 
 <!-- listed exceptions -->
+- C1936A00027 101AA: inserted by Schedule 1 of the Treasury Laws Amendment (Tax Reform No. 3) Act 2026 (No 112, 2026, assented 2 December 2026, commencing 1 January 2027, applying from income years starting on or after 1 July 2028); not yet in compilation C2026C00454; au-trust-distributions cites it as enacted future-year law
+- C2004A00818 1737: inserted by Schedule 1 of the Treasury Laws Amendment (Financial Reporting System Reform) Act 2026 (No 61, 2026, commenced 1 December 2026); not yet in compilation C2026C00432; au-aasb-standards-reference and au-financial-statements cite it alongside ASIC Act 2001 s 362 for AASB standards continuity
+- C2004A03348 12AB: inserted by the Income Tax Rates Amendment (Minimum Tax on Discretionary Trusts) Act 2026 (No 113, 2026, assented 2 December 2026, commencing 1 January 2027); not yet in the repository's 1 July 2026 section index; au-trust-distributions cites it as enacted future-year law
 - C2004A04402 23A: repealed by the Treasury Laws Amendment (Payday Superannuation) Act 2025 (No 57, 2025) from 1 July 2026, as compilation C2026C00272's amendment history records; au-super-guarantee-charge cites it as old law for quarters before that day
 - C2004A05138 26-95: repealed by the Treasury Laws Amendment (Payday Superannuation) Act 2025 (No 57, 2025), as compilation C2026C00471's amendment history records; au-super-guarantee-charge cites the repeal and item 183(2), which keeps the old law for quarters ending before 1 July 2026
-- C2004A05138 960-590: proposed by Schedule 5 of the Treasury Laws Amendment (Tax Reform No. 3) Bill 2026, introduced on 14 October 2026; au-rental-property cites it as proposed. The number is the skill's and was not checked against the Bill text, which parlinfo.aph.gov.au served only behind a bot challenge on 12 November 2026
+- C2004A05138 960-580: inserted by Schedule 5 item 4 of the Treasury Laws Amendment (Tax Reform No. 3) Act 2026 (No 112, 2026, assented 2 December 2026, commencing 1 January 2027, applying from 2027-28); not yet in compilation C2026C00471; au-rental-property cites it as enacted future-year law
+- C2004A05138 960-590: inserted by Schedule 5 item 4 of the Treasury Laws Amendment (Tax Reform No. 3) Act 2026 (No 112, 2026, assented 2 December 2026, commencing 1 January 2027, applying from 2027-28); not yet in compilation C2026C00471; au-rental-property cites it as enacted future-year law
 - C2006A00169 33: repealed with Divisions 1 to 5 of Part 2 by item 7 of Schedule 2 to the Anti-Money Laundering and Counter-Terrorism Financing Amendment Act 2024 (No 110, 2024) from 31 March 2026; au-aml-ctf-cdd-reliance cites it as in force on 30 March 2026, which s 8(2) of the Anti-Money Laundering and Counter-Terrorism Financing Transitional Rules 2026 applies
 - C2006A00169 34: repealed with Divisions 1 to 5 of Part 2 by item 7 of Schedule 2 to the Anti-Money Laundering and Counter-Terrorism Financing Amendment Act 2024 (No 110, 2024) from 31 March 2026; au-aml-ctf-cdd-reliance cites it as in force on 30 March 2026, which s 8(3) of the Anti-Money Laundering and Counter-Terrorism Financing Transitional Rules 2026 applies
 <!-- end listed exceptions -->
 
 ## Australian validation case set
 
-The fabricated validation pack covers 125 Australian accounting skills across
-271 workflow cards (`validation/cases/`), 177 skill-selection routing prompts
+The fabricated validation pack covers 127 Australian accounting skills across
+273 workflow cards (`validation/cases/`), 179 skill-selection routing prompts
 (`validation/routing-cases.yaml`) and 2 field-level figures cards
 (`validation/figures/`, 7 lodged return fields).
 
 Both passes and failing, excluded, unconfirmed or unrun items are listed below.
 In [Evaluating the skills](EVAL.md#task-only-trials), 20 routing prompts passed
 on 1 November 2026 and 37 passed on 2 November 2026 (recorded in prose only,
-without JSON result files); the remaining 140 routing prompts added afterwards
+without JSON result files); the remaining 142 routing prompts added afterwards
 have no recorded run.
 
 <!-- validation accuracy table -->
 | Australian question set or gate | Inventory | Passed | Failing, excluded or not run |
 | --- | --- | --- | --- |
-| Validation cards: current confirmed verdicts | 271 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 143 not run |
+| Validation cards: current confirmed verdicts | 273 cards | 93 pass | 0 current fails; 2 superseded-digest cards excluded, 33 observed only, 145 not run |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
-| Validation cards: superseded rubric digests | 271 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
-| Validation cards: observed-only (unconfirmed) | 271 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
-| Validation cards: no recorded model run | 271 cards | 0 | 143 cards not run |
-| Routing cases (skill selection) | 177 prompts (125 skills) | 0 JSON result records | All 177 prompts checked structurally; 0 records in `validation/results/` |
+| Validation cards: superseded rubric digests | 273 cards | 93 current | 2 excluded until rerun: `au-financial-statements-missing-evidence`, `wip-cost-to-complete-gap` |
+| Validation cards: observed-only (unconfirmed) | 273 cards | 0 confirmed | 33 unconfirmed cards (1 with no current-digest observation: `receipt-schedule-conflicts`) |
+| Validation cards: no recorded model run | 273 cards | 0 | 145 cards not run |
+| Routing cases (skill selection) | 179 prompts (127 skills) | 0 JSON result records | All 179 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
-| Skills: current confirmed card passes | 125 skills | 82 | 43 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
-| Skills: Python behavioural test gates | 125 skills | 125 | 0 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1126 sources (118 skills; 7 exempt) | 341 reviewed | 785 unreviewed; 94 unreachable across 27 skills; 17 changed since review across 14 skills |
+| Skills: current confirmed card passes | 127 skills | 82 | 45 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
+| Skills: Python behavioural test gates | 127 skills | 127 | 0 skills have no test in `tests/`, named below |
+| Primary sources: human review and availability | 1166 sources (120 skills; 7 exempt) | 341 reviewed | 825 unreviewed; 90 unreachable across 24 skills; 17 changed since review across 14 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
@@ -94,7 +98,7 @@ in [Current evidence and rerun](EVAL.md#current-evidence-and-rerun)).
 
 ## Unverified and untested gaps
 
-All 125 skills now have a Python behavioural test in `tests/` as well as
+All 127 skills now have a Python behavioural test in `tests/` as well as
 structural metadata and validation-card checks, and [How each skill was
 verified](skill-verification.md) tracks per-skill source reviews and
 unreachable links:

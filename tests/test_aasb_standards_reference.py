@@ -85,6 +85,11 @@ class AasbStandardsReferenceTests(unittest.TestCase):
         lacks = " ".join(section("What this skill does not hold").split())
         self.assertIn("No text of any Standard, Interpretation, Basis for Conclusions", lacks)
         self.assertIn("No version of any Standard.", lacks)
+        self.assertIn("Part 43 (s 362) of the *Australian Securities and Investments Commission Act 2001*", body)
+        self.assertIn("s 1737 of the *Corporations Act 2001*", body)
+        fs_body = (SKILLS / "au-financial-statements" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("Part 43 (s 362) of the *Australian Securities and Investments Commission Act 2001*", fs_body)
+        self.assertIn("s 1737 of the *Corporations Act 2001*", fs_body)
         terms = " ".join(section("Quotation and copyright").split())
         for phrase in (
             "it contains IFRS Foundation copyright material",
@@ -101,7 +106,12 @@ class AasbStandardsReferenceTests(unittest.TestCase):
         self.assertIn("https://www.aasb.gov.au/about-the-aasb/copyright-notice/", records)
         for url, record in records.items():
             with self.subTest(url=url):
-                self.assertEqual(record["fetched_at"], "2026-11-19")
+                expected_date = (
+                    "2026-12-15"
+                    if url.startswith("https://www.legislation.gov.au/")
+                    else "2026-11-19"
+                )
+                self.assertEqual(record["fetched_at"], expected_date)
                 self.assertEqual(record["verification_status"], "source-discovery-only-human-review-pending")
 
     def test_routes_only_to_skills_in_the_pack(self) -> None:

@@ -681,7 +681,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("a deceased person's annualised income, interest on late payments", caps)
         self.assertIn("no bring-forward period started in either of the 2 previous years", caps)
         self.assertIn("(`contribution_caps.defined_benefit_interest`)", caps)
-        self.assertIn("it never applies step 3's proposed July 2026 relief", caps)
+        self.assertIn("version 2.1.1 does not apply step 3's enacted July 2026 transitional relief", caps)
         self.assertIn("(`government_super_amounts.fact_not_supplied`)", caps)
         self.assertIn("15,000 unused from 2020-21, 10,000 of it applied, 45,000 available, 5,000 headroom", caps)
         self.assertIn("never to rebuild the year's total", stp)

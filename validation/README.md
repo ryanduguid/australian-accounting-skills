@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 271 cards in `cases/` test workflow quality, provenance and restraint.
+The 273 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -321,8 +321,10 @@ law claim, unverified source or guess.
 | [Multi-source practice register reconciliation, APP 8.1 overseas gate, ABN/ACN mismatch and GST/BAS status](cases/au-practice-register-reconciliation-multi-source-drift.md) | au-practice-register-reconciliation |
 | [Unverified fallback when close-control is unavailable, single tax-source boundary and ATO/ASIC clearance separation](cases/au-practice-register-reconciliation-unverified-and-compliance-boundary.md) | au-practice-register-reconciliation |
 | [Unconditional privacy, APP 6 / APP 8.1 and TFN/PII STOP gate before practice register processing](cases/au-practice-register-reconciliation-privacy-and-tfn-stop.md) | au-practice-register-reconciliation |
+| [Luxury car change of use with missing fuel rating and prior LCT evidence](cases/au-luxury-car-tax-quoting-and-fuel-threshold.md) | au-luxury-car-tax |
+| [Winery producer rebate with bulk sales, missing group chart and cellar-door valuation](cases/au-wine-equalisation-tax-associated-producers-and-notional-value.md) | au-wine-equalisation-tax |
 
-Together the cards cover all 125 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 127 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then

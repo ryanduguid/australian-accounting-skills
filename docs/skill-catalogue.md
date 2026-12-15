@@ -182,6 +182,15 @@ These preparation-only workflows extend month-end and quarterly close control ch
 | [`au-professional-clearance`](../.claude/skills/au-professional-clearance/SKILL.md) | Prepare incoming professional clearance requests under APES 110 Section 320 (including `AUST 320.2.1` non-member predecessors, `R320.4` to `R320.8`, alternative `R320.6` steps confirming clearance is not predecessor permission to accept, client-owned records vs working papers and `Corporations Act 2001` s 286 lien limits) |
 | [`au-xero-mcp-safety-guardrails`](../.claude/skills/au-xero-mcp-safety-guardrails/SKILL.md) | Enforce pre-connection `TPB(GS) 55/2026` / `Privacy Act 1988` / TFN STOP gates, separate granted OAuth scopes from enabled MCP write workflows, enforce programmatic read-only allowlists, block `tenants[0]` cross-entity leaks and enforce draft-only human review and OAuth token-revocation recovery for Xero MCP connections |
 
+## Additions from 15 December 2026
+
+These 2 indirect-tax workpaper skills are independently authored from the Commonwealth primary Acts and Regulations on the Federal Register of Legislation and ATO primary guidance.
+
+| Skill | Use it for |
+| --- | --- |
+| [`au-luxury-car-tax`](../.claude/skills/au-luxury-car-tax/SKILL.md) | Luxury car tax workpapers: vehicle exclusions, 2-year age rule, combined fuel-consumption limit, LCT value, ABN quoting, change-of-use adjustments, primary producer or tourism refunds and BAS labels 1E and 1F |
+| [`au-wine-equalisation-tax`](../.claude/skills/au-wine-equalisation-tax/SKILL.md) | Wine equalisation tax workpapers: wine scope, assessable dealings, wholesale and notional wholesale taxable value, quoting, WET credits, producer rebate with associated-producer group cap and BAS labels 1C and 1D |
+
 Also included:
 
 - [`templates/firm-CLAUDE.md.example`](../templates/firm-CLAUDE.md.example): a starter `CLAUDE.md` for an accounting firm's repo.

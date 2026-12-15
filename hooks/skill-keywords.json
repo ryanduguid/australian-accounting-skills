@@ -200,6 +200,10 @@
   "au-lump-sum-arrears": [
     "lump sum arrears"
   ],
+  "au-luxury-car-tax": [
+    "luxury car tax",
+    "lct"
+  ],
   "au-main-residence": [
     "main residence",
     "main residence exemption"
@@ -382,6 +386,16 @@
     "wfh deductions",
     "working from home",
     "wfh"
+  ],
+  "au-wine-equalisation-tax": [
+    "wine equalisation tax",
+    "wine tax",
+    "wet producer rebate",
+    "wet rebate",
+    "wet credit",
+    "wet liability",
+    "producer rebate",
+    "assessable dealing"
   ],
   "au-working-holiday-makers": [
     "working holiday makers",
