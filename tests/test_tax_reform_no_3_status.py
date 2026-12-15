@@ -56,7 +56,12 @@ class TaxReformNo3StatusTests(unittest.TestCase):
         self.assertIn("Subdivision 126-Z", note)
         self.assertIn("1 July 2027 to 30 June 2030", note)
         self.assertIn("Division 6F", note)
-        self.assertIn("Do not apply these future-year provisions to 2026-27 or 2027-28 trust returns", note)
+        self.assertIn(
+            "Do not apply the Schedule 1 minimum tax or Schedule 3 Excluded Election Trust provisions to 2026-27 or 2027-28 trust returns",
+            note,
+        )
+        self.assertIn("do not apply Schedule 2 Subdivision 126-Z rollover relief to transfers before 1 July 2027", note)
+        self.assertNotIn("Do not apply these future-year provisions to 2026-27 or 2027-28 trust returns", note)
         self.assertIn(f"]({RATES_ACT_URL})", text)
         self.assertIn(RATES_ACT_URL, recorded_urls("au-trust-distributions"))
 

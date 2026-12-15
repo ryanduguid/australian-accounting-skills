@@ -15,8 +15,8 @@ this page from the tree and fails when any check fails or any block differs.
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 378 | 378 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2529 | 2529 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2529 | 2366 | 10 listed exceptions, named below; 0 absent; 153 in an Act with no list | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2576 | 2576 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2576 | 2373 | 14 listed exceptions, named below; 0 absent; 189 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 273 fabricated cards, 127 skills, 23 result records (legacy=2, prepared=0, observed=13, confirmed=8), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
@@ -25,6 +25,7 @@ The listed exceptions, each with its reason as
 
 <!-- listed exceptions -->
 - C1936A00027 101AA: inserted by Schedule 1 of the Treasury Laws Amendment (Tax Reform No. 3) Act 2026 (No 112, 2026, assented 2 December 2026, commencing 1 January 2027, applying from income years starting on or after 1 July 2028); not yet in compilation C2026C00454; au-trust-distributions cites it as enacted future-year law
+- C2004A00818 1737: inserted by Schedule 1 of the Treasury Laws Amendment (Financial Reporting System Reform) Act 2026 (No 61, 2026, commenced 1 December 2026); not yet in compilation C2026C00432; au-aasb-standards-reference and au-financial-statements cite it alongside ASIC Act 2001 s 362 for AASB standards continuity
 - C2004A03348 12AB: inserted by the Income Tax Rates Amendment (Minimum Tax on Discretionary Trusts) Act 2026 (No 113, 2026, assented 2 December 2026, commencing 1 January 2027); not yet in the repository's 1 July 2026 section index; au-trust-distributions cites it as enacted future-year law
 - C2004A04402 23A: repealed by the Treasury Laws Amendment (Payday Superannuation) Act 2025 (No 57, 2025) from 1 July 2026, as compilation C2026C00272's amendment history records; au-super-guarantee-charge cites it as old law for quarters before that day
 - C2004A05138 26-95: repealed by the Treasury Laws Amendment (Payday Superannuation) Act 2025 (No 57, 2025), as compilation C2026C00471's amendment history records; au-super-guarantee-charge cites the repeal and item 183(2), which keeps the old law for quarters ending before 1 July 2026
@@ -59,7 +60,7 @@ have no recorded run.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 127 skills | 82 | 45 skills have 0 current confirmed passes; 20 of the 82 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 127 skills | 127 | 0 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1162 sources (120 skills; 7 exempt) | 341 reviewed | 821 unreviewed; 90 unreachable across 24 skills; 17 changed since review across 14 skills |
+| Primary sources: human review and availability | 1165 sources (120 skills; 7 exempt) | 341 reviewed | 824 unreviewed; 90 unreachable across 24 skills; 17 changed since review across 14 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
