@@ -66,6 +66,22 @@
       "content_url": ""
     },
     {
+      "title": "A New Tax System (Goods and Services Tax) Act 1999",
+      "url": "https://www.legislation.gov.au/C2004A00446/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 15 December 2026 for s 13-20(2) (and item 5A of s 38-355(1) / Division 81) GST importation value rules incorporated by s 33-1 of the WET Act 1999. Human source approval remains pending. Verify the compilation in force at use time.",
+      "final_url": "https://www.legislation.gov.au/C2004A00446/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
       "title": "ATO: Wine equalisation tax",
       "url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/wine-equalisation-tax",
       "checked_at": "",
