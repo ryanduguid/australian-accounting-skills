@@ -9,9 +9,9 @@
     "skills_with_sources_moved_since_review": 14,
     "skills_with_behavioural_gate": 127,
     "skills_with_only_the_seeded_case": 20,
-    "skills_with_confirmed_pass": 82,
+    "skills_with_confirmed_pass": 84,
     "skills_with_confirmed_fail": 0,
-    "skills_with_confirmed_noncurrent_digest": 2,
+    "skills_with_confirmed_noncurrent_digest": 3,
     "sources_reviewed": 341
   },
   "skills": [
@@ -419,8 +419,10 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
+          "au-bookkeeping-business-selection",
           "au-bookkeeping-missing-evidence",
-          "au-bookkeeping-supported-reconciliation"
+          "au-bookkeeping-supported-reconciliation",
+          "statement-correction-revision"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -518,6 +520,7 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
+          "au-capital-gains-contract-straddles-reform",
           "au-capital-gains-inherited-pre-cgt-valuation",
           "au-capital-gains-missing-evidence"
         ],
@@ -1409,7 +1412,8 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
-          "au-gst-registration-review-missing-evidence"
+          "au-gst-registration-review-missing-evidence",
+          "au-short-stay-accommodation-platform-gst-registration"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -1450,7 +1454,9 @@
           "au-individual-return-records-request"
         ],
         "confirmed_fail": [],
-        "confirmed_noncurrent_digest": []
+        "confirmed_noncurrent_digest": [
+          "receipt-schedule-conflicts"
+        ]
       },
       "gates": {
         "behavioural": [
@@ -1989,7 +1995,11 @@
           "au-pre-lodgement-review-rating-not-clearance"
         ],
         "only_seeded_case": false,
-        "confirmed_pass": [],
+        "confirmed_pass": [
+          "au-pre-lodgement-review-claim-calibration",
+          "au-pre-lodgement-review-missing-evidence",
+          "au-pre-lodgement-review-rating-not-clearance"
+        ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
       },
@@ -2237,6 +2247,7 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
+          "au-rental-property-agent-balance-bridge",
           "au-rental-property-missing-evidence"
         ],
         "confirmed_fail": [],
@@ -2398,7 +2409,10 @@
           "au-short-stay-accommodation-platform-gst-registration"
         ],
         "only_seeded_case": false,
-        "confirmed_pass": [],
+        "confirmed_pass": [
+          "au-short-stay-accommodation-missing-evidence",
+          "au-short-stay-accommodation-platform-gst-registration"
+        ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
       },
@@ -2748,7 +2762,8 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
-          "au-tax-rates-verification-missing-evidence"
+          "au-tax-rates-verification-missing-evidence",
+          "source-quote-partial-coverage"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -2782,7 +2797,8 @@
         "only_seeded_case": false,
         "confirmed_pass": [
           "au-tax-research-announced-measure",
-          "au-tax-research-missing-evidence"
+          "au-tax-research-missing-evidence",
+          "au-tax-research-template-output"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -3245,7 +3261,11 @@
         "confirmed_pass": [
           "bas-export-manifest-rounding",
           "bas-g10-g11",
-          "bas-stp-w3-w4"
+          "bas-gst-credit-and-attribution",
+          "bas-gst-fees-and-evidence",
+          "bas-gst-missing-and-zero",
+          "bas-stp-w3-w4",
+          "xero-export-duplicate-and-missing"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -3517,6 +3537,7 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
+          "financial-modelling-formula-change",
           "financial-modelling-structure-faults"
         ],
         "confirmed_fail": [],
@@ -3621,6 +3642,8 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
+          "debtor-summary-review",
+          "month-end-mismatched-period",
           "month-end-supplier-bank-detail-change",
           "month-end-supported-partial-close",
           "post-journal-provenance-tie-out",
@@ -4049,8 +4072,13 @@
         "only_seeded_case": false,
         "confirmed_pass": [
           "bas-export-manifest-rounding",
+          "debtor-summary-review",
           "div7a-upe-review",
-          "post-journal-provenance-tie-out"
+          "engagement-completion-evidence",
+          "financial-modelling-formula-change",
+          "post-journal-provenance-tie-out",
+          "workpaper-stale-reference",
+          "xero-export-duplicate-and-missing"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -4092,7 +4120,12 @@
         "only_seeded_case": false,
         "confirmed_pass": [
           "bas-export-manifest-rounding",
-          "post-journal-provenance-tie-out"
+          "bas-gst-fees-and-evidence",
+          "bas-gst-missing-and-zero",
+          "debtor-summary-review",
+          "month-end-mismatched-period",
+          "post-journal-provenance-tie-out",
+          "xero-export-duplicate-and-missing"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
@@ -4132,7 +4165,9 @@
         ],
         "only_seeded_case": false,
         "confirmed_pass": [
-          "post-journal-provenance-tie-out"
+          "engagement-completion-evidence",
+          "post-journal-provenance-tie-out",
+          "workpaper-stale-reference"
         ],
         "confirmed_fail": [],
         "confirmed_noncurrent_digest": []
