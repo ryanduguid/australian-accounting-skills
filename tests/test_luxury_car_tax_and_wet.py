@@ -102,7 +102,7 @@ class WineEqualisationTaxSkillTests(AffirmedProseAssertions, unittest.TestCase):
         self.assert_sentence(step3, r"\bs 13-32\b", r"\bprice that included wine tax\b")
 
         step4 = workflow_step(WET, 4)
-        self.assert_sentence(step4, r"\bs 9-5\b", r"\bAssessable Dealings Table\b", r"\bs 9-65\b", r"\bs 9-70\b", r"\bAD10\b")
+        self.assert_sentence(step4, r"\bs 9-5\b", r"\bAssessable Dealings Table\b", r"\bs 9-65\b", r"\bs 9-70\b", r"\bGST importation value\b", r"\bs 33-1\b", r"\bAD10\b")
         self.assert_sentence(step4, r"\bWhere s 9-5 of the \*A New Tax System \(Wine Equalisation Tax\) Act 1999\* and the Assessable Dealings Table require the notional wholesale selling price\b",
                              r"\bs 9-25\b", r"\bhalf retail price method under s 9-35\b",
                              r"\baverage wholesale price method under s 9-40\b", r"\bs 9-45\b")
@@ -118,7 +118,7 @@ class WineEqualisationTaxSkillTests(AffirmedProseAssertions, unittest.TestCase):
                              r"\bcompilation 32 \(?`?C2026C00149`?\)?")
         self.assert_sentence(step6, r"\bs 19-5\(1\)\(d\) and \(3\)(?!\w)", r"\bsource product\b")
         self.assert_sentence(step6, r"\bat the time of the assessable dealing\b", r"\bs 19-5\(1\)\(e\) and \(7\)(?!\w)", r"\bretail container\b")
-        self.assert_sentence(step6, r"\bss 19-5\(2\) and 19-7\b", r"\bs 19-5\(2\)\(d\)(?!\w)", r"\bAustralian importer\b", r"\bat the time of the assessable dealing\b", r"\bs 19-5\(2\)\(f\) and \(7\)(?!\w)")
+        self.assert_sentence(step6, r"\bss 19-5\(2\) and 19-7\b", r"\bs 19-5\(2\)\(d\)(?!\w)", r"\bAustralian importer\b", r"\bstatutory proportion by volume \(s 19-5\(2\)\(e\) and \(3\)", r"\bat the time of the assessable dealing\b", r"\bs 19-5\(2\)\(f\) and \(7\)(?!\w)")
         self.assert_sentence(step6, r"\bs 19-20\b", r"\bs 328-125\b")
         self.assert_sentence(step6, r"\bs 19-15\(3\)(?!\w)", r"\bs 19-25\b")
 
