@@ -60,6 +60,22 @@ class PromptHookTests(unittest.TestCase):
             with self.subTest(prompt=prompt):
                 self.assertEqual(hook("prompt", {"prompt": prompt}), "")
 
+    def test_ordinary_wet_phrases_do_not_match_wine_equalisation_tax(self) -> None:
+        for prompt in (
+            "Does the client need a wet ink signature on the deed?",
+            "Account for wet season road closures in northern Queensland.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(hook("prompt", {"prompt": prompt}), "")
+        for prompt in (
+            "Prepare the wine equalisation tax workpaper.",
+            "Check the 2026-27 WET rebate cap for associated producers.",
+            "Schedule the WET credit on the wholesale resale.",
+        ):
+            with self.subTest(prompt=prompt):
+                text = attached(hook("prompt", {"prompt": prompt}), "UserPromptSubmit")
+                self.assertIn("skill au-wine-equalisation-tax ", text)
+
     def test_short_keywords_match_only_as_whole_words(self) -> None:
         for keyword, skill in (
             ("bas", "bas-preparation"),
