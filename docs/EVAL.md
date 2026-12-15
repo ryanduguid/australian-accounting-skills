@@ -540,19 +540,19 @@ Income Tax Assessment Act 1997 (Cth): 554 sections, 550 found, 4 listed exceptio
 Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 283 sections, 281 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 246 sections, 245 found, 1 listed exceptions, 0 absent.
 Taxation Administration Act 1953 (Cth): 220 sections, 220 found, 0 listed exceptions, 0 absent.
-A New Tax System (Goods and Services Tax) Act 1999 (Cth): 196 sections, 196 found, 0 listed exceptions, 0 absent.
-Corporations Act 2001 (Cth): 141 sections, 141 found, 0 listed exceptions, 0 absent.
+A New Tax System (Goods and Services Tax) Act 1999 (Cth): 203 sections, 203 found, 0 listed exceptions, 0 absent.
+Corporations Act 2001 (Cth): 145 sections, 141 found, 4 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 115 sections, 115 found, 0 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 113 sections, 112 found, 1 listed exceptions, 0 absent.
 Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 81 sections, 81 found, 0 listed exceptions, 0 absent.
 Tax Agent Services Act 2009 (Cth): 63 sections, 63 found, 0 listed exceptions, 0 absent.
+A New Tax System (Wine Equalisation Tax) Act 1999 (Cth): 57 sections, no index.
 Payroll Tax Act 2007 (NSW): 53 sections, 53 found, 0 listed exceptions, 0 absent.
 Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48 found, 0 listed exceptions, 0 absent.
 Privacy Act 1988 (Cth): 46 sections, no index.
-A New Tax System (Wine Equalisation Tax) Act 1999 (Cth): 34 sections, no index.
+A New Tax System (Luxury Car Tax) Act 1999 (Cth): 32 sections, no index.
 Fuel Tax Act 2006 (Cth): 27 sections, 27 found, 0 listed exceptions, 0 absent.
 Coal Mining Industry (Long Service Leave) Payroll Levy Collection Act 1992 (Cth): 25 sections, 25 found, 0 listed exceptions, 0 absent.
-A New Tax System (Luxury Car Tax) Act 1999 (Cth): 23 sections, no index.
 Superannuation Industry (Supervision) Regulations 1994 (Cth): 23 sections, 23 found, 0 listed exceptions, 0 absent.
 Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Act 1993 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
@@ -575,6 +575,7 @@ Payroll Tax Act 2008 (Tas): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2009 (NT): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Stamp Duty Act 1978 (NT): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 A New Tax System (Australian Business Number) Act 1999 (Cth): 4 sections, no index.
+Australian Securities and Investments Commission Act 2001 (Cth): 4 sections, no index.
 Private Health Insurance Act 2007 (Cth): 4 sections, no index.
 A New Tax System (Luxury Car Tax) Regulations 2019 (Cth): 2 sections, no index.
 A New Tax System (Wine Equalisation Tax) Regulations 2019 (Cth): 2 sections, no index.
@@ -596,8 +597,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2907 of 2907 citations resolve to a sources.json record: 378 of 378 rulings and guidance, 2529 of 2529 legislative sections.
-2376 of 2529 resolved sections checked against an index of their Act: 2366 found, 10 listed exceptions, 0 absent; 153 in an Act with no index.
+2954 of 2954 citations resolve to a sources.json record: 378 of 378 rulings and guidance, 2576 of 2576 legislative sections.
+2387 of 2576 resolved sections checked against an index of their Act: 2373 found, 14 listed exceptions, 0 absent; 189 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
