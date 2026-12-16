@@ -16,7 +16,7 @@
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.10
+    rev: v0.17.7
     hooks:
       - id: ruff-check
 
@@ -58,7 +58,7 @@ repos:
         name: skill metadata, coverage matrix and gate tests
         entry: python -m unittest discover -s tests
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         types: [python]
 
@@ -76,7 +76,7 @@ repos:
         name: Skills CLI discovery
         entry: python tests/verify_skills_cli.py
         language: python
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: ^(\.claude/skills/|\.claude-plugin/|tests/verify_skills_cli\.py)
 
