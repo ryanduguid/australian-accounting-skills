@@ -6,7 +6,7 @@
     "sources_indexed": 1166,
     "skills_source_exempt": 7,
     "skills_with_unreachable_sources": 24,
-    "skills_with_sources_moved_since_review": 14,
+    "skills_with_sources_moved_since_review": 15,
     "skills_with_behavioural_gate": 127,
     "skills_with_only_the_seeded_case": 20,
     "skills_with_confirmed_pass": 84,
@@ -3147,7 +3147,9 @@
         "reviewed_count": 0,
         "fetched": "2026-12-07",
         "unreachable": 0,
-        "moved_since_review": []
+        "moved_since_review": [
+          "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst"
+        ]
       },
       "validation": {
         "cases": 1,
