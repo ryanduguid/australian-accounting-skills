@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 24 skills with an unreachable source, 14 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 24 skills with an unreachable source, 15 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -113,7 +113,7 @@ Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded hu
 | [`au-wfh-deductions`](../.claude/skills/au-wfh-deductions/SKILL.md) | [7](../.claude/skills/au-wfh-deductions/sources.json) | 2026-10-14 (3 of 7) | 2 | 1 | 2 | 1 | 0 | 0 |
 | [`au-wine-equalisation-tax`](../.claude/skills/au-wine-equalisation-tax/SKILL.md) | [11](../.claude/skills/au-wine-equalisation-tax/sources.json) | none (0 of 11) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-working-holiday-makers`](../.claude/skills/au-working-holiday-makers/SKILL.md) | [14](../.claude/skills/au-working-holiday-makers/sources.json) | 2026-09-29 (12 of 14) | 0 | 1 | 1 | 1 | 0 | 0 |
-| [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | [3](../.claude/skills/au-xero-gst-bas-review/sources.json) | none (0 of 3) | 0 | 0 | 1 | 0 | 0 | 0 |
+| [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | [3](../.claude/skills/au-xero-gst-bas-review/sources.json) | none (0 of 3) | 0 | 1 | 1 | 0 | 0 | 0 |
 | [`au-xero-health-check`](../.claude/skills/au-xero-health-check/SKILL.md) | exempt | none | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-xero-mcp-safety-guardrails`](../.claude/skills/au-xero-mcp-safety-guardrails/SKILL.md) | [9](../.claude/skills/au-xero-mcp-safety-guardrails/sources.json) | none (0 of 9) | 5 | 0 | 2 | 0 | 0 | 0 |
 | [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) | [34](../.claude/skills/bas-preparation/sources.json) | 2026-10-14 (5 of 34) | 0 | 0 | 17 | 7 | 0 | 0 |

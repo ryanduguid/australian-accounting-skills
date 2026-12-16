@@ -60,7 +60,7 @@ have no recorded run.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 127 skills | 84 | 43 skills have 0 current confirmed passes; 20 of the 84 confirmed skills have only a seeded missing-evidence card |
 | Skills: Python behavioural test gates | 127 skills | 127 | 0 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1166 sources (120 skills; 7 exempt) | 341 reviewed | 825 unreviewed; 90 unreachable across 24 skills; 17 changed since review across 14 skills |
+| Primary sources: human review and availability | 1166 sources (120 skills; 7 exempt) | 341 reviewed | 825 unreviewed; 90 unreachable across 24 skills; 18 changed since review across 15 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs

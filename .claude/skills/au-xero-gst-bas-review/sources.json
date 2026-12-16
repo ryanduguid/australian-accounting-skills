@@ -3,18 +3,26 @@
   "sources": [
     {
       "title": "ATO: Completing your BAS for GST",
-      "url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-and-the-bas",
+      "url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst",
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
       "limitations": "Discovery record only; human review pending. Verify the complete authority, applicable period and current facts at use time.",
-      "final_url": "https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/business-activity-statements-bas/gst-and-the-bas",
+      "final_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst",
       "http_status": 200,
-      "fetched_at": "2026-12-07",
-      "review_required_since": "2026-12-07",
+      "fetched_at": "2026-12-17",
+      "review_required_since": "2026-12-17",
       "content_hash": "",
       "content_hash_covers": "",
-      "source_last_modified": ""
+      "source_last_modified": "2026-09-14",
+      "pending_review": {
+        "content_hash": "c63e33cf4870f2e203fdf7d4ee6e65a3bfe1f11d7635b3a90c83560a00169b1d",
+        "content_hash_covers": "html",
+        "content_url": "https://www.ato.gov.au/businesses-and-organisations/gst-excise-and-indirect-taxes/gst/completing-your-bas-for-gst",
+        "observed_at": "2026-12-17",
+        "source_last_modified": "2026-09-14"
+      },
+      "content_url": ""
     },
     {
       "title": "ATO: When you can claim a GST credit",
