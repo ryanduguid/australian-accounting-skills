@@ -64,11 +64,11 @@ Xero changes a report layout.
 7. Multi-sheet exports: Management Report (Executive Summary, Cash Summary, Profit and Loss, Balance Sheet, both aged summaries), Reconciliation Reports (Trial Balance, both aged summaries, one reconciliation summary per bank account, Fixed Asset Reconciliation, General Ledger Exceptions, Journal Report), Bank Reconciliation (Reconciliation Summary, Bank Statement, Statement Exceptions) and Activity Statement (Activity Statement, Transactions by Tax Rate, Transactions by BAS Field). Reading only the first sheet misses evidence.
 8. Overall Budget, GST Reconciliation (the older report), Foreign Currency Gains and Losses and Sales by Item still export as legacy `.xls` (BIFF), not `.xlsx`, and the Overall Budget `.xls` header holds Excel serial dates.
 9. The Statement Lines CSV puts the account name and number on lines 1 and 2, the header on line 3, repeats the header at the end, and quotes amounts with thousands separators (`"6,187.50"`). The Overall Budget CSV writes `Name (code)` accounts and 4-decimal amounts.
-10. Tracking comparisons can replace period columns with option columns. The `Compare Region` P&L export observed on 13 September 2026 used `Account,Eastside,North,South,West Coast,Unassigned`. Treat each option separately and reconcile their combined total; taking the first numeric column loses the other regions. Convert to an importer's documented tracking layout, or stop if it cannot preserve the splits.
+10. Tracking comparisons can replace period columns with option columns. The `Compare Region` P&L on 13 September 2026 used `Account,Eastside,North,South,West Coast,Unassigned`. On 17 December 2026 the AU demo exported `Account,Unassigned,Total` for 2025-26 and `Account,Eastside,North,South,Unassigned,Total` for December. Confirm the filters and keep every option including `Unassigned`. Never count `Total` as an option. Check each amount row against the sum of its options after recalculation, using the printed signs. Stop on a missing amount or a difference. Where there is no total column, compare the sum with the same row of the unsplit P&L. Stop if the importer cannot preserve the splits.
 
 ## Observed column headers
 
-Header rows as exported on 5 September 2026, for the reports this pack consumes. A
+Header rows as exported on 5 September 2026 unless dated separately. A
 report run with different column settings changes the set, so match by name.
 
 | Report | Header row |
@@ -92,18 +92,23 @@ report run with different column settings changes the set, so match by name.
 | Depreciation Schedule | 26 columns from `Name` and `Asset Number` through `Method`, `Averaging Method`, `Dep Start Date`, cost, depreciation and disposal figures, then one column per tracking category |
 | Inventory Item List | `Item Code`, `Item Name`, purchase and sales descriptions, `Inventory Type`, `Status`, unit prices, account and tax-rate columns, `Average Cost`, `Total Value`, `Quantity` |
 
+On 17 December 2026 the AU demo exported these payroll headings. Check the
+actual layout each time. Headers alone do not validate an import profile.
+
+| Report | Header row |
+|---|---|
+| Payroll Activity Details | `Employee`, `Pay Item Type`, `Pay Item`, `Date`, `Rate Per Unit`, `Units`, `Amount` |
+| Superannuation Accruals | `Employee`, `Employee group`, `Employee Number`, `Super Fund Name`, `USI`, `Contribution Type`, `Period`, `Super Payment Date`, `Status`, `Amount` |
+| Superannuation Payments | `Super Payment Date`, `Period`, `Employee`, `Contribution Type`, `Super Fund Name`, `Paid Date`, `Reference`, `Amount` |
+
 ## Completeness checks: run every time
 
 1. TB debits = credits (a truncated export fails this first)
 2. Account Transactions: compare per-account movement with opening and closing TBs that use identical period, basis, tracking and entity filters; otherwise document why equality is not expected
 3. Match the aged listing's population to its TB control account at the same date. An Aged Payables Summary can include a separate `Expense Claims` section (observed 13 September 2026). Compare the supplier-only `Total Aged Payables` subtotal with Accounts Payable; this excludes `Expense Claims`, which needs a separate reconciliation. The combined grand total includes both populations. Keep repeated contact rows until the underlying items explain them; do not deduplicate names or adjust values to force agreement.
 4. Row-count and total sanity: compare both with the on-screen report before trusting a large export; if either cannot be obtained, record the check as not performed
-
-A report showing both an empty result and an error is unavailable evidence,
-not proof of zero activity. Payroll Activity Details and Superannuation Payments
-returned `Sorry, something went wrong.` during the 13 September 2026 demo check.
-No payroll export headers were obtained, so payroll import profiles remain
-unverified. A report's presence in the menu does not validate its export schema.
+5. Payroll Activity Details groups pay items by employee. Separate opening balances from pay runs, omit subtotals and reconcile detail by pay item to Payroll Activity Summary for the same period. In the 2025-26 demo reports, payroll showed only opening balances whilst both super reports showed no rows. Distinguish an empty report from a failed report. On 13 September 2026, Payroll Activity Details and Superannuation Payments returned `Sorry, something went wrong.` in the demo. Neither an empty result nor an error establishes zero activity.
+6. Match super by employee, fund, period, contribution type and amount. Flag unmatched rows and ambiguous matches for review. Keep salary sacrifice separate from guarantee contributions. In the November and December 2026 demo reports, `Super Payment Date` fell in 2023 whilst `Paid Date` was blank. Never fill a blank `Paid Date` from `Super Payment Date`. Record remittance as unverified until supported by the payment history. Verify fund receipt separately.
 
 ## File conventions
 
