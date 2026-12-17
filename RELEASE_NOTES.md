@@ -1,3 +1,69 @@
+# v0.14.0
+
+Inventory grows from 125 to 127 skills, with 273 fabricated validation cards
+(up from 271), 179 routing prompts (up from 177) and 2 figures cards covering
+7 lodged return fields. The Claude Code plugin keeps the `aus-accounting-mcp`
+0.15.0 release pin and pairs with `australian-tax-calculators` 2.1.1.
+
+## Highlights
+
+- **Luxury car tax and wine equalisation tax:** adds 2 Apache-2.0 skills,
+  `au-luxury-car-tax` and `au-wine-equalisation-tax`, with validation cards,
+  routing prompts and behavioural tests in `tests/test_luxury_car_tax_and_wet.py`,
+  bringing the inventory to 127 skills (#629).
+- **Enacted December 2026 legislation:** updates 11 existing skills for newly
+  enacted Acts (#629):
+  - `au-super-contribution-caps` records Schedule 6 to the *Treasury Laws
+    Amendment (Tax Reform No. 3) Act 2026* (`C2026A00112`, Royal Assent 2
+    December 2026), inserting Subdivision 291-B (`s 291-25`) into the IT(TP)A
+    1997 for 2026-27 Payday Super July 2026 transitional relief.
+  - `au-trust-distributions`, `au-restructure-rollovers`, `au-rental-property`,
+    `au-managed-fund-amit` and `au-mit-amit-trustee` move Schedules 1 to 5 of
+    the *Treasury Laws Amendment (Tax Reform No. 3) Act 2026* (`C2026A00112`)
+    and the *Income Tax Rates Amendment (Minimum Tax on Discretionary Trusts)
+    Act 2026* (`C2026A00113`) from Bills to enacted Acts, keeping assent,
+    commencement and application dates distinct and adding AMIT safeguards
+    (`s 276-455(3)` and `s 104-107D(2)`).
+  - `au-aml-ctf-cdd-reliance` and `au-aml-ctf-client-coverage` move to
+    compilation 64 (`C2026C00520`), incorporating Schedule 3 of the *Anti-Money
+    Laundering and Counter-Terrorism Financing Amendment Act 2026*
+    (`C2026A00106`).
+  - `au-medicare-review` records the enacted *Private Health Insurance
+    Amendment (Modernising the Private Health Insurance Rebate) Act 2026*
+    (`C2026A00116`, commencing 1 April 2027).
+  - `au-financial-statements` and `au-aasb-standards-reference` record the
+    *Financial Reporting System Reform Act 2026* (`C2026A00061`) Schedule 1
+    Parts 1 and 3 commencing 1 December 2026 (External Reporting Australia,
+    with Part 43 savings continuing existing AASB standards).
+- **Xero exports and BAS guidance:** `xero-exports` checks tracking category
+  totals against option sums without counting `Total` as an option, records AU
+  demo payroll export headers observed on 17 December 2026, reconciles Payroll
+  Activity Details to Summary, distinguishes empty from failed reports and
+  never fills a blank `Paid Date` from `Super Payment Date`, with regression
+  tests in `tests/test_skill_safety_controls.py` (#637).
+  `au-xero-gst-bas-review` and its `sources.json` restore the ATO guide link
+  for completing a BAS for GST (#636).
+- **Validation confirmation recount:** restores the 21 October 2026 human
+  confirmation record for 29 task-only validation cards
+  (`validation/results/2026-10-21-task-only-confirmed.json`), distinguishing
+  116 confirmed verdicts (84 skills) from the 113 that match current grading
+  criteria (#633).
+- **Security, coverage and maintenance:** adds the `deps.rs` dependency badge
+  for `tools/accounting-skills` to `README.md` (#630), bumps `fancy-regex`
+  (0.21.0), `jiff` (1.1.1) and `ureq` (3.6.0) (#631), checks Rust advisories
+  for `tools/accounting-skills` and `fuzz` in CI (#632), patches CodeQL and
+  refreshes the pinned validation, lint, coverage, test and Cargo lockfile
+  dependencies (#634), limits automated pull request review triggers (#635) and
+  adds measured SonarCloud coverage verification from existing CI coverage
+  reports (#638).
+
+At this release, `docs/ACCURACY.md`, which CI recomputes from the tree, records
+2,969 of 2,969 citations resolved (378 of 378 rulings and guidance, 2,591 of
+2,591 legislative sections; 2,377 found in their Act index, 14 listed
+exceptions, 0 absent, 200 in an Act with no index) and 273 validation cards
+across 127 skills (24 result records: 9 confirmed, 13 observed, 2 legacy),
+179 routing prompts and 2 figures cards (7 lodged fields).
+
 # v0.13.0
 
 Inventory remains at 125 skills, 271 fabricated validation cards, 177 routing
