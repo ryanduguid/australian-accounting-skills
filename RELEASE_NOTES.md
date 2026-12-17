@@ -17,13 +17,15 @@ Inventory grows from 125 to 127 skills, with 273 fabricated validation cards
     Amendment (Tax Reform No. 3) Act 2026* (`C2026A00112`, Royal Assent 2
     December 2026), inserting Subdivision 291-B (`s 291-25`) into the IT(TP)A
     1997 for 2026-27 Payday Super July 2026 transitional relief.
-  - `au-trust-distributions`, `au-restructure-rollovers`, `au-rental-property`,
-    `au-managed-fund-amit` and `au-mit-amit-trustee` move Schedules 1 to 5 of
+  - `au-trust-distributions` and `au-rental-property` move Schedules 1 to 5 of
     the *Treasury Laws Amendment (Tax Reform No. 3) Act 2026* (`C2026A00112`)
     and the *Income Tax Rates Amendment (Minimum Tax on Discretionary Trusts)
-    Act 2026* (`C2026A00113`) from Bills to enacted Acts, keeping assent,
-    commencement and application dates distinct and adding AMIT safeguards
-    (`s 276-455(3)` and `s 104-107D(2)`).
+    Act 2026* (`C2026A00113`) from Bills to enacted Acts, whilst
+    `au-restructure-rollovers` moves from the 2026-27 Budget announcement to
+    enacted law and `au-managed-fund-amit` and `au-mit-amit-trustee` record
+    enacted Schedule 4 (including AMIT safeguards `s 276-455(3)` and
+    `s 104-107D(2)`), keeping assent, commencement and application dates
+    distinct.
   - `au-aml-ctf-cdd-reliance` and `au-aml-ctf-client-coverage` move to
     compilation 64 (`C2026C00520`), incorporating Schedule 3 of the *Anti-Money
     Laundering and Counter-Terrorism Financing Amendment Act 2026*
@@ -32,9 +34,10 @@ Inventory grows from 125 to 127 skills, with 273 fabricated validation cards
     Amendment (Modernising the Private Health Insurance Rebate) Act 2026*
     (`C2026A00116`, commencing 1 April 2027).
   - `au-financial-statements` and `au-aasb-standards-reference` record the
-    *Financial Reporting System Reform Act 2026* (`C2026A00061`) Schedule 1
-    Parts 1 and 3 commencing 1 December 2026 (External Reporting Australia,
-    with Part 43 savings continuing existing AASB standards).
+    *Treasury Laws Amendment (Financial Reporting System Reform) Act 2026*
+    (`C2026A00061`) Schedule 1 Parts 1 and 3 commencing 1 December 2026
+    (External Reporting Australia, with Part 43 savings continuing existing
+    AASB standards).
 - **Xero exports and BAS guidance:** `xero-exports` checks tracking category
   totals against option sums without counting `Total` as an option, records AU
   demo payroll export headers observed on 17 December 2026, reconciles Payroll
