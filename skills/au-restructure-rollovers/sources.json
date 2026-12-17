@@ -299,6 +299,38 @@
       "content_hash_covers": "",
       "source_last_modified": "",
       "content_url": ""
+    },
+    {
+      "title": "Treasury Laws Amendment (Tax Reform No. 3) Act 2026",
+      "url": "https://www.legislation.gov.au/C2026A00112/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "No. 112, 2026, assented 2 December 2026; Schedule 2 commences 1 January 2027. Read by an agent on 15 December 2026 in the Federal Register as-made text: inserts Subdivision 126-Z (ss 126-900 to 126-980) into the Income Tax (Transitional Provisions) Act 1997 for restructures during 1 July 2027 to 30 June 2030. Human source approval remains pending.",
+      "final_url": "https://www.legislation.gov.au/C2026A00112/asmade/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "Income Tax (Transitional Provisions) Act 1997",
+      "url": "https://www.legislation.gov.au/C2004A05128/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Named for Subdivision 126-Z (ss 126-900 to 126-980), inserted by Schedule 2 to Act No. 112, 2026 (commencing 1 January 2027, transitional relief period 1 July 2027 to 30 June 2030). Human source approval remains pending. Verify the compilation in force at use time.",
+      "final_url": "https://www.legislation.gov.au/C2004A05128/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }

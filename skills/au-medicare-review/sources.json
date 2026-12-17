@@ -46,6 +46,38 @@
       "content_hash_covers": "",
       "source_last_modified": "",
       "content_url": ""
+    },
+    {
+      "title": "Private Health Insurance Act 2007",
+      "url": "https://www.legislation.gov.au/C2007A00031/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Named for ss 22-15 and 22-25 as amended from 1 April 2027 by Act No. 116, 2026. Human source approval remains pending. Verify the compilation in force for the premium payment date and coverage days.",
+      "final_url": "https://www.legislation.gov.au/C2007A00031/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "Private Health Insurance Amendment (Modernising the Private Health Insurance Rebate) Act 2026",
+      "url": "https://www.legislation.gov.au/C2026A00116/asmade/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "No. 116, 2026, assented 2 December 2026, commencing 1 April 2027. Read by an agent on 15 December 2026 in the Federal Register as-made text: amends ss 22-15 and 22-25 of the Private Health Insurance Act 2007; item 7 applies to premiums paid on or after 1 April 2027 in respect of days on or after that date. Human source approval remains pending.",
+      "final_url": "https://www.legislation.gov.au/C2026A00116/asmade/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-15",
+      "review_required_since": "2026-12-15",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }
