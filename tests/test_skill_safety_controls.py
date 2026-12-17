@@ -137,6 +137,18 @@ class SafetyControlTests(unittest.TestCase):
             with self.subTest(boundary=boundary):
                 self.assertIn(boundary, text)
 
+    def test_xero_tracking_totals_and_super_dates_are_controls(self) -> None:
+        guide = REPOSITORY / ".claude" / "skills" / "xero-exports" / "SKILL.md"
+        text = " ".join(guide.read_text(encoding="utf-8").split())
+        self.assertIn("Check each amount row against the sum of its options", text)
+        self.assertIn("Never count `Total` as an option", text)
+        self.assertIn("Separate opening balances from pay runs", text)
+        self.assertIn("Match super by employee, fund, period, contribution type and amount", text)
+        self.assertIn("Flag unmatched rows and ambiguous matches for review", text)
+        self.assertIn("Never fill a blank `Paid Date` from `Super Payment Date`", text)
+        self.assertIn("Record remittance as unverified until supported by the payment history", text)
+        self.assertIn("Verify fund receipt separately", text)
+
     def test_export_manifest_and_cash_roll_forward_cannot_silently_regress(self) -> None:
         exports = (
             REPOSITORY / ".claude" / "skills" / "xero-exports" / "SKILL.md"
