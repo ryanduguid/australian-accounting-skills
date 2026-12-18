@@ -191,6 +191,16 @@ These 2 indirect-tax workpaper skills are independently authored from the Common
 | [`au-luxury-car-tax`](../.claude/skills/au-luxury-car-tax/SKILL.md) | Luxury car tax workpapers: vehicle exclusions, 2-year age rule, combined fuel-consumption limit, LCT value, ABN quoting, change-of-use adjustments, primary producer or tourism refunds and BAS labels 1E and 1F |
 | [`au-wine-equalisation-tax`](../.claude/skills/au-wine-equalisation-tax/SKILL.md) | Wine equalisation tax workpapers: wine scope, assessable dealings, wholesale and notional wholesale taxable value, quoting, WET credits, producer rebate with associated-producer group cap and BAS labels 1C and 1D |
 
+## Additions from 18 December 2026
+
+These 3 preparation-only workflows are independently authored from Commonwealth primary legislation on the Federal Register of Legislation, ATO practice statements and guidance, APESB standards and Services Australia and Home Affairs primary references.
+
+| Skill | Use it for |
+| --- | --- |
+| [`au-centrelink-entitlements`](../.claude/skills/au-centrelink-entitlements/SKILL.md) | Centrelink entitlements and means-test workpapers: Age Pension, JobSeeker Payment, Rent Assistance and Family Tax Benefit income and assets tests, deeming without double-counting, Work Bonus, 5-year gifting checks and s 1191 indexation dates |
+| [`au-federal-budget-impact`](../.claude/skills/au-federal-budget-impact/SKILL.md) | Federal Budget and unenacted measure triage: separating enacted law, bills before Parliament, exposure drafts and announcements under `PS LA 2007/11`, TAA 1953 penalty boundaries, TASA s 30-10 and `APES 220` |
+| [`au-visa-worker-employment`](../.claude/skills/au-visa-worker-employment/SKILL.md) | Employer visa-worker compliance workpapers: VEVO checks and *Migration Act 1958* ss 245AB and 245AC holds, subclass 482 s 140H sponsorship and CSIT/SSIT obligations, student work-hour caps, PAYG withholding, Superannuation Guarantee and DASP pointers |
+
 Also included:
 
 - [`templates/firm-CLAUDE.md.example`](../templates/firm-CLAUDE.md.example): a starter `CLAUDE.md` for an accounting firm's repo.

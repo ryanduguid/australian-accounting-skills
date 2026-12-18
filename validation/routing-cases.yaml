@@ -722,3 +722,15 @@
   skill: au-wine-equalisation-tax
   not: [bas-preparation, au-gst-registration-review, tax-invoice-review]
   prompt: Our winery sold bottled wine at the cellar door and bulk wine in tanks to a related distributor. Work out the wine equalisation tax taxable value, check whether the producer rebate covers the bulk wine and check how associated producers share the annual cap for BAS labels 1C and 1D.
+- id: centrelink-entitlements-pension-and-gifting
+  skill: au-centrelink-entitlements
+  not: [au-sapto, au-individual-return, au-foreign-pensions]
+  prompt: Our retired couple want an Age Pension income-test and assets-test workpaper covering deemed term deposits, casual wages for the Work Bonus, private rent assistance and a land gift to their child 2 years ago with no valuation yet.
+- id: federal-budget-impact-unenacted-triage
+  skill: au-federal-budget-impact
+  not: [au-tax-research, au-tax-planning-review, au-tax-rates-verification]
+  prompt: A company client wants to claim an announced Federal Budget capital-allowance measure that is still before the Senate in its 2026-27 return. Triage the bill status, apply PS LA 2007/11 and separate the enacted-law baseline from the conditional scenario.
+- id: visa-worker-employment-482-and-student
+  skill: au-visa-worker-employment
+  not: [au-working-holiday-makers, au-payroll-review, au-tax-residency]
+  prompt: Check our employer compliance for a sponsored subclass 482 worker with a Skilling Australians Fund clawback clause, a subclass 500 student rostered 54 hours over 2 weeks with no semester calendar, an expired VEVO record and temporary-resident super obligations.
