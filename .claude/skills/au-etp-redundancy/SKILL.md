@@ -15,7 +15,7 @@ The termination letter and reason, employment start and end dates, the payment b
 
 2. Genuine redundancy: compute the tax-free limit for the income year (base limit plus the amount for each complete year of service), from the ATO table. Only the excess over the limit is an ETP.
 
-3. Apply the caps. Excluded payments (genuine redundancy and early retirement excess, certain compensation, death benefits) use the ETP cap. Non-excluded payments (golden handshakes, non-genuine redundancy, payments in lieu of notice, unused sick leave or rostered days off) use the smaller of the ETP cap and the whole-of-income cap. Reduce the ETP cap by earlier ETPs for the same termination and in the same year; reduce the whole-of-income cap by other taxable payments in the year.
+3. Apply the caps. Excluded payments (genuine redundancy and early retirement excess, certain compensation, death benefits) use the ETP cap. Non-excluded payments (golden handshakes, non-genuine redundancy, payments in lieu of notice, unused sick leave or rostered days off) use the smaller of the ETP cap and the whole-of-income cap. Distinguish the AWOTE-indexed genuine redundancy limits and ETP cap from the unindexed statutory whole-of-income cap; verify each year's indexed figures at the ATO rather than carrying prior-year amounts forward. Reduce the ETP cap by earlier ETPs for the same termination and in the same year; reduce the whole-of-income cap by other taxable payments in the year.
 
 4. Withholding: apply the Schedule 11 rates by component, age at the end of the income year relative to preservation age, and whether the amount is above or below the relevant cap. Compare with the payroll system's figures line by line.
 

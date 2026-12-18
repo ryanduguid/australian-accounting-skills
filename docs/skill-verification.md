@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 130 skills, 1181 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 25 skills with an unreachable source, 15 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 130 skills, 1182 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 25 skills with an unreachable source, 15 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -31,7 +31,7 @@ Totals: 130 skills, 1181 indexed primary sources of which 341 have a recorded hu
 | [`au-business-acquisition-review`](../.claude/skills/au-business-acquisition-review/SKILL.md) | [5](../.claude/skills/au-business-acquisition-review/sources.json) | 2026-11-02 (5 of 5) | 0 | 0 | 2 | 1 | 0 | 0 |
 | [`au-business-formation`](../.claude/skills/au-business-formation/SKILL.md) | [2](../.claude/skills/au-business-formation/sources.json) | 2026-10-14 (1 of 2) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-capital-gains`](../.claude/skills/au-capital-gains/SKILL.md) | [10](../.claude/skills/au-capital-gains/sources.json) | 2026-09-30 (7 of 10) | 0 | 0 | 3 | 3 | 0 | 0 |
-| [`au-car-expenses`](../.claude/skills/au-car-expenses/SKILL.md) | [6](../.claude/skills/au-car-expenses/sources.json) | 2026-10-14 (2 of 6) | 1 | 0 | 2 | 1 | 0 | 0 |
+| [`au-car-expenses`](../.claude/skills/au-car-expenses/SKILL.md) | [7](../.claude/skills/au-car-expenses/sources.json) | 2026-10-14 (2 of 7) | 1 | 0 | 2 | 1 | 0 | 0 |
 | [`au-centrelink-entitlements`](../.claude/skills/au-centrelink-entitlements/SKILL.md) | [2](../.claude/skills/au-centrelink-entitlements/sources.json) | none (0 of 2) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-clearing-account-tieout`](../.claude/skills/au-clearing-account-tieout/SKILL.md) | [13](../.claude/skills/au-clearing-account-tieout/sources.json) | none (0 of 13) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-client-acceptance`](../.claude/skills/au-client-acceptance/SKILL.md) | [11](../.claude/skills/au-client-acceptance/sources.json) | 2026-09-29 (6 of 11) | 1 | 0 | 2 | 1 | 0 | 0 |
