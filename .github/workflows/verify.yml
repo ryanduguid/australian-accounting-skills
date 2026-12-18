@@ -101,9 +101,6 @@ jobs:
       - name: Verify skill metadata
         run: python -m unittest discover -s tests -v
 
-      - name: Verify Skills CLI discovery
-        run: python tests/verify_skills_cli.py
-
   # The native Rust tooling in tools/accounting-skills. Its build-coverage,
   # sweep-outcome, prepare-trial and build-plugin-evals commands are the only
   # implementations, and this job's build-coverage --check is the coverage
@@ -229,6 +226,7 @@ jobs:
           target/release/accounting-skills validate-validation --root "$GITHUB_WORKSPACE"
           target/release/accounting-skills build-coverage --root "$GITHUB_WORKSPACE" --check > /dev/null
           target/release/accounting-skills check-citations --root "$GITHUB_WORKSPACE"
+          target/release/accounting-skills verify-skills-cli --root "$GITHUB_WORKSPACE"
 
       - name: Check the published skill change dates
         if: matrix.os == 'ubuntu-latest' && github.ref == 'refs/heads/main'

@@ -35,7 +35,7 @@ python -m pyright
 shellcheck -x scripts/*.sh
 actionlint
 python -m unittest discover -s tests -v
-python tests/verify_skills_cli.py
+cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- verify-skills-cli
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- validate-validation
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- build-coverage --check
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- check-citations
@@ -43,9 +43,9 @@ cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- check-c
 
 Those 9 checks are the gates `.github/workflows/verify.yml` runs in its
 `lint`, `verify` and `native` jobs. Ruff, Pyright, ShellCheck and actionlint
-run in its `lint` job, then 2 verification checks run on Python 3.14 and 3.15,
-and the validation-pack, coverage and citation checks run in its `native` job.
-`python tests/verify_skills_cli.py` needs `npx` and compares the
+run in its `lint` job, then `unittest` runs on Python 3.14 and 3.15,
+and the validation-pack, coverage, citation and Skills CLI checks run in its `native` job.
+`accounting-skills verify-skills-cli` needs `npx` and compares the
 reported skill names from the CLI with the skill directories in the current tree.
 
 `verify-gates`, the one check from that workflow that branch protection requires, also needs these jobs to pass:

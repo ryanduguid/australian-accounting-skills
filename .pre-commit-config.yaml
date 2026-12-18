@@ -74,11 +74,10 @@ repos:
 
       - id: skills-cli-discovery
         name: Skills CLI discovery
-        entry: python tests/verify_skills_cli.py
-        language: python
-        additional_dependencies: ["PyYAML==6.0.5"]
+        entry: cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- verify-skills-cli
+        language: system
         pass_filenames: false
-        files: ^(\.claude/skills/|\.claude-plugin/|tests/verify_skills_cli\.py)
+        files: ^(\.claude/skills/|\.claude-plugin/|tools/accounting-skills/src/verify_skills_cli\.rs$)
 
       - id: coverage-matrix
         name: coverage.json matches the tree

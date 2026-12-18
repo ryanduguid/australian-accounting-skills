@@ -28,9 +28,8 @@ GATE_HOOKS = {
     "shellcheck -x scripts/*.sh": "shellcheck",
     "actionlint": "actionlint",
     "python -m unittest discover -s tests -v": "unittest",
-    "python tests/verify_skills_cli.py": "skills-cli-discovery",
 }
-# The validation pack, coverage matrix and citation checks are native, so CI runs them in the
+# The validation pack, coverage matrix, citation and Skills CLI checks are native, so CI runs them in the
 # native job, which the gate map does not read. Each hook id maps to its local
 # command and the command the native job runs.
 NATIVE_CHECKS = {
@@ -45,6 +44,10 @@ NATIVE_CHECKS = {
     "citations": (
         "cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- check-citations",
         'accounting-skills check-citations --root "$GITHUB_WORKSPACE"',
+    ),
+    "skills-cli-discovery": (
+        "cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- verify-skills-cli",
+        'accounting-skills verify-skills-cli --root "$GITHUB_WORKSPACE"',
     ),
 }
 
@@ -93,7 +96,7 @@ class ContributorCheckTests(unittest.TestCase):
         """A lint command dropped from a guide must fail here, not after hand-off."""
         gates = ci_gate_commands()
         self.assertIn("python -m pyright", gates)
-        self.assertEqual(len(gates), 6)
+        self.assertEqual(len(gates), 5)
         for gate in gates:
             with self.subTest(gate=gate):
                 self.assertNotIn("pip install", gate)

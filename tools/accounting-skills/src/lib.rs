@@ -33,6 +33,7 @@ pub mod trial;
 pub mod validation;
 mod validation_data;
 mod validation_text;
+pub mod verify_skills_cli;
 use serde::Serialize;
 use serde_json::Value;
 use std::{
