@@ -542,14 +542,14 @@ command's output differ, so a change to a skill's citations updates it.
 
 <!-- check-citations summary -->
 ```text
-Income Tax Assessment Act 1997 (Cth): 554 sections, 550 found, 4 listed exceptions, 0 absent.
+Income Tax Assessment Act 1997 (Cth): 559 sections, 555 found, 4 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 283 sections, 281 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 246 sections, 245 found, 1 listed exceptions, 0 absent.
-Taxation Administration Act 1953 (Cth): 220 sections, 220 found, 0 listed exceptions, 0 absent.
+Taxation Administration Act 1953 (Cth): 221 sections, 221 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 207 sections, 207 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 145 sections, 141 found, 4 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Rules 2025 (Cth): 115 sections, 115 found, 0 listed exceptions, 0 absent.
-Superannuation Guarantee (Administration) Act 1992 (Cth): 113 sections, 112 found, 1 listed exceptions, 0 absent.
+Superannuation Guarantee (Administration) Act 1992 (Cth): 115 sections, 114 found, 1 listed exceptions, 0 absent.
 Tax Agent Services (Code of Professional Conduct) Determination 2024 (Cth): 81 sections, 81 found, 0 listed exceptions, 0 absent.
 A New Tax System (Wine Equalisation Tax) Act 1999 (Cth): 66 sections, no index.
 Tax Agent Services Act 2009 (Cth): 63 sections, 63 found, 0 listed exceptions, 0 absent.
@@ -573,7 +573,7 @@ Income Tax Assessment (1997 Act) Regulations 2021 (Cth): 10 sections, 10 found, 
 Payroll Tax Act 2011 (ACT): 10 sections, 10 found, 0 listed exceptions, 0 absent.
 Taxation Administration Regulations 2017 (Cth): 10 sections, 10 found, 0 listed exceptions, 0 absent.
 Payroll Tax Act 2007 (Vic): 9 sections, 9 found, 0 listed exceptions, 0 absent.
-Fringe Benefits Tax Assessment Act 1986 (Cth): 6 sections, 6 found, 0 listed exceptions, 0 absent.
+Fringe Benefits Tax Assessment Act 1986 (Cth): 8 sections, 8 found, 0 listed exceptions, 0 absent.
 Coal Mining Industry (Long Service Leave) Administration Act 1992 (Cth): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Fair Work Act 2009 (Cth): 5 sections, 5 found, 0 listed exceptions, 0 absent.
 Pay-roll Tax Assessment Act 2002 (WA): 5 sections, 5 found, 0 listed exceptions, 0 absent.
@@ -603,8 +603,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-2969 of 2969 citations resolve to a sources.json record: 378 of 378 rulings and guidance, 2591 of 2591 legislative sections.
-2391 of 2591 resolved sections checked against an index of their Act: 2377 found, 14 listed exceptions, 0 absent; 200 in an Act with no index.
+2980 of 2980 citations resolve to a sources.json record: 379 of 379 rulings and guidance, 2601 of 2601 legislative sections.
+2401 of 2601 resolved sections checked against an index of their Act: 2387 found, 14 listed exceptions, 0 absent; 200 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing

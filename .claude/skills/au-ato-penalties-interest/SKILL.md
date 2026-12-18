@@ -21,7 +21,7 @@ The ATO notice or account statement showing each liability, its original due dat
 
 5. For each late document, work through Schedule 1 section 286-80 of the Taxation Administration Act 1953 for the relevant period.
 
-   - Count the days late, starting the day after the due date. Count each 28-day period or part of one, up to 5. Start the first period on the due date. Use the penalty unit value at the start of each period. Add the amounts before applying a multiplier.
+   - Count the days late, starting the day after the due date. Count each 28-day period or part of one, up to 5. Start the first period on the due date. Use the penalty unit value at the start of each period (Commonwealth penalty units index by CPI, so verify the rate for the infringement or due-period date at the ATO penalty units page rather than carrying an earlier checklist figure forward). Add the amounts before applying a multiplier.
    - For significant global entity status, identify the assessments, determinations, statements and group records in subsection (4A) available by the due date. Test the year or period ending most recently amongst those records. If several end on that day, qualifying in any one is enough. Recheck the exception in (4B) when the income year containing the due date is assessed. Test the separate minimum tax rule in (4C) where relevant.
    - For the ordinary size tests, check withholding status and current GST turnover in the month the document was due and assessable income for the income year containing that date. Apply the highest applicable multiplier once. Where evidence is missing or the review record conflicts with the applicable law, show each possible outcome and leave the result `UNVERIFIED`.
 

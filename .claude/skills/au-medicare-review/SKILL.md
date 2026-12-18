@@ -15,7 +15,7 @@ Income year, relevant income components, residency periods, spouse/dependant cir
 
    Retain one row per private-health statement line with its insurer, evidence reference, benefit code, eligible premiums, rebate received, supplied tax claim code and cover dates or days. Use the minimum policy reference needed to distinguish records. Preserve explicit zero amounts, no-cover answers and zero dependants; qualified statements such as no cover for part of the year require a period check. Keep spouse periods, spouse income components and dependant circumstances separate from the statement rows.
 
-2. Verify the distinct income definitions and rules for levy, levy reduction and surcharge. Reconcile each income measure to its underlying return components.
+2. Verify the distinct income definitions and rules for levy, levy reduction and surcharge. Reconcile each income measure to its underlying return components. Distinguish Medicare levy low-income thresholds (amended annually by statute rather than automatic CPI indexation) from AWOTE-indexed Medicare levy surcharge and private health insurance income tiers and the separate 1 April private health insurance rebate adjustment year, verifying each figure for the actual period.
 
    Where seniors thresholds may apply, establish the required SAPTO entitlement through `au-sapto`; age or a pension receipt alone is insufficient. For lump sums in arrears, use `au-lump-sum-arrears` to retain accrual years and separate levy relief from the income-tax and surcharge offsets. If a companion or its required evidence is unavailable, leave that dependent conclusion unverified.
 
