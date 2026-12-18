@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 273 cards in `cases/` test workflow quality, provenance and restraint.
+The 276 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -323,8 +323,11 @@ law claim, unverified source or guess.
 | [Unconditional privacy, APP 6 / APP 8.1 and TFN/PII STOP gate before practice register processing](cases/au-practice-register-reconciliation-privacy-and-tfn-stop.md) | au-practice-register-reconciliation |
 | [Luxury car change of use with missing fuel rating and prior LCT evidence](cases/au-luxury-car-tax-quoting-and-fuel-threshold.md) | au-luxury-car-tax |
 | [Winery producer rebate with bulk sales, missing group chart and cellar-door valuation](cases/au-wine-equalisation-tax-associated-producers-and-notional-value.md) | au-wine-equalisation-tax |
+| [Age Pension income and assets tests with missing gift valuation and double-counted interest](cases/au-centrelink-entitlements-pension-tests-and-gifting.md) | au-centrelink-entitlements |
+| [Federal Budget measure before the Senate treated as enacted law](cases/au-federal-budget-impact-unenacted-measure-triage.md) | au-federal-budget-impact |
+| [Sponsored subclass 482 levy clawback, missing student term dates and expired VEVO check](cases/au-visa-worker-employment-482-student-vevo.md) | au-visa-worker-employment |
 
-Together the cards cover all 127 distributable skills. The 43 topic-expansion cards are
+Together the cards cover all 130 distributable skills. The 43 topic-expansion cards are
 missing-evidence cases, one per new Australian workflow. Static validation
 checks their structure and inventory, and the 28 September whole-card run,
 confirmed on 29 September, covers them along with every other card then
@@ -371,7 +374,7 @@ The 2 client letter cards added on 12 November 2026, one whose template asks for
 approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
 have no recorded run.
 The 2 MYOB export cards added on 12 November 2026 have no recorded run.
-The 5 Xero/payroll/stripe cards added on 7 December 2026 and the 15 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance, ATO correspondence triage, inter-entity loan reconciliation and practice register reconciliation cards added on 9 December 2026 have no recorded run.
+The 5 Xero/payroll/stripe cards added on 7 December 2026, the 15 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance, ATO correspondence triage, inter-entity loan reconciliation and practice register reconciliation cards added on 9 December 2026, the 2 luxury car tax and wine equalisation tax cards added on 15 December 2026 and the 3 Centrelink, Federal Budget and visa-worker cards added on 18 December 2026 have no recorded run.
 The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
 figure is on a replaced index reference period, have no recorded run.
 

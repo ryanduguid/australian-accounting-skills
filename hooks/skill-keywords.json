@@ -72,6 +72,15 @@
     "logbook",
     "cents per kilometre"
   ],
+  "au-centrelink-entitlements": [
+    "centrelink",
+    "age pension",
+    "jobseeker",
+    "rent assistance",
+    "family tax benefit",
+    "deeming",
+    "work bonus"
+  ],
   "au-clearing-account-tieout": [
     "clearing account tieout",
     "clearing tieout",
@@ -152,6 +161,13 @@
   ],
   "au-family-trust-election": [
     "family trust election"
+  ],
+  "au-federal-budget-impact": [
+    "federal budget",
+    "myefo",
+    "unenacted measure",
+    "ps la 2007/11",
+    "announced not yet law"
   ],
   "au-final-pay-lsl-review": [
     "final pay",
@@ -381,6 +397,15 @@
   ],
   "au-trust-losses": [
     "trust losses"
+  ],
+  "au-visa-worker-employment": [
+    "visa worker",
+    "subclass 482",
+    "skills in demand",
+    "vevo",
+    "student visa hours",
+    "csit",
+    "ssit"
   ],
   "au-wfh-deductions": [
     "wfh deductions",

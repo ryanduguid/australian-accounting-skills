@@ -1,0 +1,37 @@
+{
+  "skill": "au-centrelink-entitlements",
+  "sources": [
+    {
+      "title": "Social Security Act 1991",
+      "url": "https://www.legislation.gov.au/C2004A04121/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 18 December 2026 (sections 11A, 23(5A) to (5D), 43, 611, 1064, 1068, 1070A to 1070Q, 1073AA, 1076, 1077, 1078, 1081, 1083, 1084, 1118, 1123, 1124, 1126AA to 1126AD, 1191 and 1195). Human source approval remains pending. Verify the compilation in force on the assessment date.",
+      "final_url": "https://www.legislation.gov.au/C2004A04121/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-18",
+      "review_required_since": "2026-12-18",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "A New Tax System (Family Assistance) Act 1999",
+      "url": "https://www.legislation.gov.au/C2004A00490/latest/text",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Retrieved by an agent on 18 December 2026 (sections 21, 58 and 85, Schedule 1 clauses 38B to 38H and 38J, Schedule 3 Adjusted Taxable Income and Schedule 4 CPI indexation). Human source approval remains pending. Verify the compilation in force on the assessment date.",
+      "final_url": "https://www.legislation.gov.au/C2004A00490/latest/text",
+      "http_status": 200,
+      "fetched_at": "2026-12-18",
+      "review_required_since": "2026-12-18",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    }
+  ]
+}

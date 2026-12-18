@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 24 skills with an unreachable source, 15 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 130 skills, 1181 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 25 skills with an unreachable source, 15 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -32,6 +32,7 @@ Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded hu
 | [`au-business-formation`](../.claude/skills/au-business-formation/SKILL.md) | [2](../.claude/skills/au-business-formation/sources.json) | 2026-10-14 (1 of 2) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-capital-gains`](../.claude/skills/au-capital-gains/SKILL.md) | [10](../.claude/skills/au-capital-gains/sources.json) | 2026-09-30 (7 of 10) | 0 | 0 | 3 | 3 | 0 | 0 |
 | [`au-car-expenses`](../.claude/skills/au-car-expenses/SKILL.md) | [6](../.claude/skills/au-car-expenses/sources.json) | 2026-10-14 (2 of 6) | 1 | 0 | 2 | 1 | 0 | 0 |
+| [`au-centrelink-entitlements`](../.claude/skills/au-centrelink-entitlements/SKILL.md) | [2](../.claude/skills/au-centrelink-entitlements/sources.json) | none (0 of 2) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-clearing-account-tieout`](../.claude/skills/au-clearing-account-tieout/SKILL.md) | [13](../.claude/skills/au-clearing-account-tieout/sources.json) | none (0 of 13) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-client-acceptance`](../.claude/skills/au-client-acceptance/SKILL.md) | [11](../.claude/skills/au-client-acceptance/sources.json) | 2026-09-29 (6 of 11) | 1 | 0 | 2 | 1 | 0 | 0 |
 | [`au-client-departure`](../.claude/skills/au-client-departure/SKILL.md) | [9](../.claude/skills/au-client-departure/sources.json) | none (0 of 9) | 0 | 0 | 1 | 0 | 0 | 0 |
@@ -52,6 +53,7 @@ Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded hu
 | [`au-etp-redundancy`](../.claude/skills/au-etp-redundancy/SKILL.md) | [5](../.claude/skills/au-etp-redundancy/sources.json) | 2026-10-14 (3 of 5) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-family-group-engagement`](../.claude/skills/au-family-group-engagement/SKILL.md) | [12](../.claude/skills/au-family-group-engagement/sources.json) | none (0 of 12) | 6 | 0 | 1 | 0 | 0 | 0 |
 | [`au-family-trust-election`](../.claude/skills/au-family-trust-election/SKILL.md) | [5](../.claude/skills/au-family-trust-election/sources.json) | none (0 of 5) | 0 | 0 | 1 | 0 | 0 | 0 |
+| [`au-federal-budget-impact`](../.claude/skills/au-federal-budget-impact/SKILL.md) | [5](../.claude/skills/au-federal-budget-impact/sources.json) | none (0 of 5) | 1 | 0 | 1 | 0 | 0 | 0 |
 | [`au-final-pay-lsl-review`](../.claude/skills/au-final-pay-lsl-review/SKILL.md) | [5](../.claude/skills/au-final-pay-lsl-review/sources.json) | none (0 of 5) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-financial-statements`](../.claude/skills/au-financial-statements/SKILL.md) | [11](../.claude/skills/au-financial-statements/sources.json) | 2026-10-29 (1 of 11) | 0 | 0 | 3 | 1 | 0 | 1 |
 | [`au-foreign-income`](../.claude/skills/au-foreign-income/SKILL.md) | [3](../.claude/skills/au-foreign-income/sources.json) | 2026-10-14 (1 of 3) | 0 | 0 | 1 | 1 | 0 | 0 |
@@ -110,6 +112,7 @@ Totals: 127 skills, 1166 indexed primary sources of which 341 have a recorded hu
 | [`au-trust-deed-review`](../.claude/skills/au-trust-deed-review/SKILL.md) | [11](../.claude/skills/au-trust-deed-review/sources.json) | 2026-11-02 (8 of 11) | 0 | 1 | 1 | 1 | 0 | 0 |
 | [`au-trust-distributions`](../.claude/skills/au-trust-distributions/SKILL.md) | [20](../.claude/skills/au-trust-distributions/sources.json) | 2026-09-30 (9 of 20) | 0 | 2 | 3 | 1 | 0 | 0 |
 | [`au-trust-losses`](../.claude/skills/au-trust-losses/SKILL.md) | [7](../.claude/skills/au-trust-losses/sources.json) | none (0 of 7) | 0 | 0 | 1 | 0 | 0 | 0 |
+| [`au-visa-worker-employment`](../.claude/skills/au-visa-worker-employment/SKILL.md) | [8](../.claude/skills/au-visa-worker-employment/sources.json) | none (0 of 8) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-wfh-deductions`](../.claude/skills/au-wfh-deductions/SKILL.md) | [7](../.claude/skills/au-wfh-deductions/sources.json) | 2026-10-14 (3 of 7) | 2 | 1 | 2 | 1 | 0 | 0 |
 | [`au-wine-equalisation-tax`](../.claude/skills/au-wine-equalisation-tax/SKILL.md) | [11](../.claude/skills/au-wine-equalisation-tax/sources.json) | none (0 of 11) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-working-holiday-makers`](../.claude/skills/au-working-holiday-makers/SKILL.md) | [14](../.claude/skills/au-working-holiday-makers/sources.json) | 2026-09-29 (12 of 14) | 0 | 1 | 1 | 1 | 0 | 0 |
