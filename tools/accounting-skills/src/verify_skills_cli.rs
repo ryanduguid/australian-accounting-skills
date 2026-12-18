@@ -3,17 +3,22 @@
 
 //! Verify that the documented Skills CLI consumer discovers every skill.
 //!
-//! Native Rust replacement for `tests/verify_skills_cli.py`.
+//! Native Rust implementation of the Skills CLI discovery check;
+//! `tests/verify_skills_cli.py` remains only as a thin compatibility shim for
+//! the shared `subcontractor-accounting-v1` consumer verifier.
 
 use std::collections::BTreeSet;
 use std::env;
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::fs;
-use std::io::{self, Read, Write};
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::OnceLock;
 use std::thread;
 use std::time::{Duration, Instant};
+
+use fancy_regex::Regex;
 
 use crate::{Result, canonical_root, platform_text};
 
@@ -26,7 +31,7 @@ pub const NPX_TIMEOUT: Duration = Duration::from_secs(300);
 /// Captured result of running the Skills CLI discovery command.
 #[derive(Debug, PartialEq, Eq)]
 pub enum DiscoveryRun {
-    /// Process completed with an exit code (`None` if terminated by signal) and merged output.
+    /// Process completed with an exit code (`None` if terminated by signal) and captured streams.
     Completed {
         code: Option<i32>,
         stdout: String,
@@ -34,7 +39,7 @@ pub enum DiscoveryRun {
     },
     /// `npx` was not found on `PATH`.
     MissingNpx,
-    /// Process exceeded [`NPX_TIMEOUT`] and was terminated.
+    /// Process exceeded [`NPX_TIMEOUT`] and its process tree was terminated.
     TimedOut,
 }
 
@@ -43,23 +48,42 @@ pub trait SkillsRunner {
     fn run_list(&self, root: &Path, timeout: Duration) -> Result<DiscoveryRun>;
 }
 
-/// Real process runner invoking `npx` (or `npx.cmd` on Windows) from a `PATH` value.
+/// Real process runner invoking `npx` (`npx.cmd` or `npx.exe` on Windows) from a `PATH` value.
 pub struct NpxRunner {
     /// `PATH` searched for `npx`; production CLI passes `env::var_os("PATH")`.
     pub path: Option<OsString>,
 }
 
-fn find_npx_in_path(path_var: Option<OsString>, is_windows: bool) -> Option<PathBuf> {
+fn is_executable_file(path: &Path, is_windows: bool) -> bool {
+    let Ok(meta) = fs::metadata(path) else {
+        return false;
+    };
+    if !meta.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    if !is_windows {
+        use std::os::unix::fs::PermissionsExt;
+        return (meta.permissions().mode() & 0o111) != 0;
+    }
+    let _ = is_windows;
+    true
+}
+
+fn find_npx_in_path(path_var: Option<&OsStr>, is_windows: bool) -> Option<PathBuf> {
     let paths = path_var?;
     let candidates: &[&str] = if is_windows {
-        &["npx.cmd", "npx.exe", "npx"]
+        &["npx.cmd", "npx.exe"]
     } else {
         &["npx"]
     };
-    for dir in env::split_paths(&paths) {
+    for dir in env::split_paths(paths) {
+        if dir.as_os_str().is_empty() {
+            continue;
+        }
         for name in candidates {
             let full = dir.join(name);
-            if full.is_file() {
+            if is_executable_file(&full, is_windows) {
                 return Some(full);
             }
         }
@@ -67,10 +91,57 @@ fn find_npx_in_path(path_var: Option<OsString>, is_windows: bool) -> Option<Path
     None
 }
 
+fn kill_process_tree(child: &mut Child) {
+    let pid = child.id();
+    #[cfg(windows)]
+    {
+        let _ = Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    #[cfg(unix)]
+    {
+        let _ = Command::new("kill")
+            .args(["-KILL", "--", &format!("-{pid}")])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+struct ChildGuard {
+    child: Option<Child>,
+}
+
+impl Drop for ChildGuard {
+    fn drop(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            kill_process_tree(&mut child);
+        }
+    }
+}
+
 fn spawn_and_capture(cmd: &mut Command, timeout: Duration) -> Result<DiscoveryRun> {
-    let mut child = cmd.stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
-    let mut stdout_pipe = child.stdout.take().ok_or("missing stdout pipe")?;
-    let mut stderr_pipe = child.stderr.take().ok_or("missing stderr pipe")?;
+    use std::io::Read;
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        cmd.process_group(0);
+    }
+    let mut child = cmd
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let mut stdout_pipe = child.stdout.take().expect("piped stdout");
+    let mut stderr_pipe = child.stderr.take().expect("piped stderr");
+    let mut guard = ChildGuard { child: Some(child) };
     let out_thread = thread::spawn(move || {
         let mut buf = Vec::new();
         let _ = stdout_pipe.read_to_end(&mut buf);
@@ -82,32 +153,28 @@ fn spawn_and_capture(cmd: &mut Command, timeout: Duration) -> Result<DiscoveryRu
         String::from_utf8_lossy(&buf).into_owned()
     });
     let start = Instant::now();
-    let status = loop {
-        if let Some(done) = child.try_wait()? {
-            break Some(done);
+    loop {
+        if let Some(done) = guard.child.as_mut().expect("child live").try_wait()? {
+            guard.child = None;
+            return Ok(DiscoveryRun::Completed {
+                code: done.code(),
+                stdout: out_thread.join().unwrap_or_default(),
+                stderr: err_thread.join().unwrap_or_default(),
+            });
         }
         if start.elapsed() >= timeout {
-            let _ = child.kill();
-            let _ = child.wait();
-            break None;
+            // Drop kills the whole process tree; do not block joining reader threads
+            // in case an orphaned grandchild still holds an inherited pipe handle.
+            drop(guard);
+            return Ok(DiscoveryRun::TimedOut);
         }
         thread::sleep(Duration::from_millis(25));
-    };
-    let stdout = out_thread.join().unwrap_or_default();
-    let stderr = err_thread.join().unwrap_or_default();
-    match status {
-        Some(done) => Ok(DiscoveryRun::Completed {
-            code: done.code(),
-            stdout,
-            stderr,
-        }),
-        None => Ok(DiscoveryRun::TimedOut),
     }
 }
 
 impl SkillsRunner for NpxRunner {
     fn run_list(&self, root: &Path, timeout: Duration) -> Result<DiscoveryRun> {
-        let Some(npx) = find_npx_in_path(self.path.clone(), cfg!(windows)) else {
+        let Some(npx) = find_npx_in_path(self.path.as_deref(), cfg!(windows)) else {
             return Ok(DiscoveryRun::MissingNpx);
         };
         let mut cmd = Command::new(npx);
@@ -128,46 +195,24 @@ impl SkillsRunner for NpxRunner {
     }
 }
 
-/// Strip ANSI CSI (`ESC [ ... @-~`) and OSC (`ESC ] ... BEL/ST`) escape sequences.
+fn ansi_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
+            .expect("valid ANSI escape regex")
+    })
+}
+
+fn found_count_re() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\bFound\s+([0-9]+)\s+skills?\b").expect("valid count regex"))
+}
+
+/// Strip ANSI CSI (`ESC [ ... @-~`) and OSC (`ESC ] ... BEL/ST`) escape sequences,
+/// leaving unterminated escape sequences intact.
 #[must_use]
 pub fn strip_ansi(input: &str) -> String {
-    let bytes = input.as_bytes();
-    let mut out = String::with_capacity(input.len());
-    let mut i = 0usize;
-    while i < bytes.len() {
-        if bytes[i] == 0x1b && i + 1 < bytes.len() {
-            match bytes[i + 1] {
-                b'[' => {
-                    i += 2;
-                    while i < bytes.len() && !(0x40..=0x7e).contains(&bytes[i]) {
-                        i += 1;
-                    }
-                    i = (i + 1).min(bytes.len());
-                    continue;
-                }
-                b']' => {
-                    i += 2;
-                    while i < bytes.len() {
-                        if bytes[i] == 0x07 {
-                            i += 1;
-                            break;
-                        }
-                        if bytes[i] == 0x1b && i + 1 < bytes.len() && bytes[i + 1] == b'\\' {
-                            i += 2;
-                            break;
-                        }
-                        i += 1;
-                    }
-                    continue;
-                }
-                _ => {}
-            }
-        }
-        let ch = input[i..].chars().next().expect("valid utf-8 boundary");
-        out.push(ch);
-        i += ch.len_utf8();
-    }
-    out
+    ansi_re().replace_all(input, "").into_owned()
 }
 
 fn is_skill_slug(s: &str) -> bool {
@@ -183,45 +228,46 @@ fn is_skill_slug(s: &str) -> bool {
 #[must_use]
 pub fn parse_cli_output(raw: &str) -> (BTreeSet<String>, Option<usize>) {
     let clean = strip_ansi(raw).replace('\r', "");
+    parse_clean_output(&clean)
+}
+
+fn parse_clean_output(clean: &str) -> (BTreeSet<String>, Option<usize>) {
     let mut discovered = BTreeSet::new();
-    let mut reported_count = None;
     for line in clean.lines() {
         let trimmed = line.trim();
         let after_bar = trimmed
             .strip_prefix('|')
             .or_else(|| trimmed.strip_prefix('│'));
         if let Some(rest) = after_bar {
-            let leading_ws = rest.len() - rest.trim_start().len();
+            let leading_ws = rest.chars().take_while(|c| c.is_whitespace()).count();
             let slug = rest.trim();
             if leading_ws >= 2 && is_skill_slug(slug) {
                 discovered.insert(slug.to_owned());
             }
         }
-        if reported_count.is_none() {
-            let tokens: Vec<&str> = trimmed.split_whitespace().collect();
-            reported_count = tokens.windows(3).find_map(|win| {
-                (win[0] == "Found" && matches!(win[2], "skill" | "skills"))
-                    .then(|| win[1].parse::<usize>().ok())
-                    .flatten()
-            });
-        }
     }
+    let reported_count = found_count_re()
+        .captures(clean)
+        .ok()
+        .flatten()
+        .and_then(|caps| caps.get(1))
+        .and_then(|m| m.as_str().parse::<usize>().ok());
     (discovered, reported_count)
 }
 
 /// Read every skill directory name containing `SKILL.md` under `.claude/skills/`.
 pub fn expected_skills(root: &Path) -> Result<BTreeSet<String>> {
     let skills_dir = root.join(".claude").join("skills");
+    let entries = fs::read_dir(&skills_dir)
+        .map_err(|err| format!("reading {}: {err}", skills_dir.display()))?;
     let mut names = BTreeSet::new();
-    for entry in fs::read_dir(&skills_dir)? {
+    for entry in entries {
         let path = entry?.path();
-        if path.join("SKILL.md").is_file() {
-            let name = path
-                .file_name()
-                .ok_or("skill directory has no name")?
-                .to_string_lossy()
-                .into_owned();
-            names.insert(name);
+        if path.is_dir()
+            && path.join("SKILL.md").is_file()
+            && let Some(name) = path.file_name()
+        {
+            names.insert(name.to_string_lossy().into_owned());
         }
     }
     Ok(names)
@@ -239,9 +285,9 @@ fn report_completed(
     out: &mut dyn Write,
     err: &mut dyn Write,
 ) -> Result<u8> {
-    let (discovered, reported_count) = parse_cli_output(merged);
+    let clean = strip_ansi(merged).replace('\r', "");
+    let (discovered, reported_count) = parse_clean_output(&clean);
     if code != Some(0) || reported_count != Some(expected.len()) || discovered != *expected {
-        let clean = strip_ansi(merged).replace('\r', "");
         write_line(err, &format!("{clean}\n"))?;
         write_line(
             err,
@@ -326,80 +372,96 @@ mod unit_tests {
     use tempfile::TempDir;
 
     #[test]
-    fn find_npx_and_spawn_capture_handle_platform_and_timeout() {
+    fn find_npx_rejects_empty_dirs_and_wrong_platform_files() {
         let dir = TempDir::new().expect("tempdir");
+        fs::write(dir.path().join("npx"), "#!/bin/sh\n").expect("write extensionless npx");
+        let path_val = env::join_paths([Path::new(""), dir.path()]).expect("join paths");
+        assert!(find_npx_in_path(Some(path_val.as_os_str()), /* is_windows = */ true).is_none());
+        #[cfg(unix)]
+        assert!(find_npx_in_path(Some(path_val.as_os_str()), /* is_windows = */ false).is_none());
+
         fs::write(dir.path().join("npx.cmd"), "@echo off\n").expect("write npx.cmd");
-        let path_val = env::join_paths([dir.path()]).expect("join paths");
-        assert!(find_npx_in_path(Some(path_val.clone()), true).is_some());
-        assert!(find_npx_in_path(Some(path_val), false).is_none());
-        assert!(find_npx_in_path(None, false).is_none());
-
-        let mut ok_cmd = {
-            #[cfg(windows)]
-            {
-                let mut c = Command::new("cmd");
-                c.args(["/C", "echo hello"]);
-                c
-            }
-            #[cfg(not(windows))]
-            {
-                let mut c = Command::new("sh");
-                c.args(["-c", "echo hello"]);
-                c
-            }
-        };
-        let res = spawn_and_capture(&mut ok_cmd, Duration::from_secs(10)).expect("ok cmd");
-        assert!(matches!(res, DiscoveryRun::Completed { code: Some(0), .. }));
-
-        let mut slow_cmd = {
-            #[cfg(windows)]
-            {
-                let mut c = Command::new("ping");
-                c.args(["-n", "6", "127.0.0.1"]);
-                c
-            }
-            #[cfg(not(windows))]
-            {
-                let mut c = Command::new("sleep");
-                c.arg("5");
-                c
-            }
-        };
-        let timed = spawn_and_capture(&mut slow_cmd, Duration::from_millis(80)).expect("timeout");
-        assert_eq!(timed, DiscoveryRun::TimedOut);
+        assert!(find_npx_in_path(Some(path_val.as_os_str()), /* is_windows = */ true).is_some());
+        assert!(find_npx_in_path(None, /* is_windows = */ false).is_none());
     }
 
     #[test]
-    fn npx_runner_with_path_and_empty_slug_paths_work() {
-        assert_eq!(strip_ansi("\x1bXkeep"), "\x1bXkeep");
+    fn spawn_capture_kills_process_tree_without_blocking_on_grandchild_pipes() {
+        let dir = TempDir::new().expect("tempdir");
+        let bin = dir.path().join("bin");
+        fs::create_dir_all(&bin).expect("mkdir bin");
+        #[cfg(windows)]
+        fs::write(
+            bin.join("npx.cmd"),
+            "@echo off\r\nping -n 6 127.0.0.1 >nul\r\n",
+        )
+        .expect("write slow npx.cmd");
+        #[cfg(not(windows))]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let script = bin.join("npx");
+            fs::write(&script, "#!/bin/sh\nsleep 5\n").expect("write slow npx");
+            fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).expect("chmod");
+        }
+        let path_val = env::join_paths([&bin]).expect("join paths");
+        let started = Instant::now();
+        let res = NpxRunner {
+            path: Some(path_val),
+        }
+        .run_list(dir.path(), Duration::from_millis(120))
+        .expect("timeout run");
+        assert_eq!(res, DiscoveryRun::TimedOut);
+        assert!(
+            started.elapsed() < Duration::from_secs(3),
+            "timeout blocked for {:?}",
+            started.elapsed()
+        );
+    }
+
+    #[test]
+    fn parser_and_npx_runner_cover_edge_cases() {
+        assert_eq!(
+            strip_ansi("\x1b]0;unterminated\nkeep"),
+            "\x1b]0;unterminated\nkeep"
+        );
         assert!(!is_skill_slug(""));
-        let (slugs, count) = parse_cli_output("|   \nFound 0 skills\n");
+        let (slugs, count) = parse_cli_output("|   \n|\u{00a0}au-one-ws\n(Found 2 skills.)\n");
         assert!(slugs.is_empty());
-        assert_eq!(count, Some(0));
+        assert_eq!(count, Some(2));
+        let (_, signed_count) = parse_cli_output("Found +2 skills\n");
+        assert_eq!(signed_count, None);
 
         let dir = TempDir::new().expect("tempdir");
+        fs::create_dir_all(dir.path().join("npx.cmd")).expect("dir named npx.cmd");
+        assert!(!is_executable_file(
+            &dir.path().join("npx.cmd"),
+            /* is_windows = */ true
+        ));
         let missing = NpxRunner { path: None }
             .run_list(dir.path(), Duration::from_secs(5))
             .expect("missing npx");
         assert_eq!(missing, DiscoveryRun::MissingNpx);
 
-        let bin = dir.path().join("bin");
+        let bin = dir.path().join("ok_bin");
         fs::create_dir_all(&bin).expect("mkdir bin");
         #[cfg(windows)]
-        fs::write(bin.join("npx.cmd"), "@echo off\r\necho Found 1 skill\r\n").expect("write");
+        fs::write(bin.join("npx.cmd"), "@echo off\r\necho Found 1 skill\r\n").expect("write ok");
         #[cfg(not(windows))]
         {
             use std::os::unix::fs::PermissionsExt;
             let script = bin.join("npx");
-            fs::write(&script, "#!/bin/sh\necho 'Found 1 skill'\n").expect("write");
+            fs::write(&script, "#!/bin/sh\necho 'Found 1 skill'\n").expect("write ok");
             fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).expect("chmod");
         }
         let path_val = env::join_paths([&bin]).expect("join paths");
-        let res = NpxRunner {
+        let done = NpxRunner {
             path: Some(path_val),
         }
         .run_list(dir.path(), Duration::from_secs(10))
-        .expect("fake npx");
-        assert!(matches!(res, DiscoveryRun::Completed { code: Some(0), .. }));
+        .expect("fast fake npx");
+        assert!(matches!(
+            done,
+            DiscoveryRun::Completed { code: Some(0), .. }
+        ));
     }
 }

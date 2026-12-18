@@ -135,6 +135,8 @@ fn cli_rejects_unknown_argument() {
     assert!(accounting_skills::verify_skills_cli::cli(args.into_iter()).is_err());
     let missing_root = vec!["--root".into()];
     assert!(accounting_skills::verify_skills_cli::cli(missing_root.into_iter()).is_err());
+    let flag_as_root = vec!["--root".into(), "--other".into()];
+    assert!(accounting_skills::verify_skills_cli::cli(flag_as_root.into_iter()).is_err());
     let empty_dir = TempDir::new().expect("tempdir");
     let no_skills = vec!["--root".into(), empty_dir.path().as_os_str().to_os_string()];
     assert!(accounting_skills::verify_skills_cli::cli(no_skills.into_iter()).is_err());

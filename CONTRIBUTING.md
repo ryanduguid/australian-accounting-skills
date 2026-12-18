@@ -24,7 +24,7 @@ when editing either root file.
 
 ## Local verification
 
-Python 3.14 or newer, and Rust 1.99 or newer for the validation-pack, coverage and citation checks. Install
+Python 3.14 or newer, and Rust 1.99 or newer for the Skills CLI, validation-pack, coverage and citation checks. Install
 the pinned test dependency, Pyright and Ruff first, and put ShellCheck 0.11.0
 and actionlint 1.7.12 on the path:
 

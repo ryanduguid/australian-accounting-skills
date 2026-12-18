@@ -13,6 +13,8 @@ are retired:
 | `prepare-trial` | `prepare_trial.py` |
 | `build-plugin-evals` | `build_plugin_evals.py` |
 
+`verify-skills-cli [--root PATH]` verifies that `npx --yes skills@1.5.22 add . --list` discovers every skill under `.claude/skills/`. `tests/verify_skills_cli.py` remains only as a thin compatibility shim delegating to `accounting-skills verify-skills-cli` for the shared `subcontractor-accounting-v1` consumer verifier.
+
 `last-changed --write` refreshes `docs/skill-last-changed.md` from Git history.
 `last-changed --check` exits 2 when its dates need a refresh. Both need a full
 clone. Verify checks the report on main and warns when it needs a refresh.
