@@ -6,32 +6,32 @@ tested. The sections below give the commands. The MCP server is the optional
 
 | Route | Revision | MCP server | Terminal | Tested | Update |
 | --- | --- | --- | --- | --- | --- |
-| [Skills CLI from a release checkout](#tagged-127-workflow-release) | v0.14.0 tag | No | Yes | Skills CLI 1.5.22 copied all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.14.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) with a new checkout |
-| [Claude Code plugin at the release tag](#tagged-127-workflow-release) | v0.14.0 tag | Yes, `aus-accounting-mcp` 0.15.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.1.1 executable | No for `/plugin` in a session; yes for `claude plugin` | Claude Code 2.1.341 installed all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.14.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) by reinstalling the marketplace and plugin |
-| [Codex plugin at the release tag](#tagged-127-workflow-release) | v0.14.0 tag | No | Yes | Codex CLI 0.177.3 installed all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.14.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) by removing the plugin and its marketplace first |
-| [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.14.0 tag (release bundle of skill ZIPs, or source ZIP as a fallback), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to check the checksum or build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026. Earlier, the v0.9.0 bundle's checksum and its 113 inner ZIPs were checked on Linux on 6 December 2026; no upload was tried | Not documented |
-| [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | v0.14.0 tag through the release bundle's skill ZIPs, or the default branch through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to check the checksum or build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
+| [Skills CLI from a release checkout](#tagged-130-workflow-release) | v0.15.0 tag | No | Yes | Skills CLI 1.5.22 copied all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.15.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) with a new checkout |
+| [Claude Code plugin at the release tag](#tagged-130-workflow-release) | v0.15.0 tag | Yes, `aus-accounting-mcp` 0.15.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.1.1 executable | No for `/plugin` in a session; yes for `claude plugin` | Claude Code 2.1.341 installed all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.15.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) by reinstalling the marketplace and plugin |
+| [Codex plugin at the release tag](#tagged-130-workflow-release) | v0.15.0 tag | No | Yes | Codex CLI 0.177.3 installed all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.15.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) by removing the plugin and its marketplace first |
+| [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.15.0 tag (release bundle of skill ZIPs, or source ZIP as a fallback), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to check the checksum or build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026. Earlier, the v0.9.0 bundle's checksum and its 113 inner ZIPs were checked on Linux on 6 December 2026; no upload was tried | Not documented |
+| [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | v0.15.0 tag through the release bundle's skill ZIPs, or the default branch through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to check the checksum or build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
 | [Claude Code plugin, development](#claude-code-plugin) | Default branch | Yes, `aus-accounting-mcp` 0.15.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.1.1 executable | No for `/plugin` in a session; yes for `claude plugin` | `/context` measured the 97-skill listing at commit 472112e on 5 November 2026; `claude mcp list` reported the 0.9.0 server connected on Linux on 15 November 2026; the 0.12.0 server answered `tools/list` with 27 tools on Linux on 24 November 2026, the 0.13.0 server with 29 tools and the 1.4.0 executable on 26 November 2026, and the 0.14.2 server with 29 tools and its GST worksheet running the 2.0.0 Windows executable on 8 December 2026. On 13 December 2026, 0.15.0 returned 29 tools and ran the GST, GIC and SIC checks with the 2.1.1 Windows executable. These checks ran outside Claude Code | Not documented |
 | [Codex plugin, development](#codex-plugin) | Default branch | No | Yes | None recorded | Not documented |
 | [Cursor plugin, development](#cursor-plugin) | Default branch in the local plugins folder; the tracked branch in a team marketplace | No | Yes for the local folder; no for a team marketplace | Not tested; the manifest has not been loaded in Cursor | Team marketplace: **Refresh** in the dashboard, documented by Cursor; not tested. Local folder: not documented |
 | [Skills CLI from GitHub](#any-agent-via-the-skills-cli) | Default branch | No | Yes | `--agent opencode` copied all 97 skills from `main` at 472112e on 5 November 2026; install and discovery only, on Linux | `npx --yes skills@1.5.22 update`, documented in the skills CLI README at v1.5.22; not tested |
 | [Skills CLI from a development checkout](#development-checkout) | Default branch | No | Yes | A checkout at `63967e8` produced 50 skills in each target directory on 8 September 2026 | Not tested. Pull the checkout and run `add` again; the skills CLI README at v1.5.22 does not say whether `add` overwrites |
-| [Any MCP client, through a local server](#any-mcp-client-through-a-local-server) | v0.14.0 tag or default branch checkout | No; this route is itself an MCP server, serving the skills | Yes | On Linux on 15 November 2026, through the commands below: the MCP Python SDK 2.3.0 client listed all 107 skills and got `bas-preparation` byte for byte, `claude mcp list` on Claude Code 2.1.316 reported the server connected, and Codex CLI 0.169.0 registered it; no model run | `git pull` in the checkout; the server reads the files on each call |
-| [Manual copy](#manual-copy) | v0.14.0 tag | No | Yes | None recorded | Copy again from a checkout of the new tag; not tested |
+| [Any MCP client, through a local server](#any-mcp-client-through-a-local-server) | v0.15.0 tag or default branch checkout | No; this route is itself an MCP server, serving the skills | Yes | On Linux on 15 November 2026, through the commands below: the MCP Python SDK 2.3.0 client listed all 107 skills and got `bas-preparation` byte for byte, `claude mcp list` on Claude Code 2.1.316 reported the server connected, and Codex CLI 0.169.0 registered it; no model run | `git pull` in the checkout; the server reads the files on each call |
+| [Manual copy](#manual-copy) | v0.15.0 tag | No | Yes | None recorded | Copy again from a checkout of the new tag; not tested |
 
-### Tagged 127-workflow release
+### Tagged 130-workflow release
 
-Start with v0.14.0, the latest published release. From a separate project
+Start with v0.15.0, the latest published release. From a separate project
 directory, install from a checkout of that tag:
 
 ```bash
-git clone --branch v0.14.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git accounting-skills-release
+git clone --branch v0.15.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git accounting-skills-release
 npx --yes skills@1.5.22 add ./accounting-skills-release --agent codex claude-code --skill '*' --yes --copy
 ```
 
-This copies all 127 released workflows into the current project's Codex
+This copies all 130 released workflows into the current project's Codex
 and Claude Code directories. It leaves global installations unchanged.
-Keep the v0.14.0 checkout's licence and notice with any v0.14.0 skill
+Keep the v0.15.0 checkout's licence and notice with any v0.15.0 skill
 folder you redistribute. A tag
 fixes the installed revision; it does not certify model outputs. The
 [evaluation guide](EVAL.md) records the tested revisions and limitations.
@@ -40,25 +40,25 @@ To install the same release as a Claude Code plugin, add the marketplace at
 its tag, inside a session:
 
 ```
-/plugin marketplace add ryanduguid/australian-accounting-skills#v0.14.0
+/plugin marketplace add ryanduguid/australian-accounting-skills#v0.15.0
 /plugin install australian-accounting-skills@ryanduguid
 ```
 
 You can also install the Claude Code plugin from a terminal.
 
 ```bash
-claude plugin marketplace add ryanduguid/australian-accounting-skills#v0.14.0
+claude plugin marketplace add ryanduguid/australian-accounting-skills#v0.15.0
 claude plugin install australian-accounting-skills@ryanduguid
 ```
 
 Run these commands in a terminal to install the same release in Codex.
 
 ```bash
-codex plugin marketplace add ryanduguid/australian-accounting-skills --ref v0.14.0
+codex plugin marketplace add ryanduguid/australian-accounting-skills --ref v0.15.0
 codex plugin add australian-accounting-skills@ryanduguid
 ```
 
-The Claude Code plugin in v0.14.0 starts `aus-accounting-mcp` 0.15.0 through `uvx`. It needs
+The Claude Code plugin in v0.15.0 starts `aus-accounting-mcp` 0.15.0 through `uvx`. It needs
 Python 3.14 or later, uv and Git. For tax worksheets, install the
 [2.1.1 calculator executable](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.1.1).
 The v0.10.0 to v0.12.0 plugins start 0.14.2 and pair with the 2.0.0 executable.
@@ -69,7 +69,7 @@ Save local edits separately before updating. These terminal commands were tested
 with unmodified files and a dedicated `ryanduguid` marketplace. If another plugin
 uses the marketplace, removing it could disrupt that plugin.
 
-- For the **Skills CLI**, clone v0.14.0 into a new directory. From the original project,
+- For the **Skills CLI**, clone v0.15.0 into a new directory. From the original project,
   repeat the `add` command above with the new checkout path.
 - For **Claude Code**, run `claude plugin marketplace remove ryanduguid`, then repeat
   the 2 Claude Code terminal commands above. The old cache remained on disk.
@@ -83,7 +83,7 @@ each upgrade and clean v0.12.0 install, SHA-256 checks matched all 502 files
 under `.claude/skills/` in the tagged checkout, including 125 `SKILL.md` files.
 For the Skills CLI, both project directories matched. For plugins, the checks
 covered the installed cache. These checks did not run a model or start the MCP server.
-They were not rerun on v0.14.0.
+They were not rerun on v0.15.0.
 
 ### Claude.ai or the Claude desktop app, without a terminal
 
@@ -92,24 +92,24 @@ Anthropic's [Use skills in Claude](https://support.claude.com/en/articles/125121
 article, read on 31 October 2026. Claude Code remains this repository's tested
 runtime; this route has not been separately tested, and the menus can change.
 
-The [v0.14.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.14.0)
-attaches `australian-accounting-skills-0.14.0-skills.bundle.zip`: one upload-ready
-ZIP for each of the 127 skills, and nothing else. It is skills only, with no MCP
+The [v0.15.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.15.0)
+attaches `australian-accounting-skills-0.15.0-skills.bundle.zip`: one upload-ready
+ZIP for each of the 130 skills, and nothing else. It is skills only, with no MCP
 server and no calculators.
 
-1. From the v0.14.0 release, download `australian-accounting-skills-0.14.0-skills.bundle.zip`
+1. From the v0.15.0 release, download `australian-accounting-skills-0.15.0-skills.bundle.zip`
    and `SHA256SUMS` into one folder.
 2. Check the bundle against `SHA256SUMS`. In PowerShell in that folder, the 2
    hashes shown must match:
 
    ```powershell
-   (Get-FileHash .\australian-accounting-skills-0.14.0-skills.bundle.zip -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\australian-accounting-skills-0.15.0-skills.bundle.zip -Algorithm SHA256).Hash.ToLower()
    Select-String -Path .\SHA256SUMS -Pattern 'skills.bundle.zip'
    ```
 
    On Linux, `sha256sum --check --ignore-missing SHA256SUMS` must print `OK`. If
    the hashes differ, delete the download and do not upload anything from it.
-3. Extract the bundle. The BAS workflow is `australian-accounting-skills-0.14.0-bas-preparation.zip`;
+3. Extract the bundle. The BAS workflow is `australian-accounting-skills-0.15.0-bas-preparation.zip`;
    every other skill's ZIP is named the same way. Do not extract that inner ZIP:
    its only root entry is the `bas-preparation` folder, as the upload expects.
 4. In Claude, confirm that code execution and file creation is on, then go to
@@ -122,7 +122,7 @@ skill: that is shown only by step 5's check.
 
 If you cannot use the bundle, package a skill by hand instead:
 
-1. Download the source ZIP from the [v0.14.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.14.0) and extract it.
+1. Download the source ZIP from the [v0.15.0 release](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.15.0) and extract it.
 2. Open `.claude/skills` in the extracted folder. Files and folders starting with
    a dot can be hidden, so show hidden items if you cannot see it.
 3. Make a ZIP of one skill's folder, such as `bas-preparation`. Keep the folder's
@@ -153,7 +153,7 @@ Each skill folder also includes the repository's `LICENSE` and `NOTICE` from
 the same commit.
 
 These ZIPs are built on your machine, not downloaded. They hold the skills of whatever the
-checkout has checked out: a checkout of the `v0.14.0` tag gives that release's
+checkout has checked out: a checkout of the `v0.15.0` tag gives that release's
 skills, and one of the default branch can include later changes. The command
 is not in v0.6.0 or earlier. Anthropic's article says skill sharing works in both chat and
 Cowork; uploading a skill for Cowork has not been tested.
@@ -166,7 +166,7 @@ Enterprise, Healthcare and Edu users, subject to workspace settings. This route
 has not been tested. The article does not state the upload's file format, so
 the ZIPs follow OpenAI's API guide.
 
-1. Get the skill's ZIP from the [v0.14.0 release bundle](#claudeai-or-the-claude-desktop-app-without-a-terminal),
+1. Get the skill's ZIP from the [v0.15.0 release bundle](#claudeai-or-the-claude-desktop-app-without-a-terminal),
    after checking the bundle's checksum (steps 1 to 3 there), or
    [build it from a checkout](#upload-zips-built-from-a-checkout).
 2. In ChatGPT's sidebar, select **Plugins**, then the **Skills** tab.
@@ -185,7 +185,7 @@ plugin marketplace from GitHub, following OpenAI's
 article, read on 13 November 2026: in the Admin Console's **Plugins**, choose
 **Add**, then **Import marketplace**, enter
 `https://github.com/ryanduguid/australian-accounting-skills` and, optionally,
-the tag `v0.14.0`. The article accepts a Codex marketplace,
+the tag `v0.15.0`. The article accepts a Codex marketplace,
 `.agents/plugins/marketplace.json`, which here lists the Codex plugin: the
 skills without an MCP server. This repository also has a Claude-compatible
 `.claude-plugin/marketplace.json`, whose plugin declares the MCP server, and the
@@ -195,7 +195,7 @@ tested: no workspace was available.
 ### Development installations
 
 The options below resolve the default branch or installed repository revision.
-They can deliver unreleased changes made after v0.14.0. Choose them when you intend to test development work.
+They can deliver unreleased changes made after v0.15.0. Choose them when you intend to test development work.
 
 ### Claude Code plugin
 
@@ -223,7 +223,7 @@ Tax calculators section says how to download and verify that 2.1.1 release and r
 To run the skills without the server, disable it with
 `/mcp` in Claude Code. The `npx skills` and Codex routes do not start it.
 
-The v0.13.0 and v0.14.0 Skills tags carry the 0.15.0 pin, by its release commit `327660998bbc92ff999bb117207de90c8da4c884`. The v0.10.0, v0.11.0 and v0.12.0 Skills tags carry the 0.14.2 pin, by its release commit `f3006a19f3eca29147738a8d300b62477196b950`. The v0.8.2 and v0.9.0 Skills tags carry the 0.13.0 pin, by its release commit `704cbd9eb79a4608d607028c4cde67ae98b956e7`. The v0.8.1 and v0.8.0 Skills tags carry the 0.12.0 pin, by its release commit `bf2619c95e211685ca4c996cc7c04f9e400a616e`. The v0.7.0 Skills tag carries the 0.8.0 pin, by its release commit `7b9b0e27d5cb3edae67854df1626feb4672b65e8`. The immutable v0.6.0 and v0.5.0 Skills tags retain their MCP 0.6.0 plugin pin, and v0.4.0 its original 0.2.7 pin.
+The v0.13.0, v0.14.0 and v0.15.0 Skills tags carry the 0.15.0 pin, by its release commit `327660998bbc92ff999bb117207de90c8da4c884`. The v0.10.0, v0.11.0 and v0.12.0 Skills tags carry the 0.14.2 pin, by its release commit `f3006a19f3eca29147738a8d300b62477196b950`. The v0.8.2 and v0.9.0 Skills tags carry the 0.13.0 pin, by its release commit `704cbd9eb79a4608d607028c4cde67ae98b956e7`. The v0.8.1 and v0.8.0 Skills tags carry the 0.12.0 pin, by its release commit `bf2619c95e211685ca4c996cc7c04f9e400a616e`. The v0.7.0 Skills tag carries the 0.8.0 pin, by its release commit `7b9b0e27d5cb3edae67854df1626feb4672b65e8`. The immutable v0.6.0 and v0.5.0 Skills tags retain their MCP 0.6.0 plugin pin, and v0.4.0 its original 0.2.7 pin.
 Installing only its skill files with the tagged command above does not launch
 that server. The development plugin's pin does not change the tagged archive.
 
@@ -337,7 +337,7 @@ agents' copies were not opened in those agents.
 
 ### Development checkout
 
-v0.14.0 contains 127 skills, and the default `main` branch can be ahead of it.
+v0.15.0 contains 130 skills, and the default `main` branch can be ahead of it.
 To try `main`, the default branch, in a separate project, clone it and install the
 local checkout:
 
@@ -435,7 +435,7 @@ reads the local checkout and starts no MCP server. To install from a downloaded
 release archive instead, check it first with [Verify a downloaded release](https://github.com/ryanduguid/release-policy/blob/main/docs/verify-a-release.md).
 
 ```bash
-git clone --branch v0.14.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git australian-accounting-skills
+git clone --branch v0.15.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git australian-accounting-skills
 mkdir -p ~/.claude/skills
 cp -r australian-accounting-skills/.claude/skills/* ~/.claude/skills/
 ```
@@ -443,7 +443,7 @@ cp -r australian-accounting-skills/.claude/skills/* ~/.claude/skills/
 PowerShell:
 
 ```powershell
-git clone --branch v0.14.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git australian-accounting-skills
+git clone --branch v0.15.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git australian-accounting-skills
 New-Item -ItemType Directory -Force "$HOME/.claude/skills"
 Copy-Item -Recurse australian-accounting-skills/.claude/skills/* "$HOME/.claude/skills/"
 ```
@@ -452,8 +452,8 @@ Or copy individual skill folders into `<project>/.claude/skills/`. Folders on `m
 
 ### Versioning
 
-The tagged `v0.14.0` release contains and tests all 127 skills as a set.
-`v0.13.0`, `v0.12.0` and `v0.11.0` contained 125, `v0.10.0` contained 118, `v0.9.0` and `v0.8.2` contained 113, `v0.8.1` and `v0.8.0` contained 112, `v0.7.0` and `v0.6.0` contained 107, `v0.5.0` 76, `v0.3.1` to `v0.4.0` 65, `v0.3.0` 63, `v0.2.1` and `v0.2.0` 19, and the earlier `v0.1.5` release the
+The tagged `v0.15.0` release contains and tests all 130 skills as a set.
+`v0.14.0` contained 127, `v0.13.0`, `v0.12.0` and `v0.11.0` contained 125, `v0.10.0` contained 118, `v0.9.0` and `v0.8.2` contained 113, `v0.8.1` and `v0.8.0` contained 112, `v0.7.0` and `v0.6.0` contained 107, `v0.5.0` 76, `v0.3.1` to `v0.4.0` 65, `v0.3.0` 63, `v0.2.1` and `v0.2.0` 19, and the earlier `v0.1.5` release the
 original 9 practice skills. Installing
 a subset by hand can break skills that call their siblings:
 
@@ -464,7 +464,7 @@ a subset by hand can break skills that call their siblings:
   reference, and the costing, claim, retention and WIP skills cross-reference
   each other
 
-The [recommended installation](#tagged-127-workflow-release) pins v0.14.0.
+The [recommended installation](#tagged-130-workflow-release) pins v0.15.0.
 The [development options](#development-installations) can be ahead of that tag.
 Install the full tagged pack so sibling references stay consistent. The
 9-skill `v0.1.5` pack remains available from its tag for anyone who cites

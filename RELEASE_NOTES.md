@@ -1,3 +1,26 @@
+# v0.15.0
+
+Inventory grows from 127 to 130 skills, with 276 fabricated validation cards
+(up from 273), 182 routing prompts (up from 179) and 2 figures cards covering
+7 lodged return fields. The Claude Code plugin keeps the `aus-accounting-mcp`
+0.15.0 release pin and pairs with `australian-tax-calculators` 2.1.1.
+
+## Highlights
+
+- **Centrelink entitlements, Federal Budget impact and visa-worker employment:**
+  adds 3 Apache-2.0 skills, `au-centrelink-entitlements`,
+  `au-federal-budget-impact` and `au-visa-worker-employment`, with validation
+  cards, routing prompts and source manifests, bringing the inventory to 130
+  skills (#642).
+- **CPI, WPI, AWOTE and AASB inflation guidance:** embeds primary-source ABS
+  indexation (CPI, WPI, AWOTE), ITAA 1997 Subdivision 960-M indexation factors,
+  excise and fuel tax credit biannual CPI indexation and AASB inflation
+  considerations across affected skills (#641).
+- **Rust verification tooling and workflow pins:** ports `verify_skills_cli`
+  into the `accounting-skills` Rust crate with path-containment enforcement and
+  unit tests (#643), and pins reusable `release-policy` workflows to `v0.15.1`
+  (#640).
+
 # v0.14.0
 
 Inventory grows from 125 to 127 skills, with 273 fabricated validation cards
