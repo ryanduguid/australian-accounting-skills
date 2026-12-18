@@ -255,17 +255,31 @@ fn parse_clean_output(clean: &str) -> (BTreeSet<String>, Option<usize>) {
     (discovered, reported_count)
 }
 
+/// Resolve `parent/name` canonically inside `parent`, refusing entries that escape it.
+fn contained_entry(parent: &Path, name: impl AsRef<Path>) -> Option<PathBuf> {
+    let target = fs::canonicalize(parent.join(name)).ok()?;
+    target.starts_with(parent).then_some(target)
+}
+
 /// Read every skill directory name containing `SKILL.md` under `.claude/skills/`.
 pub fn expected_skills(root: &Path) -> Result<BTreeSet<String>> {
-    let skills_dir = root.join(".claude").join("skills");
-    let entries = fs::read_dir(&skills_dir)
-        .map_err(|err| format!("reading {}: {err}", skills_dir.display()))?;
+    let root = fs::canonicalize(root)?;
+    let skills_dir = contained_entry(&root, ".claude")
+        .and_then(|claude| contained_entry(&claude, "skills"))
+        .filter(|skills| skills.is_dir())
+        .ok_or_else(|| {
+            format!(
+                "reading {}: directory not found",
+                root.join(".claude").join("skills").display()
+            )
+        })?;
     let mut names = BTreeSet::new();
-    for entry in entries {
-        let path = entry?.path();
-        if path.is_dir()
-            && path.join("SKILL.md").is_file()
-            && let Some(name) = path.file_name()
+    for entry in fs::read_dir(&skills_dir)? {
+        let name = entry?.file_name();
+        if contained_entry(&skills_dir, &name)
+            .filter(|dir| dir.is_dir())
+            .and_then(|dir| contained_entry(&dir, "SKILL.md"))
+            .is_some_and(|file| file.is_file())
         {
             names.insert(name.to_string_lossy().into_owned());
         }
@@ -463,5 +477,29 @@ mod unit_tests {
             done,
             DiscoveryRun::Completed { code: Some(0), .. }
         ));
+    }
+
+    #[test]
+    fn expected_skills_enforces_containment_and_handles_missing_dirs() {
+        let dir = TempDir::new().expect("tempdir");
+        assert!(expected_skills(&dir.path().join("missing-root")).is_err());
+        assert!(expected_skills(dir.path()).is_err());
+
+        let skills = dir.path().join(".claude").join("skills");
+        fs::create_dir_all(skills.join("good-skill")).expect("mkdir skill");
+        fs::write(skills.join("good-skill").join("SKILL.md"), "# Good\n").expect("write skill");
+        fs::create_dir_all(skills.join("empty-dir")).expect("mkdir empty");
+        fs::write(skills.join("notes.txt"), "ignore\n").expect("write file");
+
+        #[cfg(unix)]
+        {
+            let outside = TempDir::new().expect("outside");
+            fs::write(outside.path().join("SKILL.md"), "# Escaped\n").expect("write outside");
+            std::os::unix::fs::symlink(outside.path(), skills.join("escaped-skill"))
+                .expect("symlink");
+        }
+
+        let found = expected_skills(dir.path()).expect("expected skills");
+        assert_eq!(found, BTreeSet::from(["good-skill".to_owned()]));
     }
 }
