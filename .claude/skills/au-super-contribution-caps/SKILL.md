@@ -11,7 +11,7 @@ Income year, each fund's contribution report by type (employer, salary sacrifice
 
 ## Workflow
 
-1. Read the concessional and non-concessional caps for the year from the ATO pages. Do not carry a prior year's cap forward.
+1. Read the concessional and non-concessional caps for the year from the ATO pages. Do not carry a prior year's cap forward. Note that the concessional cap (and its multiple for the non-concessional cap) indexes by AWOTE in fixed increments, whereas the general transfer balance cap indexes by CPI; an individual who already had a transfer balance account receives only proportional indexation of their unused personal cap under ss 294-35 and 294-40 of the *Income Tax Assessment Act 1997* (subject to s 294-40(1)(b), with no indexation if the balance ever exceeded the cap) rather than the full general increase.
 
 2. Classify every contribution by type from the fund reports. Treat a personal contribution as concessional only where evidence shows it will be claimed as a deduction and the ATO's conditions for that deduction are met; otherwise mark its type `UNVERIFIED`. Keep any contribution the ATO excludes from the caps out of both tests and show it separately.
 

@@ -11,7 +11,7 @@ The instalment notice or activity statement showing the option used (amount at T
 
 ## Workflow
 
-1. Identify the instalment option in use, every instalment already paid or varied this year, and any credit claimed at 5B in an earlier quarter. Tie them to the ATO account or activity statements.
+1. Identify the instalment option in use, every instalment already paid or varied this year, and any credit claimed at 5B in an earlier quarter. Tie them to the ATO account or activity statements. Note that Commissioner-notified quarterly instalment amounts incorporate the statutory GDP adjustment factor for the income year under s 45-405 of Schedule 1 to the *Taxation Administration Act 1953* (distinct from CPI, with separate timing rules for early-balancing substituted accounting periods); verify the published factor at the ATO before comparing notified and varied amounts.
 
 2. Build the estimate of instalment income for the full year from year-to-date actuals plus a documented forecast. Record each assumption and its source; an unsupported forecast leaves the variation `UNVERIFIED`.
 
