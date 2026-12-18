@@ -30,7 +30,11 @@ client and the authorised reviewer.
 1. **Structure the workbook.** An Assumptions sheet holds every editable
    driver as a named input cell or named input row, values only. Schedule and
    statement sheets hold formulas only. A reviewer should be able to change any
-   assumption without touching a formula.
+   assumption without touching a formula. State explicitly whether the model is
+   built on a nominal or real basis (never mix nominal cash flows with a real
+   discount rate, or vice versa) and place CPI, WPI or AWOTE escalation drivers
+   and contract review dates on the Assumptions sheet with their ABS series and
+   reference base period (noting the ABS September 2025 = 100.00 CPI rebase).
 2. **Style the inputs.** Input cells carry the input colour (blue, 0000FF) and
    nothing else does. A hard-coded number typed over a formula is the most
    common model fault: invisible in the totals, wrong the moment an assumption
