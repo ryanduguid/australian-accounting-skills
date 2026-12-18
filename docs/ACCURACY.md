@@ -142,4 +142,4 @@ handled each card is a dated, human-confirmed record, covered in
 runs supply the grading rubric in the prompt. Of 276 validation cards, 160
 have no confirmed verdict. These comprise 12 observed cards and 148 with
 no recorded run. All 7 figures-card fields lack a confirmed model verdict.
-Of 1,181 indexed primary sources, 840 have no recorded human review date.
+Of 1,182 indexed primary sources, 841 have no recorded human review date.
