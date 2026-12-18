@@ -1,92 +1,35 @@
 # Copyright 2026 Ryan Duguid. SPDX-License-Identifier: Apache-2.0
-"""Verify that the documented Skills CLI consumer discovers every skill."""
+"""Thin compatibility shim delegating Skills CLI discovery to accounting-skills."""
 
 from __future__ import annotations
 
 import os
-import re
-import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-SKILLS_CLI_VERSION = "1.5.22"
-# A registry download and a skill listing take seconds; 5 minutes is a stall.
-NPX_TIMEOUT_SECONDS = 300
-EXPECTED_SKILLS = {path.parent.name for path in (REPOSITORY / ".claude" / "skills").glob("*/SKILL.md")}
-ANSI_ESCAPE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07]*(?:\x07|\x1b\\))")
-SKILL_LINE = re.compile(r"^[|│]\s{2,}([a-z0-9][a-z0-9-]*)\s*$")
+MANIFEST = REPOSITORY / "tools" / "accounting-skills" / "Cargo.toml"
+BINARY_NAME = "accounting-skills.exe" if os.name == "nt" else "accounting-skills"
+RELEASE_BINARY = REPOSITORY / "tools" / "accounting-skills" / "target" / "release" / BINARY_NAME
 
 
 def main() -> int:
-    npx = shutil.which("npx")
-    if npx is None:
-        print("npx is required for the Skills CLI discovery check", file=sys.stderr)
-        return 1
-
-    environment = os.environ.copy()
-    environment.update(
-        {
-            "CI": "1",
-            "DISABLE_TELEMETRY": "1",
-            "DO_NOT_TRACK": "1",
-            "FORCE_COLOR": "0",
-            "NO_COLOR": "1",
-        }
-    )
-    try:
-        result = subprocess.run(
-            [
-                npx,
-                "--yes",
-                f"skills@{SKILLS_CLI_VERSION}",
-                "add",
-                ".",
-                "--list",
-            ],
-            cwd=REPOSITORY,
-            env=environment,
-            capture_output=True,
-            check=False,
-            encoding="utf-8",
-            errors="replace",
-            text=True,
-            # This downloads the CLI from the npm registry. Without a bound, a stalled
-            # registry or a CLI waiting on input blocks until the workflow timeout.
-            timeout=NPX_TIMEOUT_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
-        print(
-            f"Skills CLI discovery timed out after {NPX_TIMEOUT_SECONDS}s: the npm "
-            "registry stalled or the CLI waited on input",
-            file=sys.stderr,
-        )
-        return 1
-    output = ANSI_ESCAPE.sub("", f"{result.stdout}\n{result.stderr}").replace("\r", "")
-    discovered = {
-        match.group(1)
-        for line in output.splitlines()
-        if (match := SKILL_LINE.fullmatch(line.strip())) is not None
-    }
-    count_match = re.search(r"\bFound\s+(\d+)\s+skills?\b", output)
-    reported_count = int(count_match.group(1)) if count_match else None
-
-    if result.returncode != 0 or reported_count != len(EXPECTED_SKILLS) or discovered != EXPECTED_SKILLS:
-        print(output, file=sys.stderr)
-        print(
-            "Skills CLI discovery mismatch: "
-            f"exit={result.returncode}, reported={reported_count}, "
-            f"expected={sorted(EXPECTED_SKILLS)}, discovered={sorted(discovered)}",
-            file=sys.stderr,
-        )
-        return 1
-
-    print(
-        f"skills@{SKILLS_CLI_VERSION} discovered all "
-        f"{len(EXPECTED_SKILLS)} expected skills"
-    )
-    return 0
+    if RELEASE_BINARY.is_file():
+        command = [str(RELEASE_BINARY), "verify-skills-cli", "--root", str(REPOSITORY)]
+    else:
+        command = [
+            "cargo",
+            "run",
+            "--locked",
+            "--quiet",
+            "--manifest-path",
+            str(MANIFEST),
+            "--",
+            "verify-skills-cli",
+            "--root",
+            str(REPOSITORY),
+        ]
+    return subprocess.run(command, check=False).returncode
 
 
 if __name__ == "__main__":

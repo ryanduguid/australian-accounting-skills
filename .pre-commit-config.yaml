@@ -7,7 +7,7 @@
 #
 # Ruff, Pyright, ShellCheck and actionlint are pinned to the versions verify.yml
 # installs, so a hook that passes here cannot fail there on a version difference.
-# The validation-pack, coverage-matrix and citations hooks run native commands in
+# The validation-pack, skills-cli-discovery, coverage-matrix and citations hooks run native commands in
 # tools/accounting-skills, so they need Rust 1.99 or later; that directory's rust-toolchain.toml pins the
 # version CI uses.
 #
@@ -74,11 +74,10 @@ repos:
 
       - id: skills-cli-discovery
         name: Skills CLI discovery
-        entry: python tests/verify_skills_cli.py
-        language: python
-        additional_dependencies: ["PyYAML==6.0.5"]
+        entry: cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- verify-skills-cli
+        language: system
         pass_filenames: false
-        files: ^(\.claude/skills/|\.claude-plugin/|tests/verify_skills_cli\.py)
+        files: ^(\.claude/skills/|\.claude-plugin/|tests/verify_skills_cli\.py$|tools/accounting-skills/(src/|tests/verify_skills_cli\.rs$|Cargo\.(toml|lock)$|rust-toolchain\.toml$))
 
       - id: coverage-matrix
         name: coverage.json matches the tree

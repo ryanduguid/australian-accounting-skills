@@ -33,6 +33,7 @@ fn run() -> Result<u8> {
         Some("review-state") => return accounting_skills::review_state::cli(args),
         Some("audit-grader-reads") => return accounting_skills::grader_audit::cli(args),
         Some("critical-rules-hook") => return accounting_skills::critical_rules::cli(args),
+        Some("verify-skills-cli") => return accounting_skills::verify_skills_cli::cli(args),
         Some("build-coverage") => {}
         _ => {
             return Err(
