@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import re
 import subprocess
 import tomllib
@@ -68,6 +67,11 @@ def ci_gate_commands() -> list[str]:
                 continue
             commands.append(" ".join(step["run"].split()))
     return commands
+
+
+def filter_clauses(expression: str) -> list[str]:
+    """Split .gitleaks.toml's filter into its top-level `||` alternatives."""
+    return re.split(r"^\|\| ", expression.strip(), flags=re.M)
 
 
 class ContributorCheckTests(unittest.TestCase):
@@ -262,7 +266,7 @@ class ContributorCheckTests(unittest.TestCase):
         """The default private-key rule takes headers 3 at a time.
 
         Its match can end on a real key's own header, which the fixture's
-        allowlist then hides, leaving the body after it unscanned.
+        exception then hides, leaving the body after it unscanned.
         private-key-body must report that body, however it is wrapped or
         escaped, and pass the headers the recorded calls hold.
         """
@@ -312,75 +316,74 @@ class ContributorCheckTests(unittest.TestCase):
         self.assertTrue(
             re.fullmatch(rule["path"], "tools/accounting-skills/tests/validation_recorded.json.fixture")
         )
-        # The placeholder allowlist must name no path the rule does not scan,
-        # or a key after placeholder headers there would go unreported.
-        placeholder_paths = [
-            path
-            for allowlist in config["allowlists"]
-            if "private-key" in allowlist.get("targetRules", [])
-            for path in allowlist["paths"]
-        ]
-        self.assertEqual(placeholder_paths, [rule["path"]])
+        # The private-key exception must name no path the rule does not scan,
+        # or a key after placeholder headers there would go unreported, and
+        # each exempted value must be a header chain the rule passes, so no
+        # value with a key in it is exempted.
+        clause = next(
+            clause for clause in filter_clauses(config["filter"])
+            if '"private-key"' in clause
+        )
+        self.assertEqual(
+            re.findall(r'attributes\["path"\] == "([^"]+)"', clause),
+            ["tools/accounting-skills/tests/validation_recorded.json.fixture"],
+        )
+        placeholders = re.findall(r"`([^`]+)`", clause)
+        self.assertEqual(len(placeholders), 2)
+        for placeholder in placeholders:
+            with self.subTest(placeholder=placeholder):
+                self.assertTrue(placeholder.startswith(header) and placeholder.endswith(header))
+                self.assertIsNone(re.search(rule["regex"], placeholder))
 
-    def test_skipped_paths_are_the_root_files_only(self) -> None:
-        """A file named like a skipped one elsewhere in the tree is still scanned."""
+    def test_exceptions_discard_exact_values_of_named_rules(self) -> None:
+        """betterleaks 2 adds this file's prefilter and filter to its built-in ones.
+
+        So the scan runs the built-in lists unchanged unless this file skips
+        more. It must skip no path, and each exception must discard one rule's
+        findings of exact values: a pattern would also pass a real identifier
+        that happens to fit it.
+        """
         config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
-        skipped = [
-            path
-            for allowlist in config["allowlists"]
-            if "targetRules" not in allowlist
-            for path in allowlist.get("paths", [])
-        ]
-        for name in (".gitleaks.toml", "requirements-test.txt"):
-            with self.subTest(name=name):
-                self.assertTrue(any(re.search(path, name) for path in skipped))
-                for nested in (f"sub/{name}", f"docs/{name}", f"x{name}"):
-                    self.assertFalse(any(re.search(path, nested) for path in skipped), nested)
+        self.assertNotIn("prefilter", config, "a prefilter skips whole files for every rule")
+        for helper in ("matches", "Any(", "startsWith", "endsWith", "contains"):
+            with self.subTest(helper=helper):
+                self.assertNotIn(helper, config["filter"], "exceptions compare exact values")
+        clauses = filter_clauses(config["filter"])
+        self.assertGreater(len(clauses), 0)
+        for clause in clauses:
+            with self.subTest(clause=clause):
+                self.assertEqual(len(re.findall(r'finding\["rule_id"\] == "[a-z0-9-]+"', clause)), 1)
+                self.assertRegex(clause, r'finding\["secret"\] (?:==|in \[)')
+        # The action fails unless this fabricated ABN is reported.
+        self.assertNotRegex(config["filter"], r"98\D?765\D?432\D?100")
 
-    def test_the_global_filters_are_the_pinned_scanners_less_2_faults(self) -> None:
-        """This file's prefilter and filter replace the scanner's built-in ones.
+    def test_the_scanner_release_is_the_one_both_pins_install(self) -> None:
+        """The exceptions rely on betterleaks 2 keeping the built-in lists.
 
-        The built-in prefilter skips any path holding `gitleaks.toml` and the
-        built-in filter discards any secret holding 'false'. The comment's
-        digest binds the copy to its release's own lists, and its version and
-        commit to the pins, so a changed list line or a moved pin fails here
-        until the lists are re-copied and the comment updated.
+        betterleaks 1.x replaced them with a config's own, which this file
+        once copied less 2 faults. The comment names the release and the
+        action commit that installs it, so a moved pin fails here until the
+        faults are rechecked at the new release and the comment updated.
         """
         upgrade = (
-            "copy prefilter and filter from config/betterleaks.toml at the release the pins "
-            "install, re-apply the 2 edits and update the version, commit and sha256 in "
-            ".gitleaks.toml's comment, as its upgrade steps say"
+            "recheck the 2 faults at the release the pins install and update the version "
+            "and commit in .gitleaks.toml's comment, as its upgrade steps say"
         )
         text = (REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8")
-        config = tomllib.loads(text)
-        # String checks: Python's re rejects the scanner's mid-pattern (?i).
-        self.assertIn("`(?i)^(?:true|false|null)$`", config["filter"])
-        self.assertNotIn("true|false|null$`", config["filter"])
-        self.assertNotIn("gitleaks", config["prefilter"])
-
-        copied = re.search(r"in betterleaks (\S+), the release .*?\(([0-9a-f]{40})\)", text, re.S)
-        assert copied, ".gitleaks.toml must name the release and commit its lists come from"
-        # Undo the 2 edits to get the text the release's own file holds.
-        builtin = config["prefilter"].replace("[\n", "[\n  `gitleaks\\.toml`,\n", 1)
-        builtin += config["filter"].replace(
-            "`(?i)^(?:true|false|null)$`", "`(?i)^true|false|null$`"
-        )
-        digest = hashlib.sha256(f"{copied[1]}\n{builtin}".encode()).hexdigest()
-        self.assertIn(
-            f"# sha256 {digest}\n", text, f"the lists are not betterleaks {copied[1]}'s: {upgrade}"
-        )
+        pinned = re.search(r"betterleaks (\S+), the release .*?\(([0-9a-f]{40})\)", text, re.S)
+        assert pinned, ".gitleaks.toml must name the release and commit the scan runs"
+        self.assertRegex(pinned[1], r"^2\.", "betterleaks 1.x replaces the built-in lists")
         workflow = yaml.safe_load(SECRETS_WORKFLOW.read_text(encoding="utf-8"))
         action = workflow["jobs"]["secrets"]["steps"][0]["uses"]
         self.assertEqual(
-            copied[2], action.rpartition("@")[2], f"secrets.yml's scanner moved: {upgrade}"
+            pinned[2], action.rpartition("@")[2], f"secrets.yml's scanner moved: {upgrade}"
         )
         hook_revs = [
             repo["rev"]
             for repo in yaml.safe_load(PRE_COMMIT_CONFIG.read_text(encoding="utf-8"))["repos"]
             if repo["repo"] == "https://github.com/betterleaks/betterleaks"
         ]
-        self.assertEqual(hook_revs, [f"v{copied[1]}"], f"the pre-commit scanner moved: {upgrade}")
-
+        self.assertEqual(hook_revs, [f"v{pinned[1]}"], f"the pre-commit scanner moved: {upgrade}")
     def test_tracked_markdown_contains_no_em_dashes(self) -> None:
         """Enforce AGENTS.md's writing rule across tracked Markdown files only."""
 

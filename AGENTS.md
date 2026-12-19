@@ -143,7 +143,7 @@ and the `llms` job runs `release-policy check-llms --repository ryanduguid/austr
 Branch protection also requires the `secrets` job of
 `.github/workflows/secrets.yml`. It runs the shared secrets scan from `ryanduguid/release-policy`: betterleaks over the
 commits a push or pull request adds and the full history weekly or when run by
-hand. `.gitleaks.toml` holds this repository's allowlists and extends
+hand. `.gitleaks.toml` holds this repository's exceptions and extends
 `.github/secrets-rules.toml`, a copy of the shared client-identifier rules that
 the scan checks against its own. A pull request is also scanned with the base
 branch's `.gitleaks.toml`, so an allowlist entry cannot arrive with what it
