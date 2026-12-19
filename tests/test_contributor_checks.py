@@ -69,9 +69,26 @@ def ci_gate_commands() -> list[str]:
     return commands
 
 
-def filter_clauses(expression: str) -> list[str]:
-    """Split .gitleaks.toml's filter into its top-level `||` alternatives."""
-    return re.split(r"^\|\| ", expression.strip(), flags=re.M)
+# The one shape .gitleaks.toml's filter may take: exceptions joined by `||`,
+# each discarding one rule's findings of exact values, optionally at one exact
+# path. Expr strings are double-quoted without escapes or raw in backticks.
+STRING = r'(?:"[^"\\\n]*"|`[^`\n]*`)'
+EXCEPTION = (
+    r'\(\s*finding\["rule_id"\] == "(?P<rule>[a-z0-9-]+)"'
+    r'(?:\s*&& attributes\["path"\] == "(?P<path>[^"\\\n]+)")?'
+    rf'\s*&& finding\["secret"\] (?:== (?P<one>{STRING})|in \[(?P<many>\s*{STRING}(?:\s*,\s*{STRING})*)\s*\])\s*\)'
+)
+EXCEPTION_SHAPE = re.sub(r"\(\?P<\w+>", "(?:", EXCEPTION)
+
+
+def filter_exceptions(expression: str) -> list[tuple[str, str | None, list[str]]] | None:
+    """Return each exception's rule, path and values, or None if the filter has any other shape."""
+    if not re.fullmatch(rf"\s*{EXCEPTION_SHAPE}(?:\s*\|\|\s*{EXCEPTION_SHAPE})*\s*", expression):
+        return None
+    return [
+        (match["rule"], match["path"], [value[1:-1] for value in re.findall(STRING, match["one"] or match["many"])])
+        for match in re.finditer(EXCEPTION, expression)
+    ]
 
 
 class ContributorCheckTests(unittest.TestCase):
@@ -316,46 +333,43 @@ class ContributorCheckTests(unittest.TestCase):
         self.assertTrue(
             re.fullmatch(rule["path"], "tools/accounting-skills/tests/validation_recorded.json.fixture")
         )
-        # The private-key exception must name no path the rule does not scan,
-        # or a key after placeholder headers there would go unreported, and
-        # each exempted value must be a header chain the rule passes, so no
-        # value with a key in it is exempted.
-        clause = next(
-            clause for clause in filter_clauses(config["filter"])
-            if '"private-key"' in clause
-        )
-        self.assertEqual(
-            re.findall(r'attributes\["path"\] == "([^"]+)"', clause),
-            ["tools/accounting-skills/tests/validation_recorded.json.fixture"],
-        )
-        placeholders = re.findall(r"`([^`]+)`", clause)
-        self.assertEqual(len(placeholders), 2)
-        for placeholder in placeholders:
-            with self.subTest(placeholder=placeholder):
-                self.assertTrue(placeholder.startswith(header) and placeholder.endswith(header))
-                self.assertIsNone(re.search(rule["regex"], placeholder))
+        # Every private-key exception must name exactly the path the rule
+        # scans, or a key after placeholder headers elsewhere would go
+        # unreported, and each exempted value must be a header chain the rule
+        # passes, so no value with a key in it is exempted.
+        exceptions = filter_exceptions(config["filter"])
+        assert exceptions is not None, ".gitleaks.toml's filter must hold only exact-value exceptions"
+        private_key = [(path, values) for rule_id, path, values in exceptions if rule_id == "private-key"]
+        self.assertGreater(len(private_key), 0)
+        for path, values in private_key:
+            with self.subTest(path=path):
+                self.assertEqual(path, "tools/accounting-skills/tests/validation_recorded.json.fixture")
+                self.assertTrue(re.fullmatch(rule["path"], path or ""))
+            for value in values:
+                with self.subTest(value=value):
+                    self.assertTrue(value.startswith(header) and value.endswith(header))
+                    self.assertIsNone(re.search(rule["regex"], value))
 
     def test_exceptions_discard_exact_values_of_named_rules(self) -> None:
         """betterleaks 2 adds this file's prefilter and filter to its built-in ones.
 
         So the scan runs the built-in lists unchanged unless this file skips
-        more. It must skip no path, and each exception must discard one rule's
-        findings of exact values: a pattern would also pass a real identifier
-        that happens to fit it.
+        more. It must skip no path, and the whole filter must be exceptions
+        that each discard one rule's findings of exact values, at one exact
+        path if any: a pattern, a helper or a negation would also pass a real
+        identifier or credential.
         """
         config = tomllib.loads((REPOSITORY / ".gitleaks.toml").read_text(encoding="utf-8"))
         self.assertNotIn("prefilter", config, "a prefilter skips whole files for every rule")
-        for helper in ("matches", "Any(", "startsWith", "endsWith", "contains"):
-            with self.subTest(helper=helper):
-                self.assertNotIn(helper, config["filter"], "exceptions compare exact values")
-        clauses = filter_clauses(config["filter"])
-        self.assertGreater(len(clauses), 0)
-        for clause in clauses:
-            with self.subTest(clause=clause):
-                self.assertEqual(len(re.findall(r'finding\["rule_id"\] == "[a-z0-9-]+"', clause)), 1)
-                self.assertRegex(clause, r'finding\["secret"\] (?:==|in \[)')
-        # The action fails unless this fabricated ABN is reported.
-        self.assertNotRegex(config["filter"], r"98\D?765\D?432\D?100")
+        exceptions = filter_exceptions(config["filter"])
+        assert exceptions, ".gitleaks.toml's filter must be exceptions of the fixed shape and no more"
+        for rule_id, path, values in exceptions:
+            with self.subTest(rule=rule_id, path=path):
+                if path is not None:
+                    self.assertTrue((REPOSITORY / path).is_file(), "an exception path names one tracked file")
+                for value in values:
+                    # The action fails unless this fabricated ABN is reported.
+                    self.assertIsNone(re.fullmatch(r"98\D?765\D?432\D?100", value))
 
     def test_the_scanner_release_is_the_one_both_pins_install(self) -> None:
         """The exceptions rely on betterleaks 2 keeping the built-in lists.
@@ -384,6 +398,7 @@ class ContributorCheckTests(unittest.TestCase):
             if repo["repo"] == "https://github.com/betterleaks/betterleaks"
         ]
         self.assertEqual(hook_revs, [f"v{pinned[1]}"], f"the pre-commit scanner moved: {upgrade}")
+
     def test_tracked_markdown_contains_no_em_dashes(self) -> None:
         """Enforce AGENTS.md's writing rule across tracked Markdown files only."""
 

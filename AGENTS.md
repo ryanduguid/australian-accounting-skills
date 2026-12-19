@@ -146,8 +146,8 @@ commits a push or pull request adds and the full history weekly or when run by
 hand. `.gitleaks.toml` holds this repository's exceptions and extends
 `.github/secrets-rules.toml`, a copy of the shared client-identifier rules that
 the scan checks against its own. A pull request is also scanned with the base
-branch's `.gitleaks.toml`, so an allowlist entry cannot arrive with what it
-allows.
+branch's `.gitleaks.toml`, so an exception cannot arrive with what it
+exempts.
 
 `pre-commit install` runs the same gates before a commit lands rather than
 after a push. `tests/test_contributor_checks.py` fails when a CI gate has no

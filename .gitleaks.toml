@@ -11,6 +11,10 @@
 #
 # Run a local scan from the repository root, where the path below resolves:
 # betterleaks git . --config .gitleaks.toml
+# This file's path exceptions are repository-relative, as a git scan gives a
+# path. `betterleaks fs` gives paths that start with the scanned folder, such
+# as ./ or an absolute path, which none of them matches, so it reports the
+# findings they exempt.
 #
 # betterleaks 2.0.3, the release the secrets-scan action installs at the commit
 # secrets.yml pins (d1b479657def1d6d7d87cd53078cdace00c38f9c), adds this
