@@ -4,153 +4,67 @@
 # rules (a tax file number, ABN, bank detail or Medicare number beside its
 # label) to the default betterleaks credential rules. That file is a copy of
 # rules.toml in ryanduguid/release-policy's secrets-scan action, which the
-# workflow runs; the action fails when the copy differs. This file holds this
-# repository's allowlists and one rule that closes a gap one of them opens.
+# workflow runs; the action fails when the copy differs. This file holds only
+# this repository's exceptions, as a filter before [extend] (betterleaks 2
+# syntax, which 1.10.1 also loads), and one rule that closes a gap one of them
+# opens.
 #
 # Run a local scan from the repository root, where the path below resolves:
 # betterleaks git . --config .gitleaks.toml
-# This file's own allowlist and rule paths are anchored to a repository-relative
-# path, as a git scan gives it. `betterleaks dir` on an absolute folder gives
-# absolute paths, which none of them matches, so it reports the files they skip.
-
-title = "australian-accounting-skills"
-
-# The scanner's built-in global prefilter and filter, which this file's own
-# replace rather than add to (config/config.go, extend()). Copied from
-# config/betterleaks.toml in betterleaks 1.10.1, the release the secrets-scan
-# action installs at the commit secrets.yml pins
-# (0f369f970dc85b864cfbd0e5fccbde0033d8eb26), with 2 edits:
-# - the prefilter's unanchored `gitleaks\.toml` is dropped, as it skipped any
-#   path holding the name, such as sub/.gitleaks.toml (the allowlist below
-#   skips the root file alone);
-# - the filter's `(?i)^true|false|null$` is grouped, as ungrouped it discarded
-#   any secret containing 'false', a private key included.
-# The allowlists below still apply on top.
-# sha256 d53581d90ab800298e259dd73f207de9b7cd18fa2759b74d0683e62af1d201c2
-# is the digest of the release number, a line feed and that release's own
-# prefilter and filter values (the lists below with the 2 edits undone). A test
-# recomputes it from the lists, and checks the version against the pre-commit
-# hook's rev and the commit against secrets.yml's, so it fails when either pin
-# moves or a list line changes. To upgrade: read BETTERLEAKS_VERSION in the
-# action's install.sh at its new commit (it must equal the hook's rev), copy
-# prefilter and filter from config/betterleaks.toml at that release, re-apply
-# the 2 edits, and update the version, the commit and the digest, computed from
-# the release's own file. Not covered: a new action commit that installs
-# another release, with only this commit updated, passes; CI's scanner version
-# is set in release-policy, which no test here reads.
-prefilter = '''
-matchesAny(attributes["path"], [
-  `(?i)\.(?:bmp|gif|jpe?g|png|svg|tiff?)$`,
-  `(?i)\.(?:eot|[ot]tf|woff2?)$`,
-  `(?i)\.(?:docx?|xlsx?|pdf|bin|socket|vsidx|v2|suo|wsuo|dll|pdb|exe|gltf)$`,
-  `go\.(?:mod|sum|work(?:\.sum)?)$`,
-  `(?:^|/)vendor/modules\.txt$`,
-  `(?:^|/)vendor/(?:github\.com|golang\.org/x|google\.golang\.org|gopkg\.in|istio\.io|k8s\.io|sigs\.k8s\.io)(?:/.*)?$`,
-  `(?:^|/)gradlew(?:\.bat)?$`,
-  `(?:^|/)gradle\.lockfile$`,
-  `(?:^|/)mvnw(?:\.cmd)?$`,
-  `(?:^|/)\.mvn/wrapper/MavenWrapperDownloader\.java$`,
-  `(?:^|/)node_modules(?:/.*)?$`,
-  `(?:^|/)(?:bun\.lockb?|deno\.lock|npm-shrinkwrap\.json|package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$`,
-  `(?:^|/)bower_components(?:/.*)?$`,
-  `(?:^|/)(?:angular|bootstrap|jquery(?:-?ui)?|plotly|swagger-?ui)[a-zA-Z0-9.-]*(?:\.min)?\.js(?:\.map)?$`,
-  `(?:^|/)javascript\.json$`,
-  `(?:^|/)(?:Pipfile|poetry)\.lock$`,
-  `(?i)(?:^|/)(?:v?env|virtualenv)/lib(?:64)?(?:/.*)?$`,
-  `(?i)(?:^|/)(?:lib(?:64)?/python[23](?:\.\d{1,2})+|python/[23](?:\.\d{1,2})+/lib(?:64)?)(?:/.*)?$`,
-  `(?i)(?:^|/)[a-z0-9_.]+-[0-9.]+\.dist-info(?:/.+)?$`,
-  `(?:^|/)vendor/(?:bundle|ruby)(?:/.*?)?$`,
-  `\.gem$`,
-  `verification-metadata\.xml`,
-  `Database.refactorlog`,
-  `(?:^|/)\.git$`
-])
-
-'''
-
+# This file's path exceptions are repository-relative, as a git scan gives a
+# path. `betterleaks fs` gives paths that start with the scanned folder, such
+# as ./ or an absolute path, which none of them matches, so it reports the
+# findings they exempt.
+#
+# betterleaks 2.0.3, the release the secrets-scan action installs at the commit
+# secrets.yml pins (d1b479657def1d6d7d87cd53078cdace00c38f9c), adds this
+# file's filter to its built-in prefilter and filter rather than replacing
+# them, so the scan runs the built-in lists unchanged. This file sets no
+# prefilter, so it skips no path of its own. 2 faults of the 1.10.1 lists:
+# - the built-in filter's `(?i)^(?:true|false|null)$` is grouped in 2.0.3, so
+#   it no longer discards any secret containing 'false';
+# - the built-in prefilter still skips any path holding `gitleaks\.toml`, such
+#   as sub/.gitleaks.toml, and a config cannot narrow it. Accepted.
+# A test checks the version against the pre-commit hook's rev and the commit
+# against secrets.yml's, so it fails when either pin moves. To upgrade: read
+# BETTERLEAKS_VERSION in the action's install.sh at its new commit (it must
+# equal the hook's rev), check both faults against config/betterleaks.toml at
+# that release, and update the version, the commit and the notes above.
+#
+# Each exception below discards one rule's findings of an exact placeholder
+# value, never a pattern, so a real identifier beside one is still reported:
+# - the ABN and BSB placeholders 12345678901, 12 345 678 901 and 123-456, the
+#   adverse examples in tests/test_validation_pack.py and the validator's
+#   recorded calls (tools/accounting-skills/tests/validation_recorded.json.fixture)
+#   that prove the repository's own client-data heuristics fire;
+# - the placeholder password in https://user:password@www.ato.gov.au/, a URL
+#   the source URL policy must refuse because it carries credentials;
+# - 2 chains of private-key headers with no key between them, recorded as
+#   adverse validator inputs. The default rule takes headers 3 at a time, so a
+#   match can end on a real key's own header and leave that key's body
+#   unscanned: private-key-body below reports any header in that file not
+#   followed by a placeholder separator, and any footer. Name no other path in
+#   the private-key exception: that rule covers this one only.
 filter = '''
-(matchesAny(finding["secret"], [
-  `(?i)^(?:true|false|null)$`,
-  `^(?i:a+|b+|c+|d+|e+|f+|g+|h+|i+|j+|k+|l+|m+|n+|o+|p+|q+|r+|s+|t+|u+|v+|w+|x+|y+|z+|\*+|\.+)$`,
-  `^\$(?:\d+|{\d+})$`,
-  `^\$(?:[A-Z_]+|[a-z_]+)$`,
-  `^\${(?:[A-Z_]+|[a-z_]+)}$`,
-  `^\{\{[ \t]*[\w ().|]+[ \t]*}}$`,
-  `^\$\{\{[ \t]*(?:(?:env|github|secrets|vars)(?:\.[A-Za-z]\w+)+[\w "'&./=|]*)[ \t]*}}$`,
-  `^%(?:[A-Z_]+|[a-z_]+)%$`,
-  `^%[+\-# 0]?[bcdeEfFgGoOpqstTUvxX]$`,
-  `^\{\d{0,2}}$`,
-  `^@(?:[A-Z_]+|[a-z_]+)@$`,
-  `^/Users/(?i)[a-z0-9]+/[\w .-/]+$`,
-  `^/(?:bin|etc|home|opt|tmp|usr|var)/[\w ./-]+$`
-]) || containsAny(finding["secret"], [
-  "abcdefghijklmnopqrstuvwxyz",
-  "014df517-39d1-4453-b7b3-9930c563627c"
-]))
-
+(finding["rule_id"] == "au-business-number" && finding["secret"] in ["12345678901", "12 345 678 901"])
+|| (finding["rule_id"] == "au-bank-account" && finding["secret"] == "123-456")
+|| (
+  finding["rule_id"] == "generic-credential-uri"
+  && attributes["path"] == "tests/test_source_fetch_policy.py"
+  && finding["secret"] == "password"
+)
+|| (
+  finding["rule_id"] == "private-key"
+  && attributes["path"] == "tools/accounting-skills/tests/validation_recorded.json.fixture"
+  && finding["secret"] in [
+    `-----BEGIN PRIVATE KEY-----\n::scan-variant-boundary::\n-----BEGIN PRIVATE KEY-----\n::scan-variant-boundary::\n-----BEGIN PRIVATE KEY-----`,
+    `-----BEGIN PRIVATE KEY-----"},null,{"ok":"-----BEGIN PRIVATE KEY-----\n::scan-variant-boundary::\n-----BEGIN PRIVATE KEY-----`
+  ]
+)
 '''
 
 [extend]
 path = ".github/secrets-rules.toml"
-
-[[allowlists]]
-description = "Paths that cannot carry a live secret or a client identifier"
-# Each is anchored to the one file at the repository root, so a file of the
-# same name elsewhere is still scanned.
-paths = [
-  # The scanner's own rules quote the patterns they match.
-  '''^\.gitleaks\.toml$''',
-  # Lock and dependency metadata: upstream digests, not repository content.
-  '''^requirements-test\.txt$''',
-]
-# Placeholder forms used in documentation and adverse test examples. Each is
-# spelled out in full rather than covered by a vague pattern, and the file
-# holding them is not allowlisted, so a real identifier sitting beside one is
-# still reported.
-#
-# The validator's tests and their recorded calls
-# (`tools/accounting-skills/tests/validation_recorded.json.fixture`) need these
-# exact strings: they are the adverse examples that prove the repository's own
-# client-data heuristics fire.
-# A rule that never fires is the failure this repository already guards against
-# elsewhere, so the examples stay and the placeholders are named here instead.
-regexes = [
-  '''^12 ?345 ?678 ?901$''',
-  '''^123[ -]?456$''',
-  '''^12345678$''',
-  '''(?i)^(?:xxx|nnn|000)[ -]?(?:xxx|nnn|000)[ -]?(?:xxx|nnn|000)$''',
-  '''(?i)^<(?:tfn|abn|bsb|account[ -]?number|medicare[ -]?number)>$''',
-]
-
-[[allowlists]]
-description = "The placeholder password in a URL the source URL policy must refuse"
-targetRules = ["generic-credential-uri"]
-condition = "AND"
-paths = [
-  '''^tests/test_source_fetch_policy\.py$''',
-]
-regexes = [
-  # https://user:password@www.ato.gov.au/, one of the URLs the policy rejects
-  # because it carries credentials.
-  '''^password$''',
-]
-
-[[allowlists]]
-description = "Private-key headers with no key, recorded as adverse validator inputs"
-targetRules = ["private-key"]
-condition = "AND"
-paths = [
-  '''^tools/accounting-skills/tests/validation_recorded\.json\.fixture$''',
-]
-regexes = [
-  # The header alone, repeated across the scan variants and recorded calls of
-  # one test. A base64 body between 2 headers would not match, but the default
-  # rule takes headers 3 at a time, so its match can end on a real key's own
-  # header and leave that key's body unscanned: private-key-body below
-  # reports any header in this file not followed by one of these separators,
-  # and any footer. Name no other path here: that rule covers this one only.
-  '''^-----BEGIN PRIVATE KEY-----(?:(?:\\n::scan-variant-boundary::\\n|"\},null,\{"ok":")-----BEGIN PRIVATE KEY-----)+$''',
-]
 
 [[rules]]
 id = "private-key-body"

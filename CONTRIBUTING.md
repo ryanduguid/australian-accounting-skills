@@ -78,7 +78,7 @@ Branch protection also requires the `secrets` job of `.github/workflows/secrets.
 It runs the shared secrets scan from `ryanduguid/release-policy`:
 betterleaks over the commits a push or pull request adds, and the full
 history weekly or when run by hand. It scans a pull request a second time
-with the base branch's `.gitleaks.toml`, so add an allowlist entry in its own
+with the base branch's `.gitleaks.toml`, so add an exception in its own
 pull request, before the change that needs it.
 
 `pip install pre-commit && pre-commit install` runs the 9 checks, the betterleaks hook
