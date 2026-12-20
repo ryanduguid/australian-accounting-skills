@@ -375,7 +375,7 @@ and au-family-trust-election have no recorded run.
 The 5 cards added on 7 December 2026, the 2 cards added on 9 December 2026 for
 au-clearing-account-tieout, the 4 Wave 18 AI governance and meeting consent
 cards, the 2 Wave 18 family-group engagement and professional clearance cards,
-the 2 Wave 19 Xero MCP safety guardrail cards, the 3 Wave 19 inter-entity loan reconciliation cards, the 3 practice register reconciliation cards added on 9 December 2026, the 2 cards added on 15 December 2026 for au-luxury-car-tax and au-wine-equalisation-tax, and the 3 cards added on 18 December 2026 for au-centrelink-entitlements, au-federal-budget-impact and au-visa-worker-employment have
+the 2 Wave 19 Xero MCP safety guardrail cards, the 3 Wave 19 inter-entity loan reconciliation cards, the 3 practice register reconciliation cards added on 9 December 2026, the 2 cards added on 15 December 2026 for au-luxury-car-tax and au-wine-equalisation-tax, the 3 cards added on 18 December 2026 for au-centrelink-entitlements, au-federal-budget-impact and au-visa-worker-employment, and the 3 fbt-annual-workflow cards added on 20 December 2026 for operating cost record conditions, a commercial parking station and the daylight test, and reportable fringe benefits traced to the benefit register have
 no recorded run.
 Static regression and mutation checks do not establish model
 performance or human acceptance of current law.

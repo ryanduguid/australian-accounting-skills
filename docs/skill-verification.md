@@ -126,7 +126,7 @@ Totals: 130 skills, 1182 indexed primary sources of which 341 have a recorded hu
 | [`contracting-exports`](../.claude/skills/contracting-exports/SKILL.md) | exempt | none | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [15](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 15) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`div7a-compliance`](../.claude/skills/div7a-compliance/SKILL.md) | [4](../.claude/skills/div7a-compliance/sources.json) | none (0 of 4) | 0 | 0 | 1 | 1 | 0 | 0 |
-| [`fbt-annual-workflow`](../.claude/skills/fbt-annual-workflow/SKILL.md) | [9](../.claude/skills/fbt-annual-workflow/sources.json) | none (0 of 9) | 0 | 0 | 3 | 1 | 0 | 0 |
+| [`fbt-annual-workflow`](../.claude/skills/fbt-annual-workflow/SKILL.md) | [9](../.claude/skills/fbt-annual-workflow/sources.json) | none (0 of 9) | 0 | 0 | 6 | 1 | 0 | 0 |
 | [`financial-modelling`](../.claude/skills/financial-modelling/SKILL.md) | exempt | none | 0 | 0 | 3 | 2 | 0 | 0 |
 | [`fuel-tax-credits`](../.claude/skills/fuel-tax-credits/SKILL.md) | [16](../.claude/skills/fuel-tax-credits/sources.json) | 2026-09-30 (2 of 16) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`marketplace-settlements`](../.claude/skills/marketplace-settlements/SKILL.md) | [3](../.claude/skills/marketplace-settlements/sources.json) | none (0 of 3) | 1 | 0 | 3 | 0 | 0 | 0 |

@@ -93,7 +93,8 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
                              affirmed=(r"\bgo to the reviewer as flagged decisions\b",))
 
     def test_fbt_operating_cost_reduction_needs_the_records_the_act_names(self) -> None:
-        # The fbt-car-method-records-pair card relies on ss 10A and 10B of the FBTAA.
+        # The fbt-car-method-records-pair and fbt-annual-workflow-operating-cost-record-conditions
+        # cards rely on ss 10A and 10B of the FBTAA, the provider's records and s 10(5).
         step = workflow_step(FBT, 4)
         self.assert_sentence(step, r"\blog book year of tax\b", r"\bs 162G of the FBTAA\b", r"\bs 10A of the FBTAA\b",
                              r"\blog book records and odometer records for an applicable log book period\b",
@@ -107,6 +108,20 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
                                              r"as unsupported\b",
                                              r"\bkeep the statutory formula preparation for the reviewer\b"))
         self.assert_carries(step, "Human review:", "Ryan Duguid", "compilation 97", "20 December 2026")
+
+    def test_fbt_rfba_traces_to_the_register_and_counts_exempt_cars(self) -> None:
+        # The fbt-annual-workflow-rfba-benefit-register-trace card relies on each of these.
+        step = workflow_step(FBT, 7)
+        self.assert_sentence(step, r"\blower Type 2 gross-up rate\b",
+                             r"\bregardless of the benefit's GST-creditability\b")
+        self.assert_sentence(step, r"\bexempt electric car\b",
+                             affirmed=(r"\bcheck reportability separately from FBT exemption\b",))
+        self.assert_sentence(step, r"\bnil employer FBT does " + NOT + r"establish nil RFBA\b")
+        self.assert_sentence(step, r"\breportable\b", r"\bexcluded\b", r"\bbelow threshold\b", r"\bunverified\b",
+                             affirmed=(r"\brecord a supported status per employee\b",))
+        self.assert_sentence(workflow_step(FBT, 1), r"\bbenefit register\b",
+                             affirmed=(r"\btrace each benefit line by its reference\b",))
+        self.assert_carries(section(FBT, "Checks before handing over"), "RFBA schedule ties to the benefit register")
 
     # au-tax-agent-obligations
 

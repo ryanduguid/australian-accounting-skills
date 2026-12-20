@@ -3579,9 +3579,12 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 3,
+        "cases": 6,
         "case_ids": [
+          "fbt-annual-workflow-commercial-parking-station-days",
           "fbt-annual-workflow-line-register-tie-out",
+          "fbt-annual-workflow-operating-cost-record-conditions",
+          "fbt-annual-workflow-rfba-benefit-register-trace",
           "fbt-car-method-records-pair",
           "fbt-carparking-missing-declaration"
         ],
