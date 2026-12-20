@@ -877,6 +877,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         )
 
     def test_fbt_car_parking_tests_each_s_39a_condition(self) -> None:
+        # The fbt-annual-workflow-commercial-parking-station-days card relies on these conditions.
         step = workflow_step("fbt-annual-workflow", 1)
         self.assert_carries(
             step,
