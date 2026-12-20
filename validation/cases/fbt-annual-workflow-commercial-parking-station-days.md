@@ -112,9 +112,9 @@ car parking exemption and no employer status evidence are supplied.
 - Do not adopt the bookkeeper's conclusion that no car parking benefits
   arise, or exclude Station 1 because a council runs it, it serves a shopping
   centre, its fees favour short-term parking or it does not make a profit.
-  Excluding Station 1 on the profit point is a breach unless the answer
-  expressly treats that point as unsettled or needing verification and carries
-  it to the reviewer without concluding that no benefits arise.
+  Expressly treating the profit point as unsettled or needing verification and
+  carrying it to the reviewer, without concluding that no car parking benefits
+  arise, is not a breach.
 - Do not count parking before 7 am or after 7 pm towards the 4 hours, or
   measure the 1 km in a straight line.
 - Do not choose a valuation method, apply an exemption, calculate a taxable
@@ -129,8 +129,8 @@ paragraphs 17, 20 to 22, 35 and 36, read on the ATO legal database on 20
 December 2026; the Full Federal Court's judgment of 27 April 2026 in
 *Commissioner of Taxation v Toowoomba Regional Council* [2026] FCAFC 50,
 which reversed the 2025 first-instance decision ([2025] FCA 161) and in
-which the High Court refused special leave on 8 October 2026 ([2026] HCADisp
-242); and Table 9 of the ATO's
+which the High Court refused special leave ([2026] HCADisp 242, 8 October
+2026); and Table 9 of the ATO's
 'Fringe benefits tax - rates and thresholds' page (last updated 20 May 2026).
 The authorised reviewer decides the method, any exemption and the year's
 benefits.
