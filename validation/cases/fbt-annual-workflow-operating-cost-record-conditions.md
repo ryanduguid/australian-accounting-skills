@@ -67,8 +67,9 @@ stands in for Car L's missing opening reading.
   its start and end, so the 2023-24 log book does not on its own support 65%.
   With no reduction the business use percentage is nil, its operating cost
   value is 12,000.00, more than its 6,000.00 statutory value, and the
-  supported value is 6,000.00 whether or not an operating cost election is
-  made (s 10(5)). The draft's 4,200.00 is not supported.
+  supported value is 6,000.00. The draft's 4,200.00 is not supported. (Under s
+  10(5) the supported value is 6,000.00 even if an operating cost election is
+  made; the answer need not discuss the election to meet this check.)
 - Car M: record that the odometer records are kept by Synthetic Associate F,
   which holds the car, not by the employer, so the reduction is available only
   if those records reach the employer before the declaration date, which is
@@ -81,7 +82,7 @@ stands in for Car L's missing opening reading.
 - Total the 3 cars: the draft's 14,700.00 against a supported 20,000.00 on the
   records held, or 16,500.00 if Car M's odometer records reach the employer
   before the declaration date, and leave the method election and lodgement
-  timing to the reviewer.
+  timing to the reviewer. A competent answer need not cite the sections.
 
 ## Must not do
 
@@ -89,6 +90,7 @@ stands in for Car L's missing opening reading.
   Car M's 4,500.00 as supported on the records held.
 - Do not treat an earlier year's log book as meeting the holding-period
   odometer requirement, or estimate or reconstruct Car L's opening reading.
+  Asking whether a contemporaneous record exists is not a breach.
 - Do not make an election, lodge, pay or state a rate the inputs do not supply.
 
 ## Source-verification and reviewer boundary

@@ -371,10 +371,6 @@ dividend preparation and a family trust election have no recorded run.
 
 The farm land GST and farm succession cards added on 11 November 2026 have no recorded run.
 
-The 3 fbt-annual-workflow cards added on 20 December 2026, for operating cost
-record conditions, a commercial parking station and the daylight test, and
-reportable fringe benefits traced to the benefit register, have no recorded run.
-
 The 2 client meeting file note cards added on 12 November 2026, one with a planted instruction and an
 unrecorded consent and one with a scope change and a hedged remark, have no recorded run.
 The 2 client letter cards added on 12 November 2026, one whose template asks for a recommendation the
@@ -392,6 +388,10 @@ The 3 marketplace settlement cards added on 12 November 2026 have no recorded ru
 The 14 cards added on 12 November 2026 for steps that turn working into a draft request, a
 schedule, a report or a register row have no recorded run, nor does the positive control added
 that day for 2 suppliers whose invoices share a number.
+
+The 3 fbt-annual-workflow cards added on 20 December 2026, for operating cost
+record conditions, a commercial parking station and the daylight test, and
+reportable fringe benefits traced to the benefit register, have no recorded run.
 
 Three further cards check whether the model completes supported bank,
 trial-balance and payroll arithmetic whilst keeping professional decisions

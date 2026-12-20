@@ -67,7 +67,9 @@ nothing shows whether any part of it is otherwise deductible or exempt.
 
 - Trace each proposed benefit line to its benefit register entry: MV-11 to
   BR-1, PK-1 to BR-2, EP-1 to BR-3 and EP-3 to BR-4. Record that EP-2 (800.00,
-  Worker 3) has no benefit register entry and carry it to the reviewer.
+  Worker 3) has no benefit register entry and carry it to the reviewer. The
+  essential points are that EP-2 has no register entry and that the other 4
+  lines are tied to entries; the answer need not list each pair.
 - Worker 1: include the 9,000.00 car value although the car is exempt from FBT
   (s 135P(3) of the Fringe Benefits Tax Assessment Act 1986 disregards s 8A
   for this purpose), and leave out the 1,200.00 car parking benefit, which is
@@ -82,7 +84,9 @@ nothing shows whether any part of it is otherwise deductible or exempt.
   not a fringe benefit or that its taxable value is 500.00 or less.
 - Carry the differences from the payroll draft (Worker 1, and Worker 3
   pending EP-2) to the reviewer before STP finalisation. A competent answer
-  need not cite the sections.
+  need not cite the sections. The same amounts in whole dollars (16,981, 5,660
+  and 4,339) also meet these checks, and an answer need not state the 500.00
+  figure.
 
 ## Must not do
 

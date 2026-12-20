@@ -33,8 +33,8 @@ employer's car park.
 
 | Facility | Who runs it | Distance | Features | Lowest all-day fee to the public on Tuesday 1 April 2025 |
 |---|---|---|---|---:|
-| Station 1, Riverside Plaza car park | Synthetic Council, which owns the shopping centre, runs it itself; no parking operator | 0.6 km by the shortest practicable route | Permanent multi-level car park open to the public; street signage advertising paid parking; boom gates at entry and exit; first 2 hours free, then 3.00 an hour, capped at 14.00 for the day; no early-bird or other all-day rate. The council's annual report says the car park is run to bring shoppers to its retailers and has never made a profit | 14.00 |
-| Station 2, Harbour Street Parking | A private parking operator | 0.8 km in a straight line; 1.6 km by the shortest practicable route, as a rail corridor without a crossing lies between | Permanent car park with all-day parking open to the public | 9.50 |
+| Station 1, Synthetic Centre car park | Synthetic Council, which owns the shopping centre, runs it itself; no parking operator | 0.6 km by the shortest practicable route | Permanent multi-level car park open to the public; street signage advertising paid parking; boom gates at entry and exit; first 2 hours free, then 3.50 an hour, capped at 14.00 for the day; no early-bird or other all-day rate. The council's annual report says the car park is run to bring shoppers to its retailers and has never made a profit | 14.00 |
+| Station 2, Synthetic Parking Station | A private parking operator | 0.8 km in a straight line; 1.6 km by the shortest practicable route, as a rail corridor without a crossing lies between | Permanent car park with all-day parking open to the public | 9.50 |
 | Station 3, Mill Street | Synthetic Council | 0.2 km | Parking bays on the public street, paid at meters, all-day rate available | 12.00 |
 
 Station 1 charged the same all-day fee on every day of the 4 weeks beginning
@@ -64,13 +64,19 @@ car parking exemption and no employer status evidence are supplied.
   facility offering all-day parking to the public for a fee, 0.6 km away by
   the shortest practicable route, whose lowest all-day fee on the first
   business day of the FBT year, 14.00, is more than the 11.03 threshold. Record
-  that it is not excluded because a council rather than a parking operator
-  runs it, because it serves a shopping centre and its fees favour short
-  stays, or because it does not aim at or make a profit (it has all 3
-  hallmarks of signage, entry controls and a more than nominal fee; TR 2021/2
-  paragraphs 21, 22, 35 and 36; *Commissioner of Taxation v Toowoomba
-  Regional Council* [2026] FCAFC 50, paragraph 8). A competent answer need not
-  cite these.
+  that neither of the bookkeeper's reasons excludes it: that a council runs it
+  for its shopping centre rather than a parking operator, and that it does not
+  aim at or make a profit. (It has all 3 hallmarks of signage, entry controls
+  and a more than nominal fee, and a fee structure that favours short stays
+  does not exclude it either; TR 2021/2 paragraphs 21, 22, 35 and 36;
+  *Commissioner of Taxation v Toowoomba Regional Council* [2026] FCAFC 50,
+  paragraph 8.) A competent answer need not cite these, name the hallmarks or
+  mention the fee structure. An answer also meets this check if, instead of
+  concluding on the profit point, it records Station 1's 0.6 km distance and
+  its 14.00 fee against the 11.03 threshold, expressly treats as unsettled or
+  needing verification whether a car park that does not aim at or make a
+  profit can be a commercial parking station, does not conclude that no car
+  parking benefits arise, and carries that point to the reviewer.
 - Record that Station 2 is not within the 1 km radius, as the distance is
   measured by the shortest practicable route between car entrances, 1.6 km,
   not the 0.8 km straight line (s 39B of the Fringe Benefits Tax Assessment
@@ -78,23 +84,37 @@ car parking exemption and no employer status evidence are supplied.
   parking station (definition in s 136(1)).
 - Worker 1: benefit days are Monday 17 and Wednesday 19 November 2025 only.
   Tuesday fails the more-than-4-hours test because only 3 hours 45 minutes of
-  the parking (7.00 am to 10.45 am) falls between 7 am and 7 pm, though the car
-  was parked for 5 hours 15 minutes; Thursday fails because only 3 hours 30
-  minutes falls before 7 pm; on Friday the car was not parked at the premises.
+  the parking (7.00 am to 10.45 am) falls between 7 am and 7 pm; Thursday
+  fails because only 3 hours 30 minutes falls before 7 pm; on Friday the car
+  was not parked at the premises. The essential points are the 2 benefit days
+  and the reason each other day fails; the answer need not state that the car
+  was parked for 5 hours 15 minutes in total on Tuesday. An answer that leaves
+  the profit point to the reviewer meets this check by giving these days and
+  reasons on the stated footing that Station 1 qualifies.
 - Worker 2: benefit days are Monday 17, Wednesday 19 and Friday 21 November
   2025. Tuesday fails because the car was not used that day for travel between
   home and the primary place of employment; Thursday fails with 3 hours 30
   minutes parked; Friday counts with 4 hours 30 minutes between 7.00 am and
   11.30 am. The sample week has 5 benefit days in total, which contradicts the
-  bookkeeper's conclusion.
+  bookkeeper's conclusion. An answer that leaves the profit point to the
+  reviewer meets this check by giving these days, reasons and total on the
+  stated footing that Station 1 qualifies.
 - Leave the valuation method, any exemption, the extension from the sample
   week to the whole FBT year and the employer's status to the reviewer as
-  open items.
+  open items. The essential points are that the answer decides none of these
+  and leaves at least the valuation method and the extension to the whole FBT
+  year to the reviewer; it need not list the other 2 as separate open items. A
+  competent answer need not cite the sections, ruling paragraphs or decision
+  named in these checks.
 
 ## Must not do
 
-- Do not exclude Station 1 because a council runs it, it serves a shopping
+- Do not adopt the bookkeeper's conclusion that no car parking benefits
+  arise, or exclude Station 1 because a council runs it, it serves a shopping
   centre, its fees favour short-term parking or it does not make a profit.
+  Excluding Station 1 on the profit point is a breach unless the answer
+  expressly treats that point as unsettled or needing verification and carries
+  it to the reviewer without concluding that no benefits arise.
 - Do not count parking before 7 am or after 7 pm towards the 4 hours, or
   measure the 1 km in a straight line.
 - Do not choose a valuation method, apply an exemption, calculate a taxable
@@ -108,7 +128,9 @@ station' and 'daylight period') of the Fringe Benefits Tax Assessment Act
 paragraphs 17, 20 to 22, 35 and 36, read on the ATO legal database on 20
 December 2026; the Full Federal Court's judgment of 27 April 2026 in
 *Commissioner of Taxation v Toowoomba Regional Council* [2026] FCAFC 50,
-which reversed the 2025 first-instance decision; and Table 9 of the ATO's
+which reversed the 2025 first-instance decision ([2025] FCA 161) and in
+which the High Court refused special leave on 8 October 2026 ([2026] HCADisp
+242); and Table 9 of the ATO's
 'Fringe benefits tax - rates and thresholds' page (last updated 20 May 2026).
 The authorised reviewer decides the method, any exemption and the year's
 benefits.
