@@ -106,7 +106,7 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, affirmed=(r"\bmark an operating cost total without its own reconciliation "
                                              r"as unsupported\b",
                                              r"\bkeep the statutory formula preparation for the reviewer\b"))
-        self.assert_carries(step, "Human review pending", "compilation 97", "20 December 2026")
+        self.assert_carries(step, "Human review:", "Ryan Duguid", "compilation 97", "20 December 2026")
 
     # au-tax-agent-obligations
 
