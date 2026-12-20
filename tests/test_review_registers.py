@@ -74,6 +74,11 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
             r"\bties to its GL movement for the FBT year\b", r"\bany difference is an open item\b",
         )
         self.assert_carries(workflow_step(FBT, 9), "line register", "account tie-out")
+        # An open item that would change a total gets the total on each footing and its records.
+        self.assert_sentence(
+            raw_section(FBT, "Checks"), r"\bwhere an open item would change a total\b",
+            r"\btotal on each footing\b", r"\bwhich records each rests on\b",
+        )
 
     def test_fbt_car_methods_are_compared_per_car_only_on_records(self) -> None:
         # The fbt-car-method-records-pair card relies on each of these.

@@ -565,8 +565,8 @@ Coal Mining Industry (Long Service Leave) Payroll Levy Collection Act 1992 (Cth)
 Superannuation Industry (Supervision) Regulations 1994 (Cth): 23 sections, 23 found, 0 listed exceptions, 0 absent.
 Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 found, 0 listed exceptions, 0 absent.
 Migration Act 1958 (Cth): 20 sections, no index.
+Fringe Benefits Tax Assessment Act 1986 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Act 1993 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
-Fringe Benefits Tax Assessment Act 1986 (Cth): 17 sections, 17 found, 0 listed exceptions, 0 absent.
 Building and Construction Industry Security of Payment Act 1999 (NSW): 16 sections, 16 found, 0 listed exceptions, 0 absent.
 Income Tax (Transitional Provisions) Act 1997 (Cth): 13 sections, no index.
 Income Tax Rates Act 1986 (Cth): 13 sections, 11 found, 2 listed exceptions, 0 absent.
@@ -609,8 +609,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-3101 of 3101 citations resolve to a sources.json record: 389 of 389 rulings and guidance, 2712 of 2712 legislative sections.
-2432 of 2712 resolved sections checked against an index of their Act: 2418 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
+3103 of 3103 citations resolve to a sources.json record: 389 of 389 rulings and guidance, 2714 of 2714 legislative sections.
+2434 of 2714 resolved sections checked against an index of their Act: 2420 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing

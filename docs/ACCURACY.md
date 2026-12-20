@@ -15,8 +15,8 @@ this page from the tree and fails when any check fails or any block differs.
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 389 | 389 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2712 | 2712 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2712 | 2418 | 14 listed exceptions, named below; 0 absent; 280 in an Act with no list | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2714 | 2714 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2714 | 2420 | 14 listed exceptions, named below; 0 absent; 280 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 279 fabricated cards, 130 skills, 24 result records (legacy=2, prepared=0, observed=13, confirmed=9), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
