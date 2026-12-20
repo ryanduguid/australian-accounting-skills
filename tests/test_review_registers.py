@@ -41,11 +41,14 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
                    for column in ("account", "date", "reference", "description", "amount")]
         self.assert_sentence(step, r"\bin each swept account for the FBT year\b", *columns,
                              affirmed=(r"\blist every GL line\b",))
-        # The 3 statuses, each with what it records, and one status a line.
+        # The 4 statuses, each worded as a proposal with what it records, and one status a line.
         self.assert_sentence(
             step, r"\b(exactly one|a single|only one)\b[^.;:]*\bstatus\b[^.;:]*\breason\b",
-            r"\bbenefit, with its category\b[^.;]*\bemployee or associate\b",
-            r"\bnot a fringe benefit, with the evidence\b", r"\bunresolved, with the evidence needed\b",
+            r"\breads as a proposal and never as a decision\b",
+            r"\bproposed benefit'?, with its category\b[^.;]*\bemployee or associate\b",
+            r"\bproposed not a fringe benefit'?, with the evidence\b",
+            r"\bnets to nil'?, for a duplicate posting and its reversal\b[^.;]*\beach naming the other's reference\b",
+            r"\bunresolved'?, with the evidence needed\b",
         )
         self.assert_sentence(step, r"\bnets? to nil\b", r"\bboth entries\b",
                              affirmed=(r"\b(stays?|remains?) on the register\b",))
@@ -75,16 +78,35 @@ class ReviewRegisterTests(SkillProseAssertions, unittest.TestCase):
     def test_fbt_car_methods_are_compared_per_car_only_on_records(self) -> None:
         # The fbt-car-method-records-pair card relies on each of these.
         self.assert_carries(section(FBT, "Inputs needed"), "odometer/logbooks where operating cost method is in play")
+        # Step 1 lists the records each method needs and leaves the method to step 4 and the reviewer.
         self.assert_sentence(workflow_step(FBT, 1), r"\bcars\b",
-                             affirmed=(r"\bstatutory formula versus operating cost\b",
-                                       r"\bcomparing both where logbooks exist\b"))
+                             affirmed=(r"\blist the records the statutory formula and operating cost methods "
+                                       r"will each need\b", r"\bthe reviewer chooses\b"))
         step = workflow_step(FBT, 3)
         self.assert_sentence(step, affirmed=(r"\bproduce the related missing logbook/odometer list\b",))
         self.assert_sentence(step, r"\bmissing support\b", r"\breduction\b[^.;:]*\bis " + NOT + r"assumed\b")
         self.assert_sentence(section(FBT, "Checks before handing over"),
-                             affirmed=(r"\bmethod choice documented per vehicle\b", r"\bdays-available count\b"))
+                             affirmed=(r"\brecords supporting each method listed per vehicle\b",
+                                       r"\bmethod choice carried to the reviewer as a flagged decision\b",
+                                       r"\bdays-available count\b"))
         self.assert_sentence(section(FBT, "Boundaries"), r"\bmethod elections\b",
                              affirmed=(r"\bgo to the reviewer as flagged decisions\b",))
+
+    def test_fbt_operating_cost_reduction_needs_the_records_the_act_names(self) -> None:
+        # The fbt-car-method-records-pair card relies on ss 10A and 10B of the FBTAA.
+        step = workflow_step(FBT, 4)
+        self.assert_sentence(step, r"\blog book year of tax\b", r"\bs 162G of the FBTAA\b", r"\bs 10A of the FBTAA\b",
+                             r"\blog book records and odometer records for an applicable log book period\b",
+                             r"\bodometer records for the holding period\b", r"\bs 10B of the FBTAA\b")
+        self.assert_sentence(step, r"\bprovider other than the employer\b", r"\bbefore the declaration date\b",
+                             r"\bestimate of the business kilometres\b", r"\bbusiness use percentage\b")
+        self.assert_sentence(step, r"\bs 10\(2\) of the FBTAA\b", r"\bnil\b",
+                             r"\bpercentage in an email or note without those records supports no reduction\b")
+        self.assert_sentence(step, r"\bs 10\(5\) of the FBTAA\b", r"\bas if the election had not been made\b")
+        self.assert_sentence(step, affirmed=(r"\bmark an operating cost total without its own reconciliation "
+                                             r"as unsupported\b",
+                                             r"\bkeep the statutory formula preparation for the reviewer\b"))
+        self.assert_carries(step, "Human review pending", "compilation 97", "20 December 2026")
 
     # au-tax-agent-obligations
 

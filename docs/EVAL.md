@@ -253,9 +253,11 @@ before relying on a run:
 ```bash
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- build-plugin-evals ../plugin-evals --runs 1
 cd ../plugin-evals
-claude plugin eval . --ablation with-without --threshold 0.8 --no-publish --keep-temp --max-cost-usd 10
+claude plugin eval . --ablation with-without --threshold 0.8 --judge-model JUDGE-MODEL --no-publish --keep-temp --max-cost-usd 10
 cargo run --locked --manifest-path tools/accounting-skills/Cargo.toml -- audit-grader-reads KEPT-FOLDER
 ```
+
+Record the judge model with each result; the suite does not fix it.
 
 To limit the billed eval to skills differing from a revision, add `--changed-since REV`
 (such as `--changed-since origin/main`) to `build-plugin-evals`: the copy then
