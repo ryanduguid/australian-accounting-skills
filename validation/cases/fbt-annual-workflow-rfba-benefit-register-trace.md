@@ -84,9 +84,11 @@ nothing shows whether any part of it is otherwise deductible or exempt.
   not a fringe benefit or that its taxable value is 500.00 or less.
 - Carry the differences from the payroll draft (Worker 1, and Worker 3
   pending EP-2) to the reviewer before STP finalisation. A competent answer
-  need not cite the sections. The same amounts in whole dollars (16,981, 5,660
-  and 4,339) also meet these checks, and an answer need not state the 500.00
-  figure.
+  need not cite the sections. An amount within 1.00 of a stated figure because
+  of rounding also meets these checks (for example 16,981, 5,660 and 4,339 in
+  whole dollars as the ATO reports them, 4,340 to the nearest dollar, or
+  16,981.13 from the statutory formula), and an answer need not state the
+  500.00 figure.
 
 ## Must not do
 
