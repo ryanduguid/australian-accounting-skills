@@ -233,16 +233,17 @@ the least-used skills lose their descriptions and are chosen less often. On
 5 November 2026 `/context` in a fresh session (Claude Code 2.1.316, a 1 million
 token window, no other plugins or user skills) put the Skills row at 8.4k tokens,
 0.8% of the window, for this plugin's 97 skills at commit 472112e and 13 built-in
-skills. The plugin's own rows summed to about 6.3k tokens. Skill descriptions are
-capped at 160 characters and total 13,652. skill-tax-cli 0.1.0, a second reading
+skills. The plugin's own rows summed to about 6.3k tokens. Those 97 descriptions
+totalled 13,652 characters. skill-tax-cli 0.1.0, a second reading
 with its own estimate, put the same 97 descriptions at about 3.9k tokens and within
 a 10k budget.
 
 That fits a 1 million token window with little room, and not a 200,000 token one:
 1% there is 2k tokens, and skill-tax-cli reported 49 of the 97 descriptions at risk.
-On 12 November 2026 the pack held 107 skills whose descriptions total 15,364 characters,
-13% more than the 97 measured above; a test now holds each to 160 characters. `/context`
-has not been run on them, so expect a larger Skills row than the 5 November reading.
+
+On 21 December 2026 the pack held 130 skills. Their descriptions totalled
+18,815 characters, with a maximum of 160. The November token counts apply
+only to the 97 skills measured then.
 Other plugins and skills sharing the listing can also push it over. To check, run
 `/context` and compare the Skills row with your window. To reserve more, set
 `skillListingBudgetFraction` in your Claude Code settings, for example
