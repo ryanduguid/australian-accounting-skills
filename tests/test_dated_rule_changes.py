@@ -897,6 +897,14 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             r"\bs 39A\(1\)\(c\)", r"\bin respect of the employment\b", r"\bprimary place of employment\b",
             r"\bin the vicinity\b", r"\btravel between the employee's residence\b",
         )
+        # The s 136(1) definition, its express exclusion of metered street parking and the agent's dated read.
+        self.assert_sentence(
+            step, r"\bsection 136\(1\) of the FBTAA defines a commercial parking station\b",
+            r"\bpermanent commercial car parking facility\b", r"\bon payment of a fee\b",
+            r"\bexcludes a parking facility on a public street, road, lane, thoroughfare or footpath\b",
+            r"\binserting money in a meter or by obtaining a voucher\b",
+        )
+        self.assert_carries(step, "s 136(1) of the FBTAA in compilation 97, C2026C00332, on 20 December 2026")
         # TR 2021/2 on distance, operators, hallmarks and fees, with the 1 April 2022 cutoff
         # bound to the changed view.
         self.assert_sentence(step, r"\bclosest car entrances\b", r"\bshortest practicable route\b", r"\bparagraph 17\b")
