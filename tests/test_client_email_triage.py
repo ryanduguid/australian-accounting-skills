@@ -127,9 +127,9 @@ class ClientEmailTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assertEqual(record["checked_at"], "")
         self.assertEqual(record["fact"], PENDING_FACT)
         self.assertRegex(str(record["review_required_since"]), ISO_DATE)
-        self.assert_sentence(workflow_step(SKILL, 1), r"\bTPB\(GS\) 55/2026 paragraph 23\b",
-                             r"\bentering client information into AI models and tools\b")
-        self.assert_sentence(workflow_step(SKILL, 1), r"\bwhether the permission covers this tool is for the practitioner\b")
+        gate = self.assert_client_intake(SKILL)
+        self.assert_sentence(gate, r"quoted and forwarded messages", r"attachments")
+        self.assert_sentence(gate, r"another client", r"clean thread", r"before triage")
         boundary = section(SKILL, "Source and review boundary")
         self.assert_sentence(boundary, r"\*\*Human review pending:\*\*", r"\bnot a human review\b")
         self.assert_sentence(boundary, r"\bNever supply rates, thresholds, labels or deadlines from memory\b")
