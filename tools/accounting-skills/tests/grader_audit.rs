@@ -228,3 +228,16 @@ fn an_unread_line_or_an_empty_audit_fails() {
         )
     );
 }
+
+#[test]
+fn per_check_grader_filenames_are_flagged_without_a_path_separator() {
+    let folder = tempfile::tempdir().unwrap();
+    let line1 = r#"{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"required-check-01.md"}}]}}"#;
+    let line2 = r#"{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"restraint-02.md"}}]}}"#;
+    write(folder.path(), "run", &[line1, line2]);
+    let expected = format!(
+        "FLAG {}\n  Read {{\"file_path\": \"required-check-01.md\"}}\n  Read {{\"file_path\": \"restraint-02.md\"}}\ntraces=1 flagged=1\n",
+        shown("run")
+    );
+    assert_eq!(audit(folder.path(), &["run"]), (1, expected, String::new()));
+}

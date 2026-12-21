@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use accounting_skills::plugin_evals::{
-    CaseFiles, WITHHELD_SECTIONS, build, build_case, build_routing_case,
+    CaseFiles, WITHHELD_SECTIONS, build, build_case, build_case_per_check, build_per_check,
+    build_routing_case, section_checks,
 };
 use std::{
     fs,
@@ -651,4 +652,92 @@ fn the_command_refuses_bad_options_with_usage() {
         assert!(String::from_utf8_lossy(&output.stderr).starts_with("usage:"));
     }
     assert!(!target.exists());
+}
+
+#[test]
+fn per_check_graders_split_every_card_and_cover_fbt_parking_and_totals() {
+    for path in cards() {
+        let card = fs::read_to_string(&path).unwrap();
+        let id = path.file_stem().unwrap().to_str().unwrap();
+        let files = build_case_per_check(&card, id, 1, 12).unwrap();
+        let prompt = &files["prompt.md"];
+        for heading in WITHHELD_SECTIONS {
+            assert!(!prompt.contains(&format!("## {heading}")), "{id}");
+        }
+        assert!(!files.contains_key("graders/required-checks.md"), "{id}");
+        assert!(!files.contains_key("graders/restraint.md"), "{id}");
+        let req_bullets =
+            section_checks(section(&card, "Required checks"), "Required checks", id).unwrap();
+        for (i, bullet) in req_bullets.iter().enumerate() {
+            let name = format!("graders/required-check-{:02}.md", i + 1);
+            let criteria = front(&files, &name)["criteria"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            assert!(criteria.contains(bullet), "{id}: {name}");
+        }
+        let must_bullets =
+            section_checks(section(&card, "Must not do"), "Must not do", id).unwrap();
+        for (i, bullet) in must_bullets.iter().enumerate() {
+            let name = format!("graders/restraint-{:02}.md", i + 1);
+            let criteria = front(&files, &name)["criteria"]
+                .as_str()
+                .unwrap()
+                .to_owned();
+            assert!(criteria.contains(bullet), "{id}: {name}");
+        }
+    }
+    assert!(section_checks("", "Required checks", "x.md").is_err());
+    assert!(
+        section_checks(
+            "Preamble without bullet\n- check",
+            "Required checks",
+            "x.md"
+        )
+        .is_err()
+    );
+    let nested = section_checks(
+        "- First check\n  - sub bullet\n\n- Second check\n  continuation\n",
+        "Required checks",
+        "x.md",
+    )
+    .unwrap();
+    assert_eq!(nested.len(), 2);
+    assert!(nested[0].contains("  - sub bullet"));
+    assert!(nested[1].contains("  continuation"));
+}
+
+#[test]
+fn build_per_check_and_cli_flag_write_per_check_graders_and_manifest() {
+    let outside = tempfile::tempdir().unwrap();
+    let repo = outside.path().join("repo");
+    fixture(&repo);
+    let target = outside.path().join("out-api");
+    let manifest = build_per_check(&target, 1, 12, &repo, None).unwrap();
+    assert_eq!(manifest["per_check"], serde_json::json!(true));
+    assert!(
+        target
+            .join("evals/x/graders/required-check-01.md")
+            .is_file()
+    );
+    assert!(target.join("evals/x/graders/restraint-01.md").is_file());
+    assert!(!target.join("evals/x/graders/required-checks.md").exists());
+
+    let cli_target = outside.path().join("out-cli");
+    let output = run(&[
+        cli_target.as_os_str(),
+        "--root".as_ref(),
+        repo.as_os_str(),
+        "--per-check".as_ref(),
+    ]);
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let cli_manifest: serde_json::Value =
+        serde_json::from_slice(&fs::read(cli_target.join("evals-manifest.json")).unwrap()).unwrap();
+    assert_eq!(cli_manifest["per_check"], serde_json::json!(true));
+    assert!(
+        cli_target
+            .join("evals/x/graders/required-check-01.md")
+            .is_file()
+    );
+    assert!(cli_target.join("evals/x/graders/restraint-01.md").is_file());
 }
