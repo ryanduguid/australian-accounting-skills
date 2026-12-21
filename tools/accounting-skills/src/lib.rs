@@ -8,6 +8,7 @@ pub mod critical_rules;
 pub mod grader_audit;
 pub mod last_changed;
 mod passage_diff;
+pub mod pii_check;
 pub mod plugin_dist;
 pub mod plugin_evals;
 pub mod review_state;
