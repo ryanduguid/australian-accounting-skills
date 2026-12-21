@@ -1,3 +1,35 @@
+# v0.16.0
+
+Inventory remains at 130 skills, whilst fabricated validation cards grow from
+276 to 281 alongside 182 routing prompts and 2 figures cards covering 7 lodged
+return fields. The Claude Code plugin keeps the `aus-accounting-mcp` 0.15.0
+release pin and pairs with `australian-tax-calculators` 2.1.1.
+
+## Highlights
+
+- **Offline Rust PII pre-flight scanner and skill tightenings:** adds
+  `accounting-skills pii-check <file>` (ATO mod-11 TFN, legacy 8-digit TFN,
+  ATO mod-89 ABN, BSB, bank account and mod-10 Medicare detection with zero
+  raw-digit output) wired into `au-ai-governance-tpb-privacy`, tightens daily
+  versus summary reconciliation in `au-wfh-deductions` and duplicate/Xero
+  field-preview confirmation in `statement-to-csv`, and refreshes `llms.txt`
+  (#659).
+- **FBT workflow, evaluation graders and 5 new FBT validation cards:** adds
+  per-check plugin eval graders and 5 fictional FBT validation cards covering
+  car operating-cost records, commercial parking stations, RFBA tracing and
+  s 136(1) exclusions (#648, #649, #650, #651, #658).
+- **Practice workflow and source-currency updates:** adds dated family-group
+  role mapping (#657), disclosure-authority checks before email triage and
+  client letters (#656), evidence-backed checks for earlier advice, CGT
+  options and service recharges (#655), final contractor super guidance with
+  retired source-link updates (#654) and clearer skill-description token notes
+  (#652).
+- **Secrets scanning and CI coverage controls:** moves secrets scanning to
+  `betterleaks` 2.0.3 (`release-policy` `v0.16.0`), adds runtime-planted
+  4-rule Australian client-identifier and allowlist verification in `verify.yml`
+  alongside `pii_check.rs` Codecov reporting, and pins SonarCloud
+  `import-coverage` (#645, #646, #647, #660).
+
 # v0.15.0
 
 Inventory grows from 127 to 130 skills, with 276 fabricated validation cards
