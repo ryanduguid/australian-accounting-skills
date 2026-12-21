@@ -1,9 +1,11 @@
 # Australian Accounting Skills
 
 > One hundred and thirty agent skills for Australian public-practice, tax and contracting-business
-> preparation, packaged as a Claude Code plugin marketplace and as portable
-> SKILL.md files. Each skill states its inputs, its evidence and tie-out checks,
-> and the decisions it hands to a person.
+> preparation, packaged as a Claude Code plugin marketplace, Codex plugin and portable
+> SKILL.md files. Covers BAS, GST, month-end close, payroll, STP, Payday Super, FBT,
+> Division 7A, trusts, company and individual returns, Xero, MYOB, AML/CTF Tranche 2,
+> TPB(GS) 55/2026 and Privacy Act 1988 APP 1.7. Each skill states its inputs, its evidence
+> and tie-out checks, and the decisions it hands to a person.
 
 Preparation only, and not advice. The skills never lodge, file, submit,
 transmit, declare, pay or finalise anything with the Australian Taxation Office
@@ -12,6 +14,13 @@ conclusion. An authorised human reviews, decides and lodges. Each skill that
 relies on a rate, threshold, BAS label or due date instructs the agent to verify
 it at a primary source at use time rather than recall it; a Markdown skill cannot
 enforce that, so the runtime and the reviewer must check it happened.
+
+Offline repository tooling (`tools/accounting-skills`) ships `serve-mcp` (4
+read-only stdio MCP tools), `statement-check` (exact-cent bank/card tie-outs),
+`pii-check` (offline ATO mod-11 TFN, mod-89 ABN, BSB/account and mod-10 Medicare
+client-identifier screen without echoing raw digits), citation checks across
+1,183 indexed primary sources and 281 fictional validation cards plus 182
+routing prompts.
 
 ## Install
 
