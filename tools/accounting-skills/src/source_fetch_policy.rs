@@ -55,7 +55,7 @@ pub const APPROVED_HOSTS: &[&str] = &[
     "www.legislation.tas.gov.au",
     "www.legislation.act.gov.au",
     "legislation.nt.gov.au",
-    "www.aasb.gov.au",
+    "www.era.gov.au",
     "www.safeworkaustralia.gov.au",
     "www.icare.nsw.gov.au",
     "www.worksafe.vic.gov.au",
