@@ -84,22 +84,46 @@ fn clean_workpaper_and_word_boundaries_pass_with_exit_0() {
     assert!(run.stderr.is_empty());
 }
 
+fn expected_labelled_findings() -> [&'static str; 9] {
+    [
+        "FINDING line 1: labelled-tfn-valid (9 digits)",
+        "FINDING line 2: labelled-tfn-invalid (9 digits)",
+        "FINDING line 3: labelled-tfn-8digit (8 digits)",
+        "FINDING line 4: labelled-abn-valid (11 digits)",
+        "FINDING line 5: labelled-abn-invalid (11 digits)",
+        "FINDING line 6: labelled-bsb (6 digits)",
+        "FINDING line 7: labelled-bank-account (8 digits)",
+        "FINDING line 8: labelled-medicare-valid (10 digits)",
+        "FINDING line 9: labelled-medicare-invalid (10 digits)",
+    ]
+}
+
+fn assert_no_raw_digits(run: &Run, values: &[&str]) {
+    let joined = format!("{}\n{}", run.stdout.join("\n"), run.stderr);
+    for value in values {
+        assert!(!joined.contains(value), "raw digits leaked");
+        let stripped = value.replace(['-', ' '], "");
+        assert!(!joined.contains(&stripped), "stripped digits leaked");
+    }
+    for tail in ["782", "556", "062", "6701"] {
+        assert!(!joined.contains(tail), "trailing digits leaked");
+    }
+}
+
 #[test]
 fn labelled_identifiers_exit_2_and_echo_zero_raw_digits() {
     let tfn_valid = ["123", "456", "782"].join("-");
     let tfn_bad = ["123", "456", "789"].join(" ");
-    let tfn_eight = ["1234", "5678"].join("");
     let abn_valid = ["51", "824", "753", "556"].join(" ");
     let abn_bad = ["51", "824", "753", "557"].join(" ");
     let bsb = ["062", "000"].join("-");
     let acct = ["1234", "5678"].join("");
     let med_valid = ["2123", "45670", "1"].join(" ");
     let med_bad = ["2123", "45679", "1"].join(" ");
-
     let lines = [
         format!("client_{}: {tfn_valid} (confirmed)", "tfn"),
         format!("Tax File {}: {tfn_bad}", "Number"),
-        format!("Legacy {}: {tfn_eight}.", "TFN"),
+        format!("Legacy {}: {acct}.", "TFN"),
         format!("Entity {}: {abn_valid}", "ABN"),
         format!("A.B.N. {abn_bad}"),
         format!("Pay {}: {bsb} (bank)", "BSB"),
@@ -109,37 +133,11 @@ fn labelled_identifiers_exit_2_and_echo_zero_raw_digits() {
     ];
     let run = run_text(&lines.join("\n"));
     assert_eq!(run.code, Some(2), "{}", run.stderr);
-    assert_eq!(
-        run.stdout,
-        [
-            "FINDING line 1: labelled-tfn-valid (9 digits)",
-            "FINDING line 2: labelled-tfn-invalid (9 digits)",
-            "FINDING line 3: labelled-tfn-8digit (8 digits)",
-            "FINDING line 4: labelled-abn-valid (11 digits)",
-            "FINDING line 5: labelled-abn-invalid (11 digits)",
-            "FINDING line 6: labelled-bsb (6 digits)",
-            "FINDING line 7: labelled-bank-account (8 digits)",
-            "FINDING line 8: labelled-medicare-valid (10 digits)",
-            "FINDING line 9: labelled-medicare-invalid (10 digits)",
-        ]
+    assert_eq!(run.stdout, expected_labelled_findings());
+    assert_no_raw_digits(
+        &run,
+        &[&tfn_valid, &tfn_bad, &abn_valid, &bsb, &acct, &med_valid],
     );
-    let joined = format!("{}\n{}", run.stdout.join("\n"), run.stderr);
-    for candidate in [
-        tfn_valid.as_str(),
-        &tfn_valid.replace('-', ""),
-        &tfn_bad.replace(' ', ""),
-        abn_valid.as_str(),
-        &abn_valid.replace(' ', ""),
-        bsb.as_str(),
-        acct.as_str(),
-        &med_valid.replace(' ', ""),
-        "782",
-        "556",
-        "062",
-        "6701",
-    ] {
-        assert!(!joined.contains(candidate), "raw digits leaked");
-    }
 }
 
 #[test]
