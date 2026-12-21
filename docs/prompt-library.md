@@ -129,3 +129,19 @@ Include or confirm these 5 checks before running any prompt below:
 4. Check for duplicate entries before proposing any journal. Separate operational period locks from AASB 108 rules: draft an open-period adjusting entry only for immaterial items where permitted; flag material prior-period errors for retrospective restatement under AASB 108 (subject to impracticability) rather than concealing them in a current-period entry; and assess GSTE later-BAS limits vs earlier-BAS amendments within the statutory period of review separately.
 5. Present findings most consequential first with exact locations, inline citations, replacement formulas or entries, an assumptions/judgement recap, practitioner questions, an anonymised audit change log entry (timestamp, opaque reference, action, outcome, before state, after state) only where authorised, 1 concrete next step and an explicit workbook error-review offer. After human approval, read back every entry before posting and never auto-post.
 ```
+
+## 9. Which earlier matters need another look? `[READ-ONLY]`
+
+**Skill:** [`au-tax-research`](../.claude/skills/au-tax-research/SKILL.md)
+
+```text
+[READ-ONLY] Use au-tax-research to compare <old authority and pinpoint> with <replacement and pinpoint>. Work only within <approved workspace and authorised matter list>.
+1. Show the old and new conditions, application date and transition rules. Separate what changed for the original event from what changes for work done today.
+2. Trace each possible match to the prior conclusion, facts and event date. Use coded references. List the records you could not search.
+3. Return one row per matter and conclusion with RECHECK, OPEN FACT or OUTSIDE SCOPE, the evidence, who should review it and any deadline with its source. Reconcile distinct candidates to the totals.
+4. Preserve issued advice. Make no changes, send nothing and leave every decision to the practitioner.
+```
+
+**Practice case.** A fictional rule published on 1 March applies only to contracts signed from 1 July. The old rule supported the same conclusion in 3 files. A was signed on 30 June, B on 1 July and C has no signed copy or other evidence of the date. A duplicate search result also points to B. A fourth file was inaccessible.
+
+**Check your result.** A is `OUTSIDE SCOPE` for this change, B is `RECHECK` and C is `OPEN FACT`. Request the signing date and supporting evidence for C. Count 3 distinct candidates once each and report the inaccessible file separately. Keep the search open.

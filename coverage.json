@@ -531,7 +531,8 @@
         "behavioural": [
           "test_cgt_gap_workflows.py",
           "test_dated_rule_changes.py",
-          "test_legal_source_gates.py"
+          "test_legal_source_gates.py",
+          "test_research_runs.py"
         ],
         "inventory": []
       }
@@ -1549,7 +1550,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_inter_entity_loan_reconciliation.py"
+          "test_inter_entity_loan_reconciliation.py",
+          "test_research_runs.py"
         ],
         "inventory": []
       }
