@@ -141,6 +141,19 @@ class SkillProseAssertions(unittest.TestCase):
                         f"{action!r} is not inside a prohibited list after {before!r}",
                     )
 
+    def assert_client_intake(self, skill: str) -> str:
+        text = skill_text(skill)
+        gate = section(skill, "Before sharing client material")
+        self.assertLess(text.index("## Before sharing client material"), text.index("## Inputs"))
+        self.assert_sentence(gate, r"\bTPB\(GS\) 55/2026 paragraph 23\b", r"\bentering client information into AI models and tools\b")
+        self.assert_sentence(gate, r"practitioner", r"approved environment", r"each client", r"this tool")
+        self.assert_sentence(gate, r"third-party disclosure", r"each client's permission first")
+        self.assert_sentence(gate, r"no third-party disclosure", r"legal duty", r"\bparagraph 20\b")
+        self.assert_sentence(gate, r"missing or unclear", r"stop and do not request, process or repeat")
+        self.assert_sentence(gate, r"only the missing check", r"without client details")
+        self.assert_sentence(gate, r"wholly fabricated", r"missing permission", r"reviewer exception")
+        return gate
+
     def assert_cited_and_recorded(self, skill: str, *urls: str, exact_index: bool = False) -> None:
         text = skill_text(skill)
         indexed = records(skill)

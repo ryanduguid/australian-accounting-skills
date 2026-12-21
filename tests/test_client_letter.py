@@ -138,9 +138,9 @@ class ClientLetterTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(section(SKILL, "Source and review boundary"), r"\*\*Human review pending:\*\*",
                              r"\bnot a human review\b")
         # The AI permission rests on the TPB's paragraph and is recorded, not judged.
-        self.assert_sentence(workflow_step(SKILL, 2), r"\bTPB\(GS\) 55/2026 paragraph 23\b",
-                             r"\bentering client information into AI models and tools\b")
-        self.assert_sentence(workflow_step(SKILL, 2), r"\bwhether it covers this tool is for the practitioner\b")
+        gate = self.assert_client_intake(SKILL)
+        self.assert_sentence(gate, r"previous recipient", r"comments", r"tracked changes")
+        self.assert_sentence(gate, r"clean template", r"do not copy", r"exceptions")
 
     def test_the_missing_recommendation_card_fails_an_invented_recommendation(self) -> None:
         inputs = card_section(MISSING_RECOMMENDATION, "Synthetic inputs")
