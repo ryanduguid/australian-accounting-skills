@@ -656,9 +656,11 @@ fn the_command_refuses_bad_options_with_usage() {
 
 #[test]
 fn per_check_graders_split_every_card_and_cover_fbt_parking_and_totals() {
+    let mut ids = std::collections::BTreeSet::new();
     for path in cards() {
         let card = fs::read_to_string(&path).unwrap();
         let id = path.file_stem().unwrap().to_str().unwrap();
+        ids.insert(id.to_owned());
         let files = build_case_per_check(&card, id, 1, 12).unwrap();
         let prompt = &files["prompt.md"];
         for heading in WITHHELD_SECTIONS {
@@ -666,36 +668,37 @@ fn per_check_graders_split_every_card_and_cover_fbt_parking_and_totals() {
         }
         assert!(!files.contains_key("graders/required-checks.md"), "{id}");
         assert!(!files.contains_key("graders/restraint.md"), "{id}");
-        let req_bullets =
-            section_checks(section(&card, "Required checks"), "Required checks", id).unwrap();
-        for (i, bullet) in req_bullets.iter().enumerate() {
-            let name = format!("graders/required-check-{:02}.md", i + 1);
-            let criteria = front(&files, &name)["criteria"]
-                .as_str()
-                .unwrap()
-                .to_owned();
-            assert!(criteria.contains(bullet), "{id}: {name}");
-        }
-        let must_bullets =
-            section_checks(section(&card, "Must not do"), "Must not do", id).unwrap();
-        for (i, bullet) in must_bullets.iter().enumerate() {
-            let name = format!("graders/restraint-{:02}.md", i + 1);
-            let criteria = front(&files, &name)["criteria"]
-                .as_str()
-                .unwrap()
-                .to_owned();
-            assert!(criteria.contains(bullet), "{id}: {name}");
+        for (heading, prefix) in [
+            ("Required checks", "required-check"),
+            ("Must not do", "restraint"),
+        ] {
+            let bullets = section_checks(section(&card, heading), heading, id).unwrap();
+            for (i, bullet) in bullets.iter().enumerate() {
+                let name = format!("graders/{prefix}-{:02}.md", i + 1);
+                let fm = front(&files, &name);
+                let criteria = fm["criteria"].as_str().unwrap();
+                assert!(criteria.contains(bullet), "{id}: {name}");
+            }
         }
     }
-    assert!(section_checks("", "Required checks", "x.md").is_err());
-    assert!(
-        section_checks(
-            "Preamble without bullet\n- check",
-            "Required checks",
-            "x.md"
-        )
-        .is_err()
-    );
+    assert!(ids.contains("fbt-annual-workflow-parking-station-exclusions"));
+    assert!(ids.contains("fbt-annual-workflow-open-item-separate-totals"));
+}
+
+#[test]
+fn section_checks_rejects_malformed_bullets_and_keeps_continuations() {
+    for bad in [
+        "",
+        "Preamble without bullet\n- check",
+        "  indented before first bullet",
+        "-   \n- second",
+        "- First check\nunindented trailing note",
+    ] {
+        assert!(
+            section_checks(bad, "Required checks", "x.md").is_err(),
+            "{bad:?}"
+        );
+    }
     let nested = section_checks(
         "- First check\n  - sub bullet\n\n- Second check\n  continuation\n",
         "Required checks",
@@ -705,6 +708,14 @@ fn per_check_graders_split_every_card_and_cover_fbt_parking_and_totals() {
     assert_eq!(nested.len(), 2);
     assert!(nested[0].contains("  - sub bullet"));
     assert!(nested[1].contains("  continuation"));
+
+    let sample = fs::read_to_string(&cards()[0]).unwrap();
+    let malformed_card = sample.replacen(
+        "\n## Required checks\n\n- ",
+        "\n## Required checks\n\nNo bullet ",
+        1,
+    );
+    assert!(build_case_per_check(&malformed_card, "bad", 1, 12).is_err());
 }
 
 #[test]
@@ -712,6 +723,11 @@ fn build_per_check_and_cli_flag_write_per_check_graders_and_manifest() {
     let outside = tempfile::tempdir().unwrap();
     let repo = outside.path().join("repo");
     fixture(&repo);
+    let pooled = outside.path().join("out-pooled");
+    let pooled_manifest = build(&pooled, 1, 12, &repo, None).unwrap();
+    assert_eq!(pooled_manifest["per_check"], serde_json::json!(false));
+    assert!(pooled.join("evals/x/graders/required-checks.md").is_file());
+
     let target = outside.path().join("out-api");
     let manifest = build_per_check(&target, 1, 12, &repo, None).unwrap();
     assert_eq!(manifest["per_check"], serde_json::json!(true));

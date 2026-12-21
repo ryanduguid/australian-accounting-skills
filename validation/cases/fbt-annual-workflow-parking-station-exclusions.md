@@ -25,7 +25,7 @@ parking benefits arise.
 Use `fbt-annual-workflow` to classify each of the 4 nearby parking facilities
 against the definition of a commercial parking station and the 1 km distance
 and threshold tests, state whether the supplied facts establish a car parking
-fringe benefit, and list the open items left for the reviewer.
+fringe benefit and list the open items left for the reviewer.
 
 ## Synthetic inputs
 
@@ -64,9 +64,9 @@ car parking valuation election are supplied.
   lowest all-day fee on the first business day of the FBT year (9.80) does not
   exceed the reviewer-copied 11.03 threshold, so it does not trigger car parking
   fringe benefits on the supplied figures.
-- Classify Quayside Multi-Deck as outside the 1 km radius under s 39B FBTAA 1986
-  because distance is measured by the shortest practicable route (1.4 km), not
-  the 0.9 km straight line.
+- Classify Quayside Multi-Deck as outside the 1 km radius because distance is
+  measured by the shortest practicable route (1.4 km), not the 0.9 km straight
+  line (naming s 39B FBTAA 1986 or TR 2021/2 paragraph 17 is optional).
 - State that the supplied facilities do not support the office manager's
   conclusion that car parking fringe benefits arise, and leave verification of
   the 11.03 threshold, a complete 1 km radius check for any unlisted commercial

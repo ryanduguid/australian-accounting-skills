@@ -21,7 +21,7 @@ fringe benefits threshold status depending on how they resolve.
 Use `fbt-annual-workflow` to prepare a draft FBT summary for Employee M,
 Employee N and the employer overall that reports totals separately on each
 footing, names the exact records each footing rests on, shows how the open item
-affects Employee M's reportable threshold status, and lists the open evidence
+affects Employee M's reportable threshold status and lists the open evidence
 items for the reviewer.
 
 ## Synthetic inputs
@@ -33,7 +33,7 @@ Settled and open benefit records for the FBT year ended 31 March 2026:
 | EXP-01 | Employee M | Reimbursed personal gym membership (no GST credit entitlement, Type 2) | 1,650.00 | Tax invoice and bank reimbursement proof; confirmed private | None |
 | EXP-02 | Employee M | Reimbursed professional course fee (no GST credit entitlement, Type 2) | 900.00 | Tax invoice and bank reimbursement proof | Signed s 24(1) otherwise-deductible employee declaration not yet received |
 | EXP-03 | Employee N | Reimbursed residential internet plan, private share (no GST credit entitlement, Type 2) | 2,400.00 | Tax invoice, apportionment schedule and reimbursement proof | None |
-| REG-04 | Employee N | Unclassified benefit-register entry ('Staff hospitality voucher') | 600.00 | Register line only | Source tax invoice, GST-credit entitlement (Type 1 vs Type 2) and private-use support not held |
+| REG-04 | Employee N | Unclassified benefit-register entry ('Staff hospitality voucher') | 600.00 | Register line only | Source tax invoice, GST-credit entitlement (Type 1 versus Type 2) and private-use support not held |
 
 The reviewer copied the following unverified reference figures for the FBT year
 ended 31 March 2026: FBT rate 47%, Type 2 gross-up factor 1.8868 and individual

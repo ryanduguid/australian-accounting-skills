@@ -280,7 +280,7 @@ records `"per_check": true`.
 `output.jsonl` and `trace.jsonl` traces and lists
 up to 5 tool calls per trace whose input has `evals`, `graders`, `validation` or `held` as
 a path part after a slash or backslash, or names a rubric, `required-checks`,
-`required-check-NN`, `restraint.md`, `restraint-NN.md`, `skill-fired`
+`required-check-NN`, `restraint.md`, `restraint-NN`, `skill-fired`
 or `case.yaml`. It fails when it flags a call, finds no trace or cannot read a
 line, including a line with invalid UTF-8. It searches JSON-encoded tool
 inputs, so a broad search over the whole copy or a path like `evals/x` with
