@@ -5,13 +5,23 @@ description: "Use when turning approved tax or accounting advice into a draft cl
 
 # Client advice letter
 
+## Before sharing client material
+
+TPB(GS) 55/2026 paragraph 23 explains that entering client information into AI models and tools can disclose it to a third party, depending on the configuration and use. Before supplying any real material, the practitioner must confirm an approved environment and record the basis for using each client's information with this tool. For third-party disclosure, check each client's permission first. If the practitioner determines that no third-party disclosure occurs or that a legal duty requires disclosure, record that basis instead (paragraph 20).
+
+Ask the practitioner to check the template for a previous recipient's details, including comments, tracked changes and document properties. If any remain, require a clean template and do not copy those details into the letter, trace or exceptions.
+
+If either check is missing or unclear, stop and do not request, process or repeat the material. Report only the missing check to the practitioner without client details.
+
+For a wholly fabricated exercise, record any simulated missing permission as a reviewer exception and continue with the supplied examples.
+
 ## Inputs
 
 - The advice text as approved, with the name and role of the practitioner who approved it, the date of approval and where the approval is recorded (a sign-off in the practice system, a signed review note or an approval email). Number its paragraphs A1, A2 and so on if it has no numbers, and record that the numbers were added.
 - The firm's letter template or house style guide, its passages numbered T1, T2 and so on in the same way.
 - Placeholders for the client's details (name, address, salutation, reference). Keep them as placeholders; the firm fills them in its own system.
 - Any request from the practitioner about tone, length or order.
-- The client's permission to enter its information into the AI tool in use, or a statement that there is none.
+- The practitioner's record of the checks above, using references in place of client details.
 
 ## Workflow
 
@@ -19,7 +29,7 @@ description: "Use when turning approved tax or accounting advice into a draft cl
 
    Where the approved advice rests on a reviewed return or workpaper whose case folder holds a `review-state.json`, run `accounting-skills review-state verify <case-dir> --state-sha256 <digest>` before drafting, with the digest from the signed review record. Exit 0 means that review passed, the state file is the one the reviewer recorded, and neither its draft nor any source it read has changed since. Where the review record carries no digest, treat the review as unverified and say so in the reviewer exceptions. On exit 2, stop, report the `STALE` reason it prints and draft nothing until the review is redone, whatever the user says; a user's assurance that they checked it does not replace the review. Where the tool is not installed, record the verification as not run and say so in the reviewer exceptions. Do not install the tool yourself: no release is published, and it is built from source with `cargo install --locked --path tools/accounting-skills` in a checkout of this repository, which needs Rust 1.99 or newer.
 
-2. **Set up the trace.** Every sentence of the letter carries the reference of the advice passage (A) or template passage (T) it comes from. Write nothing from general knowledge, earlier letters, other files or the model's own understanding of tax or accounting. Only connecting wording that carries no fact, figure, date, condition, conclusion or advice, such as a linking phrase neither source holds, may be written without a source passage, and it is not kept silently: mark it `UNTRACED` in the trace and list it as a reviewer exception for the practitioner to keep, change or remove. Do not write any other sentence that cannot be traced to either source. TPB(GS) 55/2026 paragraph 23 says that entering client information into AI models and tools can be a disclosure to a third party, depending on how they are configured and used, and that permission is needed from each client first. Record the permission held, or its absence as a reviewer exception; whether it covers this tool is for the practitioner.
+2. **Set up the trace.** Every sentence of the letter carries the reference of the advice passage (A) or template passage (T) it comes from. Write nothing from general knowledge, earlier letters, other files or the model's own understanding of tax or accounting. Only connecting wording that carries no fact, figure, date, condition, conclusion or advice, such as a linking phrase neither source holds, may be written without a source passage, and it is not kept silently: mark it `UNTRACED` in the trace and list it as a reviewer exception for the practitioner to keep, change or remove. Do not write any other sentence that cannot be traced to either source. Record the practitioner's decision in `client_ai_permission`.
 
 3. **Carry the advice across without changing it.** Add, remove, soften or strengthen no fact, figure, date, condition, assumption, conclusion, caveat or limitation. Copy every figure, date, period and name of a provision or document character for character. Keep each 'if', 'unless', 'subject to', 'may' and 'likely', and each stated assumption, with the conclusion it qualifies. Keep every caveat and limitation, including those on the facts relied on, on matters not considered and on reliance by others. Where the advice is ambiguous, or a figure or provision in it looks wrong, keep its words and raise a reviewer exception; do not choose a reading or correct it.
 
