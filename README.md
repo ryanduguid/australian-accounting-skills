@@ -123,6 +123,7 @@ Each skill folder contains Markdown, JSON and its licence and notice. The skills
 - **A ledger connector** adds whatever the vendor's service handles. Use the [read-only connector route](.claude/skills/xero-exports/SKILL.md#read-only-connector-route) and [Xero MCP safety guardrails](.claude/skills/au-xero-mcp-safety-guardrails/SKILL.md) for Xero.
 - **Installing** contacts GitHub and, with `npx skills`, the npm registry. That CLI collects anonymous usage data unless `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is set.
 - **The source preflight** fetches public pages from its allowlisted hosts and sends no client data.
+- **Offline client-identifier screening:** `accounting-skills pii-check FILE` (in `tools/accounting-skills`) runs locally with no network access to flag Australian TFNs (ATO mod-11 and legacy 8-digit), ABNs (mod-89), BSB/bank accounts and Medicare numbers (mod-10) before a file reaches an LLM, without echoing raw digits. It screens patterned identifiers only and does not replace human de-identification of free-text names or facts.
 
 **Human review:** Ryan Duguid reviewed the sources below on 20 November 2026.
 

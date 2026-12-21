@@ -41,11 +41,10 @@ pub fn decode(mut body: &[u8], strict: bool) -> Result<String> {
                     + body[3] as u32
                     - 0x30;
                 let next = RANGES.partition_point(|&(start, _, _)| start <= index);
-                if next != 0 {
-                    let (start, end, base) = RANGES[next - 1];
-                    if index <= end {
-                        scalar = char::from_u32(base + index - start);
-                    }
+                // RANGES[0].0 == 0, so partition_point is always at least 1.
+                let (start, end, base) = RANGES[next - 1];
+                if index <= end {
+                    scalar = char::from_u32(base + index - start);
                 }
             }
         }
@@ -70,6 +69,7 @@ mod tests {
     use super::*;
     #[test]
     fn ranges_are_ordered_and_contain_only_unicode_scalars() {
+        assert_eq!(RANGES[0].0, 0);
         for pair in RANGES.windows(2) {
             assert!(pair[0].1 < pair[1].0);
         }
@@ -101,5 +101,13 @@ mod tests {
         );
         assert_eq!(decode(&[0xa2, 0xe3], true).unwrap(), "\u{20ac}");
         assert_eq!(decode(&[0xc4, 0xe3, 0xba, 0xc3], true).unwrap(), "你好");
+        // Complete illegal 2-byte and 4-byte sequences fail in strict mode and emit U+FFFD in lenient mode.
+        assert!(decode(&[0x80, 0x40], true).is_err());
+        assert!(decode(&[0x81, b'0', b'A', b'0'], true).is_err());
+        assert!(decode(&[0xfe, 0x39, 0xfe, 0x39], true).is_err());
+        assert_eq!(
+            decode(&[0xfe, 0x39, 0xfe, 0x39], false).unwrap(),
+            "\u{fffd}9\u{fffd}"
+        );
     }
 }
