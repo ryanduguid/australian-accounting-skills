@@ -2,6 +2,32 @@
 use crate::{Result, source_gb18030_rules::RANGES};
 
 const PAIRS: &[u8; 126 * 256 * 4] = include_bytes!("source_gb18030.bin");
+const _: () = assert!(!RANGES.is_empty() && RANGES[0].0 == 0);
+
+fn lookup_scalar(body: &[u8], width: usize) -> Option<char> {
+    if !(0x81..=0xfe).contains(&body[0]) {
+        return None;
+    }
+    if width == 2 {
+        let offset = ((body[0] as usize - 0x81) * 256 + body[1] as usize) * 4;
+        return char::from_u32(u32::from_le_bytes(
+            PAIRS[offset..offset + 4].try_into().unwrap(),
+        ));
+    }
+    if !(0x81..=0xfe).contains(&body[2]) || !body[3].is_ascii_digit() {
+        return None;
+    }
+    let index =
+        (((body[0] as u32 - 0x81) * 10 + body[1] as u32 - 0x30) * 126 + body[2] as u32 - 0x81) * 10
+            + body[3] as u32
+            - 0x30;
+    let next = RANGES.partition_point(|&(start, _, _)| start <= index);
+    // Compile-time check guarantees RANGES[0].0 == 0, so partition_point >= 1.
+    let (start, end, base) = RANGES[next - 1];
+    (index <= end)
+        .then(|| char::from_u32(base + index - start))
+        .flatten()
+}
 
 pub fn decode(mut body: &[u8], strict: bool) -> Result<String> {
     let mut output = String::new();
@@ -26,29 +52,7 @@ pub fn decode(mut body: &[u8], strict: bool) -> Result<String> {
             output.push('\u{fffd}');
             break;
         }
-        let mut scalar = None;
-        if (0x81..=0xfe).contains(&body[0]) {
-            if width == 2 {
-                let offset = ((body[0] as usize - 0x81) * 256 + body[1] as usize) * 4;
-                scalar = char::from_u32(u32::from_le_bytes(
-                    PAIRS[offset..offset + 4].try_into().unwrap(),
-                ));
-            } else if (0x81..=0xfe).contains(&body[2]) && body[3].is_ascii_digit() {
-                let index = (((body[0] as u32 - 0x81) * 10 + body[1] as u32 - 0x30) * 126
-                    + body[2] as u32
-                    - 0x81)
-                    * 10
-                    + body[3] as u32
-                    - 0x30;
-                let next = RANGES.partition_point(|&(start, _, _)| start <= index);
-                // RANGES[0].0 == 0, so partition_point is always at least 1.
-                let (start, end, base) = RANGES[next - 1];
-                if index <= end {
-                    scalar = char::from_u32(base + index - start);
-                }
-            }
-        }
-        if let Some(value) = scalar {
+        if let Some(value) = lookup_scalar(body, width) {
             output.push(value);
             body = &body[width..];
         } else {
