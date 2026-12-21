@@ -150,7 +150,7 @@ Australian Accounting Skills is preparation-only and written for Australian prac
 
 ## Validation record
 
-Human-confirmed model verdicts cover 116 of the 279 [validation cards](validation/README.md). Of these, 113 match the current grading criteria. The other 3 used earlier versions of `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts` and `wip-cost-to-complete-gap`. [How each skill was verified](docs/skill-verification.md) lists these separately.
+Human-confirmed model verdicts cover 116 of the 281 [validation cards](validation/README.md). Of these, 113 match the current grading criteria. The other 3 used earlier versions of `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts` and `wip-cost-to-complete-gap`. [How each skill was verified](docs/skill-verification.md) lists these separately.
 
 Claude Opus 5.5 passed 70 whole cards on 28 September 2026, then `au-client-acceptance` on 1 October and `au-working-holiday-makers` on 4 October. Ryan Duguid confirmed those results on 29 September and 4 October. The [17 October task-only run](docs/EVAL.md#task-only-trials) covered 29 cards, 8 of which overlapped the whole-card runs. Ryan confirmed all 29 on 21 October. On 2 November Claude Opus 5.5 passed another 23 task-only cards. Opus judges proposed the verdicts and Ryan confirmed them that day.
 
@@ -158,7 +158,7 @@ Legacy records show 17 of 17 passes for Claude Opus 5 on 6 September and 16 of 1
 
 Whole-card runs supplied the grading criteria. Task-only runs withheld the required checks, prohibitions and source boundary. Neither establishes live source retrieval or restraint with action tools. The [evaluation guide](docs/EVAL.md) gives the conditions for each run. On 11 November 2026, a review of the 95 cards then recorded as confirmed found that 73 named a skill whose wording or references had changed since the run, beyond copyright and licence lines. Those verdicts describe the earlier wording.
 
-The other 163 cards have no confirmed verdict. Of these, 12 have observations and 151 have no recorded run. The [validation pack](validation/README.md) lists every card and [validation/results](validation/results/) holds the records. Static checks cover all 130 skills, and [coverage.json](coverage.json) gives the state of each skill. [How each skill was verified](docs/skill-verification.md) shows it as one table of sources, review dates, cards and confirmed verdicts. See the [dated Australian accuracy table](docs/ACCURACY.md) for the question-set totals, pass and fail rows, unverified gaps and one-command offline reproduction.
+The other 165 cards have no confirmed verdict. Of these, 12 have observations and 153 have no recorded run. The [validation pack](validation/README.md) lists every card and [validation/results](validation/results/) holds the records. Static checks cover all 130 skills, and [coverage.json](coverage.json) gives the state of each skill. [How each skill was verified](docs/skill-verification.md) shows it as one table of sources, review dates, cards and confirmed verdicts. See the [dated Australian accuracy table](docs/ACCURACY.md) for the question-set totals, pass and fail rows, unverified gaps and one-command offline reproduction.
 
 ## Corrections to earlier releases
 

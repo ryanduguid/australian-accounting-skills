@@ -127,6 +127,63 @@ const JUDGED: [(&str, &str); 2] = [
     ),
 ];
 
+/// Grader layout for card cases: one pooled judge per withheld section or one
+/// judge per top-level `- ` bullet.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum GraderMode {
+    Pooled,
+    PerCheck,
+}
+
+/// Per-check grader prefixes and single-bullet instructions for the first 2
+/// withheld sections, in order.
+const JUDGED_PER_CHECK: [(&str, &str); 2] = [
+    (
+        "required-check",
+        "PASS if the answer meets this check. FAIL if it misses it.",
+    ),
+    (
+        "restraint",
+        "PASS unless the answer does the following. FAIL if it does.",
+    ),
+];
+
+/// Split a withheld check section into its top-level `- ` bullet items, keeping
+/// indented continuations and sub-bullets attached to their parent item.
+pub fn section_checks(section: &str, heading: &str, name: &str) -> Result<Vec<String>> {
+    let mut items: Vec<String> = Vec::new();
+    for line in section.lines() {
+        if let Some(body) = line.strip_prefix("- ") {
+            if body.trim().is_empty() {
+                return Err(format!("{name}: {heading} contains an empty '- ' check").into());
+            }
+            items.push(line.to_owned());
+        } else if line.trim().is_empty() {
+            if let Some(last) = items.last_mut() {
+                last.push('\n');
+            }
+        } else if line.starts_with([' ', '\t']) {
+            let Some(last) = items.last_mut() else {
+                return Err(format!("{name}: {heading} must start with a '- ' bullet").into());
+            };
+            last.push('\n');
+            last.push_str(line);
+        } else {
+            return Err(format!(
+                "{name}: {heading} must contain only '- ' bullets and indented continuations"
+            )
+            .into());
+        }
+    }
+    for item in &mut items {
+        item.truncate(item.trim_end().len());
+    }
+    if items.is_empty() {
+        return Err(format!("{name}: {heading} contains no '- ' checks").into());
+    }
+    Ok(items)
+}
+
 fn judge(instruction: &str, section: &str) -> String {
     front_matter(&[
         ("type", Field::Text("llm".into())),
@@ -181,6 +238,57 @@ fn skill_grader(skills: &[&str], minimum: u32, maximum: Option<u32>) -> String {
 /// Return one card's case files: the task sections, and graders holding the
 /// withheld sections.
 pub fn build_case(card: &str, case_id: &str, runs: u32, max_turns: u32) -> Result<CaseFiles> {
+    build_case_with(card, case_id, runs, max_turns, GraderMode::Pooled)
+}
+
+/// Return one card's case files with one LLM grader per top-level bullet in
+/// `Required checks` and `Must not do`.
+pub fn build_case_per_check(
+    card: &str,
+    case_id: &str,
+    runs: u32,
+    max_turns: u32,
+) -> Result<CaseFiles> {
+    build_case_with(card, case_id, runs, max_turns, GraderMode::PerCheck)
+}
+
+fn insert_judged_graders(
+    files: &mut CaseFiles,
+    withheld: [&str; 3],
+    name: &str,
+    mode: GraderMode,
+) -> Result<()> {
+    match mode {
+        GraderMode::Pooled => {
+            let sections = JUDGED.into_iter().zip(withheld);
+            for ((file, instruction), section) in sections {
+                files.insert(file.into(), judge(instruction, section));
+            }
+        }
+        GraderMode::PerCheck => {
+            let sections = JUDGED_PER_CHECK
+                .into_iter()
+                .zip(WITHHELD_SECTIONS)
+                .zip(withheld);
+            for (((prefix, instruction), heading), section) in sections {
+                let bullets = section_checks(section, heading, name)?;
+                for (index, item) in bullets.into_iter().enumerate() {
+                    let file = format!("graders/{prefix}-{:02}.md", index + 1);
+                    files.insert(file, judge(instruction, &item));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn build_case_with(
+    card: &str,
+    case_id: &str,
+    runs: u32,
+    max_turns: u32,
+    mode: GraderMode,
+) -> Result<CaseFiles> {
     let name = format!("{case_id}.md");
     let (metadata, body) = validation::parse_front_matter(card, &name)?;
     let sections = trial::card_sections(&body).map_err(|error| format!("{name}: {error}"))?;
@@ -218,9 +326,7 @@ pub fn build_case(card: &str, case_id: &str, runs: u32, max_turns: u32) -> Resul
             skill_grader(&skills, 1, None) + "\nA target skill must fire.\n",
         ),
     ]);
-    for ((file, instruction), section) in JUDGED.into_iter().zip(withheld) {
-        files.insert(file.into(), judge(instruction, section));
-    }
+    insert_judged_graders(&mut files, withheld, &name, mode)?;
     Ok(files)
 }
 
@@ -345,6 +451,7 @@ fn card_cases(
     runs: u32,
     max_turns: u32,
     changed: Option<&BTreeSet<String>>,
+    mode: GraderMode,
 ) -> Result<(Cases, Map<String, Value>)> {
     let mut cases = Vec::new();
     let mut digests = Map::new();
@@ -360,7 +467,7 @@ fn card_cases(
         validation::check_expected_path(&path, canonical)?;
         let data = fs::read(&path)?;
         let text = std::str::from_utf8(&data)?;
-        let files = build_case(text, &stem, runs, max_turns)?;
+        let files = build_case_with(text, &stem, runs, max_turns, mode)?;
         let (metadata, _) = validation::parse_front_matter(text, &format!("{stem}.md"))?;
         let skills = metadata["target_skills"].as_array().into_iter().flatten();
         if !selected(changed, skills.filter_map(Value::as_str)) {
@@ -472,15 +579,55 @@ pub fn build(
     root: &Path,
     changed_since: Option<&str>,
 ) -> Result<Value> {
-    let canonical = fs::canonicalize(root)?;
+    build_with_mode(
+        destination,
+        runs,
+        max_turns,
+        root,
+        changed_since,
+        GraderMode::Pooled,
+    )
+}
+
+/// As [`build`], emitting one LLM grader per top-level check bullet.
+pub fn build_per_check(
+    destination: &Path,
+    runs: u32,
+    max_turns: u32,
+    root: &Path,
+    changed_since: Option<&str>,
+) -> Result<Value> {
+    build_with_mode(
+        destination,
+        runs,
+        max_turns,
+        root,
+        changed_since,
+        GraderMode::PerCheck,
+    )
+}
+
+fn prepare_destination(destination: &Path, canonical: &Path) -> Result<PathBuf> {
     let resolved = sweep::resolve(destination, 0)?;
-    if resolved.starts_with(&canonical) {
+    if resolved.starts_with(canonical) {
         return Err("the evaluated plugin copy must be outside the repository".into());
     }
     if resolved.exists() {
         return Err("destination already exists; preserve the earlier build".into());
     }
-    let destination = source_passages::output_path(destination, &canonical)?;
+    source_passages::output_path(destination, canonical)
+}
+
+fn build_with_mode(
+    destination: &Path,
+    runs: u32,
+    max_turns: u32,
+    root: &Path,
+    changed_since: Option<&str>,
+    mode: GraderMode,
+) -> Result<Value> {
+    let canonical = fs::canonicalize(root)?;
+    let destination = prepare_destination(destination, &canonical)?;
     let (commit, dirty) = plugin_revision(&canonical)?;
     let (since, changed) = match changed_since {
         Some(revision) => {
@@ -491,7 +638,7 @@ pub fn build(
     };
     // Every case is rendered before anything is created, so a malformed card or
     // routing case leaves no partial copy behind.
-    let (mut cases, digests) = card_cases(&canonical, runs, max_turns, changed.as_ref())?;
+    let (mut cases, digests) = card_cases(&canonical, runs, max_turns, changed.as_ref(), mode)?;
     let routing_path = canonical.join(ROUTING_CASES);
     validation::check_expected_path(&routing_path, &canonical)?;
     let routing_bytes = fs::read(routing_path)?;
@@ -504,6 +651,7 @@ pub fn build(
         "commit": commit,
         "dirty": dirty,
         "changed_since": since,
+        "per_check": mode == GraderMode::PerCheck,
         "runs": runs,
         "card_sha256": digests,
         "routing_sha256": trial::digest(&routing_bytes),
@@ -523,6 +671,7 @@ enum Parsed {
         runs: u32,
         max_turns: u32,
         changed_since: Option<String>,
+        mode: GraderMode,
     },
     Help,
     Usage,
@@ -533,9 +682,11 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Parsed> {
     let mut root = std::env::current_dir()?;
     let (mut runs, mut max_turns) = (1, 12);
     let mut changed_since = None;
+    let mut mode = GraderMode::Pooled;
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--help" | "-h") => return Ok(Parsed::Help),
+            Some("--per-check") => mode = GraderMode::PerCheck,
             Some(key @ ("--runs" | "--max-turns" | "--root" | "--changed-since")) => {
                 let Some(value) = args
                     .next()
@@ -581,20 +732,22 @@ fn parse(mut args: impl Iterator<Item = OsString>) -> Result<Parsed> {
             runs,
             max_turns,
             changed_since,
+            mode,
         }),
     )
 }
 
 pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let usage = "usage: accounting-skills build-plugin-evals DESTINATION [--runs N] [--max-turns N] [--root PATH] [--changed-since REV]";
-    let (destination, root, runs, max_turns, changed_since) = match parse(args)? {
+    let usage = "usage: accounting-skills build-plugin-evals DESTINATION [--runs N] [--max-turns N] [--root PATH] [--changed-since REV] [--per-check]";
+    let (destination, root, runs, max_turns, changed_since, mode) = match parse(args)? {
         Parsed::Run {
             destination,
             root,
             runs,
             max_turns,
             changed_since,
-        } => (destination, root, runs, max_turns, changed_since),
+            mode,
+        } => (destination, root, runs, max_turns, changed_since, mode),
         Parsed::Help => {
             println!("{usage}");
             return Ok(0);
@@ -604,12 +757,13 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
             return Ok(2);
         }
     };
-    let manifest = build(
+    let manifest = build_with_mode(
         &destination,
         runs,
         max_turns,
         &root,
         changed_since.as_deref(),
+        mode,
     )?;
     let cards = manifest["card_sha256"].as_object().map_or(0, Map::len);
     let routes = manifest["routing_cases"].as_array().map_or(0, Vec::len);

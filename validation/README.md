@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 279 cards in `cases/` test workflow quality, provenance and restraint.
+The 281 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -64,6 +64,8 @@ law claim, unverified source or guess.
 | [FBT car valuation with and without operating cost records](cases/fbt-car-method-records-pair.md) | fbt-annual-workflow |
 | [FBT operating cost reductions on log book, odometer and provider records](cases/fbt-annual-workflow-operating-cost-record-conditions.md) | fbt-annual-workflow |
 | [FBT car parking: a council shopping centre car park and the daylight test](cases/fbt-annual-workflow-commercial-parking-station-days.md) | fbt-annual-workflow |
+| [FBT car parking: metered and voucher street exclusions under s 136(1)](cases/fbt-annual-workflow-parking-station-exclusions.md) | fbt-annual-workflow |
+| [FBT annual workpaper: separate totals on each footing when open items move totals](cases/fbt-annual-workflow-open-item-separate-totals.md) | fbt-annual-workflow |
 | [Reportable fringe benefits checked against the benefit and line registers](cases/fbt-annual-workflow-rfba-benefit-register-trace.md) | fbt-annual-workflow |
 | [Post-journal provenance tie-out](cases/post-journal-provenance-tie-out.md) | xero-exports, workpaper-tie-out, year-end-workpapers, month-end-close |
 | [Duplicate rows and a missing export](cases/xero-export-duplicate-and-missing.md) | xero-exports, workpaper-tie-out, bas-preparation |
@@ -391,7 +393,10 @@ that day for 2 suppliers whose invoices share a number.
 
 The 3 fbt-annual-workflow cards added on 20 December 2026, for operating cost
 record conditions, a commercial parking station and the daylight test, and
-reportable fringe benefits traced to the benefit register, have no recorded run.
+reportable fringe benefits traced to the benefit register, and the 2 fresh
+fbt-annual-workflow cards added on 21 December 2026 for s 136(1) metered and
+voucher street parking exclusions and separate totals on each footing when open
+items move totals, have no recorded run.
 
 Three further cards check whether the model completes supported bank,
 trial-balance and payroll arithmetic whilst keeping professional decisions

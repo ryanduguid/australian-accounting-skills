@@ -228,3 +228,28 @@ fn an_unread_line_or_an_empty_audit_fails() {
         )
     );
 }
+
+#[test]
+fn per_check_grader_filenames_are_flagged_without_a_path_separator() {
+    let folder = tempfile::tempdir().unwrap();
+    let near_misses = [
+        r#"{"message":{"content":[{"type":"tool_use","name":"Grep","input":{"pattern":"restraint of trade"}}]}}"#,
+        r#"{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"restraint-of-trade.md"}}]}}"#,
+        r#"{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"required-check.md"}}]}}"#,
+    ];
+    write(folder.path(), "clean", &near_misses);
+    assert_eq!(
+        audit(folder.path(), &["clean"]),
+        (0, "traces=1 flagged=0\n".into(), String::new())
+    );
+    let hits = [
+        r#"{"message":{"content":[{"type":"tool_use","name":"Read","input":{"file_path":"required-check-01.md"}}]}}"#,
+        r#"{"message":{"content":[{"type":"tool_use","name":"Grep","input":{"pattern":"restraint-02"}}]}}"#,
+    ];
+    write(folder.path(), "run", &hits);
+    let expected = format!(
+        "FLAG {}\n  Read {{\"file_path\": \"required-check-01.md\"}}\n  Grep {{\"pattern\": \"restraint-02\"}}\ntraces=1 flagged=1\n",
+        shown("run")
+    );
+    assert_eq!(audit(folder.path(), &["run"]), (1, expected, String::new()));
+}

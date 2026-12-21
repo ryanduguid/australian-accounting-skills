@@ -270,10 +270,17 @@ This compares against the revision itself, rather than its merge base with HEAD.
 Changes only to cards, shared rules or plugin metadata do not select cases;
 omit the flag to evaluate those changes with the full case set.
 
+To grade each check independently instead of pooling a whole section into one
+judge prompt, add `--per-check` to `build-plugin-evals`: each top-level `- `
+bullet in `Required checks` becomes `graders/required-check-NN.md` and each
+bullet in `Must not do` becomes `graders/restraint-NN.md`, and the manifest
+records `"per_check": true`.
+
 `audit-grader-reads` searches each folder, skipping any `sealed` folder, for
 `output.jsonl` and `trace.jsonl` traces and lists
 up to 5 tool calls per trace whose input has `evals`, `graders`, `validation` or `held` as
-a path part after a slash or backslash, or names a rubric, `required-checks`, `restraint.md`, `skill-fired`
+a path part after a slash or backslash, or names a rubric, `required-checks`,
+`required-check-NN`, `restraint.md`, `restraint-NN`, `skill-fired`
 or `case.yaml`. It fails when it flags a call, finds no trace or cannot read a
 line, including a line with invalid UTF-8. It searches JSON-encoded tool
 inputs, so a broad search over the whole copy or a path like `evals/x` with
