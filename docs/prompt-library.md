@@ -145,3 +145,26 @@ Include or confirm these 5 checks before running any prompt below:
 **Practice case.** A fictional rule published on 1 March applies only to contracts signed from 1 July. The old rule supported the same conclusion in 3 files. A was signed on 30 June, B on 1 July and C has no signed copy or other evidence of the date. A duplicate search result also points to B. A fourth file was inaccessible.
 
 **Check your result.** A is `OUTSIDE SCOPE` for this change, B is `RECHECK` and C is `OPEN FACT`. Request the signing date and supporting evidence for C. Count 3 distinct candidates once each and report the inaccessible file separately. Keep the search open.
+
+## 10. Who can give instructions for each entity? `[READ-ONLY]`
+
+**Skill:** [`au-family-group-engagement`](../.claude/skills/au-family-group-engagement/SKILL.md)
+
+```text
+[READ-ONLY] Use au-family-group-engagement to check the structure at <date>. Work only from <authorised records> in the approved environment.
+1. Check the environment and disclosure authority before requesting records. Use codes only. If either check is unresolved, stop and report only the missing checks and sanitised codes.
+2. List each party, role and target with its effective dates and the source clause or minute. Separate own affairs from each trustee role. Show ended and disputed links separately.
+3. Reconcile both ends to the register. For each engagement, identify the specific authority to instruct and any separate permission to share information. State what is missing and who can verify it.
+4. Keep the map for internal review. Do not update any register, send a group summary or accept an engagement.
+```
+
+**Practice case.** Review these fictional records at 1 July 2099. The register lists person P, companies C and D and trusts T and U. All records are fabricated and approved for this exercise. No cross-entity disclosure permission is supplied.
+
+| From | Role and target | Effective dates in 2099 | Evidence | Review at 1 July |
+| --- | --- | --- | --- | --- |
+| P | Instructs for C's own accounts | From 1 June | Signed minute M1, item 2, limited to C's own accounts | Supported for that work only |
+| C | Trustee for T | 1 March to 30 June | Appointment A1, clause 3 and signed retirement R1, clause 2 | Ended |
+| D | Proposed trustee for T | Proposed from 1 July | Unsigned appointment A2, clause 3 | `UNVERIFIED` |
+| C | Trustee for U | From 1 May | Executed deed U1, clause 4 | Role evidenced. Instructions unresolved |
+
+**Check your result.** The 4 links use all 5 registered codes. M1 does not cover T or U. Ask the practitioner for the executed appointment and any required consents for T. Do not assume that C continued or D took over. For U, ask for the record authorising a person to instruct C in that capacity. Keep the files separate and flag the missing disclosure permissions.

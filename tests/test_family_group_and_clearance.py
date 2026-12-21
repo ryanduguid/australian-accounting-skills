@@ -133,6 +133,26 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
             r"\bnever declare engagement terms legally binding\b",
         )
 
+    def test_group_map_separates_capacity_history_and_unverified_appointments(self) -> None:
+        step = workflow_step(FAM_SKILL, 4)
+        self.assert_sentence(step, r"one row per relationship and capacity")
+        self.assert_sentence(step, r"effective dates", r"source and pinpoint", r"evidence status")
+        self.assert_sentence(step, r"own affairs separate from each trustee capacity")
+        self.assert_sentence(step, r"missing or conflicting links", r"`UNVERIFIED`", r"retain competing records")
+        self.assert_sentence(step, r"both ends", r"entity register", r"unmatched codes")
+        self.assert_sentence(step, r"Never infer authority to instruct or share information")
+        example = (REPOSITORY / "docs" / "prompt-library.md").read_text(encoding="utf-8").split("## 10. ", 1)[1]
+        for link, result in (
+            ("P | Instructs for C's own accounts", "Supported for that work only"),
+            ("C | Trustee for T", "Ended"),
+            ("D | Proposed trustee for T", "`UNVERIFIED`"),
+            ("C | Trustee for U", "Role evidenced. Instructions unresolved"),
+        ):
+            with self.subTest(link=link):
+                row = next(line for line in example.splitlines() if line.startswith(f"| {link} |"))
+                self.assertEqual(row.split("|")[-2].strip(), result)
+        self.assertIn("M1 does not cover T or U", example)
+
     def test_sources_index_and_card_and_keywords(self) -> None:
         text = skill_text(FAM_SKILL)
         indexed = records(FAM_SKILL)
