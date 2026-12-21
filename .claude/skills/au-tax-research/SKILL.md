@@ -29,6 +29,15 @@ The question in the client's or requester's words, the established facts with th
 
 4. Test currency for the period and for today. For each source record the version read, the date read and one label: `CONFIRMED` where both the version for the period and its status today were checked, or `SOURCE CURRENCY NOT CONFIRMED` otherwise. Never describe a source as current or latest without that check.
 
+   **When an authority changes**, compare the old and new passages. Record the precise condition that changed, who it covers, its application date and any transition rule. Separate the publication date from the events it governs. A changed page or withdrawn ruling alone cannot establish that earlier advice was wrong.
+
+   If asked to check earlier work, search only the authorised matter list in the approved workspace. Match the authority identifier, earlier citations and the issue itself. For each candidate, trace the cited passage to the conclusion that relied on it. Check the entity, event date and deciding facts against the change. Use matter codes only in the review list.
+
+   | Matter and prior note | Conclusion and pinpoint | Event and evidence | Review status and reason | Reviewer, next action and deadline source |
+   | --- | --- | --- | --- | --- |
+
+   Count each matter and conclusion once. Use `OUTSIDE SCOPE` only when evidence rules out the change. Otherwise use `OPEN FACT` if deciding evidence is missing or `RECHECK` if the conclusion may change. Report unsearched records and reconcile the status counts to distinct candidates. A search with gaps cannot clear the population. Preserve the original note and any issued advice. Refer a possible correction to the responsible practitioner. Never amend a return or contact a client from this list.
+
 5. Record alternative views. Where a ruling, a decision, a dissent or the ATO's own review notice points another way, set the competing positions side by side with their sources and the facts each depends on. Do not resolve a genuine difference of view in the note; leave it for the reviewer.
 
 6. Verify every citation before it enters the note. Open each cited provision, paragraph or decision and confirm it says what the note attributes to it. Remove a citation that cannot be opened. A citation from an AI tool, a search summary or a forum post is a lead to check, never a source.

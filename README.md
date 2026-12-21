@@ -89,7 +89,7 @@ Use au-tax-research to draft a file note on the question below, with each primar
 | `div7a-compliance` | Division 7A loan register and minimum repayments |
 | `au-trust-distributions` | Trust distribution review pack |
 | `au-individual-return` | Individual tax return workpaper: income, deductions and offsets traced to evidence |
-| `au-tax-research` | File note with source status and alternative views |
+| `au-tax-research` | File notes, alternative views and earlier matters to recheck when an authority changes |
 | `cashflow-forecast-13week` | Rolling 13-week cashflow from bank balance and agings |
 
 See [all 130 skills](docs/skill-catalogue.md), which include the 54 added since v0.5.0, and the [prompt library](docs/prompt-library.md) for copyable `[READ-ONLY]` and `[PREPARE FOR APPROVAL]` prompts.

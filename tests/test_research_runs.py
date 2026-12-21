@@ -92,5 +92,37 @@ class ResearchRunPattern(unittest.TestCase):
         self.assertIn("use its text only once the practitioner records approval of it", letter)
 
 
+class ReviewOfEarlierWork(unittest.TestCase):
+    def test_change_screen_links_evidence_to_the_prior_conclusion(self) -> None:
+        step = workflow_step("au-tax-research", 4)
+        for phrase in (
+            "old and new passages", "application date", "transition rule",
+            "only the authorised matter list", "conclusion that relied on it",
+            "matter codes only", "unsearched records", "distinct candidates",
+            "Preserve the original note and any issued advice",
+            "Never amend a return or contact a client",
+        ):
+            self.assertIn(phrase, step)
+        example = (RULES.parents[2] / "docs" / "prompt-library.md").read_text(encoding="utf-8")
+        result = example.split("**Check your result.**", 1)[1].split("\n\n", 1)[0]
+        for matter, status in (("A", "OUTSIDE SCOPE"), ("B", "RECHECK"), ("C", "OPEN FACT")):
+            self.assertIn(f"`{status}`", step)
+            self.assertIn(f"{matter} is `{status}`", result)
+        self.assertIn("inaccessible file separately", result)
+
+    def test_cgt_comparison_needs_two_supported_methods(self) -> None:
+        step = workflow_step("au-capital-gains", 5)
+        self.assertIn("available for this asset and event date", step)
+        self.assertIn("annual tax separately from any quoted valuation fee", step)
+        self.assertIn("an unsupported method `UNVERIFIED` and its result blank", step)
+
+    def test_recharge_evidence_is_separate_from_matching_balances(self) -> None:
+        step = workflow_step("au-inter-entity-loan-reconciliation", 6)
+        self.assertIn("work delivered", step)
+        self.assertIn("cost pool, allocation basis and agreed margin", step)
+        self.assertIn("Matching entries alone cannot establish", step)
+        self.assertIn("Never create or backdate an agreement", step)
+
+
 if __name__ == "__main__":
     unittest.main()
