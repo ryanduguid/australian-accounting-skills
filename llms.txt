@@ -19,7 +19,7 @@ Offline repository tooling (`tools/accounting-skills`) ships `serve-mcp` (4
 read-only stdio MCP tools), `statement-check` (exact-cent bank/card tie-outs),
 `pii-check` (offline ATO mod-11 TFN, mod-89 ABN, BSB/account and mod-10 Medicare
 client-identifier screen without echoing raw digits), citation checks across
-1,183 indexed primary sources, and 281 fictional validation cards plus 182
+1,183 indexed primary sources and 281 fictional validation cards plus 182
 routing prompts.
 
 ## Install

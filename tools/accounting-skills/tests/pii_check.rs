@@ -5,8 +5,13 @@
 //! Every synthetic digit sequence is assembled at run time so no tracked file
 //! holds a literal client identifier beside its label.
 
-use accounting_skills::pii_check::{valid_abn, valid_medicare, valid_tfn};
-use std::{fs, process::Command};
+use accounting_skills::pii_check::Finding;
+use accounting_skills::pii_check::scan_text;
+use accounting_skills::pii_check::valid_abn;
+use accounting_skills::pii_check::valid_medicare;
+use accounting_skills::pii_check::valid_tfn;
+use std::fs;
+use std::process::Command;
 use tempfile::tempdir;
 
 struct Run {
@@ -40,45 +45,47 @@ fn run_text(content: &str) -> Run {
 }
 
 #[test]
-fn checksum_helpers_verify_valid_and_invalid_australian_identifiers() {
+fn checksum_helpers_verify_valid_invalid_and_out_of_range_digits() {
     assert!(valid_tfn(&[1, 2, 3, 4, 5, 6, 7, 8, 2]));
     assert!(!valid_tfn(&[1, 2, 3, 4, 5, 6, 7, 8, 9]));
     assert!(!valid_tfn(&[1, 2, 3, 4, 5, 6, 7, 4]));
     assert!(!valid_tfn(&[0, 0, 0, 0, 0, 0, 0, 0, 0]));
-    assert!(!valid_tfn(&[1, 2, 3, 4, 5]));
+    assert!(!valid_tfn(&[11, 0, 0, 0, 0, 0, 0, 0, 0]));
 
     assert!(valid_abn(&[5, 1, 8, 2, 4, 7, 5, 3, 5, 5, 6]));
     assert!(!valid_abn(&[5, 1, 8, 2, 4, 7, 5, 3, 5, 5, 7]));
     assert!(!valid_abn(&[0, 1, 8, 2, 4, 7, 5, 3, 5, 5, 6]));
+    assert!(!valid_abn(&[90, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
     assert!(!valid_abn(&[5, 1, 8, 2]));
 
     assert!(valid_medicare(&[2, 1, 2, 3, 4, 5, 6, 7, 0, 1]));
     assert!(valid_medicare(&[2, 1, 2, 3, 4, 5, 6, 7, 0, 1, 1]));
     assert!(!valid_medicare(&[2, 1, 2, 3, 4, 5, 6, 7, 9, 1]));
     assert!(!valid_medicare(&[1, 1, 2, 3, 4, 5, 6, 7, 0, 1]));
+    assert!(!valid_medicare(&[2, 10, 2, 3, 4, 5, 6, 7, 0, 1]));
     assert!(!valid_medicare(&[2, 1, 2, 3]));
 }
 
 #[test]
-fn clean_workpaper_and_unlabelled_numbers_pass_with_exit_0() {
-    let digits_9 = ["123", "456", "782"].join(" ");
-    let digits_11 = ["51", "824", "753", "556"].join(" ");
-    let digits_6 = ["062", "000"].join("-");
-    let digits_10 = ["2123", "45670", "1"].join(" ");
+fn clean_workpaper_and_word_boundaries_pass_with_exit_0() {
+    let d9 = ["123", "456", "782"].join(" ");
+    let d11 = ["51", "824", "753", "556"].join(" ");
+    let d6 = ["062", "000"].join("-");
+    let d10 = ["2123", "45670", "1"].join(" ");
     let text = format!(
-        "Invoice total: $1,100.00\nRef: {digits_9}\nCode: {digits_11}\nBatch: {digits_6}\nItem: {digits_10}\nNote: client TFN was not provided in this folder.\nShort TFN: 1234\n"
+        "Invoice total: $1,100.00\nRef: {d9}\nCode: {d11}\nBatch: {d6}\nItem: {d10}\nNote: client TFN was not provided.\nShort TFN: 1234\nWord prefix tfnbundle: {d9}\nEnd label TFN\n"
     );
     let run = run_text(&text);
     assert_eq!(run.code, Some(0), "{}", run.stderr);
     assert_eq!(
         run.stdout,
-        ["PASS 7 lines scanned; 0 client-identifier findings"]
+        ["PASS 9 lines scanned; 0 client-identifier findings"]
     );
     assert!(run.stderr.is_empty());
 }
 
 #[test]
-fn labelled_identifiers_exit_2_and_never_echo_raw_digits() {
+fn labelled_identifiers_exit_2_and_echo_zero_raw_digits() {
     let tfn_valid = ["123", "456", "782"].join("-");
     let tfn_bad = ["123", "456", "789"].join(" ");
     let tfn_eight = ["1234", "5678"].join("");
@@ -90,47 +97,83 @@ fn labelled_identifiers_exit_2_and_never_echo_raw_digits() {
     let med_bad = ["2123", "45679", "1"].join(" ");
 
     let lines = [
-        format!("client_{}: {tfn_valid}", "tfn"),
+        format!("client_{}: {tfn_valid} (confirmed)", "tfn"),
         format!("Tax File {}: {tfn_bad}", "Number"),
-        format!("Legacy {}: {tfn_eight}", "TFN"),
+        format!("Legacy {}: {tfn_eight}.", "TFN"),
         format!("Entity {}: {abn_valid}", "ABN"),
         format!("A.B.N. {abn_bad}"),
-        format!("Pay {}: {bsb}", "BSB"),
+        format!("Pay {}: {bsb} (bank)", "BSB"),
         format!("Account {}: {acct}", "Number"),
         format!("{} card: {med_valid}", "Medicare"),
-        format!("{} no.: {med_bad}", "Medicare"),
+        format!("{}: {med_bad}", "Medicare"),
     ];
     let run = run_text(&lines.join("\n"));
     assert_eq!(run.code, Some(2), "{}", run.stderr);
     assert_eq!(
         run.stdout,
         [
-            "FINDING line 1: labelled-tfn-valid (*******82)",
-            "FINDING line 2: labelled-tfn-invalid (*******89)",
-            "FINDING line 3: labelled-tfn-8digit (******78)",
-            "FINDING line 4: labelled-abn-valid (*********56)",
-            "FINDING line 5: labelled-abn-invalid (*********57)",
-            "FINDING line 6: labelled-bsb (****00)",
-            "FINDING line 7: labelled-bank-account (******78)",
-            "FINDING line 8: labelled-medicare-valid (********01)",
-            "FINDING line 9: labelled-medicare-invalid (********91)",
+            "FINDING line 1: labelled-tfn-valid (9 digits)",
+            "FINDING line 2: labelled-tfn-invalid (9 digits)",
+            "FINDING line 3: labelled-tfn-8digit (8 digits)",
+            "FINDING line 4: labelled-abn-valid (11 digits)",
+            "FINDING line 5: labelled-abn-invalid (11 digits)",
+            "FINDING line 6: labelled-bsb (6 digits)",
+            "FINDING line 7: labelled-bank-account (8 digits)",
+            "FINDING line 8: labelled-medicare-valid (10 digits)",
+            "FINDING line 9: labelled-medicare-invalid (10 digits)",
         ]
     );
-    let joined = run.stdout.join("\n");
-    for raw in [
-        "123456782",
-        "123-456-782",
-        "51824753556",
-        "062-000",
-        "12345678",
-        "2123456701",
+    let joined = format!("{}\n{}", run.stdout.join("\n"), run.stderr);
+    for candidate in [
+        tfn_valid.as_str(),
+        &tfn_valid.replace('-', ""),
+        &tfn_bad.replace(' ', ""),
+        abn_valid.as_str(),
+        &abn_valid.replace(' ', ""),
+        bsb.as_str(),
+        acct.as_str(),
+        &med_valid.replace(' ', ""),
+        "782",
+        "556",
+        "062",
+        "6701",
     ] {
-        assert!(!joined.contains(raw), "raw digits leaked: {raw}");
+        assert!(!joined.contains(candidate), "raw digits leaked");
     }
 }
 
 #[test]
-fn missing_or_extra_arguments_exit_1_with_usage() {
+fn adjacent_blank_labels_and_unicode_punctuation_scan_accurately() {
+    let tfn_valid = ["123", "456", "782"].join("\u{2013}");
+    let abn_valid = ["51", "824", "753", "556"].join("\u{00A0}");
+    let text = format!(
+        "Bank {}: N/A, {}: {tfn_valid}\n{} card: N/A, {}: {abn_valid}\nTax file {} ({}): {tfn_valid}\n",
+        "account", "TFN", "Medicare", "ABN", "number", "TFN"
+    );
+    let findings = scan_text(&text);
+    let expected = vec![
+        Finding {
+            line: 1,
+            kind: "labelled-tfn-valid",
+            masked: "9 digits".to_string(),
+        },
+        Finding {
+            line: 2,
+            kind: "labelled-abn-valid",
+            masked: "11 digits".to_string(),
+        },
+        Finding {
+            line: 3,
+            kind: "labelled-tfn-valid",
+            masked: "9 digits".to_string(),
+        },
+    ];
+    assert_eq!(findings, expected);
+    assert!(format!("{:?}", findings[0].clone()).contains("labelled-tfn-valid"));
+}
+
+#[test]
+fn missing_extra_or_nonexistent_file_exits_1() {
     let missing = command(&[]);
     assert_eq!(missing.code, Some(1));
     assert!(
@@ -146,4 +189,10 @@ fn missing_or_extra_arguments_exit_1_with_usage() {
             .stderr
             .contains("usage: accounting-skills pii-check FILE")
     );
+
+    let dir = tempdir().expect("tempdir");
+    let absent = dir.path().join("does-not-exist.txt");
+    let io_err = command(&[absent.to_str().expect("utf8 path")]);
+    assert_eq!(io_err.code, Some(1));
+    assert!(io_err.stderr.starts_with("FAIL "));
 }

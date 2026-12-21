@@ -8,21 +8,25 @@
 //! or bank account numbers, and labelled Medicare numbers (mod-10 checksum).
 //! Never echoes raw digits in its output.
 
-use crate::{Result, platform_text, read_text};
-use std::{
-    ffi::OsString,
-    io::{self, Write},
-    path::Path,
-};
+use crate::Result;
+use crate::platform_text;
+use crate::read_text;
+use std::ffi::OsString;
+use std::io;
+use std::io::Write;
+use std::path::Path;
 
 const USAGE: &str = "usage: accounting-skills pii-check FILE";
 const MAX_GAP_BYTES: usize = 20;
 
-/// One client-identifier finding on a 1-based line, with digits masked.
-#[derive(Debug, PartialEq, Eq)]
+/// One client-identifier finding on a 1-based line, with digit count only.
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Finding {
+    /// 1-based line number containing the labelled identifier.
     pub line: usize,
+    /// Finding classification label.
     pub kind: &'static str,
+    /// Masked summary reporting length only, with zero raw digits.
     pub masked: String,
 }
 
@@ -44,6 +48,7 @@ const LABELS: &[(&str, LabelKind)] = &[
     ("medicare card", LabelKind::Medicare),
     ("medicare no.", LabelKind::Medicare),
     ("medicare no", LabelKind::Medicare),
+    ("medicare", LabelKind::Medicare),
     ("account number", LabelKind::Account),
     ("account no.", LabelKind::Account),
     ("account no", LabelKind::Account),
@@ -88,7 +93,8 @@ pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     Ok(2)
 }
 
-/// Scans UTF-8 text line by line and returns masked client-identifier findings.
+/// Scans UTF-8 text line by line and returns redacted client-identifier findings.
+#[must_use]
 pub fn scan_text(text: &str) -> Vec<Finding> {
     let mut findings = Vec::new();
     for (index, line) in text.lines().enumerate() {
@@ -116,11 +122,10 @@ fn scan_line(line_no: usize, line: &str, out: &mut Vec<Finding>) {
 }
 
 fn normalise_separators(line: &str) -> String {
-    line.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' => (b + 32) as char,
-            b'_' | b'-' => ' ',
-            _ => b as char,
+    line.chars()
+        .map(|c| match c {
+            '_' | '-' | '\u{00A0}' | '\u{2010}'..='\u{2015}' => ' ',
+            _ => c.to_ascii_lowercase(),
         })
         .collect()
 }
@@ -154,6 +159,9 @@ fn scan_after_label(
     let limit = (start + MAX_GAP_BYTES).min(bytes.len());
     let mut i = start;
     while i < limit && !bytes[i].is_ascii_digit() {
+        if match_label(bytes, i).is_some() {
+            return None;
+        }
         i += 1;
     }
     if i >= limit {
@@ -165,7 +173,7 @@ fn scan_after_label(
         Finding {
             line: line_no,
             kind: finding_kind,
-            masked: mask_digits(&digits),
+            masked: format!("{} digits", digits.len()),
         },
         end,
     ))
@@ -213,8 +221,9 @@ fn classify(kind: LabelKind, digits: &[u8]) -> Option<&'static str> {
 }
 
 /// Validates a 9-digit Australian Tax File Number using the ATO mod-11 weights.
+#[must_use]
 pub fn valid_tfn(digits: &[u8]) -> bool {
-    if digits.len() != 9 || digits.iter().all(|&d| d == 0) {
+    if digits.len() != 9 || digits.iter().any(|&d| d > 9) || digits.iter().all(|&d| d == 0) {
         return false;
     }
     let weights = [1, 4, 3, 7, 5, 8, 6, 9, 10];
@@ -222,8 +231,9 @@ pub fn valid_tfn(digits: &[u8]) -> bool {
 }
 
 /// Validates an 11-digit Australian Business Number using the ATO mod-89 algorithm.
+#[must_use]
 pub fn valid_abn(digits: &[u8]) -> bool {
-    if digits.len() != 11 || digits[0] == 0 {
+    if digits.len() != 11 || digits[0] == 0 || digits.iter().any(|&d| d > 9) {
         return false;
     }
     let weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
@@ -235,8 +245,12 @@ pub fn valid_abn(digits: &[u8]) -> bool {
 }
 
 /// Validates a 10- or 11-digit Australian Medicare card number using mod-10 check digit 9.
+#[must_use]
 pub fn valid_medicare(digits: &[u8]) -> bool {
-    if !matches!(digits.len(), 10 | 11) || !(2..=6).contains(&digits[0]) {
+    if !matches!(digits.len(), 10 | 11)
+        || !(2..=6).contains(&digits[0])
+        || digits.iter().any(|&d| d > 9)
+    {
         return false;
     }
     let weights = [1, 3, 7, 9, 1, 3, 7, 9];
@@ -249,14 +263,4 @@ fn weighted_sum(digits: &[u8], weights: &[u32]) -> u32 {
         .zip(weights)
         .map(|(&d, &w)| u32::from(d) * w)
         .sum()
-}
-
-fn mask_digits(digits: &[u8]) -> String {
-    let keep = 2;
-    let hidden = digits.len().saturating_sub(keep);
-    let mut out = "*".repeat(hidden);
-    for &d in &digits[hidden..] {
-        out.push(char::from(b'0' + d));
-    }
-    out
 }
