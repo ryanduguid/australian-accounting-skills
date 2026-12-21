@@ -139,19 +139,20 @@
     },
     {
       "title": "ATO: A4 Working holiday maker net income 2026",
-      "url": "https://www.ato.gov.au/forms-and-instructions/individual-tax-return-2026-instructions/adjustment-questions-a1-a4-individual-tax-return-2026/a4-working-holiday-maker-net-income-2026",
+      "url": "https://www.ato.gov.au/individuals-and-families/your-tax-return/instructions-to-complete-your-tax-return/paper-tax-return-instructions/2026/adjustment-questions-a1-a4-individual-tax-return-2026/a4-working-holiday-maker-net-income-2026",
       "checked_at": "2026-10-14",
       "reverify_by": "2027-09-29",
       "fact": "Reviewed on 29 September 2026 at Ryan Duguid's direction (page last updated 30 May 2026): anyone who earned income in Australia on a 417 or 462 visa during 2025-26 completes A4. WHM net income is Australian-source income earned on the visa less related deductions, excluding any employment termination remainder; label D takes the net amount and label E the home country, or an eligible NDA country where the person is also its national. Income statements usually show payment type H.",
       "volatile": true,
-      "limitations": "Instructions for 2025-26 returns; read the instructions for the work's income year.",
-      "final_url": "https://www.ato.gov.au/forms-and-instructions/individual-tax-return-2026-instructions/adjustment-questions-a1-a4-individual-tax-return-2026/a4-working-holiday-maker-net-income-2026",
+      "limitations": "Instructions for 2025-26 returns; read the instructions for the work's income year. The ATO moved this page. The previous reading remains tied to its original address. Human review of the new destination is pending.",
+      "final_url": "https://www.ato.gov.au/individuals-and-families/your-tax-return/instructions-to-complete-your-tax-return/paper-tax-return-instructions/2026/adjustment-questions-a1-a4-individual-tax-return-2026/a4-working-holiday-maker-net-income-2026",
       "http_status": 200,
-      "fetched_at": "2026-09-29",
+      "fetched_at": "2026-12-21",
       "content_hash": "f733b9851134e09470840eb862d9624184a33f1d7381a725ef87ce677d4a27b1",
       "content_hash_covers": "html",
       "content_url": "https://www.ato.gov.au/forms-and-instructions/individual-tax-return-2026-instructions/adjustment-questions-a1-a4-individual-tax-return-2026/a4-working-holiday-maker-net-income-2026",
-      "source_last_modified": "2026-08-07"
+      "source_last_modified": "2026-08-07",
+      "review_required_since": "2026-12-21"
     },
     {
       "title": "ATO: Departing Australia superannuation payment",

@@ -65,6 +65,15 @@ class SourceFetchPolicyTests(unittest.TestCase):
                 policy.checked_url(url)
         self.assertEqual(policy.checked_url(URL + "#fact"), URL)
 
+    def test_era_replaces_only_the_retired_aasb_site(self):
+        notice = "https://www.era.gov.au/news/aasb-and-auasb-websites-have-been-decommissioned"
+        self.assertEqual(policy.checked_url(notice), notice)
+        portal = "https://standards.aasb.gov.au/"
+        self.assertEqual(policy.checked_url(portal), portal)
+        for url in ("https://www.aasb.gov.au/", "https://archive.era.gov.au/"):
+            with self.subTest(url=url), self.assertRaises(policy.SourcePolicyError):
+                policy.checked_url(url)
+
     def test_public_resolution_matrix_and_mixed_answers(self):
         # Rejected address fixtures; this test never binds a listening socket.
         for address in ["127.0.0.1", "10.0.0.1", "169.254.1.1", "100.64.0.1", "0.0.0.0",  # nosec B104

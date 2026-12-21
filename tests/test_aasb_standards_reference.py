@@ -65,7 +65,7 @@ class AasbStandardsReferenceTests(unittest.TestCase):
             "use the By Reporting Period function with the period's own start and end dates",
             "the Future Periods tab and the Standard's Amended By list",
             # The portal holds every version from 1 July 2021; the archive only matters before that.
-            "The portal holds the versions for periods beginning on or after 1 July 2021. For a period beginning before that date, use the archived Browse for Pronouncements search",
+            "The portal holds the versions for periods beginning on or after 1 July 2021. For earlier periods from 1 January 2005, follow the AASB archive link",
             "A URL, version label or download date does not select a version: the application paragraph does.",
             "Statements prepared under Tier 2 do not comply with IFRS Standards",
             # AASB 1057's insurance exceptions and elections sit outside paragraphs 5 and 6.
@@ -103,7 +103,9 @@ class AasbStandardsReferenceTests(unittest.TestCase):
         records = {r["url"]: r for r in json.loads((SKILL / "sources.json").read_text(encoding="utf-8"))["sources"]}
         listed = re.findall(r"^- \[[^\]]+\]\((https://[^)]+)\)", section("Primary-source starting point"), re.M)
         self.assertEqual(sorted(listed), sorted(records))
-        self.assertIn("https://www.aasb.gov.au/about-the-aasb/copyright-notice/", records)
+        notice = "https://www.era.gov.au/news/aasb-and-auasb-websites-have-been-decommissioned"
+        self.assertIn(notice, records)
+        self.assertNotIn("https://www.aasb.gov.au/", text())
         for url, record in records.items():
             with self.subTest(url=url):
                 expected_date = (
@@ -111,6 +113,8 @@ class AasbStandardsReferenceTests(unittest.TestCase):
                     if url.startswith("https://www.legislation.gov.au/")
                     else "2026-11-19"
                 )
+                if url == notice:
+                    expected_date = "2026-12-21"
                 self.assertEqual(record["fetched_at"], expected_date)
                 self.assertEqual(record["verification_status"], "source-discovery-only-human-review-pending")
 

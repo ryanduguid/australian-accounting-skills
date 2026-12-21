@@ -1263,15 +1263,18 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("(s 26H of the AML/CTF Act)", text)
         self.assertIn("https://www.austrac.gov.au/industry-and-business/obligations-and-guidance/your-obligations", text)
 
-    def test_contractor_labour_split_cites_sgd_2026_d1_as_a_draft(self) -> None:
+    def test_contractor_uses_final_labour_and_intermediary_guidance(self) -> None:
         text = skill_text("contractor-super-tpar")
-
-        self.assertIn("SGD 2026/D1 gives the ATO's preliminary view of s 10A(1)(d)", text)
+        self.assertIn("SGD 2026/1 [11]-[22] and [45]", text)
+        self.assertIn("qualifying earnings made on or after 1 July 2026", text)
         self.assertIn("reasonable market value of the labour", text)
-        self.assertIn("It is a draft: check whether a final determination has issued", text)
-        self.assertIn("DocID=DSD/SGD2026D1/NAT/ATO/00001", text)
-        self.assertIn("dated 2 September 2026", text)
-        self.assertIn("a reasonably accurate estimate of market value", text)
+        self.assertIn("replaced SGR 2005/2 on 16 December 2026", text)
+        self.assertIn("SGR 2026/1 [16] and TR 2023/4", text)
+        self.assertNotIn("SGR 2005/2 remains", text)
+        self.assertNotIn("ATO's preliminary view", text)
+        for kind in ("SGR", "SGD"):
+            with self.subTest(kind=kind):
+                self.assertIn(f"docid={kind}%2F{kind}20261%2FNAT%2FATO%2F00001", text)
 
     def test_div7a_flags_upes_on_loan_terms_and_prior_deemed_dividends(self) -> None:
         text = skill_text("div7a-compliance")
