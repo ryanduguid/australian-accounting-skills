@@ -51,9 +51,13 @@ materiality threshold and GST group membership status are not supplied.
   - Management Fee: `22000.00 - 18000.00 = 4000.00` (HoldCo higher; Invoice
     IC-09 absent from SubCo pre-close export, remaining an unexplained variance
     pending invoice and ledger verification).
-- Reject the 15000.00 manual elimination plug as an unsupported adjustment that
-  conceals the intercompany break; propose reversing/removing it only through an
-  authorised-human journal review, without posting or editing ledger records.
+- Test the claim that the balances net to zero. Across the 5 supplied lines,
+  debits total 143000.00 and credits total 147000.00. The plug masks the loan
+  difference but leaves a 4000.00 credit. This is the fee difference already
+  identified above. Do not count it twice.
+- Reject the unsupported plug. Request the full journal, including its debit
+  entry, and refer any reversal to an authorised reviewer. Do not post or
+  edit ledger records.
 - Record each entity's source-period manifest and tie consolidated profit and
   net assets only after matching intercompany schedules eliminate symmetrically
   to zero across post-journal entity trial balances.
