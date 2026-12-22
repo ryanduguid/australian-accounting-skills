@@ -18,28 +18,36 @@ const STYLES_XML: &str = r###"<?xml version="1.0" encoding="UTF-8" standalone="y
     <numFmt numFmtId="165" formatCode="0.00%"/>
     <numFmt numFmtId="166" formatCode="#,##0.00"/>
   </numFmts>
-  <fonts count="3">
-    <font><sz val="11"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font>
+  <fonts count="2">
+    <font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFE5E4E2"/><name val="Calibri"/></font>
   </fonts>
-  <fills count="4">
+  <fills count="5">
     <fill><patternFill patternType="none"/></fill>
     <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF1B365D"/><bgColor indexed="64"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF66023C"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF990024"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE5E4E2"/></patternFill></fill>
   </fills>
-  <borders count="1">
+  <borders count="2">
     <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF5B5B63"/></left>
+      <right style="thin"><color rgb="FF5B5B63"/></right>
+      <top style="thin"><color rgb="FF5B5B63"/></top>
+      <bottom style="thin"><color rgb="FF5B5B63"/></bottom>
+      <diagonal/>
+    </border>
   </borders>
   <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="6">
+  <cellXfs count="7">
     <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
-    <xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
-    <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
-    <xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
-    <xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+    <xf numFmtId="165" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+    <xf numFmtId="166" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyNumberFormat="1"/>
+    <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment wrapText="1"/></xf>
   </cellXfs>
 </styleSheet>
 "###;
@@ -115,7 +123,7 @@ fn style_for_format(format: Option<&str>) -> u32 {
         Some("currency") => 3,
         Some("percent") => 4,
         Some("number") => 5,
-        _ => 0,
+        _ => 6,
     }
 }
 
@@ -285,15 +293,18 @@ pub(crate) fn render_cell_xml(
     let r = cell_ref(row_num, col);
     match cell {
         CellSpec::Text(t) => {
-            let style = if is_banner { " s=\"2\"" } else { "" };
+            let style = if is_banner { 2 } else { 6 };
             format!(
-                "      <c r=\"{r}\"{style} t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
                 xml_escape(t)
             )
         }
-        CellSpec::Number(n) => format!("      <c r=\"{r}\"><v>{n}</v></c>\n"),
+        CellSpec::Number(n) => format!("      <c r=\"{r}\" s=\"6\"><v>{n}</v></c>\n"),
         CellSpec::Bool(b) => {
-            format!("      <c r=\"{r}\" t=\"b\"><v>{}</v></c>\n", u8::from(*b))
+            format!(
+                "      <c r=\"{r}\" s=\"6\" t=\"b\"><v>{}</v></c>\n",
+                u8::from(*b)
+            )
         }
         CellSpec::Formula { formula, format } => {
             let expr = formula.trim().strip_prefix('=').unwrap_or(formula.trim());
@@ -324,9 +335,12 @@ pub(crate) fn render_cell_xml(
 
 fn render_worksheet_xml(sheet: &SheetData, eval_results: &EvalMap) -> Vec<u8> {
     let (sheet_name, headers, rows) = sheet;
-    let mut xml = String::from(
+    let summary = sheet_name == "Summary";
+    let width = if summary { 30 } else { 13 };
+    let mut xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
-         <worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n  <sheetData>\n",
+         <worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">\n\
+           <sheetFormatPr defaultColWidth=\"{width}\" defaultRowHeight=\"15\"/>\n  <sheetData>\n",
     );
     let row_offset = usize::from(!headers.is_empty());
     if !headers.is_empty() {
@@ -344,7 +358,7 @@ fn render_worksheet_xml(sheet: &SheetData, eval_results: &EvalMap) -> Vec<u8> {
         let row_num = r_idx + row_offset;
         xml.push_str(&format!("    <row r=\"{}\">\n", row_num + 1));
         for (col, cell) in row.iter().enumerate() {
-            let is_banner = sheet_name == "Summary" && r_idx == 0;
+            let is_banner = summary && r_idx == 0;
             xml.push_str(&render_cell_xml(
                 sheet_name,
                 row_num,
