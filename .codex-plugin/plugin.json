@@ -17,6 +17,10 @@
     "fbt",
     "division 7a",
     "stp",
+    "payday super",
+    "privacy act app 1.7-1.9",
+    "adm",
+    "ai governance",
     "xero",
     "codex",
     "claude code",
@@ -32,15 +36,16 @@
   "interface": {
     "displayName": "Australian accounting skills",
     "developerName": "Ryan Duguid",
-    "shortDescription": "Public-practice BAS, FBT, Div 7A and STP workflows",
-    "longDescription": "Workflow skills for Australian public-practice, tax and contracting-business preparation. Each skill specifies inputs, evidence checks and reviewer decisions. Mutable rules require primary-source verification at use time. Not tax advice.",
+    "shortDescription": "Public-practice BAS, FBT, Div 7A, STP and APP 1.7-1.9 workflows",
+    "longDescription": "130 workflow skills for Australian public-practice, tax, multi-entity close and contracting-business preparation, including the 5-gate Privacy Act 1988 APP 1.7-1.9 ADM check (10 Dec 2026) and TPB(GS) 55/2026 governance. Each skill specifies inputs, evidence checks and reviewer decisions. Check amounts to the cent where relevant. Mutable rules require primary-source verification at use time. Not tax advice.",
     "category": "Productivity",
     "capabilities": [
       "Read",
       "Write"
     ],
     "defaultPrompt": [
-      "Prepare a BAS workpaper for the quarter ended 31 March from these exports. Cash basis, quarterly lodger. Tie 1A less 1B to the GST control account movement and list exceptions."
+      "Prepare a BAS workpaper for the quarter ended 31 March from these exports. Cash basis, quarterly lodger. Tie 1A less 1B to the GST control account movement and list exceptions.",
+      "Run the 5-gate Privacy Act 1988 APP 1.7-1.9 ADM and TPB(GS) 55/2026 check on our firm's proposed AI triage workflow before go-live."
     ],
     "logo": "./assets/banner.svg",
     "websiteURL": "https://duguid.com.au/tools/australian-tax-ai-agents/",

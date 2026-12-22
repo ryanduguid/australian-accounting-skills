@@ -4,7 +4,7 @@
 > preparation, packaged as a Claude Code plugin marketplace, Codex plugin and portable
 > SKILL.md files. Covers BAS, GST, month-end close, payroll, STP, Payday Super, FBT,
 > Division 7A, trusts, company and individual returns, Xero, MYOB, AML/CTF Tranche 2,
-> TPB(GS) 55/2026 and Privacy Act 1988 APP 1.7. Each skill states its inputs, its evidence
+> TPB(GS) 55/2026 and Privacy Act 1988 APP 1.7-1.9 ADM (commencing 10 December 2026). Each skill states its inputs, its evidence
 > and tie-out checks, and the decisions it hands to a person.
 
 Preparation only, and not advice. The skills never lodge, file, submit,
@@ -19,8 +19,10 @@ Offline repository tooling (`tools/accounting-skills`) ships `serve-mcp` (4
 read-only stdio MCP tools), `statement-check` (exact-cent bank/card tie-outs),
 `pii-check` (offline ATO mod-11 TFN, mod-89 ABN, BSB/account and mod-10 Medicare
 client-identifier screen without echoing raw digits), citation checks across
-1,183 indexed primary sources and 281 fictional validation cards plus 182
-routing prompts.
+1,183 indexed primary sources and 284 fictional validation cards plus 182
+routing prompts. Suits Australian practices, tax agents, CFOs and finance teams
+moving finance AI from pilots into controlled production with multi-entity
+close, reconciliation and primary-source verification controls.
 
 ## Install
 
