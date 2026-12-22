@@ -78,21 +78,10 @@ fn opcodes(a: &[&str], b: &[&str]) -> Vec<Code> {
         }
     }
     matches.sort_unstable();
-    let mut blocks: Vec<(usize, usize, usize)> = Vec::new();
-    for (i, j, size) in matches {
-        if let Some(last) = blocks.last_mut()
-            && last.0 + last.2 == i
-            && last.1 + last.2 == j
-        {
-            last.2 += size;
-            continue;
-        }
-        blocks.push((i, j, size));
-    }
-    blocks.push((a.len(), b.len(), 0));
+    matches.push((a.len(), b.len(), 0));
     let (mut i, mut j) = (0, 0);
     let mut codes = Vec::new();
-    for (ai, bj, size) in blocks {
+    for (ai, bj, size) in matches {
         let tag = match (i < ai, j < bj) {
             (true, true) => 'r',
             (true, false) => 'd',

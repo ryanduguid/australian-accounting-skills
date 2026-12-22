@@ -66,9 +66,7 @@ fn wrap_text(text: &str, max_chars: usize) -> Vec<String> {
             current = word.to_owned();
         }
     }
-    if !current.is_empty() || lines.is_empty() {
-        lines.push(current);
-    }
+    lines.push(current);
     lines
 }
 
@@ -97,14 +95,14 @@ fn assemble_pdf(objects: &[String]) -> Vec<u8> {
     pdf
 }
 
-struct PdfBuilder {
+pub(crate) struct PdfBuilder {
     pages: Vec<String>,
     current: String,
     y: f32,
 }
 
 impl PdfBuilder {
-    fn new() -> Self {
+    pub(crate) fn new() -> Self {
         Self {
             pages: Vec::new(),
             current: String::new(),
@@ -112,7 +110,7 @@ impl PdfBuilder {
         }
     }
 
-    fn ensure_space(&mut self, needed: f32) {
+    pub(crate) fn ensure_space(&mut self, needed: f32) {
         if self.y - needed < BOTTOM_Y {
             let finished = std::mem::take(&mut self.current);
             self.pages.push(finished);
@@ -120,7 +118,7 @@ impl PdfBuilder {
         }
     }
 
-    fn write_line(
+    pub(crate) fn write_line(
         &mut self,
         text: &str,
         font: &str,
@@ -205,7 +203,7 @@ impl PdfBuilder {
         Ok(objects)
     }
 
-    fn finish(mut self, title: &str) -> Result<Vec<u8>, String> {
+    pub(crate) fn finish(mut self, title: &str) -> Result<Vec<u8>, String> {
         if !self.current.is_empty() || self.pages.is_empty() {
             self.pages.push(std::mem::take(&mut self.current));
         }

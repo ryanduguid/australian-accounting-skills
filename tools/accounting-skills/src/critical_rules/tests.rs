@@ -239,3 +239,69 @@ fn lone_surrogate_escapes_become_replacement_characters() {
         assert_eq!(super::replace_lone_surrogates(input), expected, "{input}");
     }
 }
+
+#[test]
+fn run_mode_ignores_unknown_mode_and_missing_transcript_path() {
+    let root = fixture_root(
+        &[("bas-preparation", "R <!-- rule: no-lodgement -->\n")],
+        json!({}),
+    );
+    let empty = Map::new();
+    assert_eq!(
+        run_mode(root.path(), "other", &empty).expect("unknown mode"),
+        ""
+    );
+    let compact_missing =
+        serde_json::from_value::<Map<String, Value>>(json!({"source": "compact"}))
+            .expect("object payload");
+    assert_eq!(
+        run_mode(root.path(), "compact", &compact_missing).expect("missing transcript_path"),
+        ""
+    );
+}
+
+#[test]
+fn transcript_matches_breaks_same_position_ties_by_skill_name() {
+    let root = fixture_root(
+        &[
+            ("taxes", "B <!-- rule: no-lodgement -->\n"),
+            ("tax", "A <!-- rule: no-lodgement -->\n"),
+        ],
+        json!({}),
+    );
+    let transcript = root.path().join("session.jsonl");
+    fs::write(&transcript, "taxes\n").expect("write transcript");
+    let matched = transcript_matches(
+        &skills(&root),
+        transcript.to_str().expect("utf-8 transcript path"),
+    )
+    .expect("transcript matches");
+    assert_eq!(matched, ["tax", "taxes"]);
+}
+
+#[cfg(unix)]
+#[test]
+fn unix_rejects_non_utf8_skill_folder_and_directory_transcript() {
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt};
+
+    let root = fixture_root(&[("alpha", "A <!-- rule: a -->\n")], json!({}));
+    let dir_err = transcript_matches(
+        &skills(&root),
+        root.path().to_str().expect("utf-8 dir path"),
+    )
+    .expect_err("directory transcript must fail");
+    assert!(
+        dir_err.to_string().contains("not a regular file"),
+        "{dir_err}"
+    );
+
+    let bad_dir = root
+        .path()
+        .join(".claude/skills")
+        .join(OsString::from_vec(vec![0xff]));
+    fs::create_dir_all(&bad_dir).expect("create non-utf8 skill dir");
+    fs::write(bad_dir.join("SKILL.md"), "A <!-- rule: a -->\n").expect("write skill");
+    let utf8_err = prompt_matches(&canonical(&root), &skills(&root), "alpha")
+        .expect_err("non-utf8 skill folder must fail");
+    assert!(utf8_err.to_string().contains("not UTF-8"), "{utf8_err}");
+}

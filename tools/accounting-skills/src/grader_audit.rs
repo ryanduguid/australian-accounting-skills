@@ -129,13 +129,16 @@ fn traces(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
 /// Python sorts Windows paths by their lower-cased parts and POSIX paths by
 /// their parts as they are.
 fn sort_traces(found: &mut [PathBuf]) {
-    if cfg!(windows) {
+    #[cfg(windows)]
+    {
         found.sort_by_cached_key(|path| {
             path.components()
                 .map(|part| part.as_os_str().to_string_lossy().to_lowercase())
                 .collect::<Vec<_>>()
         });
-    } else {
+    }
+    #[cfg(not(windows))]
+    {
         found.sort();
     }
 }
@@ -219,4 +222,13 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     io::stdout().write_all(platform_text(&report).as_bytes())?;
     io::stderr().write_all(platform_text(&problems).as_bytes())?;
     Ok(u8::from(flagged > 0 || !problems.is_empty()))
+}
+
+#[test]
+fn sort_traces_orders_unsorted_input_independently_of_directory_order() {
+    let first = PathBuf::from("alpha/output.jsonl");
+    let last = PathBuf::from("zulu/output.jsonl");
+    let mut paths = [last.clone(), first.clone()];
+    sort_traces(&mut paths);
+    assert_eq!(paths, [first, last]);
 }

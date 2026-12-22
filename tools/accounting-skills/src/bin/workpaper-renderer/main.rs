@@ -16,6 +16,9 @@ mod xlsx;
 mod xlsx_verify;
 mod zip;
 
+#[cfg(test)]
+mod tests;
+
 use model::{DRAFT_BANNER, VerificationReport, Workpaper, schema_json};
 use std::{
     fs,

@@ -466,9 +466,10 @@ fn section_indexes(root: &Path) -> Result<(Vec<SectionIndex>, Vec<Exception>)> {
     if !folder.is_dir() {
         return Ok((indexes, exceptions));
     }
-    let mut paths = fs::read_dir(&folder)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<io::Result<Vec<_>>>()?;
+    let mut paths = Vec::new();
+    for entry in fs::read_dir(&folder)? {
+        paths.push(entry?.path());
+    }
     paths.sort();
     for path in paths.iter().filter(|path| {
         path.extension().is_some_and(|ext| ext == "txt")
@@ -871,9 +872,7 @@ fn anchors(line: &str) -> Result<Vec<Anchor>> {
     found.sort_by_key(|anchor| anchor.start);
     for link in LINK.find_iter(line) {
         let link = link?;
-        let Some(text_end) = link.as_str().find("](") else {
-            continue;
-        };
+        let text_end = link.as_str().find("](").expect("LINK regex matches ](");
         let Some(copy) = register_copy(&link.as_str()[text_end + 2..link.as_str().len() - 1])?
         else {
             continue;
@@ -969,9 +968,10 @@ fn section_numbers(section: &Captures<'_, str>) -> Vec<String> {
 }
 
 fn markdown_files(folder: &Path, files: &mut Vec<PathBuf>) -> Result<()> {
-    let mut entries = fs::read_dir(folder)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<io::Result<Vec<_>>>()?;
+    let mut entries = Vec::new();
+    for entry in fs::read_dir(folder)? {
+        entries.push(entry?.path());
+    }
     entries.sort();
     for path in entries {
         let kind = fs::symlink_metadata(&path)?.file_type();
