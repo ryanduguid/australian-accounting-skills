@@ -78,6 +78,10 @@ fn pdf_covers_winansi_punctuation_backslash_headerless_table_and_empty_tail() {
         assert!(text.contains(token), "missing {token} in PDF");
     }
 
+    assert!(text.contains("Punct"), "missing wrapped title in PDF");
+    assert!(text.contains("Data"), "missing heading in PDF");
+    assert!(text.contains("ColA | ColB"), "missing wrapped row in PDF");
+
     let mut builder = PdfBuilder::new();
     builder
         .write_line("First page", "F1", 10.0, (0.0, 0.0, 0.0))
@@ -85,7 +89,9 @@ fn pdf_covers_winansi_punctuation_backslash_headerless_table_and_empty_tail() {
     builder.ensure_space(800.0);
     let built = builder.finish("Builder Test").expect("finish pdf");
     assert!(built.starts_with(b"%PDF-1.4\n"));
-    assert!(String::from_utf8_lossy(&built).contains("Page 1 of 1"));
+    let built_text = String::from_utf8_lossy(&built);
+    assert!(built_text.contains("First page"));
+    assert!(built_text.contains("Page 1 of 1"));
 }
 
 #[test]

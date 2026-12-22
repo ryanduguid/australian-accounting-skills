@@ -199,16 +199,15 @@ pub fn canonical_root(path: &Path) -> Result<PathBuf> {
         Ok(path) => Ok(path),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             let text = path.to_str().ok_or("repository root is not Unicode")?;
-            if text.contains("..") {
+            let absolute = std::path::absolute(text)?;
+            if text.contains("..")
+                || absolute
+                    .components()
+                    .any(|part| matches!(part, Component::ParentDir))
+            {
                 return Err(OUTSIDE_ROOT.into());
             }
-            let absolute = std::path::absolute(text)?;
-            (!absolute
-                .components()
-                .any(|part| matches!(part, Component::ParentDir)))
-            .then_some(absolute)
-            .ok_or(OUTSIDE_ROOT)
-            .map_err(Into::into)
+            Ok(absolute)
         }
         Err(error) => Err(error.into()),
     }
@@ -240,29 +239,21 @@ pub fn within_root(root: &Path, relative: &Path) -> Result<PathBuf> {
         let next = resolved.join(name);
         match fs::canonicalize(&next) {
             Ok(target) => {
-                if !target.starts_with(&root) {
+                resolved = target;
+                if !resolved.starts_with(&root) {
                     return Err(OUTSIDE_ROOT.into());
                 }
-                if index + 1 == names.len() && target != next {
+                if index + 1 == names.len() && resolved != next {
                     return Err(format!("{} must be a regular file", name.to_string_lossy()).into());
                 }
-                resolved = target;
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 return append_missing(&root, next, &names[index + 1..]);
             }
             Err(error) => return Err(error.into()),
         }
-        resolved
-            .starts_with(&root)
-            .then_some(())
-            .ok_or(OUTSIDE_ROOT)?;
     }
-    resolved
-        .starts_with(&root)
-        .then_some(resolved)
-        .ok_or(OUTSIDE_ROOT)
-        .map_err(Into::into)
+    Ok(resolved)
 }
 
 /// Keep the remaining components of a path that does not exist yet.
@@ -273,10 +264,9 @@ fn append_missing(
 ) -> Result<PathBuf> {
     for part in rest {
         resolved.push(part);
-        resolved
-            .starts_with(root)
-            .then_some(())
-            .ok_or(OUTSIDE_ROOT)?;
+        if !resolved.starts_with(root) {
+            return Err(OUTSIDE_ROOT.into());
+        }
     }
     Ok(resolved)
 }
@@ -833,10 +823,20 @@ pub fn platform_text(text: &str) -> String {
 
 #[cfg(test)]
 mod lib_unit_tests {
-    use super::listed;
+    use super::{append_missing, listed};
+    use std::{
+        ffi::OsStr,
+        path::{Path, PathBuf},
+    };
 
     #[test]
     fn listed_handles_empty_slice() {
         assert_eq!(listed(&[]), "");
+    }
+
+    #[test]
+    fn append_missing_refuses_path_outside_root() {
+        let err = append_missing(Path::new("/a"), PathBuf::from("/b"), &[OsStr::new("c")]);
+        assert!(err.is_err());
     }
 }
