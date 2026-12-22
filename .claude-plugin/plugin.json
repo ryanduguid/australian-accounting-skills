@@ -31,7 +31,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/ryanduguid/australian-accounting@327660998bbc92ff999bb117207de90c8da4c884#subdirectory=apps/aus-accounting-mcp",
+        "git+https://github.com/ryanduguid/australian-accounting@ef4b96bf9bead23a53a2f3725a0f6d2e532c65a5#subdirectory=apps/aus-accounting-mcp",
         "aus-accounting-mcp"
       ]
     }

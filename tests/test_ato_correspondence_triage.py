@@ -134,6 +134,8 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         self.assert_carries(
             step5b,
             "calculate_part_ivc_objection_deadline",
+            "The bundled Python server 0.17.0 provides neither deadline tool",
+            "separately verified native server",
             "calculate_business_days",
             "original_income_tax",
             "amended_income_tax",
