@@ -203,7 +203,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "Inspected src/contracts.rs and src/adapters/part_ivc.rs in aus-accounting-mcp on 9 December 2026 for calculate_part_ivc_objection_deadline and calculate_business_days schemas and statutory boundaries. Human source approval remains pending. Verify the installed release and version at use time.",
+      "limitations": "Inspected src/contracts.rs and src/adapters/part_ivc.rs in aus-accounting-mcp on 9 December 2026 for calculate_part_ivc_objection_deadline and calculate_business_days schemas and statutory boundaries. On 22 December 2026 the pinned Python server 0.17.0 listed 29 tools. Neither native deadline tool appeared. Human source approval remains pending. Verify the installed release and version at use time.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp",
       "http_status": 200,
       "fetched_at": "2026-12-09",
