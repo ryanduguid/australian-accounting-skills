@@ -9,7 +9,7 @@ Totals: 130 skills, 1183 indexed primary sources of which 341 have a recorded hu
 - **Unreachable**: sources whose last fetch did not return HTTP 200 and that have no manual review record.
 - **Changed since review**: sources that published a change after their last review.
 - **Cards**: fabricated [validation cards](../validation/README.md) that target the skill. It is a count of cards, not of runs.
-- **Confirmed pass** and **Confirmed fail**: those cards with a human-confirmed verdict in [validation/results](../validation/results/) whose recorded rubric digest matches the card as it is now. A pass shows that a model passed the card's rubric on one run, not that the skill's content is correct.
+- **Confirmed pass** and **Confirmed fail**: those cards with a human-confirmed verdict in [validation/results](../validation/results/) whose recorded rubric digest matches the card as it is now. Verdicts describe the skill version tested on the recorded date. The build compares the card, so it cannot tell whether the skill text has changed since the run. A pass shows that a model passed the card's rubric on one run. It does not establish that the skill is correct.
 - **Non-current digest**: cards with a human-confirmed verdict whose recorded rubric digest does not match the card as it is now. The build does not check the card's history, so this says only that the digests differ. Such a verdict does not count as a pass or fail; a verdict that matches the current card, if there is one, is counted in its own column.
 - **Legacy records**: `2026-09-06-claude-opus-5.json` and `2026-09-08-codex.json` predate the confirmed status and state no input mode, so the columns leave them out. They record a fail for `export-manifest-rounding` (`2026-09-08-codex.json`).
 

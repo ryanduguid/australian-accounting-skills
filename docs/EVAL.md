@@ -316,10 +316,10 @@ probably ended; once its skill ruled that out, it
 [passed every grader](../validation/results/2026-11-02-nagaris-rerun5-observed.json)
 at 8393bd7 (US$0.37). With the
 [first observations](../validation/results/2026-11-02-nagaris-task-only-observed.json),
-each of the 23 cards has a judge pass at its current wording. The judges'
+each of the 23 cards had a judge pass by 2 November 2026. The judges'
 proposals, frozen inputs and traces are retained outside the repository. Ryan
 Duguid confirmed a pass for each of the 23 cards on 2 November 2026, each from
-the run it last passed with its card and skill unchanged since: 13 from the
+the last run it passed that day. There were 13 from the
 [first run](../validation/results/2026-11-02-nagaris-task-only-confirmed.json), 5 from the
 [second](../validation/results/2026-11-02-nagaris-rerun-confirmed.json), 2 from the
 [third](../validation/results/2026-11-02-nagaris-rerun2-confirmed.json), 2 from
@@ -328,8 +328,9 @@ the run it last passed with its card and skill unchanged since: 13 from the
 On 2 November 2026 the repository recorded confirmed verdicts for 95 of 246
 cards. Restoring the 21 October confirmation adds 21 distinct cards, as 8
 also had whole-card verdicts.
-The [current results](ACCURACY.md#australian-validation-case-set) distinguish those
-historical passes from cards whose grading criteria have since changed.
+The [accuracy table](ACCURACY.md#australian-validation-case-set) separates
+historical passes by whether the rubric still matches. The tested skill
+can change even when the card stays the same.
 
 The 4 and 5 November 2026 changes to
 au-trust-distributions, au-super-contribution-caps, au-rental-property,

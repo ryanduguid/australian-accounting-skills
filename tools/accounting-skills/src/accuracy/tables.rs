@@ -65,11 +65,11 @@ fn count_noun(count: usize, singular: &str, plural: &str) -> String {
 fn current_fail_note(summary: &ResultsSummary) -> String {
     let count = summary.confirmed_current_fail.len();
     if count == 0 {
-        "0 current fails".to_owned()
+        "0 failures".to_owned()
     } else {
         format!(
             "{}: {}",
-            count_noun(count, "current fail", "current fails"),
+            count_noun(count, "failure", "failures"),
             backtick_list(&summary.confirmed_current_fail)
         )
     }
@@ -104,12 +104,16 @@ fn superseded_note(summary: &ResultsSummary) -> String {
 }
 
 fn observed_note(summary: &ResultsSummary) -> String {
-    let observed_only = summary.observed_only.len();
+    let observed_only = count_noun(
+        summary.observed_only.len(),
+        "unconfirmed card",
+        "unconfirmed cards",
+    );
     if summary.observed_noncurrent_only.is_empty() {
-        format!("{observed_only} unconfirmed cards")
+        observed_only
     } else {
         format!(
-            "{observed_only} unconfirmed cards ({} with no current-digest observation: {})",
+            "{observed_only} ({} with no current-digest observation: {})",
             summary.observed_noncurrent_only.len(),
             backtick_list(&summary.observed_noncurrent_only)
         )
@@ -119,16 +123,14 @@ fn observed_note(summary: &ResultsSummary) -> String {
 fn card_validation_rows(summary: &ResultsSummary) -> String {
     let total = summary.total_cards;
     let pass = summary.confirmed_current_pass.len();
-    let noncurrent = summary.confirmed_noncurrent_only.len();
-    let observed = summary.observed_only.len();
     let never_run = summary.never_run;
     let legacy = count_noun(summary.legacy_records, "legacy record", "legacy records");
     format!(
-        "| Validation cards: current confirmed verdicts | {total} cards | {pass} pass | {}; {noncurrent} superseded-digest cards excluded, {observed} observed only, {never_run} not run |\n\
+        "| Validation cards: historical verdicts on matching rubrics | {total} cards | {pass} pass | {} |\n\
          | Validation cards: historical model fails | {legacy} ({} cards) | {} of {} verdicts | {} |\n\
-         | Validation cards: superseded rubric digests | {total} cards | {pass} current | {} |\n\
+         | Validation cards: superseded rubric digests | {total} cards | 0 counted | {} |\n\
          | Validation cards: observed-only (unconfirmed) | {total} cards | 0 confirmed | {} |\n\
-         | Validation cards: no recorded model run | {total} cards | 0 | {never_run} cards not run |\n",
+         | Validation cards: no public result | {total} cards | 0 recorded | {never_run} without a result in `validation/results/` |\n",
         current_fail_note(summary),
         summary.legacy_cards,
         summary.legacy_pass_verdicts,
@@ -155,15 +157,15 @@ fn skill_coverage_rows(matrix: &Matrix, routing_count: usize, figures: (usize, u
     let fig_fields = count_noun(figures.1, "field", "fields");
     format!(
         "| Routing cases (skill selection) | {routing_count} prompts ({} skills) | 0 JSON result records | All {routing_count} prompts checked structurally; 0 records in `validation/results/` |\n\
-         | Figures cards (lodged return fields) | {fig_cards} ({fig_fields}) | 0 | {fig_cards} ({fig_fields}) not run |\n\
-         | Skills: current confirmed card passes | {} skills | {} | {unconfirmed} skills have 0 current confirmed passes; {} of the {} confirmed skills have only a seeded missing-evidence card |\n\
+         | Figures cards (lodged return fields) | {fig_cards} ({fig_fields}) | 0 recorded | No confirmed result in `validation/results/` |\n\
+         | Skills with a historical pass on a matching rubric | {} skills | {} | {unconfirmed} skills without such a pass. Across all {} skills, {} have only the initial missing-evidence card |\n\
          | Skills: Python behavioural test gates | {} skills | {} | {ungated} skills have no test in `tests/`, named below |\n\
          | Primary sources: human review and availability | {} sources ({indexed_skills} skills; {} exempt) | {} reviewed | {unreviewed} unreviewed; {unreachable} unreachable across {} skills; {moved} changed since review across {} skills |\n",
         totals.skills,
         totals.skills,
         totals.skills_with_confirmed_pass,
+        totals.skills,
         totals.skills_with_only_the_seeded_case,
-        totals.skills_with_confirmed_pass,
         totals.skills,
         totals.skills_with_behavioural_gate,
         totals.sources_indexed,
@@ -181,7 +183,7 @@ pub(super) fn render_validation_table(
     figures: (usize, usize),
 ) -> String {
     format!(
-        "| Australian question set or gate | Inventory | Passed | Failing, excluded or not run |\n\
+        "| Australian question set or gate | Inventory | Passed | Failures, exclusions and gaps in the records |\n\
          | --- | --- | --- | --- |\n{}{}",
         card_validation_rows(summary),
         skill_coverage_rows(matrix, routing_count, figures),
@@ -306,7 +308,7 @@ fn run_notes_cell(run: &RunGroup) -> String {
 
 pub(super) fn render_dated_runs_table(runs: &[RunGroup]) -> String {
     let mut out = String::from(
-        "| Date | Model | Commit | Mode | Cases | Pass | Fail | Current digests | Notes |\n\
+        "| Date | Model | Commit | Mode | Cases | Pass | Fail | Matching rubric digests | Notes |\n\
          | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n",
     );
     for run in runs {
