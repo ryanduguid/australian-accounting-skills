@@ -220,6 +220,9 @@ the current primary-source checks in each skill still run. In 0.17.0 its `calcul
 executable, which the plugin does not install: without it on the path, or named by its absolute path in
 `AUS_TAX_CALCULATORS_BIN`, that tool refuses and names the release, and the other tools work. Each skill with a
 Tax calculators section says how to download and verify that 2.3.0 release and runs its commands directly.
+If you use 2.3.1 elsewhere, keep both executables. Set `AUS_TAX_CALCULATORS_BIN` to the absolute
+path of the verified 2.3.0 executable in the environment that starts this server. The server
+checks the exact version, so a 2.3.1 executable on the path alone will not run these worksheets.
 To run the skills without the server, disable it with
 `/mcp` in Claude Code. The `npx skills` and Codex routes do not start it.
 
