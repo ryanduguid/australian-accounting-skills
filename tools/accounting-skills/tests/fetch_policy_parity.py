@@ -82,6 +82,10 @@ def main():
         assert value['prefix'] == list(returned[:64]) and value['suffix'] == list(returned[-64:])
         return returned
 
+    class ReplayRunner(unittest.TextTestRunner):
+        def _makeResult(self):
+            return Result(self.stream, self.descriptions, self.verbosity, durations=self.durations)
+
     class Result(unittest.TextTestResult):
         def startTest(self, test):
             self.before = calls.copy()
@@ -115,7 +119,7 @@ def main():
                 stack.enter_context(mock.patch.object(policy, name, wrapper))
                 stack.enter_context(mock.patch.object(refresh, name, wrapper))
             suite = unittest.defaultTestLoader.loadTestsFromModule(tests)
-            result = unittest.TextTestRunner(verbosity=2, resultclass=Result).run(suite)
+            result = ReplayRunner(verbosity=2).run(suite)
             assert result.wasSuccessful(), 'original test replay failed'
 
         for _, _, record in refresh.records(refresh.index_files()):

@@ -27,6 +27,7 @@ def reference(name, digest):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
     loader = importlib.machinery.SourceFileLoader('codec_reference_' + name, str(path))
     spec = importlib.util.spec_from_loader(loader.name, loader)
+    assert spec is not None
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     return module
@@ -34,11 +35,13 @@ def reference(name, digest):
 
 utils = reference('utils', '44a9e7251c44e5a1df70bcf3e8077f66da55bf4653aae48bb09e186504308734')
 message = reference('message', 'f0299633f792a88342a9893ebc2fa07f24d7fe6ad15fe26204b0b7577a8f32fc')
-message.utils = utils
+vars(message)['utils'] = utils
 manifest = json.loads((P / 'tests/reference_single_byte_codecs_3148.json.fixture').read_text(encoding='utf-8'))
 assert manifest['table_count'] == len(manifest['codec_names']) == 70
 assert hashlib.sha256((P / 'src/source_single_byte.bin').read_bytes()).hexdigest() == manifest['asset_sha256']
 probe = subprocess.Popen([str(args.probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8')
+assert probe.stdin is not None and probe.stdout is not None
+request_stream, response_stream = probe.stdin, probe.stdout
 counts = {'headers': 0, 'header_errors': 0, 'decoded_bodies': 0, 'aliases': 0}
 limits = []
 inputs = hashlib.sha256()
@@ -47,9 +50,9 @@ inputs = hashlib.sha256()
 def rpc(op, **fields):
     text = json.dumps({'op': op, **fields}, ensure_ascii=True) + '\n'
     inputs.update(text.encode())
-    probe.stdin.write(text)
-    probe.stdin.flush()
-    line = probe.stdout.readline()
+    request_stream.write(text)
+    request_stream.flush()
+    line = response_stream.readline()
     assert line, ('probe exited', probe.poll())
     reply = json.loads(line)
     if 'error' in reply:
@@ -158,7 +161,7 @@ try:
         'network_requests': 0, 'failures': 0}, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'counts': counts, 'single_byte_tables': 70, 'known_decoder_limits': len(limits), 'failures': 0}))
 finally:
-    probe.stdin.close()
+    request_stream.close()
     try:
         probe.wait(timeout=10)
     except subprocess.TimeoutExpired:

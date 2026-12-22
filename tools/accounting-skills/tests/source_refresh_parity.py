@@ -48,11 +48,13 @@ for module, expected in [
     (html.entities, "d9c65fb2828dbc1f3e399058a341d51e9375ec5bca95a8e92599c41bd5b78bde"),
     (_markupbase, "01046da4883344a898fb1261a0805a7ab1bae371e95ade31311ac03b43b33c98"),
 ]:
+    assert module.__file__ is not None
     assert hashlib.sha256(Path(module.__file__).read_text().encode()).hexdigest() == expected, (
         "HTML oracle dependency drift"
     )
 loader = importlib.machinery.SourceFileLoader("refresh_reference_html3148", str(reference))
 spec = importlib.util.spec_from_loader(loader.name, loader)
+assert spec is not None
 oracle = importlib.util.module_from_spec(spec)
 loader.exec_module(oracle)
 runtime_parser = sys.modules["html.parser"]
@@ -87,12 +89,14 @@ binary = str(arguments.probe)
 child = subprocess.Popen(
     [binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"
 )
+assert child.stdin is not None and child.stdout is not None
+request_stream, response_stream = child.stdin, child.stdout
 calls = {}
 active = "differential"
 
 
 def convert(value):
-    if dataclasses.is_dataclass(value):
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {k: convert(v) for k, v in dataclasses.asdict(value).items()}
     if isinstance(value, Path):
         return str(value)
@@ -105,10 +109,10 @@ def convert(value):
 
 def rpc(op, **args):
     calls.setdefault(active, {})[op] = calls.setdefault(active, {}).get(op, 0) + 1
-    child.stdin.write(json.dumps({"op": op, **convert(args)}, ensure_ascii=True) + "\n")
-    child.stdin.flush()
+    request_stream.write(json.dumps(convert({"op": op, **args}), ensure_ascii=True) + "\n")
+    request_stream.flush()
     while True:
-        line = child.stdout.readline()
+        line = response_stream.readline()
         if not line:
             raise RuntimeError(f"native probe exited {child.poll()}")
         reply = json.loads(line)
@@ -119,8 +123,8 @@ def rpc(op, **args):
         else:
             s.time.sleep(reply["seconds"])
             result = None
-        child.stdin.write(json.dumps(result) + "\n")
-        child.stdin.flush()
+        request_stream.write(json.dumps(result) + "\n")
+        request_stream.flush()
     if "error" in reply:
         raise ValueError(reply["error"])
     return reply["ok"]
@@ -196,6 +200,11 @@ def install():
     )
 
 
+class ReplayRunner(unittest.TextTestRunner):
+    def _makeResult(self):
+        return Result(self.stream, self.descriptions, self.verbosity, durations=self.durations)
+
+
 class Result(unittest.TextTestResult):
     def startTest(self, test):
         global active
@@ -209,10 +218,11 @@ def replay():
     spec = importlib.util.spec_from_file_location(
         "test_source_refresh", R / "tests/test_source_refresh.py"
     )
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     install()
-    result = unittest.TextTestRunner(verbosity=2, resultclass=Result).run(
+    result = ReplayRunner(verbosity=2).run(
         unittest.defaultTestLoader.loadTestsFromModule(module)
     )
     (E / "original-replay.json").write_text(
@@ -769,6 +779,6 @@ try:
         + "\n"
     )
 finally:
-    child.stdin.close()
+    request_stream.close()
     child.wait(timeout=10)
 raise SystemExit(0 if compared and replayed else 1)

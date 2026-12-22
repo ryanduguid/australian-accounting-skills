@@ -33,6 +33,7 @@ assert hashlib.sha256(reference.read_bytes()).hexdigest() == (
 ), "difflib reference drift"
 loader = importlib.machinery.SourceFileLoader("passages_reference_difflib3148", str(reference))
 spec = importlib.util.spec_from_loader(loader.name, loader)
+assert spec is not None
 oracle = importlib.util.module_from_spec(spec)
 loader.exec_module(oracle)
 runtime_difflib = difflib
@@ -48,6 +49,8 @@ skills = R / ".claude/skills"
 url = next(str(record["url"]) for _, _, record in s.records(s.index_files()))
 child = subprocess.Popen([str(args.probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                          encoding="utf-8", text=True)
+assert child.stdin is not None and child.stdout is not None
+request_stream, response_stream = child.stdin, child.stdout
 active = "differential"
 calls = {}
 counts = {}
@@ -57,24 +60,26 @@ cli_cases = []
 def rpc(op, **kw):
     tally = calls.setdefault(active, {})
     tally[op] = tally.get(op, 0) + 1
-    child.stdin.write(json.dumps({"op": op, "skills": str(skills), **kw}) + "\n")
-    child.stdin.flush()
+    request_stream.write(json.dumps({"op": op, "skills": str(skills), **kw}) + "\n")
+    request_stream.flush()
     while True:
-        line = child.stdout.readline()
+        line = response_stream.readline()
         assert line, f"probe ended: {child.poll()}"
         reply = json.loads(line)
         if "event" not in reply:
             break
         assert reply["event"] == "fetch" and reply["include_text"] is True
         fetched = s.fetch(reply["url"], include_text=True)
-        child.stdin.write(json.dumps(dataclasses.asdict(fetched)) + "\n")
-        child.stdin.flush()
+        request_stream.write(json.dumps(dataclasses.asdict(fetched)) + "\n")
+        request_stream.flush()
     if "error" in reply:
         raise ValueError(reply["error"])
     return reply["ok"]
 
 
 def native_main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
     tally = calls.setdefault(active, {})
     tally["cli"] = tally.get("cli", 0) + 1
     result = subprocess.run([str(args.binary), "source-passages", *argv, "--root", str(R)],
@@ -84,6 +89,11 @@ def native_main(argv=None):
     if result.returncode == 2 and result.stderr:
         raise SystemExit(2)
     return result.returncode
+
+
+class ReplayRunner(unittest.TextTestRunner):
+    def _makeResult(self):
+        return RecordedResult(self.stream, self.descriptions, self.verbosity, durations=self.durations)
 
 
 class RecordedResult(unittest.TextTestResult):
@@ -98,6 +108,7 @@ def replay():
     for filename, cls in [("test_source_passages.py", "SourcePassageTests"),
                           ("test_script_entry_points.py", "SourcePassagesTests")]:
         spec = importlib.util.spec_from_file_location(filename[:-3], R / "tests" / filename)
+        assert spec is not None and spec.loader is not None
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(getattr(module, cls)))
@@ -107,7 +118,7 @@ def replay():
                              load_snapshot=lambda path: rpc("load", path=str(path)),
                              compare=lambda before, after: rpc("compare", before=before, after=after),
                              main=native_main):
-        result = unittest.TextTestRunner(verbosity=2, resultclass=RecordedResult).run(suite)
+        result = ReplayRunner(verbosity=2).run(suite)
     assert result.testsRun == 8
     assert result.wasSuccessful()
     return {"objects": result.testsRun, "failures": len(result.failures), "errors": len(result.errors)}
@@ -160,12 +171,16 @@ def differential():
     for change in [{"source_digest": "b" * 64}, {"final_url": url + "?q=1"},
                    {"available": False}, {"url": url + "#x"}, {"text_truncated": True}]:
         compare(sample("same"), sample("same", **change))
+    refused = s.Fetched(0, url, "", "", "", "", "Source policy: fabricated refusal")
     for fetched in [s.Fetched(200, url, "digest", "readable", "text/plain", "", "", text="fabricated𝄞"),
                     s.Fetched(200, url, "", "", "", "", ""),
                     s.Fetched(404, url, "", "", "", "", "missing"),
-                    s.Fetched(None, url, "", "", "", "", "Source policy: fabricated refusal")]:
+                    refused]:
         with mock.patch.object(s, "fetch", return_value=fetched):
             equal("snapshot", original["snapshot"](url), url=url)
+    # Python reports a refusal as 0. The native probe also accepts a null status.
+    with mock.patch.object(refused, "status", None), mock.patch.object(s, "fetch", return_value=refused):
+        equal("snapshot", original["snapshot"](url), url=url)
     for text in ["", "é\x7f𝄞\x00\b\f\n\r\t", "\\\"/"]:
         value = {"text": text, "nested": [True, False, None, 1, {"x": "雪"}]}
         equal("render", json.dumps(value, indent=2, ensure_ascii=True) + "\n", value=value)
@@ -217,6 +232,7 @@ def file_and_cli_cases():
                                        capture_output=True, timeout=20)
             assert completed.returncode == code, (name, completed)
             if expected is not None:
+                assert output is not None
                 assert output.read_bytes() == (json.dumps(expected, indent=2, ensure_ascii=True) + "\n").replace("\n", os.linesep).encode()
             cli_cases.append({"name": name, "exit": code, "stdout": completed.stdout.decode(),
                               "stderr": completed.stderr.decode(), "output_checked": expected is not None})
@@ -256,7 +272,7 @@ try:
                                       "cli_cases": cli_cases, "indexes_unchanged": True}, indent=2) + "\n")
     print(json.dumps({"original": replay_result, "comparisons": counts, "cli_cases": len(cli_cases)}))
 finally:
-    child.stdin.close()
+    request_stream.close()
     try:
         child.wait(timeout=10)
     except subprocess.TimeoutExpired:

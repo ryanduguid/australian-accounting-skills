@@ -22,12 +22,16 @@ assert hashlib.sha256((crate / 'src/source_gb18030.bin').read_bytes()).hexdigest
 sequence = hashlib.sha256()
 counts = {}
 probe = subprocess.Popen([str(args.probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8')
+assert probe.stdin is not None and probe.stdout is not None
+request_stream, response_stream = probe.stdin, probe.stdout
 production = subprocess.Popen([str(args.production_probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8')
+assert production.stdin is not None and production.stdout is not None
+production_in, production_out = production.stdin, production.stdout
 
 def check_batch(name, bodies):
-    probe.stdin.write(json.dumps([list(body) for body in bodies]) + '\n')
-    probe.stdin.flush()
-    actual = json.loads(probe.stdout.readline())
+    request_stream.write(json.dumps([list(body) for body in bodies]) + '\n')
+    request_stream.flush()
+    actual = json.loads(response_stream.readline())
     assert len(actual) == len(bodies)
     for body, value in zip(bodies, actual, strict=True):
         replacement = body.decode('gb18030', errors='replace')
@@ -44,9 +48,9 @@ def check(name, bodies):
         check_batch(name, batch)
 
 def full_response(body, alias):
-    production.stdin.write(json.dumps({'op': 'decoded', 'body': list(body), 'charset': alias}) + '\n')
-    production.stdin.flush()
-    reply = json.loads(production.stdout.readline())
+    production_in.write(json.dumps({'op': 'decoded', 'body': list(body), 'charset': alias}) + '\n')
+    production_in.flush()
+    reply = json.loads(production_out.readline())
     assert 'ok' in reply, reply
     actual = reply['ok']
     assert actual['status'] == 200 and not actual['error'] and not actual['text_truncated'], actual
@@ -86,8 +90,8 @@ try:
     args.record.write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'counts': counts, 'aliases': aliases, 'failures': 0}), flush=True)
 finally:
-    for child in [probe, production]:
-        child.stdin.close()
+    for child, stream in [(probe, request_stream), (production, production_in)]:
+        stream.close()
         try:
             child.wait(timeout=10)
         except subprocess.TimeoutExpired:
