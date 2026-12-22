@@ -12,9 +12,13 @@ routing prompts. The 2 figures cards still cover 7 lodged return fields.
   intercompany differences.
 - Three new validation cards cover intercompany elimination, GST error
   correction and unclaimed credits, and the timing of super contributions.
-  They are test cases. The results register records which cases have run.
+  None of the 3 has a recorded run yet.
 
 ## Verification
+
+Of the 284 cards, 113 have a confirmed pass against the current checks.
+Three need a rerun because their checks changed, 12 have unconfirmed
+observations and 156 have no recorded run. See the [validation results](https://github.com/ryanduguid/australian-accounting-skills/blob/v0.17.0/docs/ACCURACY.md).
 
 The Rust coverage report now includes the whole crate. Regression tests
 cover document rendering, source handling, trace order and file access
