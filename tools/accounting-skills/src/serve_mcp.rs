@@ -378,13 +378,11 @@ impl Server {
     fn references(&self, skill: &str, room: &mut usize) -> Result<Vec<(String, String)>> {
         let folder = within_root(&self.skills, &Path::new(skill).join("references"))
             .map_err(|error| format!("{skill}/references: {error}"))?;
-        match fs::symlink_metadata(&folder) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-            result => {
-                if !result?.is_dir() {
-                    return Err(format!("{skill}/references is not a folder").into());
-                }
-            }
+        let Some(metadata) = optional_metadata(fs::symlink_metadata(&folder))? else {
+            return Ok(Vec::new());
+        };
+        if !metadata.is_dir() {
+            return Err(format!("{skill}/references is not a folder").into());
         }
         let mut names = Vec::new();
         for entry in fs::read_dir(&folder)? {
@@ -426,9 +424,8 @@ impl Server {
     fn read(&self, skill: &str, file: &str, room: &mut usize) -> Result<Option<String>> {
         let path = within_root(&self.skills, &Path::new(skill).join(file))
             .map_err(|error| format!("{skill}/{file}: {error}"))?;
-        let metadata = match fs::symlink_metadata(&path) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
-            result => result?,
+        let Some(metadata) = optional_metadata(fs::symlink_metadata(&path))? else {
+            return Ok(None);
         };
         if !metadata.is_file() {
             return Err(format!("{skill}/{file} is not a regular file").into());
@@ -443,6 +440,13 @@ impl Server {
         Ok(Some(
             String::from_utf8(bytes).map_err(|_| format!("{skill}/{file} is not UTF-8"))?,
         ))
+    }
+}
+
+fn optional_metadata(result: io::Result<fs::Metadata>) -> io::Result<Option<fs::Metadata>> {
+    match result {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        other => other.map(Some),
     }
 }
 
@@ -736,7 +740,15 @@ pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
 mod tests {
     use super::{Capped, MAX_REPLY, Server};
     use std::fs;
-    use std::io::Write;
+    use std::io::{ErrorKind, Write};
+
+    #[test]
+    fn only_absent_files_have_no_metadata() {
+        let absent = super::optional_metadata(Err(ErrorKind::NotFound.into()));
+        assert!(absent.unwrap().is_none());
+        let denied = super::optional_metadata(Err(ErrorKind::PermissionDenied.into()));
+        assert_eq!(denied.unwrap_err().kind(), ErrorKind::PermissionDenied);
+    }
 
     #[test]
     fn read_required_errors_when_file_missing() {

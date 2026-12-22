@@ -223,3 +223,12 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     io::stderr().write_all(platform_text(&problems).as_bytes())?;
     Ok(u8::from(flagged > 0 || !problems.is_empty()))
 }
+
+#[test]
+fn sort_traces_orders_unsorted_input_independently_of_directory_order() {
+    let first = PathBuf::from("alpha/output.jsonl");
+    let last = PathBuf::from("zulu/output.jsonl");
+    let mut paths = [last.clone(), first.clone()];
+    sort_traces(&mut paths);
+    assert_eq!(paths, [first, last]);
+}

@@ -206,6 +206,7 @@ fn markdown_covers_missing_and_unclosed_front_matter_h1_and_default_title() {
 
     let plain = parse_markdown("Plain summary only with no sections.\n");
     assert_eq!(plain.title, "Workpaper draft");
+    assert_eq!(plain.status, "DRAFT_FOR_REVIEW");
     assert!(plain.sections.is_empty());
     assert_eq!(plain.summary, "Plain summary only with no sections.");
 }

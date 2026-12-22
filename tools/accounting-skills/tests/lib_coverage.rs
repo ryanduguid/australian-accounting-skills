@@ -308,6 +308,35 @@ fn lib_verification_page_handles_zero_sources_legacy_pass_and_bad_card_stem() {
     assert!(err.to_string().contains("card path escapes"), "{err}");
 }
 
+#[test]
+fn case_targets_ignore_backups_of_markdown_cards() {
+    let dir = tempfile::tempdir().unwrap();
+    let cases = dir.path().join("validation/cases");
+    fs::create_dir_all(&cases).unwrap();
+    let card = "---\ntarget_skills:\n  - month-end-close\n---\n";
+    for file in ["close.md", "copy.md.bak"] {
+        fs::write(cases.join(file), card).unwrap();
+    }
+    let targets = accounting_skills::case_targets(dir.path()).unwrap();
+    assert_eq!(targets["month-end-close"], ["close"]);
+}
+
+#[test]
+fn missing_root_allows_normal_children_but_rejects_empty_and_parent_paths() {
+    use accounting_skills::{canonical_root, within_root};
+
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("uncreated");
+    assert_eq!(canonical_root(&root).unwrap(), root);
+    assert_eq!(
+        within_root(&root, Path::new("docs/report")).unwrap(),
+        root.join("docs/report")
+    );
+    for relative in ["", "../outside", "docs/../other"] {
+        assert!(within_root(&root, Path::new(relative)).is_err());
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn lib_unix_canonical_within_root_and_source_evidence_symlink_errors() {
