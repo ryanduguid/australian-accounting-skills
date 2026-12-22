@@ -5,7 +5,7 @@ description: "Review AI governance, TPB(GS) 55/2026 confidentiality, Privacy Act
 
 # AI governance, TPB(GS) 55/2026 and Privacy Act review
 
-Prepare a review-ready AI and automated-decision governance assessment for an Australian accounting, tax or BAS practice across its 4 authority layers, its *Privacy Act 1988* APP 1.7 to 1.9 applicability, its TFN and client confidentiality boundaries, and its vendor due diligence. Never declare a firm, workflow, privacy policy or AI tool compliant.
+Review proposed AI and automated decisions for an Australian accounting, tax or BAS practice or for a CFO or finance team moving from a pilot to production. Check which of the 4 authority layers applies to the organisation and each activity. Record the basis for each decision, including where a duty does not apply. Check APP 1.7 to 1.9 of the *Privacy Act 1988*, TFN handling, confidentiality, vendor controls and data quality. Before saving an output, check arithmetic, changes in meaning, receipts and personal information. Never declare a firm, workflow, privacy policy or AI tool compliant.
 
 ## Inputs needed
 
