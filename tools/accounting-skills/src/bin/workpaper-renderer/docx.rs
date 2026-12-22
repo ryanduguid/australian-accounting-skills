@@ -18,6 +18,7 @@ const CONTENT_TYPES_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standa
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
   <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
   <Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>
   <Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>
 </Types>
@@ -34,22 +35,29 @@ const DOC_RELS_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone=
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>
   <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
 </Relationships>
+"#;
+
+const SETTINGS_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:displayBackgroundShape/>
+</w:settings>
 "#;
 
 const STYLES_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
     <w:name w:val="Normal"/>
-    <w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/></w:rPr>
+    <w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri"/><w:sz w:val="22"/><w:color w:val="000000"/></w:rPr>
   </w:style>
   <w:style w:type="paragraph" w:styleId="Heading1">
     <w:name w:val="heading 1"/>
-    <w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="1B365D"/></w:rPr>
+    <w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="66023C"/></w:rPr>
   </w:style>
   <w:style w:type="paragraph" w:styleId="Heading2">
     <w:name w:val="heading 2"/>
-    <w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="1B365D"/></w:rPr>
+    <w:rPr><w:b/><w:sz w:val="26"/><w:color w:val="66023C"/></w:rPr>
   </w:style>
 </w:styles>
 "#;
@@ -84,8 +92,8 @@ pub(crate) fn paragraph(
 
 fn shaded_banner(text: &str) -> String {
     format!(
-        "    <w:p><w:pPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"FEF3C7\"/></w:pPr>\
-         <w:r><w:rPr><w:b/><w:color w:val=\"92400E\"/></w:rPr>\
+        "    <w:p><w:pPr><w:shd w:val=\"clear\" w:fill=\"990024\"/></w:pPr>\
+         <w:r><w:rPr><w:b/><w:color w:val=\"E5E4E2\"/></w:rPr>\
          <w:t xml:space=\"preserve\">{}</w:t></w:r></w:p>\n",
         xml_escape(text)
     )
@@ -94,20 +102,20 @@ fn shaded_banner(text: &str) -> String {
 fn table_xml(headers: &[String], rows: &[Vec<String>]) -> String {
     let mut xml = String::from(
         "    <w:tbl><w:tblPr><w:tblBorders>\
-         <w:top w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"CBD5E1\"/>\
-         <w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"CBD5E1\"/>\
-         <w:left w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"CBD5E1\"/>\
-         <w:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"CBD5E1\"/>\
-         <w:insideH w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"E2E8F0\"/>\
-         <w:insideV w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"E2E8F0\"/>\
+         <w:top w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9B7735\"/>\
+         <w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9B7735\"/>\
+         <w:left w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9B7735\"/>\
+         <w:right w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"9B7735\"/>\
+         <w:insideH w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"5B5B63\"/>\
+         <w:insideV w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"5B5B63\"/>\
          </w:tblBorders></w:tblPr>\n",
     );
     if !headers.is_empty() {
         xml.push_str("      <w:tr>\n");
         for h in headers {
             xml.push_str(&format!(
-                "        <w:tc><w:tcPr><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"1B365D\"/></w:tcPr>\
-                 <w:p><w:r><w:rPr><w:b/><w:color w:val=\"FFFFFF\"/></w:rPr>\
+                "        <w:tc><w:tcPr><w:shd w:val=\"clear\" w:fill=\"66023C\"/></w:tcPr>\
+                 <w:p><w:r><w:rPr><w:b/><w:color w:val=\"E5E4E2\"/></w:rPr>\
                  <w:t xml:space=\"preserve\">{}</w:t></w:r></w:p></w:tc>\n",
                 xml_escape(h)
             ));
@@ -134,7 +142,7 @@ fn append_cover(body: &mut String, wp: &Workpaper) {
         &wp.title,
         Some("Heading1"),
         true,
-        Some("1B365D"),
+        Some("66023C"),
     ));
     let unverified = wp.unverified_mentions();
     let meta_rows = vec![
@@ -166,7 +174,7 @@ fn append_cover(body: &mut String, wp: &Workpaper) {
             "Summary",
             Some("Heading2"),
             true,
-            Some("1B365D"),
+            Some("66023C"),
         ));
         body.push_str(&paragraph(&wp.summary, None, false, None));
     }
@@ -178,7 +186,7 @@ fn append_sections(body: &mut String, wp: &Workpaper) {
             &section.heading,
             Some("Heading2"),
             true,
-            Some("1B365D"),
+            Some("66023C"),
         ));
         for p in &section.paragraphs {
             body.push_str(&paragraph(p, None, false, None));
@@ -200,7 +208,7 @@ fn append_exceptions(body: &mut String, wp: &Workpaper) {
         "Reviewer exception register",
         Some("Heading2"),
         true,
-        Some("1B365D"),
+        Some("66023C"),
     ));
     let rows = wp.exception_rows();
     let headers = Workpaper::exception_headers();
@@ -215,7 +223,7 @@ fn append_sources(body: &mut String, wp: &Workpaper) {
         "Primary sources checked",
         Some("Heading2"),
         true,
-        Some("1B365D"),
+        Some("66023C"),
     ));
     let rows = wp.source_rows();
     let headers = Workpaper::source_headers();
@@ -232,6 +240,7 @@ pub fn render_docx(wp: &Workpaper) -> Result<Vec<u8>, String> {
     let document_xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
          <w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n\
+           <w:background w:color=\"E5E4E2\"/>\n\
            <w:body>\n{body}    <w:sectPr>\n\
                <w:headerReference w:type=\"default\" r:id=\"rId1\"/>\n\
                <w:footerReference w:type=\"default\" r:id=\"rId2\"/>\n\
@@ -240,14 +249,14 @@ pub fn render_docx(wp: &Workpaper) -> Result<Vec<u8>, String> {
     let header_xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
          <w:hdr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n\
-           <w:p><w:r><w:rPr><w:b/><w:sz w:val=\"18\"/><w:color w:val=\"92400E\"/></w:rPr><w:t>{}</w:t></w:r></w:p>\n\
+           <w:p><w:r><w:rPr><w:b/><w:sz w:val=\"18\"/><w:color w:val=\"990024\"/></w:rPr><w:t>{}</w:t></w:r></w:p>\n\
          </w:hdr>\n",
         xml_escape(DRAFT_BANNER)
     );
     let footer_xml = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n\
          <w:ftr xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n\
-           <w:p><w:r><w:rPr><w:sz w:val=\"18\"/><w:color w:val=\"64748B\"/></w:rPr><w:t>{} | Prep workpaper only; authorised human reviews and decides.</w:t></w:r></w:p>\n\
+           <w:p><w:r><w:rPr><w:sz w:val=\"18\"/><w:color w:val=\"2A2727\"/></w:rPr><w:t>{} | Prep workpaper only; authorised human reviews and decides.</w:t></w:r></w:p>\n\
          </w:ftr>\n",
         xml_escape(&wp.title)
     );
@@ -261,6 +270,7 @@ pub fn render_docx(wp: &Workpaper) -> Result<Vec<u8>, String> {
     );
     files.insert("word/document.xml".to_owned(), document_xml.into_bytes());
     files.insert("word/styles.xml".to_owned(), STYLES_XML.to_vec());
+    files.insert("word/settings.xml".to_owned(), SETTINGS_XML.to_vec());
     files.insert("word/header1.xml".to_owned(), header_xml.into_bytes());
     files.insert("word/footer1.xml".to_owned(), footer_xml.into_bytes());
     write_zip(&files)

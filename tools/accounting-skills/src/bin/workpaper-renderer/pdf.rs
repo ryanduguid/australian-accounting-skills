@@ -7,6 +7,12 @@
 
 use crate::model::{DRAFT_BANNER, Workpaper};
 
+// PDF DeviceRGB fractions round back to the 8-bit colours in the Office files.
+const BLACK: &str = "0 0 0";
+const PLATINUM: &str = "0.898039 0.894118 0.886275";
+const PURPLE: &str = "0.4 0.007843 0.235294";
+const CRIMSON: &str = "0.6 0 0.141176";
+
 const PAGE_WIDTH: f32 = 595.0;
 const PAGE_HEIGHT: f32 = 842.0;
 const MARGIN_X: f32 = 50.0;
@@ -123,14 +129,14 @@ impl PdfBuilder {
         text: &str,
         font: &str,
         size: f32,
-        rgb: (f32, f32, f32),
+        rgb: &'static str,
     ) -> Result<(), String> {
         let encoded = pdf_encode(text)?;
         let step = size + 4.0;
         self.ensure_space(step);
         self.current.push_str(&format!(
-            "BT /{font} {size:.1} Tf {:.2} {:.2} {:.2} rg {MARGIN_X:.1} {:.1} Td ({encoded}) Tj ET\n",
-            rgb.0, rgb.1, rgb.2, self.y
+            "BT /{font} {size:.1} Tf {rgb} rg {MARGIN_X:.1} {:.1} Td ({encoded}) Tj ET\n",
+            self.y
         ));
         self.y -= step;
         Ok(())
@@ -144,18 +150,18 @@ impl PdfBuilder {
         max_chars: usize,
     ) -> Result<(), String> {
         for line in wrap_text(text, max_chars) {
-            self.write_line(&line, font, size, (0.12, 0.16, 0.22))?;
+            self.write_line(&line, font, size, BLACK)?;
         }
         Ok(())
     }
 
     fn write_table(&mut self, headers: &[String], rows: &[Vec<String>]) -> Result<(), String> {
         if !headers.is_empty() {
-            self.write_line(&headers.join(" | "), "F2", 9.5, (0.11, 0.21, 0.36))?;
+            self.write_line(&headers.join(" | "), "F2", 9.5, PURPLE)?;
         }
         for row in rows {
             for wrapped in wrap_text(&row.join(" | "), 92) {
-                self.write_line(&wrapped, "F1", 9.0, (0.12, 0.16, 0.22))?;
+                self.write_line(&wrapped, "F1", 9.0, BLACK)?;
             }
         }
         self.y -= 6.0;
@@ -181,13 +187,14 @@ impl PdfBuilder {
         for (idx, body) in self.pages.iter().enumerate() {
             let content_obj = 6 + idx * 2;
             let header = format!(
-                "0.99 0.95 0.78 rg {MARGIN_X:.1} 800.0 {:.1} 20.0 re f\n\
-                 BT /F2 8.5 Tf 0.57 0.25 0.05 rg {:.1} 807.0 Td ({banner}) Tj ET\n",
+                "{PLATINUM} rg 0 0 {PAGE_WIDTH:.0} {PAGE_HEIGHT:.0} re f\n\
+                 {CRIMSON} rg {MARGIN_X:.1} 800.0 {:.1} 20.0 re f\n\
+                 BT /F2 8.5 Tf {PLATINUM} rg {:.1} 807.0 Td ({banner}) Tj ET\n",
                 PAGE_WIDTH - 2.0 * MARGIN_X,
                 MARGIN_X + 6.0
             );
             let footer = format!(
-                "BT /F1 8.0 Tf 0.40 0.45 0.55 rg {MARGIN_X:.1} 30.0 Td ({encoded_title} - Page {} of {total}) Tj ET\n",
+                "BT /F1 8.0 Tf {BLACK} rg {MARGIN_X:.1} 30.0 Td ({encoded_title} - Page {} of {total}) Tj ET\n",
                 idx + 1
             );
             let stream = format!("{header}{body}{footer}");
@@ -215,12 +222,7 @@ fn write_exceptions(pdf: &mut PdfBuilder, wp: &Workpaper) -> Result<(), String> 
     if wp.exceptions.is_empty() {
         return Ok(());
     }
-    pdf.write_line(
-        "Reviewer exception register",
-        "F2",
-        12.0,
-        (0.11, 0.21, 0.36),
-    )?;
+    pdf.write_line("Reviewer exception register", "F2", 12.0, PURPLE)?;
     let rows = wp.exception_rows();
     let headers = Workpaper::exception_headers();
     pdf.write_table(&headers, &rows)
@@ -230,7 +232,7 @@ fn write_sources(pdf: &mut PdfBuilder, wp: &Workpaper) -> Result<(), String> {
     if wp.sources.is_empty() {
         return Ok(());
     }
-    pdf.write_line("Primary sources checked", "F2", 12.0, (0.11, 0.21, 0.36))?;
+    pdf.write_line("Primary sources checked", "F2", 12.0, PURPLE)?;
     let rows = wp.source_rows();
     let headers = Workpaper::source_headers();
     pdf.write_table(&headers, &rows)
@@ -238,7 +240,7 @@ fn write_sources(pdf: &mut PdfBuilder, wp: &Workpaper) -> Result<(), String> {
 
 pub fn render_pdf(wp: &Workpaper) -> Result<Vec<u8>, String> {
     let mut pdf = PdfBuilder::new();
-    pdf.write_line(&wp.title, "F2", 16.0, (0.11, 0.21, 0.36))?;
+    pdf.write_line(&wp.title, "F2", 16.0, PURPLE)?;
     pdf.y -= 4.0;
     pdf.write_line(
         &format!(
@@ -247,7 +249,7 @@ pub fn render_pdf(wp: &Workpaper) -> Result<Vec<u8>, String> {
         ),
         "F1",
         9.5,
-        (0.25, 0.30, 0.38),
+        BLACK,
     )?;
     let unverified = wp.unverified_mentions();
     if !wp.exceptions.is_empty() || unverified > 0 {
@@ -258,17 +260,17 @@ pub fn render_pdf(wp: &Workpaper) -> Result<Vec<u8>, String> {
             ),
             "F2",
             9.5,
-            (0.57, 0.25, 0.05),
+            CRIMSON,
         )?;
     }
     pdf.y -= 6.0;
     if !wp.summary.is_empty() {
-        pdf.write_line("Summary", "F2", 12.0, (0.11, 0.21, 0.36))?;
+        pdf.write_line("Summary", "F2", 12.0, PURPLE)?;
         pdf.write_wrapped(&wp.summary, "F1", 10.0, 88)?;
         pdf.y -= 6.0;
     }
     for section in &wp.sections {
-        pdf.write_line(&section.heading, "F2", 12.0, (0.11, 0.21, 0.36))?;
+        pdf.write_line(&section.heading, "F2", 12.0, PURPLE)?;
         for p in &section.paragraphs {
             pdf.write_wrapped(p, "F1", 10.0, 88)?;
         }
