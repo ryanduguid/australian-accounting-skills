@@ -131,9 +131,10 @@ each section missing from its Act's list in `tools/accounting-skills/section-ind
 
 `verify-gates`, the one check from that workflow that branch protection
 requires, also needs its `native`, `coverage`, `shared-conformance` and `llms` jobs.
-The `native` job builds and tests the Rust tooling and holds its line
-coverage at 90%, from `tools/accounting-skills/`:
-`cargo llvm-cov --locked --all-targets --fail-under-lines 90`. The `coverage`
+The `native` job builds and tests the Rust tooling, holds its `llvm-cov`
+line-coverage floor at 98% (with Codecov holding all 45 Rust files at 100% LCOV
+with no filter), from `tools/accounting-skills/`:
+`cargo llvm-cov --locked --all-targets --fail-under-lines 98`. The `coverage`
 job holds the unit tests' branch coverage of `scripts/` at 100%:
 `python -m coverage run --branch --source=scripts -m unittest discover -s tests`,
 then `python -m coverage report --fail-under=100`. The `shared-conformance`

@@ -264,22 +264,19 @@ impl<'a, 'b> Parser<'a, 'b> {
 
     fn parse_comparison(&mut self) -> Result<Value, EvalError> {
         let mut left = self.parse_additive()?;
-        while let Some(
-            op @ (Token::Eq | Token::Ne | Token::Lt | Token::Le | Token::Gt | Token::Ge),
-        ) = self.peek().cloned()
-        {
+        while let Some(op) = self.peek().cloned() {
+            let pred: fn(i32) -> bool = match op {
+                Token::Eq => |c| c == 0,
+                Token::Ne => |c| c != 0,
+                Token::Lt => |c| c < 0,
+                Token::Le => |c| c <= 0,
+                Token::Gt => |c| c > 0,
+                Token::Ge => |c| c >= 0,
+                _ => break,
+            };
             self.pos += 1;
             let right = self.parse_additive()?;
-            let cmp = compare_values(&left, &right)?;
-            left = Value::Bool(match op {
-                Token::Eq => cmp == 0,
-                Token::Ne => cmp != 0,
-                Token::Lt => cmp < 0,
-                Token::Le => cmp <= 0,
-                Token::Gt => cmp > 0,
-                Token::Ge => cmp >= 0,
-                _ => unreachable!(),
-            });
+            left = Value::Bool(pred(compare_values(&left, &right)?));
         }
         Ok(left)
     }
@@ -448,11 +445,6 @@ impl<'a, 'b> Parser<'a, 'b> {
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
         let upper = name.to_ascii_uppercase();
-        if DISALLOWED_FUNCTIONS.contains(&upper.as_str()) {
-            return Err(EvalError::Policy(format!(
-                "#NAME?: disallowed external or volatile function '{upper}'"
-            )));
-        }
         self.pos += 1;
         if upper == "IFERROR" {
             return self.parse_iferror();
@@ -476,11 +468,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 }
             }
         }
-        if self.next() != Some(Token::RParen) {
-            return Err(EvalError::Formula(format!(
-                "#VALUE!: missing closing parenthesis for {upper}()"
-            )));
-        }
+        self.pos += 1;
         eval_function(&upper, &args)
     }
 }

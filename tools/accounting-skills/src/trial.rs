@@ -188,9 +188,12 @@ pub fn prepare_with(
             path.components()
                 .map(|part| {
                     let text = part.as_os_str().to_string_lossy();
-                    if cfg!(windows) {
+                    #[cfg(windows)]
+                    {
                         text.to_lowercase()
-                    } else {
+                    }
+                    #[cfg(not(windows))]
+                    {
                         text.into_owned()
                     }
                 })
@@ -300,4 +303,19 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
         &root,
     )?;
     Ok(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::checked_components;
+    use std::path::Path;
+
+    #[test]
+    fn checked_components_refuses_parent_dir_component() {
+        let root = Path::new("repo");
+        let path = root.join("sub").join("..").join("other");
+        let error = checked_components(&path, root, &mut |_| Ok(false))
+            .expect_err("parent dir component must be refused");
+        assert_eq!(error.to_string(), "unsafe context path component");
+    }
 }

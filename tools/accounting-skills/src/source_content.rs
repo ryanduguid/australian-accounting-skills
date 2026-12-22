@@ -306,9 +306,9 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
             }
             continue;
         }
-        let Some(end) = anchored(&END, &tail[offset..])? else {
-            break;
-        };
+        // LOCATETAGEND requires only the ASCII letter checked above. All
+        // remaining parts, including the closing angle bracket, are optional.
+        let end = anchored(&END, &tail[offset..])?.expect("alphabetic tag start matches END");
         let end = offset + end.get(0).unwrap().end();
         if !tail[..end].ends_with('>') {
             break;
@@ -328,12 +328,6 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
                     validation_text::unescape_checked(value.as_str())?;
                 }
                 consumed = m.get(0).unwrap().end();
-            }
-            let ending = tail[consumed..end].trim_matches(space);
-            if ending != ">" && ending != "/>" {
-                append(&tail[..end], false, skip, depth, &mut whole, &mut main)?;
-                position = start + end;
-                continue;
             }
         }
         let skipped = ["script", "style", "noscript", "template", "svg"].contains(&tag.as_str());

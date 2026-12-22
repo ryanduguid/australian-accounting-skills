@@ -6,7 +6,10 @@
 //! The table holds dates only, never a commit id, so a squash merge that drops
 //! the branch commit that last wrote it leaves it valid.
 
-use crate::{Result, discover_skills, git, platform_text, read_text, replace_file, within_root};
+use crate::{
+    Result, canonical_root, discover_skills, git, platform_text, read_text, replace_file,
+    within_root,
+};
 use std::{
     collections::BTreeMap,
     ffi::OsString,
@@ -116,6 +119,7 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     if git(&root, &["rev-parse", "--is-shallow-repository"])? == "true" {
         return Err("a shallow clone cannot date skills; use a full clone".into());
     }
+    let root = canonical_root(&root)?;
     let skills = discover_skills(&root)?;
     if skills.is_empty() {
         return Err("--root has no skills under .claude/skills".into());

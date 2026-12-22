@@ -657,10 +657,8 @@ fn build_with_mode(
         "routing_sha256": trial::digest(&routing_bytes),
         "routing_cases": routes,
     });
-    fs::write(
-        destination.join("evals-manifest.json"),
-        platform_text(&source_passages::rendered(&manifest)?),
-    )?;
+    let text = platform_text(&source_passages::rendered(&manifest)?);
+    fs::write(destination.join("evals-manifest.json"), text)?;
     Ok(manifest)
 }
 

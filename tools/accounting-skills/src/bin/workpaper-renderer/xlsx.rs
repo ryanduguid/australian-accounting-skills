@@ -51,7 +51,7 @@ const RELS_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone="yes
 "#;
 
 type SheetData = (String, Vec<String>, Vec<Vec<CellSpec>>);
-type EvalMap = BTreeMap<CellCoord, Result<f64, String>>;
+pub(crate) type EvalMap = BTreeMap<CellCoord, Result<f64, String>>;
 
 pub fn xml_escape(input: &str) -> String {
     let mut out = String::with_capacity(input.len());
@@ -274,7 +274,7 @@ fn evaluate_formulas(
     (eval_results, checks, errors)
 }
 
-fn render_cell_xml(
+pub(crate) fn render_cell_xml(
     sheet_name: &str,
     row_num: usize,
     col: usize,

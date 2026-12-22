@@ -382,9 +382,12 @@ pub fn index_files(skills: &Path) -> Result<Vec<PathBuf>> {
         }
     }
     paths.sort_by_key(|p| {
-        if cfg!(windows) {
+        #[cfg(windows)]
+        {
             p.to_string_lossy().to_lowercase()
-        } else {
+        }
+        #[cfg(not(windows))]
+        {
             p.to_string_lossy().into_owned()
         }
     });

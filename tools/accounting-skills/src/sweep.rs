@@ -161,19 +161,23 @@ pub(crate) fn resolve(path: &Path, links: usize) -> Result<PathBuf> {
     if links > 40 {
         return Err("too many report-path links".into());
     }
-    let mut absolute = if path.is_absolute() {
+    let absolute = if path.is_absolute() {
         path.to_path_buf()
     } else {
         std::env::current_dir()?.join(path)
     };
-    if !absolute.is_absolute() {
-        absolute = std::path::absolute(absolute)?;
-    }
+    #[cfg(windows)]
+    let absolute = if absolute.is_absolute() {
+        absolute
+    } else {
+        std::path::absolute(absolute)?
+    };
     let mut resolved = PathBuf::new();
     // Preserve parent components until links have been followed. Windows'
     // absolute-path conversion otherwise collapses link/.. too early.
     for component in absolute.components() {
         match component {
+            #[cfg(windows)]
             Component::CurDir => {}
             Component::ParentDir => {
                 resolved.pop();

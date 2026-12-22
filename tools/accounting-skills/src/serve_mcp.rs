@@ -251,9 +251,7 @@ impl Server {
         let mut found = Vec::new();
         let mut room = MAX_REPLY;
         for skill in discover_skills(&self.root)? {
-            let body = self
-                .read(&skill, "SKILL.md", &mut room)?
-                .ok_or_else(|| format!("{skill}/SKILL.md is missing"))?;
+            let body = self.read_required(&skill, "SKILL.md", &mut room)?;
             let description =
                 description(&body).map_err(|error| format!("{skill}/SKILL.md: {error}"))?;
             let rank = match &words {
@@ -339,9 +337,7 @@ impl Server {
             return Err(format!("no skill is named {skill:?}; list_skills gives the names").into());
         }
         let mut room = MAX_REPLY;
-        let body = self
-            .read(skill, "SKILL.md", &mut room)?
-            .ok_or_else(|| format!("{skill}/SKILL.md is missing"))?;
+        let body = self.read_required(skill, "SKILL.md", &mut room)?;
         let mut tree = format!("SKILL.md\0{}\n", sha256(body.as_bytes()));
         let mut content = vec![text(&body)];
         let mut structured =
@@ -382,11 +378,11 @@ impl Server {
     fn references(&self, skill: &str, room: &mut usize) -> Result<Vec<(String, String)>> {
         let folder = within_root(&self.skills, &Path::new(skill).join("references"))
             .map_err(|error| format!("{skill}/references: {error}"))?;
-        match fs::symlink_metadata(&folder) {
-            Ok(metadata) if metadata.is_dir() => {}
-            Ok(_) => return Err(format!("{skill}/references is not a folder").into()),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(Vec::new()),
-            Err(error) => return Err(error.into()),
+        let Some(metadata) = optional_metadata(fs::symlink_metadata(&folder))? else {
+            return Ok(Vec::new());
+        };
+        if !metadata.is_dir() {
+            return Err(format!("{skill}/references is not a folder").into());
         }
         let mut names = Vec::new();
         for entry in fs::read_dir(&folder)? {
@@ -404,12 +400,21 @@ impl Server {
         let mut files = Vec::new();
         for name in names {
             let path = format!("references/{name}");
-            let body = self
-                .read(skill, &path, room)?
-                .ok_or_else(|| format!("{skill}/{path} disappeared"))?;
+            let body = self.read_required(skill, &path, room)?;
             files.push((path, body));
         }
         Ok(files)
+    }
+
+    fn read_required(&self, skill: &str, file: &str, room: &mut usize) -> Result<String> {
+        self.read(skill, file, room)?.ok_or_else(|| {
+            let reason = if file.starts_with("references/") {
+                "disappeared"
+            } else {
+                "is missing"
+            };
+            format!("{skill}/{file} {reason}").into()
+        })
     }
 
     /// The text of `file` in the skill folder, or `None` when it does not
@@ -419,23 +424,29 @@ impl Server {
     fn read(&self, skill: &str, file: &str, room: &mut usize) -> Result<Option<String>> {
         let path = within_root(&self.skills, &Path::new(skill).join(file))
             .map_err(|error| format!("{skill}/{file}: {error}"))?;
-        match fs::symlink_metadata(&path) {
-            Ok(metadata) if metadata.is_file() => {
-                let mut bytes = Vec::new();
-                File::open(&path)?
-                    .take(*room as u64 + 1)
-                    .read_to_end(&mut bytes)?;
-                *room = room
-                    .checked_sub(bytes.len())
-                    .ok_or_else(|| past_cap(&format!("{skill}/{file}")))?;
-                Ok(Some(
-                    String::from_utf8(bytes).map_err(|_| format!("{skill}/{file} is not UTF-8"))?,
-                ))
-            }
-            Ok(_) => Err(format!("{skill}/{file} is not a regular file").into()),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
-            Err(error) => Err(error.into()),
+        let Some(metadata) = optional_metadata(fs::symlink_metadata(&path))? else {
+            return Ok(None);
+        };
+        if !metadata.is_file() {
+            return Err(format!("{skill}/{file} is not a regular file").into());
         }
+        let mut bytes = Vec::new();
+        File::open(&path)?
+            .take(*room as u64 + 1)
+            .read_to_end(&mut bytes)?;
+        *room = room
+            .checked_sub(bytes.len())
+            .ok_or_else(|| past_cap(&format!("{skill}/{file}")))?;
+        Ok(Some(
+            String::from_utf8(bytes).map_err(|_| format!("{skill}/{file} is not UTF-8"))?,
+        ))
+    }
+}
+
+fn optional_metadata(result: io::Result<fs::Metadata>) -> io::Result<Option<fs::Metadata>> {
+    match result {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        other => other.map(Some),
     }
 }
 
@@ -723,4 +734,36 @@ pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     }
     serve(&root, io::stdin().lock(), io::stdout().lock())?;
     Ok(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Capped, MAX_REPLY, Server};
+    use std::fs;
+    use std::io::{ErrorKind, Write};
+
+    #[test]
+    fn only_absent_files_have_no_metadata() {
+        let absent = super::optional_metadata(Err(ErrorKind::NotFound.into()));
+        assert!(absent.unwrap().is_none());
+        let denied = super::optional_metadata(Err(ErrorKind::PermissionDenied.into()));
+        assert_eq!(denied.unwrap_err().kind(), ErrorKind::PermissionDenied);
+    }
+
+    #[test]
+    fn read_required_errors_when_file_missing() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        fs::create_dir_all(dir.path().join(".claude/skills/demo")).expect("mkdir");
+        let server = Server::new(dir.path()).expect("open");
+        let mut room = MAX_REPLY;
+        let err = server
+            .read_required("demo", "missing.md", &mut room)
+            .unwrap_err();
+        assert!(err.to_string().contains("demo/missing.md is missing"));
+        let err = server
+            .read_required("demo", "references/lost.md", &mut room)
+            .unwrap_err();
+        assert_eq!(err.to_string(), "demo/references/lost.md disappeared");
+        Capped(Vec::new()).flush().expect("flush");
+    }
 }
