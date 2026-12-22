@@ -1,3 +1,30 @@
+# v0.17.0
+
+The release includes 130 skills, 284 fabricated validation cards and 182
+routing prompts. The 2 figures cards still cover 7 lodged return fields.
+
+## Workflow changes
+
+- The AI governance workflow now asks finance teams to record which duties
+  apply to each activity and the grounds for each decision.
+- The month-end workflow checks that entities use the same cut-off. It keeps
+  consolidated totals provisional until the team resolves outstanding
+  intercompany differences.
+- Three new validation cards cover intercompany elimination, GST error
+  correction and unclaimed credits, and the timing of super contributions.
+  None of the 3 has a recorded run yet.
+
+## Verification
+
+Of the 284 cards, 113 have a confirmed pass against the current checks.
+Three need a rerun because their checks changed, 12 have unconfirmed
+observations and 156 have no recorded run. See the [validation results](https://github.com/ryanduguid/australian-accounting-skills/blob/v0.17.0/docs/ACCURACY.md).
+
+The Rust coverage report now includes the whole crate. Regression tests
+cover document rendering, source handling, trace order and file access
+errors. The Claude Code plugin keeps its published `aus-accounting-mcp`
+0.15.0 pin and uses `australian-tax-calculators` 2.1.1 for tax worksheets.
+
 # v0.16.0
 
 Inventory remains at 130 skills, whilst fabricated validation cards grow from
