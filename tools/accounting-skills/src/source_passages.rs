@@ -271,10 +271,9 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
                 &skills,
             )?
         } else {
-            compare(
-                &load_snapshot(Path::new(&options["--before"]), &skills)?,
-                &load_snapshot(Path::new(&options["--after"]), &skills)?,
-            )?
+            let before = load_snapshot(Path::new(&options["--before"]), &skills)?;
+            let after = load_snapshot(Path::new(&options["--after"]), &skills)?;
+            compare(&before, &after)?
         };
         fs::create_dir_all(output.parent().ok_or("Output has no parent")?)?;
         let checked = output_path(&output, &root)?;

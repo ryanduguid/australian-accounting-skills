@@ -159,15 +159,19 @@ pub(crate) fn entries(path: &Path) -> Result<Vec<PathBuf>> {
     if !path.is_dir() {
         return Ok(Vec::new());
     }
-    let mut paths = fs::read_dir(path)?
-        .map(|entry| entry.map(|entry| entry.path()))
-        .collect::<std::io::Result<Vec<_>>>()?;
+    let mut paths = Vec::new();
+    for entry in fs::read_dir(path)? {
+        paths.push(entry?.path());
+    }
     // pathlib orders Windows siblings without case distinctions.
     paths.sort_by_key(|path| {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
-        if cfg!(windows) {
+        #[cfg(windows)]
+        {
             name.to_lowercase()
-        } else {
+        }
+        #[cfg(not(windows))]
+        {
             name
         }
     });
@@ -199,13 +203,12 @@ pub fn canonical_root(path: &Path) -> Result<PathBuf> {
                 return Err(OUTSIDE_ROOT.into());
             }
             let absolute = std::path::absolute(text)?;
-            if absolute
+            (!absolute
                 .components()
-                .any(|part| matches!(part, Component::ParentDir))
-            {
-                return Err(OUTSIDE_ROOT.into());
-            }
-            Ok(absolute)
+                .any(|part| matches!(part, Component::ParentDir)))
+            .then_some(absolute)
+            .ok_or(OUTSIDE_ROOT)
+            .map_err(Into::into)
         }
         Err(error) => Err(error.into()),
     }
@@ -221,66 +224,69 @@ pub fn canonical_root(path: &Path) -> Result<PathBuf> {
 /// is not replaced with the link's target.
 pub fn within_root(root: &Path, relative: &Path) -> Result<PathBuf> {
     let root = canonical_root(root)?;
-    if relative.as_os_str().is_empty()
-        || relative
-            .components()
-            .any(|part| !matches!(part, Component::Normal(_)))
-    {
+    let parts: Vec<_> = relative.components().collect();
+    let names: Vec<_> = parts
+        .iter()
+        .filter_map(|part| match part {
+            Component::Normal(name) => Some(*name),
+            _ => None,
+        })
+        .collect();
+    if names.is_empty() || names.len() != parts.len() {
         return Err(OUTSIDE_ROOT.into());
     }
     let mut resolved = root.clone();
-    let parts: Vec<_> = relative.components().collect();
-    let mut index = 0;
-    while index < parts.len() {
-        let Component::Normal(name) = parts[index] else {
-            return Err(OUTSIDE_ROOT.into());
-        };
+    for (index, name) in names.iter().enumerate() {
         let next = resolved.join(name);
         match fs::canonicalize(&next) {
             Ok(target) => {
                 if !target.starts_with(&root) {
                     return Err(OUTSIDE_ROOT.into());
                 }
-                let last = index + 1 == parts.len();
-                if last && target != next {
+                if index + 1 == names.len() && target != next {
                     return Err(format!("{} must be a regular file", name.to_string_lossy()).into());
                 }
                 resolved = target;
             }
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-                return append_missing(&root, next, &parts[index + 1..]);
+                return append_missing(&root, next, &names[index + 1..]);
             }
             Err(error) => return Err(error.into()),
         }
-        if !resolved.starts_with(&root) {
-            return Err(OUTSIDE_ROOT.into());
-        }
-        index += 1;
-    }
-    if !resolved.starts_with(&root) {
-        return Err(OUTSIDE_ROOT.into());
+        resolved
+            .starts_with(&root)
+            .then_some(())
+            .ok_or(OUTSIDE_ROOT)?;
     }
     Ok(resolved)
 }
 
 /// Keep the remaining components of a path that does not exist yet.
-fn append_missing(root: &Path, mut resolved: PathBuf, rest: &[Component<'_>]) -> Result<PathBuf> {
+fn append_missing(
+    root: &Path,
+    mut resolved: PathBuf,
+    rest: &[&std::ffi::OsStr],
+) -> Result<PathBuf> {
     for part in rest {
-        resolved.push(part.as_os_str());
-        if !resolved.starts_with(root) {
-            return Err(OUTSIDE_ROOT.into());
-        }
+        resolved.push(part);
+        resolved
+            .starts_with(root)
+            .then_some(())
+            .ok_or(OUTSIDE_ROOT)?;
     }
     Ok(resolved)
 }
 
 fn matches_suffix(path: &Path, suffix: &str) -> Result<bool> {
     let name = name(path)?;
-    Ok(if cfg!(windows) {
-        name.to_lowercase().ends_with(suffix)
-    } else {
-        name.ends_with(suffix)
-    })
+    #[cfg(windows)]
+    {
+        Ok(name.to_lowercase().ends_with(suffix))
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(name.ends_with(suffix))
+    }
 }
 
 pub(crate) fn splitlines(text: &str) -> Vec<&str> {
@@ -388,9 +394,10 @@ pub fn source_evidence(root: &Path, skill: &str) -> Result<Sources> {
         return Err(format!("skill path escapes the repository root: {skill}").into());
     }
     let directory = root.join(".claude").join("skills").join(skill);
-    if !directory.starts_with(&root) {
-        return Err(OUTSIDE_ROOT.into());
-    }
+    directory
+        .starts_with(&root)
+        .then_some(())
+        .ok_or(OUTSIDE_ROOT)?;
     let mut summary = Sources {
         indexed: 0,
         exempt: existing_file(&root, &directory.join("sources.exempt.json"))?,
@@ -485,9 +492,7 @@ fn card_bytes(root: &Path, card: &str) -> Result<Vec<u8>> {
     }
     let root = canonical_root(root)?;
     let cases = root.join("validation").join("cases");
-    if !cases.starts_with(&root) {
-        return Err(OUTSIDE_ROOT.into());
-    }
+    cases.starts_with(&root).then_some(()).ok_or(OUTSIDE_ROOT)?;
     let cases = fs::canonicalize(&cases)?;
     if !cases.starts_with(&root) {
         return Err(OUTSIDE_ROOT.into());
@@ -812,9 +817,22 @@ fn listed(items: &[String]) -> String {
 }
 
 pub fn platform_text(text: &str) -> String {
-    if cfg!(windows) {
+    #[cfg(windows)]
+    {
         text.replace('\n', "\r\n")
-    } else {
+    }
+    #[cfg(not(windows))]
+    {
         text.to_owned()
+    }
+}
+
+#[cfg(test)]
+mod lib_unit_tests {
+    use super::listed;
+
+    #[test]
+    fn listed_handles_empty_slice() {
+        assert_eq!(listed(&[]), "");
     }
 }

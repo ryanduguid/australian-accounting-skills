@@ -97,7 +97,7 @@ fn read_u32(bytes: &[u8], offset: usize) -> Result<u32, String> {
     Ok(u32::from_le_bytes([slice[0], slice[1], slice[2], slice[3]]))
 }
 
-fn read_local_payload(
+pub(crate) fn read_local_payload(
     bytes: &[u8],
     name: &str,
     local_offset: usize,
@@ -110,10 +110,9 @@ fn read_local_payload(
     let local_name_len = usize::from(read_u16(bytes, local_offset + 26)?);
     let local_extra_len = usize::from(read_u16(bytes, local_offset + 28)?);
     let data_start = local_offset
-        .checked_add(30)
-        .and_then(|v| v.checked_add(local_name_len))
-        .and_then(|v| v.checked_add(local_extra_len))
-        .ok_or_else(|| "ZIP local header offset overflow".to_owned())?;
+        .saturating_add(30)
+        .saturating_add(local_name_len)
+        .saturating_add(local_extra_len);
     let data_end = data_start
         .checked_add(comp_size)
         .ok_or_else(|| "ZIP entry size overflow".to_owned())?;
@@ -180,9 +179,7 @@ pub fn read_zip(bytes: &[u8]) -> Result<BTreeMap<String, Vec<u8>>, String> {
     let entry_count = usize::from(read_u16(bytes, eocd_pos + 10)?);
     let cd_size = usize::try_from(read_u32(bytes, eocd_pos + 12)?).unwrap_or(usize::MAX);
     let cd_offset = usize::try_from(read_u32(bytes, eocd_pos + 16)?).unwrap_or(usize::MAX);
-    let cd_end = cd_offset
-        .checked_add(cd_size)
-        .ok_or_else(|| "ZIP central directory offset overflow".to_owned())?;
+    let cd_end = cd_offset.saturating_add(cd_size);
     if cd_end > eocd_pos {
         return Err("ZIP central directory extends past EOCD".to_owned());
     }

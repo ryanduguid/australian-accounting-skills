@@ -236,3 +236,13 @@ pub fn single_byte(name: &str) -> Option<&'static [u8]> {
     };
     Some(&DATA[offset..offset + 1024])
 }
+
+#[cfg(test)]
+mod tests {
+    use super::single_byte;
+
+    #[test]
+    fn single_byte_resolves_iso8859_1_offset() {
+        assert!(single_byte("iso8859-1").is_some());
+    }
+}

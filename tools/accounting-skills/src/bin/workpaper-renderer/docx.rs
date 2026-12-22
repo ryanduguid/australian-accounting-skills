@@ -54,7 +54,12 @@ const STYLES_XML: &[u8] = br#"<?xml version="1.0" encoding="UTF-8" standalone="y
 </w:styles>
 "#;
 
-fn paragraph(text: &str, style: Option<&str>, bold: bool, colour: Option<&str>) -> String {
+pub(crate) fn paragraph(
+    text: &str,
+    style: Option<&str>,
+    bold: bool,
+    colour: Option<&str>,
+) -> String {
     let mut xml = String::from("    <w:p>");
     if let Some(s) = style {
         xml.push_str(&format!("<w:pPr><w:pStyle w:val=\"{s}\"/></w:pPr>"));

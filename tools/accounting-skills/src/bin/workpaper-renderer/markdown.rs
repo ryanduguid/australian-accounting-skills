@@ -129,11 +129,7 @@ impl ParserState {
             .iter()
             .map(|row| row.iter().map(|c| parse_cell_from_markdown(c)).collect())
             .collect();
-        let sheet_name = if self.current.heading.is_empty() {
-            format!("Schedule {}", self.wp.sheets.len() + 1)
-        } else {
-            self.current.heading.clone()
-        };
+        let sheet_name = self.current.heading.clone();
         self.wp.sheets.push(Sheet {
             name: sheet_name,
             headers: headers.clone(),

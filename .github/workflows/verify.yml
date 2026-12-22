@@ -193,20 +193,16 @@ jobs:
         if: matrix.os != 'ubuntu-latest'
         run: cargo test --locked --all-targets
 
-      # The floor is the measured line coverage, rounded down (90.12% on
-      # 22 December 2026). Raise it with the tests, never lower it to pass.
+      # The Rust crate is held at 100% line coverage. Never lower it to pass.
       - name: Rust tests with line coverage
         if: matrix.os == 'ubuntu-latest'
-        run: cargo llvm-cov --locked --all-targets --fail-under-lines 90
+        run: cargo llvm-cov --locked --all-targets --fail-under-lines 100
 
-      # Codecov holds what it receives at 100%, so it receives the validator,
-      # accuracy, pii_check and multibyte/GB18030 decoder sources held there;
-      # the rest of the crate is not yet at 100%.
-      - name: Write the validator's Rust coverage for Codecov
+      # Codecov holds the entire Rust crate at 100% line coverage with no filter.
+      - name: Write the Rust coverage report for Codecov
         if: matrix.os == 'ubuntu-latest'
         run: |
-          cargo llvm-cov report --lcov --output-path "$RUNNER_TEMP/crate.lcov"
-          awk '/^SF:/ { keep = $0 ~ /\/src\/(validation|validation_text|validation_data|strict_yaml|pii_check|source_gb18030|source_multibyte|source_multibyte_rules|accuracy|accuracy\/(runs|tables))\.rs$/ } keep' "$RUNNER_TEMP/crate.lcov" > coverage-codecov-rust.lcov
+          cargo llvm-cov report --lcov --output-path coverage-codecov-rust.lcov
           grep -c '^SF:' coverage-codecov-rust.lcov
 
       - name: Keep the Rust coverage report for the Codecov upload

@@ -51,13 +51,13 @@ reported skill names from the CLI with the skill directories in the current tree
 `verify-gates`, the one check from that workflow that branch protection requires, also needs these jobs to pass:
 
 - The `native` job builds and tests the Rust tooling in `tools/accounting-skills/`,
-  holds its line coverage at the floor of 90% with cargo-llvm-cov 0.9.1, and
+  holds its line coverage at 100% with cargo-llvm-cov 0.9.1, and
   compares it with the scripts it ports. Apart from the coverage and citation
   checks, it runs in CI only, with no pre-commit hook; its README lists the
   local commands. The coverage floor, from `tools/accounting-skills/`:
 
   ```bash
-  cargo llvm-cov --locked --all-targets --fail-under-lines 90
+  cargo llvm-cov --locked --all-targets --fail-under-lines 100
   ```
 
 - The `coverage` job holds the unit tests' branch coverage of `scripts/` at 100%:

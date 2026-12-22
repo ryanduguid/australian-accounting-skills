@@ -252,10 +252,7 @@ pub fn check(files: &Files) -> Result<usize> {
 /// The files under each `(source, destination)` path at HEAD, as stored in
 /// Git, at the paths they ship to. Anything other than a regular,
 /// non-executable file is refused, as is a missing source.
-pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> {
-    let mut args = vec!["ls-tree", "-r", "-z", "--full-tree", "HEAD", "--"];
-    args.extend(sources.iter().map(|(source, _)| *source));
-    let listing = crate::git(root, &args)?;
+fn parse_ls_tree(listing: &str, sources: &[(&str, &str)]) -> Result<Vec<(String, String)>> {
     let mut entries = Vec::new();
     for record in listing.split('\0').filter(|record| !record.is_empty()) {
         let (meta, path) = record
@@ -283,6 +280,14 @@ pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> 
             .ok_or_else(|| format!("git ls-tree listed {path}, which the build does not ship"))?;
         entries.push((shipped, oid.to_owned()));
     }
+    Ok(entries)
+}
+
+pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> {
+    let mut args = vec!["ls-tree", "-r", "-z", "--full-tree", "HEAD", "--"];
+    args.extend(sources.iter().map(|(source, _)| *source));
+    let listing = crate::git(root, &args)?;
+    let entries = parse_ls_tree(&listing, sources)?;
     for &(source, destination) in sources {
         let prefix = format!("{destination}/");
         if !entries
@@ -293,7 +298,7 @@ pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> 
         }
     }
     let oids: Vec<String> = entries.iter().map(|(_, oid)| oid.clone()).collect();
-    let blobs = blobs(root, &oids)?;
+    let blobs = blobs_with("git", root, &oids)?;
     Ok(entries
         .into_iter()
         .map(|(path, _)| path)
@@ -301,9 +306,17 @@ pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> 
         .collect())
 }
 
+fn parse_cat_file_header(oid: &str, header: &str) -> Result<usize> {
+    header
+        .trim_end()
+        .strip_prefix(&format!("{oid} blob "))
+        .and_then(|size| size.parse::<usize>().ok())
+        .ok_or_else(|| format!("git cat-file gave {header:?} for {oid}").into())
+}
+
 /// Read `oids` through one `git cat-file --batch`, in order.
-fn blobs(root: &Path, oids: &[String]) -> Result<Vec<Vec<u8>>> {
-    let mut child = Command::new("git")
+fn blobs_with(program: &str, root: &Path, oids: &[String]) -> Result<Vec<Vec<u8>>> {
+    let mut child = Command::new(program)
         .args(["cat-file", "--batch"])
         .current_dir(root)
         .stdin(Stdio::piped())
@@ -320,11 +333,7 @@ fn blobs(root: &Path, oids: &[String]) -> Result<Vec<Vec<u8>>> {
     for oid in oids {
         let mut header = String::new();
         output.read_line(&mut header)?;
-        let size = header
-            .trim_end()
-            .strip_prefix(&format!("{oid} blob "))
-            .and_then(|size| size.parse::<usize>().ok())
-            .ok_or_else(|| format!("git cat-file gave {header:?} for {oid}"))?;
+        let size = parse_cat_file_header(oid, &header)?;
         // Each object is followed by a newline.
         let mut blob = vec![0; size + 1];
         output.read_exact(&mut blob)?;
@@ -430,4 +439,22 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
         .as_bytes(),
     )?;
     Ok(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{blobs_with, parse_cat_file_header, parse_ls_tree};
+
+    #[test]
+    fn parse_ls_tree_and_blobs_with_reject_malformed_git_output() {
+        assert!(parse_ls_tree("100644\tREADME.md\0", &[("README.md", "README.md")]).is_err());
+        assert!(
+            parse_ls_tree("100644 blob abc\tother.md\0", &[("README.md", "README.md")]).is_err()
+        );
+        assert!(parse_cat_file_header("abc", "abc missing\n").is_err());
+        let dir = tempfile::tempdir().expect("tempdir");
+        assert!(blobs_with("nonexistent-git-binary-w4f", dir.path(), &[]).is_err());
+        #[cfg(unix)]
+        assert!(blobs_with("false", dir.path(), &[]).is_err());
+    }
 }

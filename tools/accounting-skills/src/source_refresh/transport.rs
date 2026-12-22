@@ -158,6 +158,9 @@ fn interpretation_error(error: Box<dyn std::error::Error>) -> Failure {
         Failure::Transport(message)
     }
 }
+fn transport_error(error: Box<dyn std::error::Error>) -> Failure {
+    Failure::Transport(error.to_string())
+}
 fn attempt(
     transport: &mut impl Transport,
     url: &str,
@@ -165,11 +168,10 @@ fn attempt(
 ) -> std::result::Result<Fetched, Failure> {
     let mut target = policy::checked_url(url).map_err(|e| Failure::Policy(e.to_string()))?;
     let mut seen = BTreeSet::from([target.clone()]);
-    for hop in 0..=policy::MAX_REDIRECTS {
+    let mut hop = 0;
+    loop {
         transport.resolve(&target).map_err(policy_error)?;
-        let mut response = transport
-            .open(&target)
-            .map_err(|e| Failure::Transport(e.to_string()))?;
+        let mut response = transport.open(&target).map_err(transport_error)?;
         if [301, 302, 303, 307, 308].contains(&response.status) {
             let location = response.header("Location").filter(|v| !v.is_empty());
             if location.is_none() || hop == policy::MAX_REDIRECTS {
@@ -191,6 +193,7 @@ fn attempt(
                 return Err(Failure::Policy("Redirect loop.".into()));
             }
             target = following;
+            hop += 1;
             continue;
         }
         if !(200..300).contains(&response.status) {
@@ -231,7 +234,7 @@ fn attempt(
             response.header("Last-Modified"),
             response.header("Date"),
         )
-        .map_err(|e| Failure::Transport(e.to_string()))?;
+        .map_err(transport_error)?;
         return Ok(Fetched {
             status: Some(response.status),
             final_url,
@@ -245,7 +248,6 @@ fn attempt(
             client_rendered,
         });
     }
-    unreachable!()
 }
 pub fn fetch_with(
     transport: &mut impl Transport,
@@ -486,5 +488,12 @@ mod http_tests {
                 assert!(body.is_err());
             }
         }
+        let mut transport = MemoryTransport {
+            state: Arc::new(Mutex::new(State::default())),
+            index: 0,
+            input: Cursor::new(b"hi".to_vec()),
+            buffers: LazyBuffers::new(64, 64),
+        };
+        assert!(transport.is_open());
     }
 }

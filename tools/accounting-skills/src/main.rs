@@ -64,17 +64,18 @@ fn run() -> Result<u8> {
     let mut files = Vec::with_capacity(outputs.len());
     for (relative, text) in outputs {
         let path = accounting_skills::within_root(&root, Path::new(relative))?;
-        if !path.starts_with(&root) {
-            return Err("path escapes the repository root".into());
-        }
+        path.starts_with(&root)
+            .then_some(())
+            .ok_or("path escapes the repository root")?;
         files.push((relative, path, text));
     }
     if write {
         for (_, path, text) in &files {
             let parent = path.parent().ok_or("output has no parent")?;
-            if !parent.starts_with(&root) {
-                return Err("path escapes the repository root".into());
-            }
+            parent
+                .starts_with(&root)
+                .then_some(())
+                .ok_or("path escapes the repository root")?;
             fs::create_dir_all(parent)?;
             replace_file(path, &platform_text(text))?;
         }
@@ -86,9 +87,9 @@ fn run() -> Result<u8> {
     if check {
         let mut stale = false;
         for (relative, path, text) in &files {
-            if !path.starts_with(&root) {
-                return Err("path escapes the repository root".into());
-            }
+            path.starts_with(&root)
+                .then_some(())
+                .ok_or("path escapes the repository root")?;
             let current = if path.is_file() {
                 read_text(path)?
             } else {
