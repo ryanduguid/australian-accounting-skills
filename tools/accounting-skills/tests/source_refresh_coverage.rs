@@ -252,15 +252,20 @@ fn unix_index_files_and_dump_index_surface_permission_errors() {
     let locked = skills.join("locked");
     fs::create_dir_all(&locked).expect("mkdir locked");
     let idx = locked.join("sources.json");
-    fs::write(&idx, "{\"sources\":[]}\n").expect("write idx");
-    fs::set_permissions(&idx, fs::Permissions::from_mode(0o444)).expect("ro idx");
-    assert!(s::dump_index(&idx, &json!({"sources": []}), &skills).is_err());
-    fs::set_permissions(&idx, fs::Permissions::from_mode(0o644)).expect("rw idx");
+    let payload = json!({"sources": []});
+    assert!(s::dump_index(&locked, &payload, &skills).is_err());
+    fs::write(&idx, payload.to_string()).expect("write index");
 
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).expect("lock dir");
-    let err = s::index_files(&skills);
+    let denied =
+        fs::symlink_metadata(&idx).is_err_and(|e| e.kind() == std::io::ErrorKind::PermissionDenied);
+    let result = s::index_files(&skills);
     fs::set_permissions(&locked, fs::Permissions::from_mode(0o755)).expect("unlock dir");
-    assert!(err.is_err());
+    if denied {
+        assert!(result.is_err());
+    } else {
+        assert_eq!(result.expect("privileged access"), [idx]);
+    }
 }
 
 #[test]

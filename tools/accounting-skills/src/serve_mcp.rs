@@ -409,8 +409,14 @@ impl Server {
     }
 
     fn read_required(&self, skill: &str, file: &str, room: &mut usize) -> Result<String> {
-        self.read(skill, file, room)?
-            .ok_or_else(|| format!("{skill}/{file} is missing").into())
+        self.read(skill, file, room)?.ok_or_else(|| {
+            let reason = if file.starts_with("references/") {
+                "disappeared"
+            } else {
+                "is missing"
+            };
+            format!("{skill}/{file} {reason}").into()
+        })
     }
 
     /// The text of `file` in the skill folder, or `None` when it does not
@@ -742,6 +748,10 @@ mod tests {
             .read_required("demo", "missing.md", &mut room)
             .unwrap_err();
         assert!(err.to_string().contains("demo/missing.md is missing"));
+        let err = server
+            .read_required("demo", "references/lost.md", &mut room)
+            .unwrap_err();
+        assert_eq!(err.to_string(), "demo/references/lost.md disappeared");
         Capped(Vec::new()).flush().expect("flush");
     }
 }

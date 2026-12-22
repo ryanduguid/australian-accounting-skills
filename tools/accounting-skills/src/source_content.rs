@@ -306,6 +306,8 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
             }
             continue;
         }
+        // LOCATETAGEND requires only the ASCII letter checked above. All
+        // remaining parts, including the closing angle bracket, are optional.
         let end = anchored(&END, &tail[offset..])?.expect("alphabetic tag start matches END");
         let end = offset + end.get(0).unwrap().end();
         if !tail[..end].ends_with('>') {
@@ -327,7 +329,6 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
                 }
                 consumed = m.get(0).unwrap().end();
             }
-            // LOCATETAGEND matches the exact grammar of TAGFIND_TOLERANT + ATTRFIND_TOLERANT, so tail[consumed..end] trims to ">" or "/>".
         }
         let skipped = ["script", "style", "noscript", "template", "svg"].contains(&tag.as_str());
         if closing {

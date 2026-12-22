@@ -265,17 +265,14 @@ impl<'a, 'b> Parser<'a, 'b> {
     fn parse_comparison(&mut self) -> Result<Value, EvalError> {
         let mut left = self.parse_additive()?;
         while let Some(op) = self.peek().cloned() {
-            let ordering: Option<fn(i32) -> bool> = match op {
-                Token::Eq => Some(|c: i32| c == 0),
-                Token::Ne => Some(|c: i32| c != 0),
-                Token::Lt => Some(|c: i32| c < 0),
-                Token::Le => Some(|c: i32| c <= 0),
-                Token::Gt => Some(|c: i32| c > 0),
-                Token::Ge => Some(|c: i32| c >= 0),
-                _ => None,
-            };
-            let Some(pred) = ordering else {
-                break;
+            let pred: fn(i32) -> bool = match op {
+                Token::Eq => |c| c == 0,
+                Token::Ne => |c| c != 0,
+                Token::Lt => |c| c < 0,
+                Token::Le => |c| c <= 0,
+                Token::Gt => |c| c > 0,
+                Token::Ge => |c| c >= 0,
+                _ => break,
             };
             self.pos += 1;
             let right = self.parse_additive()?;

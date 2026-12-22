@@ -21,6 +21,14 @@ fn eval_one(formula: &str) -> Result<f64, String> {
 }
 
 #[test]
+fn iferror_cannot_mask_a_forbidden_function_or_evaluate_its_arguments() {
+    for formula in ["=WEBSERVICE(1/0)", "=IFERROR(webservice(1/0),0)"] {
+        let error = eval_one(formula).unwrap_err();
+        assert!(error.contains("disallowed external or volatile function 'WEBSERVICE'"));
+    }
+}
+
+#[test]
 fn arithmetic_unary_parentheses_and_comparisons() {
     let cases = [
         ("=3*4", 12.0),

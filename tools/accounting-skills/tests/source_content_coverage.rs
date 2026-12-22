@@ -186,6 +186,9 @@ fn content_decode_covers_utf_boms_surrogates_tails_and_basic_codecs() {
         (&[b'A', 0x80], "ascii", "A\u{fffd}"),
         (&[0xe9], "iso8859-1", "\u{e9}"),
         (&[0xe9], "charmap", "\u{e9}"),
+        (&[0xc0], "cp1251", "\u{410}"),
+        (&[0xc0], "cp1252", "\u{c0}"),
+        (&[0xc1], "cp037", "A"),
     ];
     for &(bytes, charset, expected) in cases {
         assert_eq!(
@@ -216,6 +219,9 @@ fn html_parser_covers_comments_cdata_special_tags_and_attributes() {
         ("a</123>b", "ab"),
         ("a < 5", "a < 5"),
         ("hi<div class=\"x\"", "hi"),
+        ("hi<div title='unfinished", "hi"),
+        ("hi<div///>there", "hithere"),
+        ("hi<p =bad>there", "hithere"),
         ("<p class=\"intro\" data-x=\"a&amp;b\">hi</p>", "hi"),
         ("<input disabled><p>ok</p>", "ok"),
         ("<svg/>visible", "visible"),

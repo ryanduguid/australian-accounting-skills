@@ -80,6 +80,7 @@ fn parse_front_matter(lines: &[&str], wp: &mut Workpaper) -> usize {
     end_offset + 2
 }
 
+#[derive(Default)]
 struct ParserState {
     wp: Workpaper,
     current: Section,
@@ -209,9 +210,7 @@ pub fn parse_markdown(input: &str) -> Workpaper {
             status: "DRAFT_FOR_REVIEW".to_owned(),
             ..Default::default()
         },
-        current: Section::default(),
-        has_section: false,
-        paragraph_buf: Vec::new(),
+        ..Default::default()
     };
     let lines: Vec<&str> = input.lines().collect();
     let mut index = parse_front_matter(&lines, &mut state.wp);
@@ -226,4 +225,12 @@ pub fn parse_markdown(input: &str) -> Workpaper {
         state.wp.title = "Workpaper draft".to_owned();
     }
     state.wp
+}
+
+#[test]
+fn table_parser_advances_past_the_rows_and_leaves_the_next_paragraph() {
+    let lines = ["intro", "A | B", "--- | ---", "1 | 2", "next paragraph"];
+    let mut state = ParserState::default();
+    assert_eq!(state.consume_table(&lines, 1), 4);
+    assert_eq!(state.wp.sheets[0].rows.len(), 1);
 }
