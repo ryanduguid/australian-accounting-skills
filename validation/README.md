@@ -1,6 +1,6 @@
 # Fabricated regression validation
 
-The 281 cards in `cases/` test workflow quality, provenance and restraint.
+The 284 cards in `cases/` test workflow quality, provenance and restraint.
 They are fabricated Markdown scenarios, not de-identified client examples. No
 real or realistic client name, individual, contact detail, ABN, TFN, bank
 detail, credential, ledger export or derived client data belongs here.
@@ -59,6 +59,8 @@ law claim, unverified source or guess.
 | [Bank reconciliation break with an unexplained remainder](cases/reconciliation-break-trace-supported-items.md) | reconciliation-break-trace, month-end-close |
 | [Control account breaks with a direct journal and missing detail](cases/reconciliation-break-trace-missing-evidence.md) | reconciliation-break-trace |
 | [Super-regime transition cashflow](cases/cashflow-super-regime-transition.md) | cashflow-forecast-13week, stp-finalisation |
+| [Payday Super receipt timing, FIFO allocation and PCG 2026/1 risk zones](cases/au-super-guarantee-charge-payday-super-receipt-and-pcg-zones.md) | au-super-guarantee-charge |
+| [Multi-entity month-end close: intercompany mirroring and cut-off breaks](cases/month-end-close-multi-entity-consolidation-and-intercompany.md) | month-end-close, workpaper-tie-out |
 | [Division 7A UPE review](cases/div7a-upe-review.md) | div7a-compliance, workpaper-tie-out |
 | [FBT car parking and missing declaration](cases/fbt-carparking-missing-declaration.md) | fbt-annual-workflow, stp-finalisation |
 | [FBT car valuation with and without operating cost records](cases/fbt-car-method-records-pair.md) | fbt-annual-workflow |
@@ -74,6 +76,7 @@ law claim, unverified source or guess.
 | [Superseded workpaper references](cases/workpaper-stale-reference.md) | workpaper-tie-out, year-end-workpapers |
 | [A pack that agrees top-down but not from the source up](cases/workpaper-tie-out-both-ways.md) | workpaper-tie-out |
 | [BAS export manifest and rounding bridge](cases/bas-export-manifest-rounding.md) | xero-exports, bas-preparation, workpaper-tie-out |
+| [Post-BAS review: GST errors, unclaimed credits and decreasing adjustments](cases/bas-preparation-li-2023-32-error-correction-and-unclaimed-credits.md) | bas-preparation |
 | [Progress claim missing reference date](cases/progress-claim-missing-reference-date.md) | progress-claim-preparation |
 | [Retention release missing deed](cases/retention-release-missing-deed.md) | retention-schedule |
 | [WIP cost-to-complete gap](cases/wip-cost-to-complete-gap.md) | wip-over-under-billing |

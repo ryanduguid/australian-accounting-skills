@@ -2721,9 +2721,10 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 2,
+        "cases": 3,
         "case_ids": [
           "au-director-penalty-review-understated-disclosure",
+          "au-super-guarantee-charge-payday-super-receipt-and-pcg-zones",
           "au-super-guarantee-charge-remitted-not-received"
         ],
         "only_seeded_case": false,
@@ -3332,7 +3333,7 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 17,
+        "cases": 18,
         "case_ids": [
           "bas-export-manifest-rounding",
           "bas-g10-g11",
@@ -3345,6 +3346,7 @@
           "bas-preparation-gst-screening-leads",
           "bas-preparation-import-gst-coded-to-cost",
           "bas-preparation-invoice-lines-do-not-foot",
+          "bas-preparation-li-2023-32-error-correction-and-unclaimed-credits",
           "bas-preparation-lodged-figure-drift",
           "bas-preparation-movement-client-questions",
           "bas-stp-w3-w4",
@@ -3726,12 +3728,13 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 11,
+        "cases": 12,
         "case_ids": [
           "debtor-summary-review",
           "month-end-close-control-exit-2",
           "month-end-close-control-not-installed",
           "month-end-close-management-report",
+          "month-end-close-multi-entity-consolidation-and-intercompany",
           "month-end-close-prior-points-recurring-journals",
           "month-end-mismatched-period",
           "month-end-supplier-bank-detail-change",
@@ -4157,13 +4160,14 @@
         "moved_since_review": []
       },
       "validation": {
-        "cases": 9,
+        "cases": 10,
         "case_ids": [
           "bas-export-manifest-rounding",
           "debtor-summary-review",
           "div7a-upe-review",
           "engagement-completion-evidence",
           "financial-modelling-formula-change",
+          "month-end-close-multi-entity-consolidation-and-intercompany",
           "post-journal-provenance-tie-out",
           "workpaper-stale-reference",
           "workpaper-tie-out-both-ways",

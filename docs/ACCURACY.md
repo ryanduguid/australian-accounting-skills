@@ -17,7 +17,7 @@ this page from the tree and fails when any check fails or any block differs.
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 396 | 396 | none | `check-citations` |
 | Legislative sections cited in a skill name a record in its `sources.json` | 2715 | 2715 | none | `check-citations` |
 | Resolved sections appear in their Act's section list | 2715 | 2421 | 14 listed exceptions, named below; 0 absent; 280 in an Act with no list | `check-citations` |
-| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 281 fabricated cards, 130 skills, 24 result records (legacy=2, prepared=0, observed=13, confirmed=9), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
+| Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 284 fabricated cards, 130 skills, 24 result records (legacy=2, prepared=0, observed=13, confirmed=9), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
 The listed exceptions, each with its reason as
@@ -51,11 +51,11 @@ have no recorded run.
 <!-- validation accuracy table -->
 | Australian question set or gate | Inventory | Passed | Failing, excluded or not run |
 | --- | --- | --- | --- |
-| Validation cards: current confirmed verdicts | 281 cards | 113 pass | 0 current fails; 3 superseded-digest cards excluded, 12 observed only, 153 not run |
+| Validation cards: current confirmed verdicts | 284 cards | 113 pass | 0 current fails; 3 superseded-digest cards excluded, 12 observed only, 156 not run |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
-| Validation cards: superseded rubric digests | 281 cards | 113 current | 3 excluded until rerun: `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts`, `wip-cost-to-complete-gap` |
-| Validation cards: observed-only (unconfirmed) | 281 cards | 0 confirmed | 12 unconfirmed cards |
-| Validation cards: no recorded model run | 281 cards | 0 | 153 cards not run |
+| Validation cards: superseded rubric digests | 284 cards | 113 current | 3 excluded until rerun: `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts`, `wip-cost-to-complete-gap` |
+| Validation cards: observed-only (unconfirmed) | 284 cards | 0 confirmed | 12 unconfirmed cards |
+| Validation cards: no recorded model run | 284 cards | 0 | 156 cards not run |
 | Routing cases (skill selection) | 182 prompts (130 skills) | 0 JSON result records | All 182 prompts checked structurally; 0 records in `validation/results/` |
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
 | Skills: current confirmed card passes | 130 skills | 84 | 46 skills have 0 current confirmed passes; 20 of the 84 confirmed skills have only a seeded missing-evidence card |
@@ -139,7 +139,7 @@ checked](EVAL.md#how-citations-are-checked) gives the method and its limits.
 Static validation checks the cards and records are well formed; whether a model
 handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
-runs supply the grading rubric in the prompt. Of 281 validation cards, 165
-have no confirmed verdict. These comprise 12 observed cards and 153 with
+runs supply the grading rubric in the prompt. Of 284 validation cards, 168
+have no confirmed verdict. These comprise 12 observed cards and 156 with
 no recorded run. All 7 figures-card fields lack a confirmed model verdict.
 Of 1,183 indexed primary sources, 842 have no recorded human review date.

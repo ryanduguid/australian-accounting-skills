@@ -100,7 +100,7 @@ Totals: 130 skills, 1183 indexed primary sources of which 341 have a recorded hu
 | [`au-sole-trader`](../.claude/skills/au-sole-trader/SKILL.md) | [4](../.claude/skills/au-sole-trader/sources.json) | 2026-10-14 (1 of 4) | 0 | 0 | 2 | 1 | 0 | 0 |
 | [`au-stripe-payout-reconciliation`](../.claude/skills/au-stripe-payout-reconciliation/SKILL.md) | exempt | none | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-super-contribution-caps`](../.claude/skills/au-super-contribution-caps/SKILL.md) | [16](../.claude/skills/au-super-contribution-caps/sources.json) | 2026-10-14 (4 of 16) | 0 | 1 | 2 | 2 | 0 | 0 |
-| [`au-super-guarantee-charge`](../.claude/skills/au-super-guarantee-charge/SKILL.md) | [16](../.claude/skills/au-super-guarantee-charge/sources.json) | 2026-11-02 (8 of 16) | 0 | 0 | 2 | 2 | 0 | 0 |
+| [`au-super-guarantee-charge`](../.claude/skills/au-super-guarantee-charge/SKILL.md) | [16](../.claude/skills/au-super-guarantee-charge/sources.json) | 2026-11-02 (8 of 16) | 0 | 0 | 3 | 2 | 0 | 0 |
 | [`au-tax-agent-obligations`](../.claude/skills/au-tax-agent-obligations/SKILL.md) | [24](../.claude/skills/au-tax-agent-obligations/sources.json) | 2026-11-02 (2 of 24) | 10 | 0 | 4 | 1 | 0 | 0 |
 | [`au-tax-planning-review`](../.claude/skills/au-tax-planning-review/SKILL.md) | [1](../.claude/skills/au-tax-planning-review/sources.json) | 2026-10-14 (1 of 1) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-tax-rates-verification`](../.claude/skills/au-tax-rates-verification/SKILL.md) | [1](../.claude/skills/au-tax-rates-verification/sources.json) | 2026-10-14 (1 of 1) | 0 | 0 | 2 | 2 | 0 | 0 |
@@ -119,7 +119,7 @@ Totals: 130 skills, 1183 indexed primary sources of which 341 have a recorded hu
 | [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | [3](../.claude/skills/au-xero-gst-bas-review/sources.json) | none (0 of 3) | 0 | 1 | 1 | 0 | 0 | 0 |
 | [`au-xero-health-check`](../.claude/skills/au-xero-health-check/SKILL.md) | exempt | none | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-xero-mcp-safety-guardrails`](../.claude/skills/au-xero-mcp-safety-guardrails/SKILL.md) | [9](../.claude/skills/au-xero-mcp-safety-guardrails/sources.json) | none (0 of 9) | 5 | 0 | 2 | 0 | 0 | 0 |
-| [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) | [34](../.claude/skills/bas-preparation/sources.json) | 2026-10-14 (5 of 34) | 0 | 0 | 17 | 7 | 0 | 0 |
+| [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) | [34](../.claude/skills/bas-preparation/sources.json) | 2026-10-14 (5 of 34) | 0 | 0 | 18 | 7 | 0 | 0 |
 | [`cashflow-forecast-13week`](../.claude/skills/cashflow-forecast-13week/SKILL.md) | [6](../.claude/skills/cashflow-forecast-13week/sources.json) | 2026-09-30 (5 of 6) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`coal-lsl-levy`](../.claude/skills/coal-lsl-levy/SKILL.md) | [9](../.claude/skills/coal-lsl-levy/sources.json) | 2026-09-30 (5 of 9) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contract-cost-tracking`](../.claude/skills/contract-cost-tracking/SKILL.md) | [4](../.claude/skills/contract-cost-tracking/sources.json) | 2026-10-29 (2 of 4) | 0 | 0 | 2 | 2 | 0 | 0 |
@@ -130,7 +130,7 @@ Totals: 130 skills, 1183 indexed primary sources of which 341 have a recorded hu
 | [`financial-modelling`](../.claude/skills/financial-modelling/SKILL.md) | exempt | none | 0 | 0 | 3 | 2 | 0 | 0 |
 | [`fuel-tax-credits`](../.claude/skills/fuel-tax-credits/SKILL.md) | [16](../.claude/skills/fuel-tax-credits/sources.json) | 2026-09-30 (2 of 16) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`marketplace-settlements`](../.claude/skills/marketplace-settlements/SKILL.md) | [3](../.claude/skills/marketplace-settlements/sources.json) | none (0 of 3) | 1 | 0 | 3 | 0 | 0 | 0 |
-| [`month-end-close`](../.claude/skills/month-end-close/SKILL.md) | [6](../.claude/skills/month-end-close/sources.json) | 2026-09-30 (5 of 6) | 1 | 0 | 11 | 6 | 0 | 0 |
+| [`month-end-close`](../.claude/skills/month-end-close/SKILL.md) | [6](../.claude/skills/month-end-close/sources.json) | 2026-09-30 (5 of 6) | 1 | 0 | 12 | 6 | 0 | 0 |
 | [`myob-exports`](../.claude/skills/myob-exports/SKILL.md) | [13](../.claude/skills/myob-exports/sources.json) | none (0 of 13) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`payroll-tax-contractors`](../.claude/skills/payroll-tax-contractors/SKILL.md) | [19](../.claude/skills/payroll-tax-contractors/sources.json) | 2026-09-30 (4 of 19) | 1 | 0 | 6 | 2 | 0 | 0 |
 | [`plant-and-equipment-costing`](../.claude/skills/plant-and-equipment-costing/SKILL.md) | [8](../.claude/skills/plant-and-equipment-costing/sources.json) | 2026-10-29 (2 of 8) | 0 | 0 | 2 | 2 | 0 | 0 |
@@ -142,6 +142,6 @@ Totals: 130 skills, 1183 indexed primary sources of which 341 have a recorded hu
 | [`tax-invoice-review`](../.claude/skills/tax-invoice-review/SKILL.md) | [12](../.claude/skills/tax-invoice-review/sources.json) | 2026-10-14 (3 of 12) | 1 | 0 | 7 | 2 | 0 | 0 |
 | [`wip-over-under-billing`](../.claude/skills/wip-over-under-billing/SKILL.md) | [12](../.claude/skills/wip-over-under-billing/sources.json) | 2026-09-30 (12 of 12) | 0 | 0 | 2 | 1 | 0 | 1 |
 | [`workers-compensation-premium`](../.claude/skills/workers-compensation-premium/SKILL.md) | [23](../.claude/skills/workers-compensation-premium/sources.json) | none (0 of 23) | 0 | 0 | 1 | 0 | 0 | 0 |
-| [`workpaper-tie-out`](../.claude/skills/workpaper-tie-out/SKILL.md) | exempt | none | 0 | 0 | 9 | 8 | 0 | 0 |
+| [`workpaper-tie-out`](../.claude/skills/workpaper-tie-out/SKILL.md) | exempt | none | 0 | 0 | 10 | 8 | 0 | 0 |
 | [`xero-exports`](../.claude/skills/xero-exports/SKILL.md) | [6](../.claude/skills/xero-exports/sources.json) | none (0 of 6) | 0 | 0 | 9 | 7 | 0 | 0 |
 | [`year-end-workpapers`](../.claude/skills/year-end-workpapers/SKILL.md) | [2](../.claude/skills/year-end-workpapers/sources.json) | none (0 of 2) | 0 | 0 | 5 | 3 | 0 | 0 |
