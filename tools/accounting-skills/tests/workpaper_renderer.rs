@@ -233,6 +233,7 @@ fn renders_json_workpaper_to_xlsx_docx_pdf_and_verifies_formulas() {
     let xlsx_bytes = fs::read(&xlsx_path).unwrap();
     let xlsx_str = String::from_utf8_lossy(&xlsx_bytes);
     assert!(xlsx_str.contains("DRAFT FOR HUMAN REVIEW"));
+    assert!(xlsx_str.contains(r#"<c r="C6" s="5"><f>SUM(C2:C3)+ABS(C4)</f>"#));
     assert!(xlsx_str.contains(r#"t="inlineStr"><is><t>=SUM(C2:C4)</t></is>"#));
 
     let docx_bytes = fs::read(&docx_path).unwrap();
@@ -242,11 +243,16 @@ fn renders_json_workpaper_to_xlsx_docx_pdf_and_verifies_formulas() {
     assert!(docx_str.contains("DRAFT FOR HUMAN REVIEW"));
     assert!(docx_str.contains("OPEN REVIEW ITEMS PRESENT"));
     assert!(docx_str.contains("Reviewer exception register"));
+    assert!(docx_str.contains("Primary sources checked"));
 
     let pdf_bytes = fs::read(&pdf_path).unwrap();
     let pdf_str = String::from_utf8_lossy(&pdf_bytes);
     assert!(pdf_bytes.starts_with(b"%PDF-1.4\n"));
     assert!(pdf_str.contains("DRAFT FOR HUMAN REVIEW"));
+    assert!(pdf_str.contains("Quarterly GST and PAYG reconciliation"));
+    assert!(pdf_str.contains("Label | Description | Amount"));
+    assert!(pdf_str.contains("Reviewer exception register"));
+    assert!(pdf_str.contains("Primary sources checked"));
     assert!(pdf_str.contains("Page 1 of 1"));
     assert!(pdf_str.contains("%%EOF"));
 }

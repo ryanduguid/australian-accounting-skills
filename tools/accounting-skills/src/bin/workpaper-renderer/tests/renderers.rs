@@ -11,6 +11,59 @@ use crate::{
 use std::collections::BTreeMap;
 
 #[test]
+fn workpaper_formats_use_the_same_review_and_heading_colours() {
+    let wp = Workpaper {
+        title: "Stock check".to_owned(),
+        summary: "Count stock".to_owned(),
+        ..Default::default()
+    };
+
+    let docx = render_docx(&wp).expect("render docx");
+    let word = String::from_utf8_lossy(&docx);
+    assert!(word.contains(r#"<w:background w:color="E5E4E2"/>"#));
+    assert!(word.contains(r#"Target="settings.xml""#));
+    assert!(word.contains("<w:displayBackgroundShape/>"));
+    assert!(word.contains(r#"w:fill="990024""#));
+    assert!(word.contains(r#"w:fill="66023C""#));
+    assert!(word.contains(r#"<w:color w:val="E5E4E2"/>"#));
+
+    let (xlsx, _) = render_xlsx(&wp).expect("render xlsx");
+    let excel = String::from_utf8_lossy(&xlsx);
+    assert!(excel.contains(r#"<color rgb="FFE5E4E2"/>"#));
+    assert!(excel.contains(r#"<fgColor rgb="FF66023C"/>"#));
+    assert!(excel.contains(r#"<fgColor rgb="FF990024"/>"#));
+    assert!(excel.contains(r#"<fgColor rgb="FFE5E4E2"/>"#));
+    assert_eq!(excel.matches(r#"fillId="4" borderId="1""#).count(), 4);
+    assert_eq!(excel.matches(r#"color rgb="FF5B5B63""#).count(), 4);
+    assert!(excel.contains(r#"<c r="A2" s="2" t="inlineStr">"#));
+    assert!(excel.contains(r#"<c r="B3" s="6" t="inlineStr">"#));
+    assert!(excel.contains(r#"<c r="B9" s="6"><v>0</v>"#));
+    assert_eq!(excel.matches(r#"<alignment wrapText="1"/>"#).count(), 3);
+
+    let pdf = render_pdf(&wp).expect("render pdf");
+    let page = String::from_utf8_lossy(&pdf);
+    assert!(page.contains("0.898039 0.894118 0.886275 rg 0 0 595 842 re f"));
+    assert!(page.contains("0.6 0 0.141176 rg 50.0 800.0"));
+    let mut colours = std::collections::BTreeSet::new();
+    for line in page.lines() {
+        if let Some((prefix, _)) = line.split_once(" rg ") {
+            let mut components = prefix.split_ascii_whitespace().rev().take(3).map(|s| {
+                let value: f64 = s.parse().expect("PDF colour component");
+                assert!((0.0..=1.0).contains(&value));
+                (value * 255.0).round() as u8
+            });
+            let [blue, green, red] =
+                std::array::from_fn(|_| components.next().expect("RGB triple"));
+            colours.insert(format!("{red:02X}{green:02X}{blue:02X}"));
+        }
+    }
+    assert_eq!(
+        colours.into_iter().collect::<Vec<_>>(),
+        ["000000", "66023C", "990024", "E5E4E2"]
+    );
+}
+
+#[test]
 fn model_exception_rows_generates_default_id_when_empty() {
     let wp = Workpaper {
         title: "Exceptions".to_owned(),
@@ -30,8 +83,8 @@ fn model_exception_rows_generates_default_id_when_empty() {
 
 #[test]
 fn docx_covers_paragraph_variants_headerless_table_and_clean_cover() {
-    let coloured = paragraph("Coloured only", None, false, Some("1B365D"));
-    assert!(coloured.contains("<w:color w:val=\"1B365D\"/>"));
+    let coloured = paragraph("Coloured only", None, false, Some("66023C"));
+    assert!(coloured.contains("<w:color w:val=\"66023C\"/>"));
     assert!(!coloured.contains("<w:b/>"));
 
     let bold_only = paragraph("Bold only", None, true, None);
@@ -84,7 +137,7 @@ fn pdf_covers_winansi_punctuation_backslash_headerless_table_and_empty_tail() {
 
     let mut builder = PdfBuilder::new();
     builder
-        .write_line("First page", "F1", 10.0, (0.0, 0.0, 0.0))
+        .write_line("First page", "F1", 10.0, "0 0 0")
         .expect("write line");
     builder.ensure_space(800.0);
     let built = builder.finish("Builder Test").expect("finish pdf");
@@ -123,10 +176,17 @@ fn xlsx_covers_sheet_sanitization_duplicates_headerless_and_percent() {
             Sheet {
                 name: "Bad:Name/With?Chars*[1]\x01".to_owned(),
                 headers: Vec::new(),
-                rows: vec![vec![CellSpec::Formula {
-                    formula: "=0.1".to_owned(),
-                    format: Some("percent".to_owned()),
-                }]],
+                rows: vec![vec![
+                    CellSpec::Formula {
+                        formula: "=0.1".to_owned(),
+                        format: Some("percent".to_owned()),
+                    },
+                    CellSpec::Bool(true),
+                    CellSpec::Formula {
+                        formula: "=1+1".to_owned(),
+                        format: None,
+                    },
+                ]],
             },
             Sheet {
                 name: "   '''   ".to_owned(),
@@ -154,6 +214,11 @@ fn xlsx_covers_sheet_sanitization_duplicates_headerless_and_percent() {
     assert!(text.contains("Summary (2)"));
     assert!(text.contains("Sheet3"));
     assert!(text.contains("s=\"4\""));
+    assert!(text.contains(r#"<c r="B1" s="6" t="b">"#));
+    assert!(text.contains(r#"<c r="C1" s="6"><f>1+1</f>"#));
+    assert_eq!(text.matches(r#"defaultColWidth="30""#).count(), 1);
+    assert!(text.contains(r#"defaultColWidth="13""#));
+    assert!(text.contains(r#"<c r="A3" s="6" t="inlineStr">"#));
 }
 
 #[test]
