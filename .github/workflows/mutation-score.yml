@@ -2,15 +2,31 @@ name: Mutation score (citation checks)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/mutation-score/**
+      - .github/workflows/mutation-score.yml
+      - .github/dependabot.yml
 
 permissions:
   contents: read
 
 concurrency:
-  group: mutation-score
+  group: mutation-score-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:
+  test-adapter:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the mutation score tool with its own lockfile
+        run: cargo test --locked --manifest-path .github/mutation-score/Cargo.toml
+
   measure:
     if: github.repository == 'ryanduguid/australian-accounting-skills' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
