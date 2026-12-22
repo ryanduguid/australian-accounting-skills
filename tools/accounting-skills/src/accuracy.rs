@@ -81,7 +81,7 @@ fn summary_line(
     matrix: &Matrix,
 ) -> String {
     format!(
-        "Accuracy checks passed: {}/{} rulings, {}/{} sections ({} indexed, {} exceptions, {} unindexed); {} cards ({} current confirmed pass, {} current fail, {} superseded, {} observed-only, {} not run); {} routing prompts; {} figures cards ({} lodged fields); {} skills ({} confirmed, {} gated, {}/{} sources reviewed).\n",
+        "Accuracy checks passed: {}/{} rulings, {}/{} sections ({} indexed, {} exceptions, {} unindexed); {} cards ({} historical passes and {} failures on matching rubrics, {} superseded, {} observed-only, {} without a result record); {} routing prompts; {} figures cards ({} lodged fields); {} skills ({} with a historical pass, {} gated, {}/{} sources reviewed).\n",
         report.rulings_resolved,
         report.rulings,
         report.sections_resolved,

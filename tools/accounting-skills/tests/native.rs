@@ -336,6 +336,7 @@ fn a_fail_on_the_current_card_after_a_pass_on_an_earlier_one_is_not_a_conflict()
 fn verification_page_states_the_matrix_totals_and_one_row_per_skill() {
     let root = verified_tree();
     let (_, page) = rendered_with_page(root.path()).unwrap();
+    assert!(page.contains("Verdicts describe the skill version tested on the recorded date."));
     assert!(page.contains(
         "Totals: 2 skills, 3 indexed primary sources of which 2 have a recorded human review, \
          1 skills exempt from source indexing, 1 skills with an unreachable source, \

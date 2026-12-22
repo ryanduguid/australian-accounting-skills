@@ -1,7 +1,6 @@
 # Accuracy checks
 
-Dated verification figures for Australian Accounting Skills, verified on 20
-December 2026. The `verify` workflow runs the citation, validation-pack,
+The `verify` workflow runs the citation, validation-pack,
 coverage-matrix and accuracy checks on every pull request and every push to
 `main`, and fails on any unmatched citation, absent section, unused exception,
 validation error or table mismatch.
@@ -37,28 +36,35 @@ The listed exceptions, each with its reason as
 
 ## Australian validation case set
 
-The fabricated validation pack covers 130 Australian accounting skills across
-281 workflow cards (`validation/cases/`), 182 skill-selection routing prompts
-(`validation/routing-cases.yaml`) and 2 field-level figures cards
-(`validation/figures/`, 7 lodged return fields).
+The [validation pack](../validation/README.md) includes fabricated workflow
+cards, routing prompts and figures cards. The table counts the result records
+in [validation/results](../validation/results/). A missing record tells us
+nothing about any run outside this repository.
 
-Both passes and failing, excluded, unconfirmed or unrun items are listed below.
-In [Evaluating the skills](EVAL.md#task-only-trials), 20 routing prompts passed
-on 1 November 2026 and 37 passed on 2 November 2026 (recorded in prose only,
-without JSON result files); the remaining 145 routing prompts added afterwards
-have no recorded run.
+**The confirmed verdicts are historical.** A matching rubric means the card
+still has the same content. A 23 December 2026 check compared the skills
+targeted by the 113 matching cards at [this revision](https://github.com/ryanduguid/australian-accounting-skills/commit/7a169880ce2b9d4d0ee1dc7dcdf211530a9a1623)
+with the versions in the 9 confirmation records. Every card targeted at least
+one skill whose `SKILL.md` had changed since the run. The table checks the
+card digest only. It cannot establish how the current skills would perform.
+
+[Evaluating the skills](EVAL.md#task-only-trials) reports that all 20 routing
+prompts passed on 1 November 2026. The 2 November run covered the same 20
+plus [17 more](https://github.com/ryanduguid/australian-accounting-skills/commit/7621c1453323c3c26cabb98c9e98fec016361267).
+All 37 passed. Only the written account records these results. The 145
+prompts added later have no result in this repository.
 
 <!-- validation accuracy table -->
-| Australian question set or gate | Inventory | Passed | Failing, excluded or not run |
+| Australian question set or gate | Inventory | Passed | Failures, exclusions and gaps in the records |
 | --- | --- | --- | --- |
-| Validation cards: current confirmed verdicts | 284 cards | 113 pass | 0 current fails; 3 superseded-digest cards excluded, 12 observed only, 156 not run |
+| Validation cards: historical verdicts on matching rubrics | 284 cards | 113 pass | 0 failures |
 | Validation cards: historical model fails | 2 legacy records (17 cards) | 33 of 34 verdicts | 1 fail: `export-manifest-rounding` (2026-09-08, `gpt-6-astra`) |
-| Validation cards: superseded rubric digests | 284 cards | 113 current | 3 excluded until rerun: `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts`, `wip-cost-to-complete-gap` |
+| Validation cards: superseded rubric digests | 284 cards | 0 counted | 3 excluded until rerun: `au-financial-statements-missing-evidence`, `receipt-schedule-conflicts`, `wip-cost-to-complete-gap` |
 | Validation cards: observed-only (unconfirmed) | 284 cards | 0 confirmed | 12 unconfirmed cards |
-| Validation cards: no recorded model run | 284 cards | 0 | 156 cards not run |
+| Validation cards: no public result | 284 cards | 0 recorded | 156 without a result in `validation/results/` |
 | Routing cases (skill selection) | 182 prompts (130 skills) | 0 JSON result records | All 182 prompts checked structurally; 0 records in `validation/results/` |
-| Figures cards (lodged return fields) | 2 cards (7 fields) | 0 | 2 cards (7 fields) not run |
-| Skills: current confirmed card passes | 130 skills | 84 | 46 skills have 0 current confirmed passes; 20 of the 84 confirmed skills have only a seeded missing-evidence card |
+| Figures cards (lodged return fields) | 2 cards (7 fields) | 0 recorded | No confirmed result in `validation/results/` |
+| Skills with a historical pass on a matching rubric | 130 skills | 84 | 46 skills without such a pass. Across all 130 skills, 20 have only the initial missing-evidence card |
 | Skills: Python behavioural test gates | 130 skills | 130 | 0 skills have no test in `tests/`, named below |
 | Primary sources: human review and availability | 1183 sources (123 skills; 7 exempt) | 341 reviewed | 842 unreviewed; 91 unreachable across 25 skills; 22 changed since review across 18 skills |
 <!-- end validation accuracy table -->
@@ -79,7 +85,7 @@ required-check failures were repaired and reconfirmed across 4 reruns (detailed
 in [Current evidence and rerun](EVAL.md#current-evidence-and-rerun)).
 
 <!-- dated runs table -->
-| Date | Model | Commit | Mode | Cases | Pass | Fail | Current digests | Notes |
+| Date | Model | Commit | Mode | Cases | Pass | Fail | Matching rubric digests | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-09-06 | `claude-opus-5` | `528b338` | legacy | 17 | 17 | 0 | n/a | Legacy record (no rubric digests) |
 | 2026-09-08 | `gpt-6-astra` | `fc3697c` | legacy | 17 | 16 | 1 | n/a | Fail: `export-manifest-rounding` |
@@ -141,5 +147,5 @@ handled each card is a dated, human-confirmed record, covered in
 [Current evidence and rerun](EVAL.md#current-evidence-and-rerun). Whole-card
 runs supply the grading rubric in the prompt. Of 284 validation cards, 168
 have no confirmed verdict. These comprise 12 observed cards and 156 with
-no recorded run. All 7 figures-card fields lack a confirmed model verdict.
+no result in the repository. All 7 figures-card fields lack a confirmed model verdict.
 Of 1,183 indexed primary sources, 842 have no recorded human review date.

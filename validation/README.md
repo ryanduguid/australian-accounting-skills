@@ -45,6 +45,11 @@ law claim, unverified source or guess.
 
 ## Coverage
 
+This section uses the [result records](results/) in this repository. A card
+without a record may have been tried elsewhere. A confirmed verdict describes
+the skill version tested on that date. See [how the rubric and skill versions
+differ](../docs/ACCURACY.md#australian-validation-case-set).
+
 | Card | Skills exercised |
 |---|---|
 | [BAS labels with separate withholding support](cases/bas-stp-w3-w4.md) | bas-preparation |

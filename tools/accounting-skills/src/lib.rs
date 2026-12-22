@@ -45,7 +45,7 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-const NOTE: &str = "Derived from the tree by the build-coverage command in tools/accounting-skills. Do not edit by hand. The native CI job and the coverage-matrix pre-commit hook rebuild this file and fail on any difference. The reviewed field is the earliest recorded human review date across the sources for a skill. The fetched field is the earliest of their last recorded retrieval-attempt dates. A retrieval is not a human review. The reviewed_count field is how many of the indexed sources carry a human review date. The confirmed_pass and confirmed_fail fields list the skill's cards with a human-confirmed verdict in validation/results whose rubric digest matches the card as it is now; confirmed_noncurrent_digest lists cards with a confirmed verdict whose rubric digest does not match the current card, whether or not the current card also has a verdict; the card's history is not checked. One card version confirmed both pass and fail is refused, as is a status other than prepared, observed or confirmed. Legacy records without a status are not counted.";
+const NOTE: &str = "Derived from the tree by the build-coverage command in tools/accounting-skills. Do not edit by hand. The native CI job and the coverage-matrix pre-commit hook rebuild this file and fail on any difference. The reviewed field is the earliest recorded human review date across the sources for a skill. The fetched field is the earliest of their last recorded retrieval-attempt dates. A retrieval is not a human review. The reviewed_count field is how many of the indexed sources carry a human review date. The confirmed_pass and confirmed_fail fields list the skill's cards with a human-confirmed verdict in validation/results whose rubric digest matches the card as it is now; confirmed_noncurrent_digest lists cards with a confirmed verdict whose rubric digest does not match the current card, whether or not the current card also has a verdict; these verdicts describe the tested skill version. The build checks neither the card's history nor changes to the skill text. One card version confirmed both pass and fail is refused, as is a status other than prepared, observed or confirmed. Legacy records without a status are not counted.";
 /// The per-skill table build-coverage writes beside coverage.json.
 pub const VERIFICATION_PAGE: &str = "docs/skill-verification.md";
 
@@ -721,8 +721,10 @@ pub fn verification_page(matrix: &Matrix) -> String {
          skill. It is a count of cards, not of runs.\n\
          - **Confirmed pass** and **Confirmed fail**: those cards with a human-confirmed \
          verdict in [validation/results](../validation/results/) whose recorded rubric digest \
-         matches the card as it is now. A pass shows that a model passed the card's rubric on \
-         one run, not that the skill's content is correct.\n\
+         matches the card as it is now. Verdicts describe the skill version tested on the \
+         recorded date. The build compares the card, so it cannot tell whether the skill text \
+         has changed since the run. A pass shows that a model passed the card's rubric on \
+         one run. It does not establish that the skill is correct.\n\
          - **Non-current digest**: cards with a human-confirmed verdict whose recorded rubric \
          digest does not match the card as it is now. The build does not check the card's \
          history, so this says only that the digests differ. Such a verdict does not count as \

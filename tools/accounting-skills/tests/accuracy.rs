@@ -281,9 +281,11 @@ fn check_accuracy_writes_checks_and_detects_staleness_and_failures() {
     assert!(page.contains(
         "| 2026-11-02 | `m3` | `3333333` | task-only (observed+confirmed) | 3 | 2 | 1 | 1/2 obs; 2/3 conf | Fail: `alpha-two`; 1 observed digest later revised; 1 excluded from current pass count (superseded): `alpha-four` |"
     ));
-    assert!(page.contains("1 current fail: `alpha-two`"));
+    assert!(page.contains("Validation cards: historical verdicts on matching rubrics | 5 cards | 1 pass | 1 failure: `alpha-two`"));
+    assert!(page.contains("1 without a result in `validation/results/`"));
+    assert!(!page.contains("not run"));
     assert!(page.contains("Fail: `alpha-two`"));
-    assert!(page.contains("1 unconfirmed cards |"));
+    assert!(page.contains("1 unconfirmed card |"));
     assert!(!page.contains("no current-digest observation"));
     assert!(page.contains("`alpha-two` (2026-09-08, `m1`)"));
     assert!(page.contains("`alpha-four`"));
@@ -426,7 +428,7 @@ fn same_day_rerun_observed_preserves_current_digest_and_covers_plural_branches()
         page.contains("2 unconfirmed cards (1 with no current-digest observation: `alpha-five`)")
     );
     assert!(!page.contains("no current-digest observation: `alpha-three`"));
-    assert!(page.contains("2 current fails: `alpha-four`, `alpha-two`"));
+    assert!(page.contains("2 failures: `alpha-four`, `alpha-two`"));
     assert!(page.contains("| 2026-11-05 | `m6` | `6666666` | whole-card (confirmed) | 1 | 0 | 1 | 1/1 | Fail: `alpha-four` |"));
     assert!(page.contains("2 unconfirmed at this commit (reworked)"));
 }
@@ -466,7 +468,7 @@ fn render_blocks_handles_non_data_files_all_pass_legacy_empty_obs_and_bad_routin
     );
     assert!(
         rendered.validation_accuracy_table.contains(
-            "| Validation cards: superseded rubric digests | 5 cards | 0 current | none |"
+            "| Validation cards: superseded rubric digests | 5 cards | 0 counted | none |"
         )
     );
     assert!(
