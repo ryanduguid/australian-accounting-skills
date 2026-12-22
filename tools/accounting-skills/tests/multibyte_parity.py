@@ -20,6 +20,8 @@ manifest = json.loads((P / 'tests/reference_multibyte_codecs_3148.json.fixture')
 assert hashlib.sha256((P / 'src/source_multibyte.bin').read_bytes()).hexdigest() == manifest['asset_sha256']
 assert len(manifest['codecs']) == 15 and sum(row['states'] for row in manifest['codecs']) == 2415
 probe = subprocess.Popen([str(args.probe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding='utf-8')
+assert probe.stdin is not None and probe.stdout is not None
+request_stream, response_stream = probe.stdin, probe.stdout
 counts = {'state_edges_and_eof': 0, 'random_bodies': 0, 'aliases': 0}
 inputs = hashlib.sha256()
 receipts = []
@@ -28,9 +30,9 @@ def check(name, body):
     expected = body.decode(name, errors='replace')
     request = json.dumps({'op': 'decoded', 'charset': name, 'body': list(body)}) + '\n'
     inputs.update(request.encode())
-    probe.stdin.write(request)
-    probe.stdin.flush()
-    line = probe.stdout.readline()
+    request_stream.write(request)
+    request_stream.flush()
+    line = response_stream.readline()
     assert line, ('probe exited', probe.poll())
     reply = json.loads(line)
     assert 'ok' in reply, (name, list(body), reply)
@@ -72,7 +74,7 @@ try:
         'scope': 'Each retained state witness plus every byte and EOF through the production response interpreter; additional chained random bodies and aliases. Installed CPython one-shot decode is the independent expected output.'}, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'counts': counts, 'failures': 0}), flush=True)
 finally:
-    probe.stdin.close()
+    request_stream.close()
     try:
         probe.wait(timeout=10)
     except subprocess.TimeoutExpired:

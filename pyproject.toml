@@ -4,7 +4,7 @@
 
 [tool.pyright]
 pythonVersion = "3.14"
-include = ["scripts", "tests"]
+include = ["scripts", "tests", "tools/accounting-skills/tests"]
 # tests/ puts scripts/ on sys.path to import the standalone entry points
 # there by name; Pyright has to resolve them from the same place.
 extraPaths = ["scripts"]
