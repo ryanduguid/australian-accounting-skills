@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="471" height="22" viewBox="0 0 471 22" role="img" aria-label="Mutation score (citation checks) 29.0% (93/320) · 2026-12-13 · ea445836">
+  <title>Mutation score (citation checks) 29.0% (93/320) · 2026-12-13 · ea445836</title>
+  <clipPath id="b"><rect width="471" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#b)">
+    <rect width="219" height="22" fill="#000000"/>
+    <rect x="219" width="252" height="22" fill="#66023C"/>
+    <rect x=".5" y=".5" width="470" height="21" rx="3.5" stroke="#E5E4E2" fill="none"/>
+  </g>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="109.5" y="15" fill="#E5E4E2" textLength="204" lengthAdjust="spacingAndGlyphs">Mutation score (citation checks)</text>
+    <text x="345" y="15" fill="#E5E4E2" textLength="237" lengthAdjust="spacingAndGlyphs">29.0% (93/320) · 2026-12-13 · ea445836</text>
+  </g>
+</svg>
