@@ -199,15 +199,16 @@ pub fn canonical_root(path: &Path) -> Result<PathBuf> {
         Ok(path) => Ok(path),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             let text = path.to_str().ok_or("repository root is not Unicode")?;
-            let absolute = std::path::absolute(text)?;
-            if text.contains("..")
-                || absolute
-                    .components()
-                    .any(|part| matches!(part, Component::ParentDir))
-            {
+            if text.contains("..") {
                 return Err(OUTSIDE_ROOT.into());
             }
-            Ok(absolute)
+            let absolute = std::path::absolute(text)?;
+            (!absolute
+                .components()
+                .any(|part| matches!(part, Component::ParentDir)))
+            .then_some(absolute)
+            .ok_or(OUTSIDE_ROOT)
+            .map_err(Into::into)
         }
         Err(error) => Err(error.into()),
     }
