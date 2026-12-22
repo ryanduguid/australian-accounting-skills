@@ -159,10 +159,10 @@ pub(crate) fn entries(path: &Path) -> Result<Vec<PathBuf>> {
     if !path.is_dir() {
         return Ok(Vec::new());
     }
-    let mut paths = Vec::new();
-    for entry in fs::read_dir(path)? {
-        paths.push(entry?.path());
-    }
+    let collected = fs::read_dir(path)?
+        .map(|entry| entry.map(|entry| entry.path()))
+        .collect::<std::io::Result<Vec<_>>>();
+    let mut paths = collected?;
     // pathlib orders Windows siblings without case distinctions.
     paths.sort_by_key(|path| {
         let name = path.file_name().unwrap().to_string_lossy().into_owned();
@@ -258,7 +258,11 @@ pub fn within_root(root: &Path, relative: &Path) -> Result<PathBuf> {
             .then_some(())
             .ok_or(OUTSIDE_ROOT)?;
     }
-    Ok(resolved)
+    resolved
+        .starts_with(&root)
+        .then_some(resolved)
+        .ok_or(OUTSIDE_ROOT)
+        .map_err(Into::into)
 }
 
 /// Keep the remaining components of a path that does not exist yet.
