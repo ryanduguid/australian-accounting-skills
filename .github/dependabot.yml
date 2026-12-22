@@ -42,7 +42,9 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: cargo
-    directory: /tools/accounting-skills
+    directories:
+      - /tools/accounting-skills
+      - /.github/mutation-score
     schedule:
       interval: weekly
     cooldown:
