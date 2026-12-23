@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import unittest
 from fractions import Fraction
 from pathlib import Path
@@ -655,6 +657,46 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("the operator establishes that the rule applies and that none of its exceptions does", bas)
         self.assertIn("stay with the payroll and payables records, never with the command", bas)
 
+    @unittest.skipUnless(
+        os.environ.get("AUS_TAX_CALCULATORS"),
+        "set AUS_TAX_CALCULATORS to the full path of the verified release executable the skill pins",
+    )
+    def test_the_pinned_calculator_applies_the_july_2026_relief(self) -> None:
+        caps = skill_text("au-super-contribution-caps")
+        example, expected = map(json.loads, re.findall(r"```json\n(.*?)```", caps, re.DOTALL))
+        pins = set(re.findall(r"releases/tag/australian-tax-calculators/v([\d.]+)\)", caps))
+
+        def run(*arguments: str, stdin: str = "") -> str:
+            return subprocess.run(
+                [os.environ["AUS_TAX_CALCULATORS"], *arguments],
+                input=stdin, capture_output=True, check=True, encoding="utf-8", timeout=60,
+            ).stdout
+
+        self.assertEqual({run("--version").strip()}, {f"australian-tax-calculators {pin}" for pin in pins})
+
+        def amounts(**changes: str) -> dict[str, str]:
+            request = json.dumps(example | changes)
+            return json.loads(run("contribution-caps", "--refusal-json", stdin=request))["amounts"]
+
+        self.assertLessEqual(expected.items(), amounts().items())
+        # A total balance above the carry-forward limit leaves only the basic cap of 32,500.
+        for qualifying, excess in (("0.00", "7500.00"), ("5000.00", "2500.00"), ("8000.00", "0.00")):
+            with self.subTest(qualifying=qualifying):
+                result = amounts(
+                    total_super_balance="600000.00", unused_concessional_cap="0.00",
+                    concessional_contributions="40000.00", july_2026_transitional_contributions=qualifying,
+                )
+                self.assertEqual(result["excess_concessional"], excess)
+
+    def test_interest_charge_records_cover_january_to_march_2027(self) -> None:
+        sources = json.loads((SKILLS / "au-ato-penalties-interest" / "sources.json").read_text(encoding="utf-8"))
+        facts = {source["url"].rsplit("/", 1)[-1]: source["fact"] for source in sources["sources"]}
+        for page, annual in (("general-interest-charge-rates", "11.93"), ("shortfall-interest-charge-rates", "7.93")):
+            with self.subTest(page=page):
+                # 2027 has 365 days, and the ATO publishes the daily rate to 8 decimal places.
+                daily = f"{float(annual) / 365:.8f}"
+                self.assertIn(f"January to March 2027 {annual}% ({daily}%)", facts[page])
+
     def test_medicare_super_and_stp_skills_route_their_1_2_0_commands(self) -> None:
         medicare = self.assert_released_calculators(
             "au-medicare-review", "medicare-levy", "medicare-levy-surcharge", "income-tests",
@@ -681,7 +723,6 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("a deceased person's annualised income, interest on late payments", caps)
         self.assertIn("no bring-forward period started in either of the 2 previous years", caps)
         self.assertIn("(`contribution_caps.defined_benefit_interest`)", caps)
-        self.assertNotIn("does not apply step 3's enacted July 2026 transitional relief", caps)
         self.assertIn("before any relief in `concessional_contributions`", caps)
         self.assertIn("the qualifying part in `july_2026_transitional_contributions`", caps)
         self.assertIn("Do not assume zero when eligibility is uncertain", caps)

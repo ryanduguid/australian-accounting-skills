@@ -98,6 +98,26 @@ jobs:
       - name: Install test dependencies
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps --requirement requirements-test.txt  # NOSONAR: unprivileged job; the hash-pinned test requirement has no Python 3.15 wheel yet
 
+      # The release the caps skill pins, checked against its SHA256SUMS digest.
+      # A repin of the skill without this step fails the test that runs it.
+      - name: Install the pinned tax calculators
+        env:
+          CALCULATORS_VERSION: "2.3.0"
+          CALCULATORS_SHA256: "862b1fb5aa3de52a266007a2a8d3a3147d4670e032ffeeeeef6ef93a90fabc3c"
+        run: |
+          set -euo pipefail
+          archive="australian-tax-calculators-${CALCULATORS_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          mkdir -p "$RUNNER_TEMP/calculators"
+          cd "$RUNNER_TEMP/calculators"
+          curl --proto '=https' --proto-redir '=https' -fsSLO "https://github.com/ryanduguid/australian-accounting/releases/download/australian-tax-calculators/v${CALCULATORS_VERSION}/$archive"
+          echo "${CALCULATORS_SHA256}  $archive" | sha256sum --check --strict -
+          tar -xzf "$archive" australian-tax-calculators
+          echo "AUS_TAX_CALCULATORS=$PWD/australian-tax-calculators" >> "$GITHUB_ENV"
+
+      # Without the calculator its test would skip and still look green.
+      - name: Install must have provided the tax calculators
+        run: test -x "$AUS_TAX_CALCULATORS"
+
       - name: Verify skill metadata
         run: python -m unittest discover -s tests -v
 
