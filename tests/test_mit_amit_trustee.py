@@ -91,6 +91,9 @@ class MitAmitTrusteeTests(unittest.TestCase):
         self.assertIn("up to 3 years more under s 12A-110(9) and (10)", withholding)
         self.assertIn("up to 3 months more under s 12-405(4) and (5)", withholding)
         self.assertIn("is not another fund payment (s 12A-110(8)", withholding)
+        # Act No. 112, 2026, Schedule 4 items 98 to 101: indexation comes out of step 2 of the method statement.
+        self.assertIn("(ss 12-405(6) and (7) and 12A-110(11) and (12) in Schedule 1 to the TAA 1953)", withholding)
+        self.assertIn("For the income year that includes 1 July 2027 and later income years", withholding)
         hand_off = text().split("## Hand-off and checks", 1)[1]
         self.assertIn("no withholding rate appears without the payment's character split", hand_off)
 
