@@ -114,11 +114,12 @@ jobs:
           tar -xzf "$archive" australian-tax-calculators
           echo "AUS_TAX_CALCULATORS=$PWD/australian-tax-calculators" >> "$GITHUB_ENV"
 
+      # Without the calculator its test would skip and still look green.
+      - name: Install must have provided the tax calculators
+        run: test -x "$AUS_TAX_CALCULATORS"
+
       - name: Verify skill metadata
-        # Without the calculator its test would skip and still look green.
-        run: |
-          test -x "$AUS_TAX_CALCULATORS"
-          python -m unittest discover -s tests -v
+        run: python -m unittest discover -s tests -v
 
   # The native Rust tooling in tools/accounting-skills. Its build-coverage,
   # sweep-outcome, prepare-trial and build-plugin-evals commands are the only
