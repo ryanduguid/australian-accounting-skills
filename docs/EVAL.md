@@ -552,10 +552,10 @@ command's output differ, so a change to a skill's citations updates it.
 
 <!-- check-citations summary -->
 ```text
-Income Tax Assessment Act 1997 (Cth): 559 sections, 555 found, 4 listed exceptions, 0 absent.
+Income Tax Assessment Act 1997 (Cth): 560 sections, 556 found, 4 listed exceptions, 0 absent.
 Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 283 sections, 281 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 246 sections, 245 found, 1 listed exceptions, 0 absent.
-Taxation Administration Act 1953 (Cth): 233 sections, 233 found, 0 listed exceptions, 0 absent.
+Taxation Administration Act 1953 (Cth): 234 sections, 234 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 207 sections, 207 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 145 sections, 141 found, 4 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 118 sections, 117 found, 1 listed exceptions, 0 absent.
@@ -617,8 +617,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-3111 of 3111 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2715 of 2715 legislative sections.
-2435 of 2715 resolved sections checked against an index of their Act: 2421 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
+3113 of 3113 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2717 of 2717 legislative sections.
+2437 of 2717 resolved sections checked against an index of their Act: 2423 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
