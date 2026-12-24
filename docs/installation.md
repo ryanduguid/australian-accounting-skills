@@ -218,9 +218,9 @@ Payday Super tools, when available, to cross-check their own calculations;
 the current primary-source checks in each skill still run. In 0.17.2 its `calculate_tax_worksheet` tool runs
 `australian-tax-calculators` 2.3.2 or a later 2.3 release. On x86-64 Windows and Linux, `uvx` installs one from PyPI
 with the server, and it may be a later release than the skills pin. On other platforms the tool refuses until you
-build the executable, and the other tools work. Each skill with a Tax calculators section says how to download and verify the
+install or build the executable, and the other tools work. Each skill with a Tax calculators section says how to download and verify the
 [2.3.6 release](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.6)
-and runs its commands directly. To have the server run that executable too, or one you built, set 2 variables in
+and runs its commands directly. To have the server run that executable too, or one you installed or built yourself, set 2 variables in
 the environment that starts it: `AUS_TAX_CALCULATORS_BIN` to the executable's absolute path and
 `AUS_TAX_CALCULATORS_SHA256` to its SHA-256. The server refuses 2.3.0 and 2.3.1.
 To run the skills without the server, disable it with
