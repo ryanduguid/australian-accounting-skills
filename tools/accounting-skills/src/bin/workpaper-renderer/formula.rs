@@ -9,6 +9,9 @@ use crate::formula_funcs::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
+/// The most cells a range may cover: 1 full column of a worksheet.
+const MAX_RANGE_CELLS: usize = 1_048_576;
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CellCoord {
     pub sheet: String,
@@ -410,6 +413,13 @@ impl<'a, 'b> Parser<'a, 'b> {
             return Ok(None);
         };
         self.pos += 3;
+        let rows = r1.abs_diff(r2).saturating_add(1);
+        let cols = c1.abs_diff(c2).saturating_add(1);
+        if rows.saturating_mul(cols) > MAX_RANGE_CELLS {
+            return Err(EvalError::Policy(format!(
+                "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
+            )));
+        }
         let mut values = Vec::new();
         for row in r1.min(r2)..=r1.max(r2) {
             for col in c1.min(c2)..=c1.max(c2) {
@@ -424,7 +434,10 @@ impl<'a, 'b> Parser<'a, 'b> {
     }
 
     fn parse_iferror(&mut self) -> Result<Value, EvalError> {
-        let first = self.parse_comparison();
+        let first = match self.parse_comparison() {
+            Err(policy @ EvalError::Policy(_)) => return Err(policy),
+            first => first,
+        };
         if self.next() != Some(Token::Comma) {
             return Err(EvalError::Formula(
                 "#VALUE!: IFERROR requires 2 arguments".to_owned(),
@@ -436,11 +449,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
             ));
         }
-        match first {
-            Ok(v) => Ok(v),
-            Err(policy @ EvalError::Policy(_)) => Err(policy),
-            Err(EvalError::Formula(_)) => Ok(fallback),
-        }
+        Ok(first.unwrap_or(fallback))
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {

@@ -39,16 +39,36 @@ fn split_pipe_row(line: &str) -> Vec<String> {
         .collect()
 }
 
+/// Whether `number` is written as an amount: digits with any commas in groups
+/// of 3 and any decimals. A leading zero, a letter, more whole digits than a
+/// number cell keeps, or a plus sign with neither comma nor decimal point mark
+/// an identifier, such as a BSB, account code or phone number, whose cell must
+/// stay as typed.
+fn is_amount(number: &str) -> bool {
+    let signs: &[char] = if number.contains([',', '.']) {
+        &['-', '+']
+    } else {
+        &['-']
+    };
+    let unsigned = number.strip_prefix(signs).unwrap_or(number);
+    let (whole, decimals) = unsigned.split_once('.').unwrap_or((unsigned, ""));
+    let digits = |part: &str| part.bytes().all(|b| b.is_ascii_digit());
+    let mut groups = whole.split(',');
+    let first = groups.next().unwrap_or_default();
+    let grouped = !whole.contains(',') || (1..=3).contains(&first.len());
+    digits(first)
+        && digits(decimals)
+        && grouped
+        && groups.all(|group| group.len() == 3 && digits(group))
+        && !(whole.len() > 1 && whole.starts_with('0'))
+        && whole.bytes().filter(u8::is_ascii_digit).count() <= 15
+}
+
 fn parse_cell_from_markdown(text: &str) -> CellSpec {
     let trimmed = text.trim();
-    let numeric = trimmed
-        .strip_prefix('$')
-        .unwrap_or(trimmed)
-        .replace(',', "");
-    if !numeric.is_empty()
-        && !trimmed.starts_with('=')
-        && let Ok(value) = numeric.parse::<f64>()
-        && value.is_finite()
+    let number = trimmed.strip_prefix('$').unwrap_or(trimmed);
+    if is_amount(number)
+        && let Ok(value) = number.replace(',', "").parse::<f64>()
     {
         return CellSpec::Number(value);
     }

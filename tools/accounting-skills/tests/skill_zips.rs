@@ -347,7 +347,7 @@ fn a_path_that_could_leave_its_folder_is_refused() {
             .unwrap_err()
             .to_string();
         assert!(
-            error.contains("cannot be a ZIP entry name"),
+            error.contains("cannot be a shipped file name"),
             "{name}: {error}"
         );
         assert!(!out.path().join("zips").exists(), "{name}");

@@ -258,6 +258,11 @@ fn parse_ls_tree(listing: &str, sources: &[(&str, &str)]) -> Result<Vec<(String,
         let (meta, path) = record
             .split_once('\t')
             .ok_or("unexpected git ls-tree output")?;
+        // Git on Linux accepts `\` in a name. Windows, or an extractor that
+        // reads it as a separator, could write outside the folder.
+        if path.contains('\\') || path.split('/').any(|part| matches!(part, "" | "." | "..")) {
+            return Err(format!("{path:?} cannot be a shipped file name").into());
+        }
         let fields: Vec<&str> = meta.split(' ').collect();
         let [mode, _, oid] = fields[..] else {
             return Err("unexpected git ls-tree output".into());
@@ -451,6 +456,9 @@ mod tests {
         assert!(
             parse_ls_tree("100644 blob abc\tother.md\0", &[("README.md", "README.md")]).is_err()
         );
+        let listing = "100644 blob abc\tcommands/..\\..\\outside.md\0";
+        let error = parse_ls_tree(listing, &[("commands", "commands")]).unwrap_err();
+        assert!(error.to_string().contains("cannot be a shipped file name"));
         assert!(parse_cat_file_header("abc", "abc missing\n").is_err());
         let dir = tempfile::tempdir().expect("tempdir");
         assert!(blobs_with("nonexistent-git-binary-w4f", dir.path(), &[]).is_err());

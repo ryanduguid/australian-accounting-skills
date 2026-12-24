@@ -228,8 +228,20 @@ fn run() -> Result<u8, String> {
     }
 }
 
+/// A formula is evaluated by recursion, 1 level for each cell not yet evaluated
+/// that it leads to, so a summary sheet that reads a ledger's closing balance
+/// goes as deep as the ledger is long. The main thread's 1 MiB on Windows ran
+/// out at about 500 rows. This raises the limit rather than removing it.
+const STACK_BYTES: usize = 256 << 20;
+
 fn main() -> ExitCode {
-    match run() {
+    let result = std::thread::Builder::new()
+        .stack_size(STACK_BYTES)
+        .spawn(run)
+        .expect("the system can start a thread")
+        .join()
+        .expect("the renderer's panic is reported above");
+    match result {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
             eprintln!("{error}");
