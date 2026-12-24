@@ -1,3 +1,38 @@
+# v0.18.0
+
+The release includes 130 skills, 284 fabricated validation cards and 182
+routing prompts. The 2 figures cards still cover 7 lodged return fields.
+
+## Tax worksheets
+
+- The skills use `australian-tax-calculators` 2.3.6, and the Claude Code
+  plugin starts `aus-accounting-mcp` 0.17.2. On x86-64 Windows and Linux the
+  plugin installs a 2.3 release of the calculators with the server.
+- Land tax, foreign surcharge and Victorian property tax steps cover 2027.
+  First home owner grant steps cover contracts to 30 June 2027.
+- The general interest charge and shortfall interest charge rates cover
+  January to March 2027.
+- The contribution caps guide shows how to enter the July 2026 relief.
+- The not-for-profit workflow marks a charity's current position as not
+  assessed when the register copy is more than 31 days old, and sends the
+  reviewer to the public register.
+
+## Other changes
+
+- `au-mit-amit-trustee` covers the change to managed investment trust fund
+  payments from the 2027-28 income year.
+- Word, Excel and PDF workpapers share the same colours, headings and review
+  notice.
+
+## Verification
+
+Of the 284 cards, 113 have a confirmed pass against the current checks.
+Three need a rerun because their checks changed, 12 have unconfirmed
+observations and 156 have no recorded run. See the [validation results](https://github.com/ryanduguid/australian-accounting-skills/blob/v0.18.0/docs/ACCURACY.md).
+
+The plugin's server command was run on Windows with the 2.3.6 calculators. It
+listed 29 tools and returned 100.00 GST on 1,100.00.
+
 # v0.17.0
 
 The release includes 130 skills, 284 fabricated validation cards and 182
