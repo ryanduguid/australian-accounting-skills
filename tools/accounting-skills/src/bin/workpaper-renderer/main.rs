@@ -228,9 +228,10 @@ fn run() -> Result<u8, String> {
     }
 }
 
-/// A formula is evaluated by recursion, 1 level for each cell it refers to in
-/// turn, so a running balance needs a stack as deep as its ledger is long. The
-/// main thread's 1 MiB on Windows ran out at about 500 rows.
+/// A formula is evaluated by recursion, 1 level for each cell not yet evaluated
+/// that it leads to, so a summary sheet that reads a ledger's closing balance
+/// goes as deep as the ledger is long. The main thread's 1 MiB on Windows ran
+/// out at about 500 rows. This raises the limit rather than removing it.
 const STACK_BYTES: usize = 256 << 20;
 
 fn main() -> ExitCode {

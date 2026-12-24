@@ -470,6 +470,8 @@ fn markdown_identifiers_stay_as_typed_and_amounts_become_numbers() {
         "1,2,3",
         "1234,567",
         "1.234,56",
+        "1234567890123456",
+        "--5.00",
         "$",
     ];
     let amounts = [
@@ -478,6 +480,10 @@ fn markdown_identifiers_stay_as_typed_and_amounts_become_numbers() {
         ("0.50", "0.5"),
         (".25", "0.25"),
         ("62000", "62000"),
+        ("123456789012345", "123456789012345"),
+        ("33.333333333333336", "33.333333333333336"),
+        ("+400.00", "400"),
+        ("+1,250", "1250"),
     ];
     let mut md = String::from("# Codes\n\n## Codes\n\n| Item |\n| --- |\n");
     for cell in identifiers
@@ -532,7 +538,15 @@ fn a_long_running_balance_renders_and_an_oversized_range_is_refused() {
             report.contains("covers more than 1048576 cells"),
             "{range}: {report:.600}"
         );
+        let archive = String::from_utf8_lossy(&fs::read(&xlsx_path).unwrap()).into_owned();
+        assert!(archive.contains("<v>#REF!</v>"), "{range}");
     }
+
+    // IFERROR must not turn the refusal into its fallback or another message.
+    let output = render("=IFERROR(SUM(Ledger!A1:A1048577), 0)");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let report = fs::read_to_string(&report_path).unwrap();
+    assert!(report.contains("covers more than 1048576 cells"));
 }
 
 #[test]

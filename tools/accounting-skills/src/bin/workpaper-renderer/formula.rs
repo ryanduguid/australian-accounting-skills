@@ -417,7 +417,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         let cols = c1.abs_diff(c2).saturating_add(1);
         if rows.saturating_mul(cols) > MAX_RANGE_CELLS {
             return Err(EvalError::Policy(format!(
-                "{a}:{b} covers more than {MAX_RANGE_CELLS} cells"
+                "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
             )));
         }
         let mut values = Vec::new();
@@ -434,7 +434,10 @@ impl<'a, 'b> Parser<'a, 'b> {
     }
 
     fn parse_iferror(&mut self) -> Result<Value, EvalError> {
-        let first = self.parse_comparison();
+        let first = match self.parse_comparison() {
+            Err(policy @ EvalError::Policy(_)) => return Err(policy),
+            first => first,
+        };
         if self.next() != Some(Token::Comma) {
             return Err(EvalError::Formula(
                 "#VALUE!: IFERROR requires 2 arguments".to_owned(),
@@ -446,11 +449,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
             ));
         }
-        match first {
-            Ok(v) => Ok(v),
-            Err(policy @ EvalError::Policy(_)) => Err(policy),
-            Err(EvalError::Formula(_)) => Ok(fallback),
-        }
+        Ok(first.unwrap_or(fallback))
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
