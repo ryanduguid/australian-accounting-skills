@@ -228,8 +228,19 @@ fn run() -> Result<u8, String> {
     }
 }
 
+/// A formula is evaluated by recursion, 1 level for each cell it refers to in
+/// turn, so a running balance needs a stack as deep as its ledger is long. The
+/// main thread's 1 MiB on Windows ran out at about 500 rows.
+const STACK_BYTES: usize = 256 << 20;
+
 fn main() -> ExitCode {
-    match run() {
+    let result = std::thread::Builder::new()
+        .stack_size(STACK_BYTES)
+        .spawn(run)
+        .expect("the system can start a thread")
+        .join()
+        .expect("the renderer's panic is reported above");
+    match result {
         Ok(code) => ExitCode::from(code),
         Err(error) => {
             eprintln!("{error}");

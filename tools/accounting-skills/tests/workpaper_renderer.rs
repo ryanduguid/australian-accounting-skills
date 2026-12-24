@@ -457,6 +457,85 @@ fn parses_markdown_workpaper_and_paginates_long_pdf() {
 }
 
 #[test]
+fn markdown_identifiers_stay_as_typed_and_amounts_become_numbers() {
+    let dir = tempfile::tempdir().unwrap();
+    let md_path = dir.path().join("codes.md");
+    let xlsx_path = dir.path().join("codes.xlsx");
+    let identifiers = [
+        "062000",
+        "-012",
+        "+61412345678",
+        "1E5",
+        "12345678901234567890",
+        "1,2,3",
+        "1234,567",
+        "1.234,56",
+        "$",
+    ];
+    let amounts = [
+        ("$50,000.00", "50000"),
+        ("-1,234.50", "-1234.5"),
+        ("0.50", "0.5"),
+        (".25", "0.25"),
+        ("62000", "62000"),
+    ];
+    let mut md = String::from("# Codes\n\n## Codes\n\n| Item |\n| --- |\n");
+    for cell in identifiers
+        .iter()
+        .chain(amounts.iter().map(|(text, _)| text))
+    {
+        md.push_str(&format!("| {cell} |\n"));
+    }
+    fs::write(&md_path, md).unwrap();
+    let output = render_cmd(&md_path, &[("--xlsx", &xlsx_path)]);
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let archive = String::from_utf8_lossy(&fs::read(&xlsx_path).unwrap()).into_owned();
+    for text in identifiers {
+        assert!(archive.contains(&format!(">{text}</t>")), "{text}");
+    }
+    for (text, value) in amounts {
+        assert!(archive.contains(&format!("<v>{value}</v>")), "{text}");
+    }
+}
+
+#[test]
+fn a_long_running_balance_renders_and_an_oversized_range_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("ledger.json");
+    let xlsx_path = dir.path().join("ledger.xlsx");
+    let report_path = dir.path().join("ledger-report.json");
+    let render = |summary: &str| {
+        let ledger: Vec<Value> = std::iter::once(json!(["1", 1]))
+            .chain((2..=5000).map(|n| json!([n.to_string(), {"formula": format!("=B{n}+1")}])))
+            .collect();
+        let workpaper = json!({"title": "Running balance", "sheets": [
+            {"name": "Summary", "headers": ["Item", "Value"], "rows": [["Closing", {"formula": summary}]]},
+            {"name": "Ledger", "headers": ["Line", "Balance"], "rows": ledger},
+        ]});
+        fs::write(&input, workpaper.to_string()).unwrap();
+        render_cmd(
+            &input,
+            &[("--xlsx", &xlsx_path), ("--report", &report_path)],
+        )
+    };
+
+    let output = render("=Ledger!B5001");
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let archive = String::from_utf8_lossy(&fs::read(&xlsx_path).unwrap()).into_owned();
+    assert!(archive.contains("<v>5000</v>"));
+
+    for range in ["A1:A1048577", "A1:B600000", "A1:A18446744073709551615"] {
+        let output = render(&format!("=SUM(Ledger!{range})"));
+        assert_eq!(output.status.code(), Some(1), "{range}: {output:?}");
+        let report = fs::read_to_string(&report_path).unwrap();
+        assert!(
+            report.contains("covers more than 1048576 cells"),
+            "{range}: {report:.600}"
+        );
+    }
+}
+
+#[test]
 fn verify_xlsx_rejects_corrupted_archive() {
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("simple.json");
