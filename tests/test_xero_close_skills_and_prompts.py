@@ -106,7 +106,7 @@ class XeroCloseSkillsTests(unittest.TestCase):
             "`australian-tax-calculators`",
             "`payday-super-check`",
             "australian-tax-calculators/v2.3.6",
-            "CALC236CALC236CALC236CALC236CALC236CALC2",
+            "ca8d9289bf20d5c94fb60b5928968ea9301e6d82",
             "--refusal-json",
             "scope_confirmed",
             "never as a fallback when a local tool refuses",

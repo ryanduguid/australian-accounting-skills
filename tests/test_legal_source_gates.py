@@ -355,7 +355,7 @@ class LegalSourceGateTests(unittest.TestCase):
         "1.1.0": ("c4a716a25f065ccc957c5db83dec711251cb4121", "0.11.0"),
         "1.2.0": ("31ecb4022aa0127ae9f672798d1d9fbfe6388e85", "0.12.0"),
         "1.4.0": ("007d4271766269f50c22d0224b94b49e70ccfd17", "0.13.0"),
-        "2.3.6": ("CALC236CALC236CALC236CALC236CALC236CALC2", "0.17.2"),
+        "2.3.6": ("ca8d9289bf20d5c94fb60b5928968ea9301e6d82", "0.17.2"),
     }
 
     #: The aus-accounting-mcp release each commit the plugin may start is.
