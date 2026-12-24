@@ -102,8 +102,8 @@ jobs:
       # A repin of the skill without this step fails the test that runs it.
       - name: Install the pinned tax calculators
         env:
-          CALCULATORS_VERSION: "2.3.0"
-          CALCULATORS_SHA256: "862b1fb5aa3de52a266007a2a8d3a3147d4670e032ffeeeeef6ef93a90fabc3c"
+          CALCULATORS_VERSION: "2.3.6"
+          CALCULATORS_SHA256: "55852a4158ac54d968d93a33b76769d645960d31200549ad6efe753cd317d915"
         run: |
           set -euo pipefail
           archive="australian-tax-calculators-${CALCULATORS_VERSION}-x86_64-unknown-linux-musl.tar.gz"

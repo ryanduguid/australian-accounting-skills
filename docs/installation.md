@@ -11,7 +11,7 @@ tested. The sections below give the commands. The MCP server is the optional
 | [Codex plugin at the release tag](#tagged-130-workflow-release) | v0.17.0 tag | No | Yes | Codex CLI 0.177.3 installed all 125 skills from v0.12.0 on Linux on 12 December 2026; not rerun on v0.17.0 | [Tested from v0.7.0 to v0.12.0](#upgrading-from-an-earlier-release) by removing the plugin and its marketplace first |
 | [Claude.ai or desktop app upload](#claudeai-or-the-claude-desktop-app-without-a-terminal) | v0.17.0 tag (release bundle of skill ZIPs, or source ZIP as a fallback), or the same tag or the default branch through [ZIPs built from a checkout](#upload-zips-built-from-a-checkout) | No | No for the upload; yes to check the checksum or build the ZIPs | Not separately tested; steps follow Anthropic's article as read on 31 October 2026. Earlier, the v0.9.0 bundle's checksum and its 113 inner ZIPs were checked on Linux on 6 December 2026; no upload was tried | Not documented |
 | [ChatGPT upload or workspace import](#chatgpt-without-a-terminal) | v0.17.0 tag through the release bundle's skill ZIPs, or the default branch through ZIPs built from a checkout; for a workspace import, the tag or branch the administrator enters | No | No for the upload or import; yes to check the checksum or build the ZIPs | Not tested: no workspace was available. Steps follow OpenAI's articles as read on 13 November 2026 | Workspace import: daily sync, documented by OpenAI; not tested. Upload: not documented |
-| [Claude Code plugin, development](#claude-code-plugin) | Default branch | Yes, `aus-accounting-mcp` 0.17.0 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git, and its tax worksheets the separately installed `australian-tax-calculators` 2.3.0 executable | No for `/plugin` in a session; yes for `claude plugin` | `/context` measured the 97-skill listing at commit 472112e on 5 November 2026; `claude mcp list` reported the 0.9.0 server connected on Linux on 15 November 2026; the 0.12.0 server answered `tools/list` with 27 tools on Linux on 24 November 2026, the 0.13.0 server with 29 tools and the 1.4.0 executable on 26 November 2026, and the 0.14.2 server with 29 tools and its GST worksheet running the 2.0.0 Windows executable on 8 December 2026. On 13 December 2026, 0.15.0 returned 29 tools and ran the GST, GIC and SIC checks with the 2.1.1 Windows executable. On 22 December 2026 the 0.17.0 server returned 29 tools and its GST check passed with the 2.3.0 Linux executable. These checks ran outside Claude Code | Not documented |
+| [Claude Code plugin, development](#claude-code-plugin) | Default branch | Yes, `aus-accounting-mcp` 0.17.2 from its release commit through `uvx`; needs Python 3.14 or later, uv and Git. Its tax worksheets need the `australian-tax-calculators` executable, 2.3.2 or a later 2.3 release, which installs with the server on x86-64 Windows and Linux only | No for `/plugin` in a session; yes for `claude plugin` | `/context` measured the 97-skill listing at commit 472112e on 5 November 2026; `claude mcp list` reported the 0.9.0 server connected on Linux on 15 November 2026; the 0.12.0 server answered `tools/list` with 27 tools on Linux on 24 November 2026, the 0.13.0 server with 29 tools and the 1.4.0 executable on 26 November 2026, and the 0.14.2 server with 29 tools and its GST worksheet running the 2.0.0 Windows executable on 8 December 2026. On 13 December 2026, 0.15.0 returned 29 tools and ran the GST, GIC and SIC checks with the 2.1.1 Windows executable. On 22 December 2026 the 0.17.0 server returned 29 tools and its GST check passed with the 2.3.0 Linux executable. These checks ran outside Claude Code; no run of 0.17.2 is recorded | Not documented |
 | [Codex plugin, development](#codex-plugin) | Default branch | No | Yes | None recorded | Not documented |
 | [Cursor plugin, development](#cursor-plugin) | Default branch in the local plugins folder; the tracked branch in a team marketplace | No | Yes for the local folder; no for a team marketplace | Not tested; the manifest has not been loaded in Cursor | Team marketplace: **Refresh** in the dashboard, documented by Cursor; not tested. Local folder: not documented |
 | [Skills CLI from GitHub](#any-agent-via-the-skills-cli) | Default branch | No | Yes | `--agent opencode` copied all 97 skills from `main` at 472112e on 5 November 2026; install and discovery only, on Linux | `npx --yes skills@1.5.22 update`, documented in the skills CLI README at v1.5.22; not tested |
@@ -210,19 +210,19 @@ present at the repository revision it installs under the stable namespace:
 The skills then register as `australian-accounting-skills:bas-preparation` and so on.
 
 The development plugin also starts the local [Aus Accounting MCP](https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp)
-server, pinned to `aus-accounting-mcp` 0.17.0 by its release commit `ef4b96bf9bead23a53a2f3725a0f6d2e532c65a5`
+server, pinned to `aus-accounting-mcp` 0.17.2 by its release commit `585d50b5f64f718b267b02536ef0ac4cd51e5bcb`
 and launched with `uvx`, so it needs Python 3.14 or later, [uv](https://docs.astral.sh/uv/) and Git on the path.
 The first launch builds the package from that commit. The client calls the local server over standard input and output.
 The `div7a-compliance` and `contractor-super-tpar` skills use its Division 7A and
 Payday Super tools, when available, to cross-check their own calculations;
-the current primary-source checks in each skill still run. In 0.17.0 its `calculate_tax_worksheet` tool runs only the
-[`australian-tax-calculators` 2.3.0](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.0)
-executable, which the plugin does not install: without it on the path, or named by its absolute path in
-`AUS_TAX_CALCULATORS_BIN`, that tool refuses and names the release, and the other tools work. Each skill with a
-Tax calculators section says how to download and verify that 2.3.0 release and runs its commands directly.
-If you use 2.3.1 elsewhere, keep both executables. Set `AUS_TAX_CALCULATORS_BIN` to the absolute
-path of the verified 2.3.0 executable in the environment that starts this server. The server
-checks the exact version, so a 2.3.1 executable on the path alone will not run these worksheets.
+the current primary-source checks in each skill still run. In 0.17.2 its `calculate_tax_worksheet` tool runs
+`australian-tax-calculators` 2.3.2 or a later 2.3 release. On x86-64 Windows and Linux, `uvx` installs one from PyPI
+with the server, and it may be a later release than the skills pin. On other platforms the tool refuses until you
+install or build the executable, and the other tools work. Each skill with a Tax calculators section says how to download and verify the
+[2.3.6 release](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.6)
+and runs its commands directly. To have the server run that executable too, or one you installed or built yourself, set 2 variables in
+the environment that starts it: `AUS_TAX_CALCULATORS_BIN` to the executable's absolute path and
+`AUS_TAX_CALCULATORS_SHA256` to its SHA-256. The server refuses 2.3.0 and 2.3.1.
 To run the skills without the server, disable it with
 `/mcp` in Claude Code. The `npx skills` and Codex routes do not start it.
 
