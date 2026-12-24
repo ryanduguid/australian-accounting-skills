@@ -9,18 +9,18 @@
 
 <div align="center">
 
-[verify](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/verify.yml)
-[Codecov](https://codecov.io/gh/ryanduguid/australian-accounting-skills)
-[![Mutation score (citation checks)](.github/mutation-score/badge.svg)](.github/mutation-score/report.md)
-[CodeQL](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml)
-[SonarCloud](https://sonarcloud.io/summary/new_code?id=ryanduguid_australian-accounting-skills)
-[Codacy grade](https://app.codacy.com/gh/ryanduguid/australian-accounting-skills/dashboard)<br>
-[OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/ryanduguid/australian-accounting-skills)
-[OpenSSF Best Practices](https://www.bestpractices.dev/projects/15423)
+[![verify](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/verify.yml)
+[![Codecov](https://codecov.io/gh/ryanduguid/australian-accounting-skills/graph/badge.svg)](https://codecov.io/gh/ryanduguid/australian-accounting-skills)
+[![Mutation score (citation checks)](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fryanduguid%2Faustralian-accounting-skills%2Fmain%2F.github%2Fmutation-score%2Fbadge.json)](.github/mutation-score/report.md)
+[![CodeQL](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml)
+[![SonarCloud](https://sonarcloud.io/api/project_badges/measure?project=ryanduguid_australian-accounting-skills&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ryanduguid_australian-accounting-skills)
+[![Codacy code quality](https://app.codacy.com/project/badge/Grade/b46694168d304886be1287d54cf33923)](https://app.codacy.com/gh/ryanduguid/australian-accounting-skills/dashboard)<br>
+[![OpenSSF Scorecard](https://raw.githubusercontent.com/ryanduguid/.github/badges/ryanduguid/australian-accounting-skills.svg)](https://scorecard.dev/viewer/?uri=github.com/ryanduguid/australian-accounting-skills)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15423/badge)](https://www.bestpractices.dev/projects/15423)
 [![SLSA provenance](.github/assets/badges/slsa.svg)](https://github.com/ryanduguid/australian-accounting-skills/attestations)
 [![VirusTotal](.github/assets/badges/virustotal.svg)](https://github.com/ryanduguid/australian-accounting-skills/releases/latest)
-[dependency status](https://deps.rs/repo/github/ryanduguid/australian-accounting-skills?path=tools/accounting-skills)<br>
-[release](https://github.com/ryanduguid/australian-accounting-skills/releases/latest)
+[![dependency status](https://deps.rs/repo/github/ryanduguid/australian-accounting-skills/status.svg?path=tools/accounting-skills)](https://deps.rs/repo/github/ryanduguid/australian-accounting-skills?path=tools/accounting-skills)<br>
+[![release](https://img.shields.io/github/v/release/ryanduguid/australian-accounting-skills?label=release&color=66023C&labelColor=000000&style=flat)](https://github.com/ryanduguid/australian-accounting-skills/releases/latest)
 [![licence: Apache-2.0](.github/assets/badges/licence.svg)](LICENSE)
 
 [Install](#install) · [Start here](#start-here) · [First run](#first-run) · [Privacy](#privacy) · [Skill catalogue](docs/skill-catalogue.md) · [Prompt library](docs/prompt-library.md) · [Validation](validation/README.md) · [Accuracy](docs/ACCURACY.md) · [Licence](#licence)
