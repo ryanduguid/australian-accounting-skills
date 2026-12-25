@@ -136,14 +136,13 @@ fn table_xml(headers: &[String], rows: &[Vec<String>]) -> String {
     xml
 }
 
+fn heading(text: &str, style: &str) -> String {
+    paragraph(text, Some(style), true, Some("66023C"))
+}
+
 fn append_cover(body: &mut String, wp: &Workpaper) {
     body.push_str(&shaded_banner(DRAFT_BANNER));
-    body.push_str(&paragraph(
-        &wp.title,
-        Some("Heading1"),
-        true,
-        Some("66023C"),
-    ));
+    body.push_str(&heading(&wp.title, "Heading1"));
     let unverified = wp.unverified_mentions();
     let meta_rows = vec![
         vec!["Entity code".to_owned(), wp.entity_code.clone()],
@@ -170,24 +169,14 @@ fn append_cover(body: &mut String, wp: &Workpaper) {
         )));
     }
     if !wp.summary.is_empty() {
-        body.push_str(&paragraph(
-            "Summary",
-            Some("Heading2"),
-            true,
-            Some("66023C"),
-        ));
+        body.push_str(&heading("Summary", "Heading2"));
         body.push_str(&paragraph(&wp.summary, None, false, None));
     }
 }
 
 fn append_sections(body: &mut String, wp: &Workpaper) {
     for section in &wp.sections {
-        body.push_str(&paragraph(
-            &section.heading,
-            Some("Heading2"),
-            true,
-            Some("66023C"),
-        ));
+        body.push_str(&heading(&section.heading, "Heading2"));
         for p in &section.paragraphs {
             body.push_str(&paragraph(p, None, false, None));
         }
@@ -204,12 +193,7 @@ fn append_exceptions(body: &mut String, wp: &Workpaper) {
     if wp.exceptions.is_empty() {
         return;
     }
-    body.push_str(&paragraph(
-        "Reviewer exception register",
-        Some("Heading2"),
-        true,
-        Some("66023C"),
-    ));
+    body.push_str(&heading("Reviewer exception register", "Heading2"));
     let rows = wp.exception_rows();
     let headers = Workpaper::exception_headers();
     body.push_str(&table_xml(&headers, &rows));
@@ -219,12 +203,7 @@ fn append_sources(body: &mut String, wp: &Workpaper) {
     if wp.sources.is_empty() {
         return;
     }
-    body.push_str(&paragraph(
-        "Primary sources checked",
-        Some("Heading2"),
-        true,
-        Some("66023C"),
-    ));
+    body.push_str(&heading("Primary sources checked", "Heading2"));
     let rows = wp.source_rows();
     let headers = Workpaper::source_headers();
     body.push_str(&table_xml(&headers, &rows));

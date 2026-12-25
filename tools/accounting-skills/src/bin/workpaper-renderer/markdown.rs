@@ -165,9 +165,7 @@ impl ParserState {
         }
         self.current.bullets.push(text);
     }
-}
 
-impl ParserState {
     fn step_line(&mut self, lines: &[&str], index: usize) -> usize {
         let trimmed = lines[index].trim();
         if trimmed.is_empty() {

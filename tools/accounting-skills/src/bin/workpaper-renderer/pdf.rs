@@ -142,15 +142,9 @@ impl PdfBuilder {
         Ok(())
     }
 
-    fn write_wrapped(
-        &mut self,
-        text: &str,
-        font: &str,
-        size: f32,
-        max_chars: usize,
-    ) -> Result<(), String> {
+    fn write_wrapped(&mut self, text: &str, max_chars: usize) -> Result<(), String> {
         for line in wrap_text(text, max_chars) {
-            self.write_line(&line, font, size, BLACK)?;
+            self.write_line(&line, "F1", 10.0, BLACK)?;
         }
         Ok(())
     }
@@ -266,16 +260,16 @@ pub fn render_pdf(wp: &Workpaper) -> Result<Vec<u8>, String> {
     pdf.y -= 6.0;
     if !wp.summary.is_empty() {
         pdf.write_line("Summary", "F2", 12.0, PURPLE)?;
-        pdf.write_wrapped(&wp.summary, "F1", 10.0, 88)?;
+        pdf.write_wrapped(&wp.summary, 88)?;
         pdf.y -= 6.0;
     }
     for section in &wp.sections {
         pdf.write_line(&section.heading, "F2", 12.0, PURPLE)?;
         for p in &section.paragraphs {
-            pdf.write_wrapped(p, "F1", 10.0, 88)?;
+            pdf.write_wrapped(p, 88)?;
         }
         for b in &section.bullets {
-            pdf.write_wrapped(&format!("- {b}"), "F1", 10.0, 86)?;
+            pdf.write_wrapped(&format!("- {b}"), 86)?;
         }
         if let Some(tbl) = &section.table {
             pdf.write_table(&tbl.headers, &tbl.rows)?;
