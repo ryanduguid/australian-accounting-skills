@@ -17,13 +17,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import re
+import ssl
 import sys
+import threading
 import time
 import unicodedata
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -48,9 +52,11 @@ SKILLS_DIRECTORY = REPOSITORY / ".claude" / "skills"
 TIMEOUT = 30
 TRIES = 3
 RETRY_DELAY = 6.0
-# Spacing between requests to the same run. These are public sector sites
+# Spacing between requests to the same host. These are public sector sites
 # serving the source sweep. A courteous pace avoids a burst of requests.
 REQUEST_SPACING = 1.0
+MAX_WORKERS = 8
+_HOST_CONNS = threading.local()
 USER_AGENT = (
     "australian-accounting-skills source-refresh "
     "(+https://github.com/ryanduguid/australian-accounting-skills)"
@@ -374,6 +380,115 @@ def _open_checked_response(opener, url: str):
     raise AssertionError("unreachable: the last hop returns or raises")  # pragma: no cover
 
 
+class _PooledResponse:
+    """Adapt http.client.HTTPResponse to urllib's response contract with keep-alive."""
+
+    def __init__(self, pool: _HostConnections, key: tuple[str, str, int],
+                 conn: http.client.HTTPConnection, raw: http.client.HTTPResponse,
+                 url: str) -> None:
+        self._pool = pool
+        self._key = key
+        self._conn = conn
+        self._raw = raw
+        self.status = raw.status
+        self.reason = raw.reason
+        self.headers = raw.headers
+        self._url = url
+        self.closed = False
+        self._drained = False
+
+    def geturl(self) -> str:
+        return self._url
+
+    def read(self, amt: int = -1) -> bytes:
+        data = self._raw.read(amt)
+        if not data:
+            self._drained = True
+        return data
+
+    def close(self) -> None:
+        if self.closed:
+            return
+        self.closed = True
+        self._raw.close()
+        if self._drained and not self._raw.will_close:
+            self._pool.keep(self._key, self._conn)
+        else:
+            self._conn.close()
+
+    def __enter__(self) -> _PooledResponse:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+class _HostConnections:
+    """Per-worker keep-alive HTTP/HTTPS connections (one thread, no shared state)."""
+
+    def __init__(self) -> None:
+        self._conns: dict[tuple[str, str, int], http.client.HTTPConnection] = {}
+        self._ssl = ssl.create_default_context()
+
+    def _connect(self, key: tuple[str, str, int], timeout: float) -> http.client.HTTPConnection:
+        scheme, host, port = key
+        if scheme == "https":
+            return http.client.HTTPSConnection(host, port, timeout=timeout, context=self._ssl)
+        return http.client.HTTPConnection(host, port, timeout=timeout)
+
+    def keep(self, key: tuple[str, str, int], conn: http.client.HTTPConnection) -> None:
+        self._conns[key] = conn
+
+    def open(self, request: urllib.request.Request, timeout: float = TIMEOUT) -> _PooledResponse:
+        url = request.full_url
+        parts = urlsplit(url)
+        port = parts.port or (443 if parts.scheme == "https" else 80)
+        key = (parts.scheme, parts.hostname or "", port)
+        path = parts.path or "/"
+        if parts.query:
+            path = f"{path}?{parts.query}"
+        headers = dict(request.header_items())
+        headers.setdefault("Connection", "keep-alive")
+        reused = key in self._conns
+        conn = self._conns.pop(key, None) or self._connect(key, timeout)
+        conn.timeout = timeout
+        if conn.sock is not None:
+            conn.sock.settimeout(timeout)
+        try:
+            conn.request("GET", path, headers=headers)
+            raw = conn.getresponse()
+        except (http.client.HTTPException, ConnectionError):
+            conn.close()
+            if not reused:
+                raise
+            conn = self._connect(key, timeout)
+            conn.request("GET", path, headers=headers)
+            raw = conn.getresponse()
+        except Exception:
+            conn.close()
+            raise
+        response = _PooledResponse(self, key, conn, raw, url)
+        if raw.status != 200:
+            raise urllib.error.HTTPError(url, raw.status, raw.reason, raw.headers, response)  # type: ignore[arg-type]
+        return response
+
+    def close(self) -> None:
+        for conn in self._conns.values():
+            conn.close()
+        self._conns.clear()
+
+    def __enter__(self) -> _HostConnections:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
+
+def _host_key(url: str) -> tuple[str, int]:
+    parts = urlsplit(url)
+    return (parts.hostname or "", parts.port or (443 if parts.scheme == "https" else 80))
+
+
 def _interpret_response(response, target: str, include_text: bool) -> Fetched:
     """Close the response after destination validation and bounded interpretation."""
     with response:
@@ -382,15 +497,20 @@ def _interpret_response(response, target: str, include_text: bool) -> Fetched:
             raise SourcePolicyError("Unexpected response destination.")
         body = bounded_body(response)
         content_type = (response.headers.get_content_type() or "").lower()
-        digest, kind = body_digest(
-            body, content_type, response.headers.get_content_charset()
-        )
-        shell = (not digest and content_type in MARKUP_TYPES
-                 and client_rendered(body, response.headers.get_content_charset()))
-        text = (readable_text(body, response.headers.get_content_charset())
-                if include_text and content_type in MARKUP_TYPES else
-                body.decode(response.headers.get_content_charset() or "utf-8", errors="replace")
-                if include_text and content_type == "text/plain" else "")
+        charset = response.headers.get_content_charset()
+        shell = False
+        text = ""
+        if content_type in MARKUP_TYPES:
+            parser = _parsed(body, charset)
+            readable = parser.text()
+            digest, kind = (content_digest(readable), HTML_KIND) if readable else ("", HTML_KIND)
+            shell = not digest and parser.client_root
+            if include_text:
+                text = readable
+        else:
+            digest, kind = body_digest(body, content_type, charset)
+            if include_text and content_type == "text/plain":
+                text = body.decode(charset or "utf-8", errors="replace")
         return Fetched(
             status=response.status,
             final_url=final_url,
@@ -425,7 +545,9 @@ def fetch(url: str, *, tries: int = TRIES, delay: float = RETRY_DELAY,
     sweep's job is to tell a reviewer what to look at, and "this one can no
     longer be checked from CI" is exactly that kind of finding.
     """
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+    opener = getattr(_HOST_CONNS, "opener", None) or urllib.request.build_opener(
+        urllib.request.ProxyHandler({}), NoRedirect()
+    )
     last_error = ""
     for attempt in range(1, tries + 1):
         try:
@@ -634,15 +756,17 @@ def classify(record: dict[str, object], fetched: Fetched) -> tuple[str, str]:
     return UNCHANGED, "Readable text and destination are unchanged since the last readable sweep."
 
 
-def apply_fetch(record: dict[str, object], fetched: Fetched, today: str) -> None:
+def apply_fetch(
+    record: dict[str, object], fetched: Fetched, today: str, *, outcome: str | None = None
+) -> None:
     """Write the machine-owned fields. `checked_at` and `fact` stay untouched."""
     record[FINAL_URL_FIELD] = fetched.final_url
     record[STATUS_FIELD] = fetched.status
     record[FETCHED_FIELD] = today
     if fetched.readable:
-        outcome, _ = classify(record, fetched)
+        resolved = classify(record, fetched)[0] if outcome is None else outcome
         record[UPSTREAM_FIELD] = latest_upstream_date(record, fetched)
-        if outcome != UNCHANGED or PENDING_FIELD in record:
+        if resolved != UNCHANGED or PENDING_FIELD in record:
             # Preserve the reviewed baseline. Only a human can promote this candidate.
             if PENDING_FIELD not in record:
                 record[REVIEW_REQUIRED_FIELD] = today
@@ -655,6 +779,37 @@ def apply_fetch(record: dict[str, object], fetched: Fetched, today: str) -> None
         record.setdefault(field_name, "")
 
 
+def _fetch_host(targets: list[str], spacing: float) -> dict[str, Fetched]:
+    """Fetch one host's distinct URLs serially with polite spacing and pooled connections."""
+    results: dict[str, Fetched] = {}
+    with _HostConnections() as conns:
+        _HOST_CONNS.opener = conns
+        try:
+            for index, target in enumerate(targets):
+                if index and spacing:
+                    time.sleep(spacing)
+                results[target] = fetch(target)
+        finally:
+            _HOST_CONNS.opener = None
+    return results
+
+
+def _fetch_all(targets: list[str], spacing: float, max_workers: int) -> dict[str, Fetched]:
+    """Fetch distinct targets concurrently across hosts, serial and spaced per host."""
+    by_host: dict[tuple[str, int], list[str]] = {}
+    for target in targets:
+        by_host.setdefault(_host_key(target), []).append(target)
+    if len(by_host) <= 1:
+        return _fetch_host(targets, spacing) if targets else {}
+    seen: dict[str, Fetched] = {}
+    workers = min(max_workers, len(by_host))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(_fetch_host, host_targets, spacing) for host_targets in by_host.values()]
+        for future in futures:
+            seen.update(future.result())
+    return seen
+
+
 def refresh(
     *,
     skills: Path = SKILLS_DIRECTORY,
@@ -663,13 +818,15 @@ def refresh(
     write: bool = False,
     spacing: float = REQUEST_SPACING,
     today: str = "",
+    max_workers: int = MAX_WORKERS,
 ) -> Report:
     """Sweep the index once, fetching each distinct URL a single time."""
     # Present day, present time: one date for the whole sweep, so every record agrees.
     stamp = today or date.today().isoformat()
     report = Report()
-    seen: dict[str, Fetched] = {}
-    touched: dict[Path, dict[str, object]] = {}
+    planned: list[tuple[Path, dict[str, object], dict[str, object], str, str, str, str, dict[str, object] | None]] = []
+    targets: list[str] = []
+    queued: set[str] = set()
 
     for path, payload, record in records(index_files(skills), skills=skills):
         skill = str(payload.get("skill", path.parent.name))
@@ -684,6 +841,22 @@ def refresh(
         passed = reverify_passed(record, stamp)
         schedule = record.get(SCHEDULE_FIELD)
         if isinstance(schedule, dict):
+            planned.append((path, payload, record, skill, url, passed, "", schedule))
+            continue
+
+        # A fragment never reaches the server, so two records pointing at
+        # different sections of one Act are one retrieval, not two.
+        target = urldefrag(url).url
+        if target not in queued:
+            queued.add(target)
+            targets.append(target)
+        planned.append((path, payload, record, skill, url, passed, target, None))
+
+    seen = _fetch_all(targets, spacing, max_workers)
+    touched: dict[Path, dict[str, object]] = {}
+
+    for path, payload, record, skill, url, passed, target, schedule in planned:
+        if schedule is not None:
             due = review_date(schedule)
             late = not due or due < stamp
             if late:
@@ -714,18 +887,10 @@ def refresh(
             )
             continue
 
-        # A fragment never reaches the server, so two records pointing at
-        # different sections of one Act are one retrieval, not two.
-        target = urldefrag(url).url
-        if target not in seen:
-            if seen and spacing:
-                time.sleep(spacing)
-            seen[target] = fetch(target)
         fetched = seen[target]
-
         outcome, detail = classify(record, fetched)
         if write:
-            apply_fetch(record, fetched, stamp)
+            apply_fetch(record, fetched, stamp, outcome=outcome)
             touched[path] = payload
         if PENDING_FIELD in record:
             if outcome not in (CHANGED, MISSING, UNREADABLE, BASELINE_REQUIRED):
