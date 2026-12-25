@@ -5,7 +5,8 @@
 //! deterministic `.xlsx` formula verification.
 
 use crate::formula_funcs::{
-    ArgValue, DISALLOWED_FUNCTIONS, EvalError, Value, compare_values, eval_function,
+    ArgValue, DISALLOWED_FUNCTIONS, EvalError, SUPPORTED_FUNCTIONS, Value, compare_values,
+    eval_function,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -421,14 +422,24 @@ impl<'a, 'b> Parser<'a, 'b> {
             )));
         }
         let mut values = Vec::new();
+        let mut first_err = None;
         for row in r1.min(r2)..=r1.max(r2) {
             for col in c1.min(c2)..=c1.max(c2) {
-                values.push(self.eval.eval_cell(&CellCoord {
+                match self.eval.eval_cell(&CellCoord {
                     sheet: sheet.clone(),
                     row,
                     col,
-                })?);
+                }) {
+                    Ok(v) => values.push(v),
+                    Err(policy @ EvalError::Policy(_)) => return Err(policy),
+                    Err(err @ EvalError::Formula(_)) => {
+                        first_err.get_or_insert(err);
+                    }
+                }
             }
+        }
+        if let Some(err) = first_err {
+            return Err(err);
         }
         Ok(Some(values))
     }
@@ -458,26 +469,41 @@ impl<'a, 'b> Parser<'a, 'b> {
         if upper == "IFERROR" {
             return self.parse_iferror();
         }
+        if !SUPPORTED_FUNCTIONS.contains(&upper.as_str()) {
+            return Err(EvalError::Policy(format!(
+                "#NAME?: unsupported function '{upper}'"
+            )));
+        }
         let mut args = Vec::new();
+        let mut first_err = None;
         if self.peek() != Some(&Token::RParen) {
             loop {
-                if let Some(range) = self.try_parse_range()? {
-                    args.push(ArgValue::Range(range));
-                } else {
-                    args.push(ArgValue::Scalar(self.parse_comparison()?));
+                let arg = self.try_parse_range().and_then(|opt| match opt {
+                    Some(range) => Ok(ArgValue::Range(range)),
+                    None => self.parse_comparison().map(ArgValue::Scalar),
+                });
+                match arg {
+                    Ok(val) => args.push(val),
+                    Err(policy @ EvalError::Policy(_)) => return Err(policy),
+                    Err(err @ EvalError::Formula(_)) => {
+                        first_err.get_or_insert(err);
+                    }
                 }
                 match self.peek() {
                     Some(Token::Comma) => self.pos += 1,
                     Some(Token::RParen) => break,
                     _ => {
-                        return Err(EvalError::Formula(format!(
-                            "#VALUE!: malformed arguments in {upper}()"
-                        )));
+                        return Err(first_err.unwrap_or_else(|| {
+                            EvalError::Formula(format!("#VALUE!: malformed arguments in {upper}()"))
+                        }));
                     }
                 }
             }
         }
         self.pos += 1;
+        if let Some(err) = first_err {
+            return Err(err);
+        }
         eval_function(&upper, &args)
     }
 }
