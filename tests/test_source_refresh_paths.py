@@ -7,6 +7,7 @@ import http.client
 import json
 import os
 import socket
+import ssl
 import struct
 import sys
 import tempfile
@@ -196,9 +197,10 @@ class _MockServer(ThreadingHTTPServer):
     allow_reuse_address = True
     daemon_threads = True
 
-    def __init__(self, mode: str, stats: _MockStats) -> None:
+    def __init__(self, mode: str, stats: _MockStats, redirect_to: str = "") -> None:
         self.mode = mode
         self.stats = stats
+        self.redirect_to = redirect_to
         super().__init__(("127.0.0.1", 0), _MockHandler)
 
     def get_request(self):
@@ -240,7 +242,8 @@ class _MockHandler(BaseHTTPRequestHandler):
             elif server.mode == "drop":
                 self.connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\npart")
                 self.connection.setsockopt(
-                    socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)
+                    socket.SOL_SOCKET, socket.SO_LINGER,
+                    struct.pack("HH" if sys.platform == "win32" else "ii", 1, 0),
                 )
                 self.connection.close()
                 self.close_connection = True
@@ -250,10 +253,17 @@ class _MockHandler(BaseHTTPRequestHandler):
                 self.send_header("Connection", "close")
                 self.end_headers()
                 self.close_connection = True
+            elif server.mode == "redirect":
+                self.send_response(302)
+                self.send_header("Location", server.redirect_to)
+                self.send_header("Content-Length", "0")
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
             elif server.mode == "drop_second":
                 if request_number == 2:
                     self.connection.setsockopt(
-                        socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)
+                        socket.SOL_SOCKET, socket.SO_LINGER,
+                        struct.pack("HH" if sys.platform == "win32" else "ii", 1, 0),
                     )
                     self.connection.close()
                     self.close_connection = True
@@ -289,9 +299,9 @@ class _MockHandler(BaseHTTPRequestHandler):
 
 
 class ConcurrencyAndPoolTests(SkillsTree):
-    def _start(self, mode: str) -> tuple[_MockServer, _MockStats]:
+    def _start(self, mode: str, redirect_to: str = "") -> tuple[_MockServer, _MockStats]:
         stats = _MockStats()
-        srv = _MockServer(mode, stats)
+        srv = _MockServer(mode, stats, redirect_to=redirect_to)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
@@ -359,7 +369,7 @@ class ConcurrencyAndPoolTests(SkillsTree):
             pool = source_refresh._HostConnections()
             conn = pool._connect(("https", "www.ato.gov.au", 443), 5.0)
             self.assertIs(conn, https_cls.return_value)
-            https_cls.assert_called_once()
+            https_cls.assert_called_once_with("www.ato.gov.au", 443, timeout=5.0, context=pool._ssl)
 
     def test_pooled_fresh_connection_error_raises_without_retry(self) -> None:
         with source_refresh._HostConnections() as pool:
@@ -514,6 +524,67 @@ class ConcurrencyAndPoolTests(SkillsTree):
         saved = json.loads(path.read_text(encoding="utf-8"))["sources"][0]
         self.assertEqual(saved["pending_review"]["content_hash"], "b" * 64)
         self.assertEqual(saved["review_required_since"], "2026-10-03")
+
+    def test_non_2xx_closes_immediately_and_read_zero_does_not_drain(self) -> None:
+        srv404, _ = self._start("404")
+        srv200, _ = self._start("healthy")
+        with source_refresh._HostConnections() as pool:
+            url404 = f"http://127.0.0.1:{srv404.server_address[1]}/missing"
+            with self.assertRaises(urllib.error.HTTPError) as ctx:
+                pool.open(urllib.request.Request(url404), timeout=2.0)
+            self.assertEqual(ctx.exception.code, 404)
+            self.assertEqual(pool._conns, {})
+            self.assertEqual(ctx.exception.read(), b"")
+            ctx.exception.close()
+
+            url200 = f"http://127.0.0.1:{srv200.server_address[1]}/ok"
+            with pool.open(urllib.request.Request(url200), timeout=2.0) as resp:
+                self.assertEqual(resp.read(0), b"")
+                self.assertFalse(resp._drained)
+                self.assertEqual(resp.read(64), b"<main>ok /ok</main>")
+                self.assertEqual(resp.read(64), b"")
+                self.assertTrue(resp._drained)
+
+    def test_stale_settimeout_and_ssl_eof_retry_cleanly(self) -> None:
+        for exc in (OSError("bad fd"), ssl.SSLEOFError("eof")):
+            with source_refresh._HostConnections() as pool:
+                key = ("https", "www.ato.gov.au", 443)
+                stale = mock.Mock()
+                if isinstance(exc, ssl.SSLEOFError):
+                    stale.sock = None
+                    stale.request.side_effect = exc
+                else:
+                    stale.sock.settimeout.side_effect = exc
+                fresh = mock.Mock(sock=None)
+                raw = mock.Mock(status=200, reason="OK", headers=Message(), will_close=True, length=0)
+                raw.read.return_value = b""
+                fresh.getresponse.return_value = raw
+                pool.keep(key, stale)
+                with mock.patch.object(pool, "_connect", return_value=fresh):
+                    with pool.open(urllib.request.Request("https://www.ato.gov.au/x"), timeout=1.0) as resp:
+                        self.assertEqual(resp.read(16), b"")
+                stale.close.assert_called_once()
+
+    def test_cross_host_redirect_respects_per_host_in_flight_and_spacing(self) -> None:
+        target_srv, target_stats = self._start("healthy")
+        t_port = target_srv.server_address[1]
+        redir_srv, _ = self._start("redirect", redirect_to=f"http://127.0.0.1:{t_port}/from-redir")
+        r_port = redir_srv.server_address[1]
+        self.index([
+            {"title": "redir", "url": f"http://127.0.0.1:{r_port}/go"},
+            {"title": "direct", "url": f"http://127.0.0.1:{t_port}/direct"},
+        ])
+        orig_fetch = source_refresh.fetch
+        with (
+            mock.patch.object(source_refresh, "checked_url", side_effect=lambda u: urldefrag(u).url),
+            mock.patch.object(source_refresh, "check_public_resolution"),
+            mock.patch.object(source_refresh, "fetch", side_effect=lambda u: orig_fetch(u, tries=1)),
+        ):
+            report = source_refresh.refresh(skills=self.skills, spacing=0.08, today="2026-12-25", max_workers=0)
+        self.assertEqual([o.outcome for o in report.outcomes], [source_refresh.BASELINE_REQUIRED] * 2)
+        self.assertEqual(target_stats.requests, 2)
+        self.assertEqual(target_stats.max_in_flight, 1)
+        self.assertGreaterEqual(target_stats.starts[1] - target_stats.finishes[0], 0.06)
 
 
 if __name__ == "__main__":

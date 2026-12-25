@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import http.client
+import io
 import json
 import re
 import ssl
@@ -380,16 +381,50 @@ def _open_checked_response(opener, url: str):
     raise AssertionError("unreachable: the last hop returns or raises")  # pragma: no cover
 
 
+class _HostGate:
+    """Serialise in-flight requests and enforce spacing for one resolved host."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.next_at = 0.0
+
+
+class _HostLimiter:
+    """Coordinate max 1 in-flight request and spacing per resolved host across workers."""
+
+    def __init__(self, spacing: float) -> None:
+        self._spacing = spacing
+        self._guard = threading.Lock()
+        self._gates: dict[tuple[str, int], _HostGate] = {}
+
+    def acquire(self, host_key: tuple[str, int]) -> _HostGate:
+        with self._guard:
+            gate = self._gates.get(host_key)
+            if gate is None:
+                gate = _HostGate()
+                self._gates[host_key] = gate
+        gate.lock.acquire()
+        wait = gate.next_at - time.monotonic()
+        if wait > 0:
+            time.sleep(wait)
+        return gate
+
+    def release(self, gate: _HostGate) -> None:
+        gate.next_at = time.monotonic() + self._spacing
+        gate.lock.release()
+
+
 class _PooledResponse:
     """Adapt http.client.HTTPResponse to urllib's response contract with keep-alive."""
 
     def __init__(self, pool: _HostConnections, key: tuple[str, str, int],
                  conn: http.client.HTTPConnection, raw: http.client.HTTPResponse,
-                 url: str) -> None:
+                 url: str, gate: _HostGate | None = None) -> None:
         self._pool = pool
         self._key = key
         self._conn = conn
         self._raw = raw
+        self._gate = gate
         self.status = raw.status
         self.reason = raw.reason
         self.headers = raw.headers
@@ -402,7 +437,7 @@ class _PooledResponse:
 
     def read(self, amt: int = -1) -> bytes:
         data = self._raw.read(amt)
-        if not data:
+        if amt != 0 and not data:
             self._drained = True
         return data
 
@@ -410,12 +445,22 @@ class _PooledResponse:
         if self.closed:
             return
         self.closed = True
-        reusable = self._drained and not self._raw.will_close and self._raw.length in (None, 0)
-        self._raw.close()
-        if reusable:
-            self._pool.keep(self._key, self._conn)
-        else:
-            self._conn.close()
+        reusable = (
+            200 <= self.status < 300
+            and self._drained
+            and not self._raw.will_close
+            and self._raw.length in (None, 0)
+        )
+        try:
+            self._raw.close()
+            if reusable:
+                self._pool.keep(self._key, self._conn)
+            else:
+                self._conn.close()
+        finally:
+            if self._gate is not None:
+                self._pool.release_gate(self._gate)
+                self._gate = None
 
     def __enter__(self) -> _PooledResponse:
         return self
@@ -425,11 +470,16 @@ class _PooledResponse:
 
 
 class _HostConnections:
-    """Per-worker keep-alive HTTP/HTTPS connections (one thread, no shared state)."""
+    """Per-host-batch keep-alive HTTP/HTTPS connections (one thread, optional shared limiter)."""
 
-    def __init__(self) -> None:
+    def __init__(self, limiter: _HostLimiter | None = None) -> None:
         self._conns: dict[tuple[str, str, int], http.client.HTTPConnection] = {}
         self._ssl = ssl.create_default_context()
+        self._limiter = limiter
+
+    def release_gate(self, gate: _HostGate) -> None:
+        assert self._limiter is not None
+        self._limiter.release(gate)
 
     def _connect(self, key: tuple[str, str, int], timeout: float) -> http.client.HTTPConnection:
         scheme, host, port = key
@@ -447,34 +497,46 @@ class _HostConnections:
         url = request.full_url
         parts = urlsplit(url)
         default_port = 443 if parts.scheme == "https" else 80
-        key = (parts.scheme, parts.hostname or "", default_port if parts.port is None else parts.port)
+        host = parts.hostname or ""
+        port = default_port if parts.port is None else parts.port
+        key = (parts.scheme, host, port)
         selector = request.selector or "/"
         headers = dict(request.header_items())
         headers.setdefault("Connection", "keep-alive")
-        reused = key in self._conns
-        conn = self._conns.pop(key, None) or self._connect(key, timeout)
-        conn.timeout = timeout
-        if conn.sock is not None:
-            conn.sock.settimeout(timeout)
-        for attempt in range(2):  # pragma: no branch - returns or raises within 2 tries
-            try:
-                conn.request("GET", selector, headers=headers)
-                raw = conn.getresponse()
-                break
-            except (http.client.HTTPException, ConnectionError, ssl.SSLEOFError):
+        gate = self._limiter.acquire((host, port)) if self._limiter is not None else None
+        try:
+            reused = key in self._conns
+            conn = self._conns.pop(key, None) or self._connect(key, timeout)
+            for attempt in range(2):  # pragma: no branch - returns or raises within 2 tries
+                try:
+                    conn.timeout = timeout
+                    if conn.sock is not None:
+                        conn.sock.settimeout(timeout)
+                    conn.request("GET", selector, headers=headers)
+                    raw = conn.getresponse()
+                    break
+                except BaseException as exc:
+                    conn.close()
+                    retryable = (
+                        reused
+                        and attempt == 0
+                        and isinstance(exc, (http.client.HTTPException, ConnectionError, ssl.SSLEOFError, OSError))
+                        and not isinstance(exc, TimeoutError)
+                    )
+                    if not retryable:
+                        raise
+                    conn = self._connect(key, timeout)
+            else:
+                raise AssertionError("unreachable: returns or raises within 2 tries")  # pragma: no cover
+            if not (200 <= raw.status < 300):
+                raw.close()
                 conn.close()
-                if not reused or attempt == 1:
-                    raise
-                conn = self._connect(key, timeout)
-            except Exception:
-                conn.close()
-                raise
-        else:
-            raise AssertionError("unreachable: returns or raises within 2 tries")  # pragma: no cover
-        response = _PooledResponse(self, key, conn, raw, url)
-        if raw.status != 200:
-            raise urllib.error.HTTPError(url, raw.status, raw.reason, raw.headers, response)  # type: ignore[arg-type]
-        return response
+                raise urllib.error.HTTPError(url, raw.status, raw.reason, raw.headers, io.BytesIO())
+            return _PooledResponse(self, key, conn, raw, url, gate=gate)
+        except BaseException:
+            if gate is not None:
+                self.release_gate(gate)
+            raise
 
     def close(self) -> None:
         for conn in self._conns.values():
@@ -787,10 +849,12 @@ def apply_fetch(
         record.setdefault(field_name, "")
 
 
-def _fetch_host(targets: list[str], spacing: float) -> dict[str, Fetched]:
+def _fetch_host(
+    targets: list[str], spacing: float, limiter: _HostLimiter | None = None
+) -> dict[str, Fetched]:
     """Fetch one host's distinct URLs serially with polite spacing and pooled connections."""
     results: dict[str, Fetched] = {}
-    with _HostConnections() as conns:
+    with _HostConnections(limiter=limiter) as conns:
         _HOST_CONNS.opener = conns
         try:
             for index, target in enumerate(targets):
@@ -810,9 +874,13 @@ def _fetch_all(targets: list[str], spacing: float, max_workers: int) -> dict[str
     if len(by_host) <= 1:
         return _fetch_host(targets, spacing) if targets else {}
     seen: dict[str, Fetched] = {}
-    workers = min(max_workers, len(by_host))
+    limiter = _HostLimiter(spacing)
+    workers = max(1, min(max_workers, len(by_host)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(_fetch_host, host_targets, spacing) for host_targets in by_host.values()]
+        futures = [
+            pool.submit(_fetch_host, host_targets, spacing, limiter)
+            for host_targets in by_host.values()
+        ]
         for future in futures:
             seen.update(future.result())
     return seen
