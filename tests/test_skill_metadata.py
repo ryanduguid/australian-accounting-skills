@@ -463,19 +463,11 @@ class SkillMetadataTests(unittest.TestCase):
     def test_bundled_mcp_server_is_pinned_and_documented(self) -> None:
         plugin = json.loads((REPOSITORY / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         server = plugin["mcpServers"]["aus-accounting"]
-        self.assertEqual(server["command"], "uvx")
-        # The plugin directory refuses a PyPI version as a pin: a release can gain files.
-        flag, source, name = server["args"]
-        self.assertEqual((flag, name), ("--from", "aus-accounting-mcp"))
-        pin = re.fullmatch(
-            r"git\+https://github\.com/ryanduguid/australian-accounting@([0-9a-f]{40})"
-            r"#subdirectory=apps/aus-accounting-mcp",
-            source,
-        )
-        if pin is None:
-            self.fail("pin a full release commit, never a branch, tag or PyPI version")
+        self.assertEqual(server, {"command": "aus-accounting-mcp", "args": []})
         installation = (REPOSITORY / "docs" / "installation.md").read_text(encoding="utf-8")
-        self.assertIn(f"`{pin[1]}`", installation)
+        self.assertIn("aus-accounting-mcp/v1.0.1", installation)
+        self.assertIn("brew install ryanduguid/tap/aus-accounting-mcp", installation)
+        self.assertIn("65598cef1ef4f9ae23395ab0fac65f87cc3b3447", installation)
 
     def test_every_clone_installs_the_published_tag_or_says_it_does_not(self) -> None:
         """A clone without the tag installs whatever the default branch holds that day."""

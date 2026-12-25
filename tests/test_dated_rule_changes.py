@@ -1929,17 +1929,29 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         privacy = readme.split("## Privacy")[1].split("## Alternatives")[0]
         self.assert_sentence(privacy, r"\*\*Your agent host\*\* decides where\b")
         self.assert_sentence(privacy, r"\bcloud model\b", r"\bnormally reach\b", r"\bcheck your host's configuration\b")
-        audited = "585d50b5f64f718b267b02536ef0ac4cd51e5bcb"  # aus-accounting-mcp v0.17.2
+        native_commit = "65598cef1ef4f9ae23395ab0fac65f87cc3b3447"  # aus-accounting-mcp v1.0.1
+        audited = "585d50b5f64f718b267b02536ef0ac4cd51e5bcb"  # aus-accounting-mcp v0.17.2 (v0.18.0 tag)
         plugin = json.loads((root / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-        self.assertIn(f"@{audited}#", plugin["mcpServers"]["aus-accounting"]["args"][1])
-        self.assert_sentence(privacy, r"\bdefault branch starts? `aus-accounting-mcp` 0\.17\.2", rf"/commit/{audited}\)")
+        self.assertEqual(plugin["mcpServers"]["aus-accounting"], {"command": "aus-accounting-mcp", "args": []})
+        self.assert_sentence(
+            privacy,
+            r"\bdefault branch invokes the installed native `aus-accounting-mcp` executable\b",
+            r"`aus-accounting-mcp` 1\.0\.1",
+            rf"/commit/{native_commit}\)",
+            r"`australian-tax-calculators` 2\.3\.7",
+        )
+        self.assert_sentence(
+            privacy,
+            r"`v0\.18\.0` release still carries the `aus-accounting-mcp` 0\.17\.2 `uvx` pin\b",
+            rf"/commit/{audited}\)",
+        )
         self.assert_sentence(privacy, r"\bAt 0\.14\.2\b", r"\bimport no network library apart from `asyncio`")
         # From 0.10.0 the Python australian-tax-calculators engine is gone: 4 engines from PyPI and lodgment-calendar.
         self.assert_sentence(privacy, r"\bthe 5 engines the plugin's command installs\b")
         self.assert_sentence(privacy, r"\btakes 4 engines from PyPI\b", r"\bbuilds the fifth, `lodgment-calendar`")
         self.assert_sentence(privacy, r"`calculate_tax_worksheet` runs\b", r"`australian-tax-calculators` 2\.3\.2 or a later 2\.3 release")
         self.assert_sentence(privacy, r"\bAt 0\.17\.2\b", r"\bimports no network library apart from `asyncio`", r"\bimports `subprocess`")
-        self.assert_sentence(privacy, r"\bnetwork trace was not repeated for 0\.17\.2\b")
+        self.assert_sentence(privacy, r"\bnetwork trace was not repeated for 0\.17\.2 or native 1\.0\.1\b")
         # 0.14.2 runs only the 2.0.0 calculators executable, so the README must say what it runs and how.
         self.assert_sentence(privacy, r"\bimports `subprocess`", r"`calculate_tax_worksheet` runs\b", r"\bseparately installed `australian-tax-calculators` 2\.0\.0")
         self.assert_sentence(
