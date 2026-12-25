@@ -58,14 +58,57 @@ fn strip_rule_anchor(line: &str) -> Option<&str> {
     .then_some(prefix)
 }
 
+fn is_ascii_word_or_hyphen(byte: u8) -> bool {
+    byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
+}
+
 fn is_word_or_hyphen(ch: char) -> bool {
     if ch.is_ascii() {
-        ch.is_ascii_alphanumeric() || ch == '_' || ch == '-'
+        is_ascii_word_or_hyphen(ch as u8)
     } else {
         let mut buf = [0u8; 4];
         WORD_OR_HYPHEN
             .is_match(ch.encode_utf8(&mut buf))
             .unwrap_or(false)
+    }
+}
+
+fn ascii_lowercase(text: &str) -> Cow<'_, str> {
+    if text.bytes().any(|byte| byte.is_ascii_uppercase()) {
+        Cow::Owned(text.to_ascii_lowercase())
+    } else {
+        Cow::Borrowed(text)
+    }
+}
+
+/// The length of the optional `(?:e?s)` plural ending at the start of
+/// lowercased ASCII `rest`.
+fn ascii_plural_suffix_len(rest: &[u8]) -> usize {
+    match rest {
+        [b'e', b's', ..] => 2,
+        [b's', ..] => 1,
+        _ => 0,
+    }
+}
+
+fn next_ascii_match(haystack: &str, needle: &str, pos: &mut usize) -> Option<usize> {
+    let bytes = haystack.as_bytes();
+    let empty_phrase = needle.is_empty();
+    loop {
+        if *pos > bytes.len() || (*pos == bytes.len() && !empty_phrase) {
+            return None;
+        }
+        let rel = haystack[*pos..].find(needle)?;
+        let start = *pos + rel;
+        let mid = start + needle.len();
+        let end = mid + ascii_plural_suffix_len(&bytes[mid..]);
+        let prev_ok = start == 0 || !is_ascii_word_or_hyphen(bytes[start - 1]);
+        let next_ok = end == bytes.len() || !is_ascii_word_or_hyphen(bytes[end]);
+        if prev_ok && next_ok {
+            *pos = if end == start { start + 1 } else { end };
+            return Some(start);
+        }
+        *pos = start + 1;
     }
 }
 
@@ -219,17 +262,27 @@ fn load_keywords(root: &Path) -> Result<BTreeMap<String, Vec<String>>> {
 
 fn prompt_matches(root: &Path, skills_dir: &Path, prompt: &str) -> Result<Vec<String>> {
     let keywords = load_keywords(root)?;
-    let folded_prompt = fold_turkish_i(prompt);
+    let ascii_prompt = prompt.is_ascii().then(|| ascii_lowercase(prompt));
+    let folded_prompt = if ascii_prompt.is_some() {
+        Cow::Borrowed(prompt)
+    } else {
+        fold_turkish_i(prompt)
+    };
     let mut found: Vec<(usize, String)> = Vec::new();
     for skill in skill_names(skills_dir)? {
         let mut earliest: Option<usize> = None;
         let extra = keywords.get(&skill).map_or(&[][..], Vec::as_slice);
         for phrase in std::iter::once(skill.as_str()).chain(extra.iter().map(String::as_str)) {
-            let re = compile_phrase(phrase)?;
-            let mut pos = 0;
-            if let Some(start) =
-                next_match(&re, folded_prompt.as_ref(), &mut pos, phrase.is_empty())?
+            let matched = if let Some(lower) = ascii_prompt.as_deref()
+                && phrase.is_ascii()
             {
+                let needle = ascii_lowercase(phrase);
+                next_ascii_match(lower, needle.as_ref(), &mut 0)
+            } else {
+                let re = compile_phrase(phrase)?;
+                next_match(&re, folded_prompt.as_ref(), &mut 0, phrase.is_empty())?
+            };
+            if let Some(start) = matched {
                 earliest = Some(earliest.map_or(start, |best| best.min(start)));
             }
         }
@@ -257,14 +310,31 @@ fn read_transcript_tail(path: &Path) -> Result<String> {
 
 fn transcript_matches(skills_dir: &Path, transcript_path: &str) -> Result<Vec<String>> {
     let tail = read_transcript_tail(Path::new(transcript_path))?;
-    let folded_tail = fold_turkish_i(&tail);
+    let ascii_tail = tail.is_ascii().then(|| ascii_lowercase(&tail));
+    let folded_tail = if ascii_tail.is_some() {
+        Cow::Borrowed(tail.as_str())
+    } else {
+        fold_turkish_i(&tail)
+    };
     let mut found: Vec<(usize, String)> = Vec::new();
     for skill in skill_names(skills_dir)? {
-        let re = compile_phrase(&skill)?;
-        let mut pos = 0;
         let mut last = None;
-        while let Some(start) = next_match(&re, folded_tail.as_ref(), &mut pos, skill.is_empty())? {
-            last = Some(start);
+        if let Some(lower) = ascii_tail.as_deref()
+            && skill.is_ascii()
+        {
+            let needle = ascii_lowercase(&skill);
+            let mut pos = 0;
+            while let Some(start) = next_ascii_match(lower, needle.as_ref(), &mut pos) {
+                last = Some(start);
+            }
+        } else {
+            let re = compile_phrase(&skill)?;
+            let mut pos = 0;
+            while let Some(start) =
+                next_match(&re, folded_tail.as_ref(), &mut pos, skill.is_empty())?
+            {
+                last = Some(start);
+            }
         }
         if let Some(pos) = last {
             found.push((pos, skill));
