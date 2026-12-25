@@ -235,11 +235,13 @@ jobs:
           retention-days: 1
 
       - name: Build
+        if: matrix.os == 'ubuntu-latest'
         run: |
           cargo build --locked --release
           cargo build --locked --examples --bins
 
       - name: Check this tree with the native commands
+        if: matrix.os == 'ubuntu-latest'
         run: |
           target/release/accounting-skills validate-validation --root "$GITHUB_WORKSPACE"
           target/release/accounting-skills build-coverage --root "$GITHUB_WORKSPACE" --check > /dev/null
@@ -317,11 +319,141 @@ jobs:
       # to main and the weekly and manual runs always run them. Keep the path
       # lists in step with what those harnesses read.
       - name: Compare with the original scripts
+        if: matrix.os == 'ubuntu-latest'
         env:
           RECORDS: ${{ runner.temp }}/native-comparisons
         run: |
-          exe=""
-          if [ "$RUNNER_OS" = Windows ]; then exe=.exe; fi
+          binary="target/debug/accounting-skills"
+          probes=target/debug/examples
+          mkdir -p "$RECORDS"
+          crate=(.github/workflows/verify.yml .gitattributes tools/accounting-skills)
+          refresh=("${crate[@]}" scripts tests/test_source_refresh.py ':(glob).claude/skills/*/sources.json')
+          # True only on a pull request that changes none of the paths. A Git
+          # error counts as a change, so the comparison runs.
+          unchanged() {
+            [ "$GITHUB_EVENT_NAME" = pull_request ] && git -C "$GITHUB_WORKSPACE" diff --quiet HEAD^ HEAD -- "$@"
+          }
+          for slice in source_refresh source_passages; do
+            if [ "$slice" = source_refresh ] && unchanged "${refresh[@]}"; then
+              echo "Skipping source_refresh: this pull request changes none of the files it reads."
+              continue
+            fi
+            python -I "tests/${slice}_parity.py" --root "$GITHUB_WORKSPACE" --binary "$binary" \
+              --probe "$probes/${slice}_probe" --record "$RECORDS/$slice.json"
+          done
+          python -I tests/fetch_policy_parity.py --root "$GITHUB_WORKSPACE" \
+            --probe "$probes/fetch_policy_probe" --record "$RECORDS/fetch_policy.json"
+          if unchanged "${crate[@]}"; then
+            echo "Skipping source_codecs, multibyte and gb18030: this pull request changes none of the files they read."
+          else
+            for slice in source_codecs multibyte; do
+              python -I "tests/${slice}_parity.py" --root "$GITHUB_WORKSPACE" \
+                --probe "$probes/source_refresh_probe" --record "$RECORDS/$slice.json"
+            done
+            python -I tests/gb18030_parity.py --root "$GITHUB_WORKSPACE" --probe "$probes/gb18030_probe" \
+              --production-probe "$probes/source_refresh_probe" --record "$RECORDS/gb18030.json"
+          fi
+
+      # A candidate for local testing, not a release: no checksum, attestation
+      # or signature covers it, and it expires after 7 days.
+      - name: Keep the release binary
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: accounting-skills-Linux
+          path: |
+            tools/accounting-skills/target/release/accounting-skills
+            tools/accounting-skills/README.md
+            tools/accounting-skills/PYTHON-LICENSE.txt
+            LICENSE
+            NOTICE
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs the Windows release build, native tree checks and candidate artifact
+  # upload in parallel with `native` so Windows tests do not wait for release.
+  native-release-windows:
+    name: native release (windows-latest)
+    timeout-minutes: 30
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/accounting-skills
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Restore the dependency build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: tools/accounting-skills
+          # Own cache key so release deps stay warm after Cargo.lock or toolchain bumps.
+          shared-key: native-release
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build
+        run: cargo build --locked --release
+      - name: Check this tree with the native commands
+        run: |
+          target/release/accounting-skills validate-validation --root "$GITHUB_WORKSPACE"
+          target/release/accounting-skills build-coverage --root "$GITHUB_WORKSPACE" --check > /dev/null
+          target/release/accounting-skills check-citations --root "$GITHUB_WORKSPACE"
+          target/release/accounting-skills verify-skills-cli --root "$GITHUB_WORKSPACE"
+      - name: Keep the release binary
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: accounting-skills-Windows
+          path: |
+            tools/accounting-skills/target/release/accounting-skills.exe
+            tools/accounting-skills/README.md
+            tools/accounting-skills/PYTHON-LICENSE.txt
+            LICENSE
+            NOTICE
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs the Windows Python-vs-Rust parity comparisons in parallel with `native`
+  # using only debug binaries and examples (no release build or Rust unit tests).
+  native-compare-windows:
+    name: native compare (windows-latest)
+    timeout-minutes: 25
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: tools/accounting-skills
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14.8"
+      - name: Install test dependencies
+        working-directory: .
+        run: python -m pip install --disable-pip-version-check --only-binary ':all:' --require-hashes --no-deps --requirement requirements-test.txt
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install
+      - name: Restore the dependency build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: tools/accounting-skills
+          shared-key: native
+          save-if: false
+      - name: Build debug binary and comparison probes
+        run: cargo build --locked --examples --bins
+      - name: Compare with the original scripts
+        env:
+          RECORDS: ${{ runner.temp }}/native-comparisons
+        run: |
+          exe=.exe
           binary="target/debug/accounting-skills$exe"
           probes=target/debug/examples
           mkdir -p "$RECORDS"
@@ -352,21 +484,6 @@ jobs:
             python -I tests/gb18030_parity.py --root "$GITHUB_WORKSPACE" --probe "$probes/gb18030_probe$exe" \
               --production-probe "$probes/source_refresh_probe$exe" --record "$RECORDS/gb18030.json"
           fi
-
-      # A candidate for local testing, not a release: no checksum, attestation
-      # or signature covers it, and it expires after 7 days.
-      - name: Keep the release binary
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: accounting-skills-${{ runner.os }}
-          path: |
-            tools/accounting-skills/target/release/accounting-skills${{ runner.os == 'Windows' && '.exe' || '' }}
-            tools/accounting-skills/README.md
-            tools/accounting-skills/PYTHON-LICENSE.txt
-            LICENSE
-            NOTICE
-          if-no-files-found: error
-          retention-days: 7
 
 # The secrets scan runs in secrets.yml, on pull_request_target for pull
 # requests, so a pull request cannot edit its own scan away. Main requires
@@ -494,7 +611,7 @@ jobs:
     # unless every job it needs succeeded, when a job in this file is missing
     # from needs, or when a pull request removes a job without adding a
     # "# removed-jobs: <job>" comment to this file.
-    needs: [lint, verify, native, shared-conformance, coverage, llms]
+    needs: [lint, verify, native, native-release-windows, native-compare-windows, shared-conformance, coverage, llms]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
