@@ -54,7 +54,7 @@
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
-      "limitations": "The x86-64 Linux and Windows archives matched SHA256SUMS on 24 December 2026. The attestations matched the tagged commit. Both executables reported australian-tax-calculators 2.3.7. Human review pending.",
+      "limitations": "The x86-64 Linux and Windows archives matched SHA256SUMS on 26 December 2026. The attestations matched the tagged commit. Both executables reported australian-tax-calculators 2.3.7. Human review pending.",
       "final_url": "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.7",
       "http_status": 200,
       "fetched_at": "2026-12-24",
