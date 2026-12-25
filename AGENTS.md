@@ -130,7 +130,7 @@ or practice statement a skill cites without a record in its `sources.json`, and
 each section missing from its Act's list in `tools/accounting-skills/section-index/`.
 
 `verify-gates`, the one check from that workflow that branch protection
-requires, also needs its `native`, `coverage`, `shared-conformance` and `llms` jobs.
+requires, also needs its `native`, `native-release-windows`, `native-compare-windows`, `coverage`, `shared-conformance` and `llms` jobs.
 The `native` job builds and tests the Rust tooling, holds its `llvm-cov`
 line-coverage floor at 98% (with Codecov holding all 45 Rust files at 100% LCOV
 with no filter), from `tools/accounting-skills/`:
