@@ -410,8 +410,9 @@ class _PooledResponse:
         if self.closed:
             return
         self.closed = True
+        reusable = self._drained and not self._raw.will_close and self._raw.length in (None, 0)
         self._raw.close()
-        if self._drained and not self._raw.will_close:
+        if reusable:
             self._pool.keep(self._key, self._conn)
         else:
             self._conn.close()
@@ -437,16 +438,17 @@ class _HostConnections:
         return http.client.HTTPConnection(host, port, timeout=timeout)
 
     def keep(self, key: tuple[str, str, int], conn: http.client.HTTPConnection) -> None:
+        previous = self._conns.pop(key, None)
+        if previous is not None and previous is not conn:
+            previous.close()
         self._conns[key] = conn
 
     def open(self, request: urllib.request.Request, timeout: float = TIMEOUT) -> _PooledResponse:
         url = request.full_url
         parts = urlsplit(url)
-        port = parts.port or (443 if parts.scheme == "https" else 80)
-        key = (parts.scheme, parts.hostname or "", port)
-        path = parts.path or "/"
-        if parts.query:
-            path = f"{path}?{parts.query}"
+        default_port = 443 if parts.scheme == "https" else 80
+        key = (parts.scheme, parts.hostname or "", default_port if parts.port is None else parts.port)
+        selector = request.selector or "/"
         headers = dict(request.header_items())
         headers.setdefault("Connection", "keep-alive")
         reused = key in self._conns
@@ -454,19 +456,21 @@ class _HostConnections:
         conn.timeout = timeout
         if conn.sock is not None:
             conn.sock.settimeout(timeout)
-        try:
-            conn.request("GET", path, headers=headers)
-            raw = conn.getresponse()
-        except (http.client.HTTPException, ConnectionError):
-            conn.close()
-            if not reused:
+        for attempt in range(2):  # pragma: no branch - returns or raises within 2 tries
+            try:
+                conn.request("GET", selector, headers=headers)
+                raw = conn.getresponse()
+                break
+            except (http.client.HTTPException, ConnectionError, ssl.SSLEOFError):
+                conn.close()
+                if not reused or attempt == 1:
+                    raise
+                conn = self._connect(key, timeout)
+            except Exception:
+                conn.close()
                 raise
-            conn = self._connect(key, timeout)
-            conn.request("GET", path, headers=headers)
-            raw = conn.getresponse()
-        except Exception:
-            conn.close()
-            raise
+        else:
+            raise AssertionError("unreachable: returns or raises within 2 tries")  # pragma: no cover
         response = _PooledResponse(self, key, conn, raw, url)
         if raw.status != 200:
             raise urllib.error.HTTPError(url, raw.status, raw.reason, raw.headers, response)  # type: ignore[arg-type]
@@ -485,8 +489,12 @@ class _HostConnections:
 
 
 def _host_key(url: str) -> tuple[str, int]:
-    parts = urlsplit(url)
-    return (parts.hostname or "", parts.port or (443 if parts.scheme == "https" else 80))
+    try:
+        parts = urlsplit(url)
+        default_port = 443 if parts.scheme == "https" else 80
+        return (parts.hostname or "", default_port if parts.port is None else parts.port)
+    except ValueError:
+        return (url, 0)
 
 
 def _interpret_response(response, target: str, include_text: bool) -> Fetched:
@@ -1206,7 +1214,7 @@ def _argument_parser() -> argparse.ArgumentParser:
         "--spacing",
         type=float,
         default=REQUEST_SPACING,
-        help=f"Seconds between requests (default {REQUEST_SPACING}).",
+        help=f"Seconds between requests to the same host (default {REQUEST_SPACING}).",
     )
     return parser
 

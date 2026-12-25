@@ -189,6 +189,7 @@ class _MockStats:
         self.starts: list[float] = []
         self.finishes: list[float] = []
         self.requests = 0
+        self.paths: list[str] = []
 
 
 class _MockServer(ThreadingHTTPServer):
@@ -218,9 +219,11 @@ class _MockHandler(BaseHTTPRequestHandler):
         st = server.stats
         with st.lock:
             st.requests += 1
+            st.paths.append(self.path)
             st.in_flight += 1
             st.max_in_flight = max(st.max_in_flight, st.in_flight)
             st.starts.append(time.monotonic())
+            request_number = st.requests
         try:
             if server.mode == "healthy":
                 time.sleep(0.03)
@@ -248,7 +251,7 @@ class _MockHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.close_connection = True
             elif server.mode == "drop_second":
-                if st.requests == 2:
+                if request_number == 2:
                     self.connection.setsockopt(
                         socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0)
                     )
@@ -263,6 +266,20 @@ class _MockHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 self.wfile.flush()
+            elif server.mode == "truncated_fin":
+                self.connection.sendall(
+                    b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 50\r\n\r\nshort"
+                )
+                self.close_connection = True
+            elif server.mode == "close_200":
+                body = b"ok"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Connection", "close")
+                self.end_headers()
+                self.wfile.write(body)
+                self.close_connection = True
         except OSError:
             self.close_connection = True
         finally:
@@ -419,6 +436,84 @@ class ConcurrencyAndPoolTests(SkillsTree):
         ):
             source_refresh.refresh(skills=self.skills, spacing=0, write=True, today="2026-10-03")
         self.assertEqual(classify.call_count, 2)
+
+    def test_refresh_handles_malformed_port_url_without_crashing(self) -> None:
+        self.index([
+            {"title": "bad", "url": "https://www.ato.gov.au:bad/page"},
+            {"title": "good", "url": "https://www.ato.gov.au/ok"},
+        ])
+        self.assertEqual(source_refresh._host_key("https://www.ato.gov.au:0/p"), ("www.ato.gov.au", 0))
+        self.assertEqual(
+            source_refresh._host_key("https://www.ato.gov.au:bad/page"),
+            ("https://www.ato.gov.au:bad/page", 0),
+        )
+        orig_fetch = source_refresh.fetch
+
+        def fake_fetch(url: str) -> source_refresh.Fetched:
+            if ":bad" in url:
+                return orig_fetch(url, tries=1)
+            return fetched(final_url=url)
+
+        with mock.patch.object(source_refresh, "fetch", side_effect=fake_fetch):
+            report = source_refresh.refresh(skills=self.skills, spacing=0, today="2026-12-25")
+        self.assertEqual(
+            [(o.title, o.outcome) for o in report.outcomes],
+            [("bad", source_refresh.UNREADABLE), ("good", source_refresh.BASELINE_REQUIRED)],
+        )
+
+    def test_pooled_retry_closes_replacement_socket_on_timeout_and_overwrites_kept_conn(self) -> None:
+        with source_refresh._HostConnections() as pool:
+            stale = mock.Mock(sock=None)
+            stale.request.side_effect = ConnectionResetError("stale")
+            fresh = mock.Mock(sock=None)
+            fresh.getresponse.side_effect = TimeoutError("timed out")
+            key = ("https", "www.ato.gov.au", 443)
+            old_kept = mock.Mock()
+            pool.keep(key, old_kept)
+            pool.keep(key, stale)
+            old_kept.close.assert_called_once()
+            with mock.patch.object(pool, "_connect", return_value=fresh):
+                with self.assertRaises(TimeoutError):
+                    pool.open(urllib.request.Request("https://www.ato.gov.au/x"), timeout=1.0)
+            stale.close.assert_called_once()
+            fresh.close.assert_called_once()
+
+    def test_truncated_fin_and_connection_close_are_not_pooled_and_trailing_question_kept(self) -> None:
+        trunc_srv, trunc_stats = self._start("truncated_fin")
+        close_srv, close_stats = self._start("close_200")
+        with source_refresh._HostConnections() as pool:
+            trunc_url = f"http://127.0.0.1:{trunc_srv.server_address[1]}/page?"
+            with pool.open(urllib.request.Request(trunc_url), timeout=2.0) as resp:
+                self.assertEqual(resp.read(64), b"short")
+                self.assertEqual(resp.read(64), b"")
+            self.assertEqual(pool._conns, {})
+            self.assertEqual(trunc_stats.paths, ["/page?"])
+
+            close_url = f"http://127.0.0.1:{close_srv.server_address[1]}/c"
+            with pool.open(urllib.request.Request(close_url), timeout=2.0) as resp:
+                self.assertEqual(resp.read(64), b"ok")
+                self.assertEqual(resp.read(64), b"")
+            self.assertEqual(pool._conns, {})
+            self.assertEqual(close_stats.accepts, 1)
+
+    def test_refresh_write_records_changed_with_supplied_outcome(self) -> None:
+        path = self.index([{
+            "url": "https://example.test/a", "checked_at": "2026-09-08",
+            "content_url": "https://example.test/a",
+            "content_hash": UNCHANGED_DIGEST, "content_hash_covers": source_refresh.HTML_KIND,
+        }])
+        changed_fetch = fetched(final_url="https://example.test/a", digest="b" * 64)
+        orig_classify = source_refresh.classify
+        with (
+            mock.patch.object(source_refresh, "fetch", return_value=changed_fetch),
+            mock.patch.object(source_refresh, "classify", side_effect=orig_classify) as classify,
+        ):
+            report = source_refresh.refresh(skills=self.skills, spacing=0, write=True, today="2026-10-03")
+        self.assertEqual(classify.call_count, 1)
+        self.assertEqual(report.outcomes[0].outcome, source_refresh.CHANGED)
+        saved = json.loads(path.read_text(encoding="utf-8"))["sources"][0]
+        self.assertEqual(saved["pending_review"]["content_hash"], "b" * 64)
+        self.assertEqual(saved["review_required_since"], "2026-10-03")
 
 
 if __name__ == "__main__":
