@@ -179,8 +179,8 @@ class CgtGapWorkflowTests(SkillProseAssertions, unittest.TestCase):
             "https://www.ato.gov.au/law/view/document?DocID=TXD/TD199966/NAT/ATO/00001",
             "https://www.ato.gov.au/law/view/document?DocID=TXR/TR9330/NAT/ATO/00001",
             # The released calculator its Tax calculators section pins.
-            "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.6",
-            "https://github.com/ryanduguid/australian-accounting/tree/ca8d9289bf20d5c94fb60b5928968ea9301e6d82/packages/australian-tax-calculators",
+            "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.7",
+            "https://github.com/ryanduguid/australian-accounting/tree/a70220fdcf2f1a6fcc36288c408b2882f169e4d0/packages/australian-tax-calculators",
             "https://www.legislation.gov.au/C2026A00049/asmade/text",
         )
 

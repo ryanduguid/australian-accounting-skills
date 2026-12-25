@@ -59,8 +59,7 @@ codex plugin add australian-accounting-skills@ryanduguid
 ```
 
 The Claude Code plugin in v0.18.0 starts `aus-accounting-mcp` 0.17.2 through `uvx`. It needs
-Python 3.14 or later, uv and Git. [Claude Code plugin](#claude-code-plugin) says which calculators
-its tax worksheets run and how to choose the 2.3.6 executable. The v0.13.0 to v0.17.0 plugins
+Python 3.14 or later, uv and Git. [Claude Code plugin](#claude-code-plugin) shows the current development pin (`2.3.7`) and how to choose the executable; v0.18.0 paired with `2.3.6`. The v0.13.0 to v0.17.0 plugins
 start 0.15.0 and pair with the
 [2.1.1 executable](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.1.1).
 The v0.10.0 to v0.12.0 plugins start 0.14.2 and pair with the 2.0.0 executable.
@@ -221,7 +220,7 @@ the current primary-source checks in each skill still run. In 0.17.2 its `calcul
 `australian-tax-calculators` 2.3.2 or a later 2.3 release. On x86-64 Windows and Linux, `uvx` installs one from PyPI
 with the server, and it may be a later release than the skills pin. On other platforms the tool refuses until you
 install or build the executable, and the other tools work. Each skill with a Tax calculators section says how to download and verify the
-[2.3.6 release](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.6)
+[2.3.7 release](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.7)
 and runs its commands directly. To have the server run that executable too, or one you installed or built yourself, set 2 variables in
 the environment that starts it: `AUS_TAX_CALCULATORS_BIN` to the executable's absolute path and
 `AUS_TAX_CALCULATORS_SHA256` to its SHA-256. The server refuses 2.3.0 and 2.3.1.
