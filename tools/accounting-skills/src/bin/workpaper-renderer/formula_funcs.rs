@@ -16,6 +16,10 @@ pub const DISALLOWED_FUNCTIONS: [&str; 9] = [
     "CMD",
 ];
 
+pub const SUPPORTED_FUNCTIONS: [&str; 9] = [
+    "SUM", "AVERAGE", "MIN", "MAX", "COUNT", "ABS", "ROUND", "IF", "SUMIF",
+];
+
 #[derive(Debug, Clone)]
 pub enum EvalError {
     /// Non-catchable security or policy violation (e.g. disallowed external function).
@@ -237,7 +241,7 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
         "ROUND" => eval_round(args),
         "IF" => eval_if(args),
         "SUMIF" => eval_sumif(args),
-        _ => Err(EvalError::Formula(format!(
+        _ => Err(EvalError::Policy(format!(
             "#NAME?: unsupported function '{upper}'"
         ))),
     }
