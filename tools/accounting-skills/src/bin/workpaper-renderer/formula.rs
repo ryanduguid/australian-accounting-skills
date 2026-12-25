@@ -5,7 +5,7 @@
 //! deterministic `.xlsx` formula verification.
 
 use crate::formula_funcs::{
-    ArgValue, DISALLOWED_FUNCTIONS, EvalError, Value, compare_values, eval_function,
+    ArgValue, DISALLOWED_FUNCTIONS, EvalError, Value, compare_values, error_as_value, eval_function,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -138,7 +138,7 @@ fn validate_policy_tokens(tokens: &[Token]) -> Result<(), EvalError> {
         if let [Token::Ident(name), Token::LParen] = pair {
             let upper = name.to_ascii_uppercase();
             if DISALLOWED_FUNCTIONS.contains(&upper.as_str()) {
-                return Err(EvalError::Policy(format!(
+                return Err(EvalError::Formula(format!(
                     "#NAME?: disallowed external or volatile function '{upper}'"
                 )));
             }
@@ -153,7 +153,7 @@ fn tokenize(formula: &str) -> Result<Vec<Token>, EvalError> {
         return Err(EvalError::Formula("#VALUE!: empty formula".to_owned()));
     }
     if expr.contains('[') || expr.contains(']') {
-        return Err(EvalError::Policy(
+        return Err(EvalError::Formula(
             "#REF!: external workbook references are disallowed".to_owned(),
         ));
     }
@@ -208,7 +208,7 @@ impl<'a> WorkbookEvaluator<'a> {
             Some(GridCell::Number(n)) => Ok(Value::Number(*n)),
             Some(GridCell::Bool(b)) => Ok(Value::Bool(*b)),
             Some(GridCell::Text(t)) => Ok(Value::Text(t.clone())),
-            Some(GridCell::Error(err)) => Err(EvalError::Formula(err.clone())),
+            Some(GridCell::Error(err)) => Ok(Value::Error(err.clone())),
             Some(GridCell::Formula(formula)) => {
                 let tokens = tokenize(formula)?;
                 let mut parser = Parser {
@@ -247,6 +247,17 @@ impl<'a> WorkbookEvaluator<'a> {
     }
 }
 
+fn arithmetic(op: &Token, left: &Value, right: &Value) -> Result<Value, EvalError> {
+    let (l, r) = (left.as_number()?, right.as_number()?);
+    Ok(Value::Number(match op {
+        Token::Plus => l + r,
+        Token::Minus => l - r,
+        Token::Star => l * r,
+        _ if r == 0.0 => return Err(EvalError::Cell("#DIV/0!: division by zero".to_owned())),
+        _ => l / r,
+    }))
+}
+
 struct Parser<'a, 'b> {
     tokens: &'a [Token],
     pos: usize,
@@ -279,7 +290,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             };
             self.pos += 1;
             let right = self.parse_additive()?;
-            left = Value::Bool(pred(compare_values(&left, &right)?));
+            left = error_as_value(compare_values(&left, &right).map(|c| Value::Bool(pred(c))))?;
         }
         Ok(left)
     }
@@ -289,8 +300,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         while let Some(op @ (Token::Plus | Token::Minus)) = self.peek().cloned() {
             self.pos += 1;
             let right = self.parse_multiplicative()?;
-            let (l, r) = (left.as_number()?, right.as_number()?);
-            left = Value::Number(if op == Token::Plus { l + r } else { l - r });
+            left = error_as_value(arithmetic(&op, &left, &right))?;
         }
         Ok(left)
     }
@@ -300,15 +310,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         while let Some(op @ (Token::Star | Token::Slash)) = self.peek().cloned() {
             self.pos += 1;
             let right = self.parse_unary()?;
-            let (l, r) = (left.as_number()?, right.as_number()?);
-            if op == Token::Slash {
-                if r == 0.0 {
-                    return Err(EvalError::Formula("#DIV/0!: division by zero".to_owned()));
-                }
-                left = Value::Number(l / r);
-            } else {
-                left = Value::Number(l * r);
-            }
+            left = error_as_value(arithmetic(&op, &left, &right))?;
         }
         Ok(left)
     }
@@ -317,11 +319,12 @@ impl<'a, 'b> Parser<'a, 'b> {
         match self.peek() {
             Some(Token::Plus) => {
                 self.pos += 1;
-                Ok(Value::Number(self.parse_unary()?.as_number()?))
+                self.parse_unary()
             }
             Some(Token::Minus) => {
                 self.pos += 1;
-                Ok(Value::Number(-self.parse_unary()?.as_number()?))
+                let value = self.parse_unary()?;
+                error_as_value(value.as_number().map(|n| Value::Number(-n)))
             }
             _ => self.parse_primary(),
         }
@@ -416,7 +419,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         let rows = r1.abs_diff(r2).saturating_add(1);
         let cols = c1.abs_diff(c2).saturating_add(1);
         if rows.saturating_mul(cols) > MAX_RANGE_CELLS {
-            return Err(EvalError::Policy(format!(
+            return Err(EvalError::Formula(format!(
                 "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
             )));
         }
@@ -433,31 +436,9 @@ impl<'a, 'b> Parser<'a, 'b> {
         Ok(Some(values))
     }
 
-    fn parse_iferror(&mut self) -> Result<Value, EvalError> {
-        let first = match self.parse_comparison() {
-            Err(policy @ EvalError::Policy(_)) => return Err(policy),
-            first => first,
-        };
-        if self.next() != Some(Token::Comma) {
-            return Err(EvalError::Formula(
-                "#VALUE!: IFERROR requires 2 arguments".to_owned(),
-            ));
-        }
-        let fallback = self.parse_comparison()?;
-        if self.next() != Some(Token::RParen) {
-            return Err(EvalError::Formula(
-                "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
-            ));
-        }
-        Ok(first.unwrap_or(fallback))
-    }
-
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
         let upper = name.to_ascii_uppercase();
         self.pos += 1;
-        if upper == "IFERROR" {
-            return self.parse_iferror();
-        }
         let mut args = Vec::new();
         if self.peek() != Some(&Token::RParen) {
             loop {
@@ -478,6 +459,6 @@ impl<'a, 'b> Parser<'a, 'b> {
             }
         }
         self.pos += 1;
-        eval_function(&upper, &args)
+        error_as_value(eval_function(&upper, &args))
     }
 }

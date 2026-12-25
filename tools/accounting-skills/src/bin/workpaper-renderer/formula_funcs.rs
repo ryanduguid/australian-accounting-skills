@@ -18,16 +18,17 @@ pub const DISALLOWED_FUNCTIONS: [&str; 9] = [
 
 #[derive(Debug, Clone)]
 pub enum EvalError {
-    /// Non-catchable security or policy violation (e.g. disallowed external function).
-    Policy(String),
-    /// Ordinary spreadsheet evaluation error catchable by `IFERROR`.
+    /// The formula is disallowed, malformed or beyond this evaluator, so its
+    /// result is unknown. `IFERROR` must not hide that behind its fallback.
     Formula(String),
+    /// An error Excel itself would show, which `error_as_value` makes a value.
+    Cell(String),
 }
 
 impl EvalError {
     pub fn into_message(self) -> String {
         match self {
-            Self::Policy(msg) | Self::Formula(msg) => msg,
+            Self::Formula(msg) | Self::Cell(msg) => msg,
         }
     }
 }
@@ -38,6 +39,16 @@ pub enum Value {
     Bool(bool),
     Text(String),
     Empty,
+    Error(String),
+}
+
+/// Makes a spreadsheet error a value, so the parser reads the rest of the
+/// formula and `IFERROR` or an untaken `IF` branch can discard the error.
+pub fn error_as_value(result: Result<Value, EvalError>) -> Result<Value, EvalError> {
+    match result {
+        Err(EvalError::Cell(msg)) => Ok(Value::Error(msg)),
+        other => other,
+    }
 }
 
 impl Value {
@@ -52,8 +63,26 @@ impl Value {
                 .ok()
                 .filter(|n| n.is_finite())
                 .ok_or_else(|| {
-                    EvalError::Formula(format!("#VALUE!: cannot convert text '{t}' to number"))
+                    let msg = format!("#VALUE!: cannot convert text '{t}' to number");
+                    // Excel also reads text such as '1,000', '$5' and '1/7/2026' as numbers.
+                    if t.contains(|c: char| c.is_ascii_digit()) {
+                        EvalError::Formula(msg)
+                    } else {
+                        EvalError::Cell(msg)
+                    }
                 }),
+            Self::Error(e) => Err(EvalError::Cell(e.clone())),
+        }
+    }
+
+    /// `as_number` where Excel would skip or compare other text, not raise
+    /// `#VALUE!`, so text that is not a number leaves the result unknown.
+    fn as_number_or_refuse(&self) -> Result<f64, EvalError> {
+        match self {
+            Self::Text(_) => self
+                .as_number()
+                .map_err(|e| EvalError::Formula(e.into_message())),
+            _ => self.as_number(),
         }
     }
 
@@ -62,9 +91,10 @@ impl Value {
             Self::Bool(b) => Ok(*b),
             Self::Number(n) => Ok(*n != 0.0),
             Self::Empty => Ok(false),
-            Self::Text(t) => Err(EvalError::Formula(format!(
-                "#VALUE!: cannot treat text '{t}' as boolean"
-            ))),
+            Self::Text(t) => t.to_ascii_lowercase().parse().map_err(|_| {
+                EvalError::Cell(format!("#VALUE!: cannot treat text '{t}' as boolean"))
+            }),
+            Self::Error(e) => Err(EvalError::Cell(e.clone())),
         }
     }
 }
@@ -95,11 +125,11 @@ fn flatten_numeric(args: &[ArgValue]) -> Result<Vec<f64>, EvalError> {
     for arg in args {
         match arg {
             ArgValue::Scalar(Value::Empty) => {}
-            ArgValue::Scalar(v) => out.push(v.as_number()?),
+            ArgValue::Scalar(v) => out.push(v.as_number_or_refuse()?),
             ArgValue::Range(values) => {
                 for v in values {
-                    if let Value::Number(n) = v {
-                        out.push(*n);
+                    if let Value::Number(_) | Value::Error(_) = v {
+                        out.push(v.as_number()?);
                     }
                 }
             }
@@ -108,13 +138,34 @@ fn flatten_numeric(args: &[ArgValue]) -> Result<Vec<f64>, EvalError> {
     Ok(out)
 }
 
+/// `COUNT` skips errors and text rather than raising them.
+fn count_numeric(args: &[ArgValue]) -> Result<usize, EvalError> {
+    let mut count = 0;
+    for arg in args {
+        count += match arg {
+            ArgValue::Scalar(Value::Empty) => 0,
+            ArgValue::Scalar(v) => match v.as_number() {
+                Ok(_) => 1,
+                Err(EvalError::Cell(_)) => 0,
+                Err(refused) => return Err(refused),
+            },
+            ArgValue::Range(values) => values
+                .iter()
+                .filter(|v| matches!(v, Value::Number(_)))
+                .count(),
+        };
+    }
+    Ok(count)
+}
+
 pub fn compare_values(left: &Value, right: &Value) -> Result<i32, EvalError> {
     match (left, right) {
+        (Value::Error(e), _) | (_, Value::Error(e)) => Err(EvalError::Cell(e.clone())),
         (Value::Text(a), Value::Text(b)) => {
             Ok(a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()) as i32)
         }
         _ => {
-            let (a, b) = (left.as_number()?, right.as_number()?);
+            let (a, b) = (left.as_number_or_refuse()?, right.as_number_or_refuse()?);
             if (a - b).abs() < 1e-12 {
                 Ok(0)
             } else if a < b {
@@ -171,6 +222,21 @@ fn eval_if(args: &[ArgValue]) -> Result<Value, EvalError> {
     }
 }
 
+fn eval_iferror(args: &[ArgValue]) -> Result<Value, EvalError> {
+    let [first, fallback] = args else {
+        return Err(EvalError::Formula(
+            "#VALUE!: IFERROR requires 2 arguments".to_owned(),
+        ));
+    };
+    let scalar = |arg| scalar_value(arg, "#VALUE!: IFERROR argument must be scalar");
+    let (first, fallback) = (scalar(first)?, scalar(fallback)?);
+    Ok(match (first, fallback) {
+        (Value::Error(_), Value::Empty) | (Value::Empty, _) => Value::Number(0.0),
+        (Value::Error(_), fallback) => fallback,
+        (first, _) => first,
+    })
+}
+
 fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     if !(2..=3).contains(&args.len()) {
         return Err(EvalError::Formula(
@@ -187,6 +253,10 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
             "#VALUE!: SUMIF criterion must be scalar".to_owned(),
         ));
     };
+    if let Value::Error(e) = criterion {
+        // Excel sums the cells that hold the same error, which is not supported.
+        return Err(EvalError::Formula(e.clone()));
+    }
     let sum_range = if args.len() == 3 {
         let ArgValue::Range(r) = &args[2] else {
             return Err(EvalError::Formula(
@@ -200,9 +270,9 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     let mut total = 0.0;
     for (i, item) in criteria_range.iter().enumerate() {
         if matches_criterion(item, criterion)
-            && let Some(Value::Number(n)) = sum_range.get(i)
+            && let Some(v @ (Value::Number(_) | Value::Error(_))) = sum_range.get(i)
         {
-            total += n;
+            total += v.as_number()?;
         }
     }
     Ok(Value::Number(total))
@@ -214,9 +284,7 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
         "AVERAGE" => {
             let nums = flatten_numeric(args)?;
             if nums.is_empty() {
-                return Err(EvalError::Formula(
-                    "#DIV/0!: AVERAGE of empty set".to_owned(),
-                ));
+                return Err(EvalError::Cell("#DIV/0!: AVERAGE of empty set".to_owned()));
             }
             Ok(Value::Number(nums.iter().sum::<f64>() / nums.len() as f64))
         }
@@ -232,10 +300,11 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
                 .reduce(f64::max)
                 .unwrap_or(0.0),
         )),
-        "COUNT" => Ok(Value::Number(flatten_numeric(args)?.len() as f64)),
+        "COUNT" => Ok(Value::Number(count_numeric(args)? as f64)),
         "ABS" => eval_abs(args),
         "ROUND" => eval_round(args),
         "IF" => eval_if(args),
+        "IFERROR" => eval_iferror(args),
         "SUMIF" => eval_sumif(args),
         _ => Err(EvalError::Formula(format!(
             "#NAME?: unsupported function '{upper}'"

@@ -279,7 +279,8 @@ fn detects_div_zero_cycles_disallowed_functions_and_iferror_bypass() {
                     ["IfErrorDirect", {"formula": "=IFERROR(WEBSERVICE(\"https://example.invalid\"), 0)"}],
                     ["IfErrorNested", {"formula": "=IFERROR(IFERROR(WEBSERVICE(\"https://example.invalid\"), 1), 0)"}],
                     ["IfErrorIndirect", {"formula": "=IFERROR(B6, 0)"}],
-                    ["ExternalRef", {"formula": "=[other.xlsx]Sheet1!A1"}]
+                    ["ExternalRef", {"formula": "=[other.xlsx]Sheet1!A1"}],
+                    ["IfErrorUnsupported", {"formula": "=IFERROR(VLOOKUP(1, 2), 0)"}]
                 ]
             }
         ]
@@ -293,7 +294,7 @@ fn detects_div_zero_cycles_disallowed_functions_and_iferror_bypass() {
     assert_eq!(output.status.code(), Some(1));
     let report: Value = serde_json::from_slice(&fs::read(&report_path).unwrap()).unwrap();
     assert_eq!(report["ok"], false);
-    assert_eq!(report["error_count"], 9);
+    assert_eq!(report["error_count"], 10);
 
     // I1: referencing failed cell B2 must report #DIV/0!, never a stale circular reference.
     let ref_failed = report["formulas"]

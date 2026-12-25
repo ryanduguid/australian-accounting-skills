@@ -28,11 +28,120 @@ fn iferror_cannot_mask_a_forbidden_function_or_evaluate_its_arguments() {
     }
 }
 
+/// `eval_one` at J10 of a sheet that holds error, text and blank (B2) cells.
+fn eval_among_faults(formula: &str) -> Result<f64, String> {
+    let grid = BTreeMap::from([
+        (coord("S", 0, 0), GridCell::Number(10.0)),
+        (coord("S", 1, 0), GridCell::Formula("=1/0".to_owned())),
+        (coord("S", 2, 0), GridCell::Number(20.0)),
+        (coord("S", 0, 1), GridCell::Text("n/a".to_owned())),
+        (coord("S", 2, 1), GridCell::Text("1,000".to_owned())),
+        (coord("S", 0, 2), GridCell::Error("#N/A".to_owned())),
+        (
+            coord("S", 1, 2),
+            GridCell::Formula("=VLOOKUP(1,A1:A3,1)".to_owned()),
+        ),
+        (coord("S", 9, 9), GridCell::Formula(formula.to_owned())),
+    ]);
+    WorkbookEvaluator::new(&grid).eval_numeric(&coord("S", 9, 9))
+}
+
+#[test]
+fn spreadsheet_errors_give_the_result_excel_gives() {
+    // Every expected value is what Excel 16 calculated for the same cells.
+    let cases = [
+        // The error is found part-way through argument 1.
+        ("=IFERROR(SUM(A1:A3),7)", 7.0),
+        ("=IFERROR(SUM(C1:C1),7)", 7.0),
+        ("=IFERROR(SUM(A2,A1),7)", 7.0),
+        ("=IFERROR((A2),7)", 7.0),
+        ("=IFERROR(A2+1,7)", 7.0),
+        ("=IFERROR(1/A2*3,7)", 7.0),
+        ("=IFERROR(-A2,7)", 7.0),
+        ("=IFERROR(+A2,7)", 7.0),
+        ("=IFERROR(ROUND(A2,2),7)", 7.0),
+        ("=IFERROR(B1*2,7)", 7.0),
+        ("=IFERROR(AVERAGE(B1:B2),7)", 7.0),
+        ("=IFERROR(IF(A2,1,2),7)", 7.0),
+        ("=IFERROR(IF(B1,1,2),7)", 7.0),
+        ("=IFERROR(IF(A1=A2,1,2),7)", 7.0),
+        ("=IFERROR(IF(\"a\"=A2,1,2),7)", 7.0),
+        ("=IFERROR(SUMIF(A1:A3,\">5\",A2:A3),7)", 7.0),
+        // Nested, and more than 1 in a formula.
+        ("=IFERROR(IFERROR(1/0,3),7)", 3.0),
+        ("=IFERROR(IFERROR(SUM(A1:A3),1/0),7)", 7.0),
+        ("=IFERROR(IFERROR(SUM(A1:A3),A2+1),IFERROR(A2,3))", 3.0),
+        ("=SUM(IFERROR(A2,1),IFERROR(SUM(A1:A3),2),4)", 7.0),
+        // The fallback stays out of a formula that gives no error.
+        ("=IFERROR(5,1/0)", 5.0),
+        ("=IFERROR(IF(TRUE,1,1/0),7)", 1.0),
+        ("=IF(FALSE,1/0,4)", 4.0),
+        ("=IFERROR(IF(\"TRUE\",1,2),7)", 1.0),
+        ("=IFERROR(IF(\"false\",1,2),7)", 2.0),
+        ("=IFERROR(COUNT(A1:A3),7)", 2.0),
+        ("=COUNT(A2,B1,B2,A1)", 1.0),
+        ("=IFERROR(SUMIF(A1:A3,20,A1:A3),7)", 20.0),
+        // A blank cell comes out of IFERROR as 0.
+        ("=AVERAGE(6,IFERROR(B2,7))", 3.0),
+        ("=AVERAGE(6,IFERROR(A2,B2))", 3.0),
+    ];
+    for (formula, expected) in cases {
+        let actual = eval_among_faults(formula).expect(formula);
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "{formula}: got {actual}, expected {expected}"
+        );
+    }
+}
+
+#[test]
+fn iferror_cannot_hide_what_the_evaluator_cannot_work_out() {
+    let cases = [
+        // Unsupported, wherever it sits.
+        ("=IFERROR(VLOOKUP(1,A1:A3,1),7)", "function 'VLOOKUP'"),
+        ("=IFERROR(1/0+VLOOKUP(1,A1:A3,1),7)", "function 'VLOOKUP'"),
+        ("=IFERROR(IFERROR(VLOOKUP(1,2),3),7)", "function 'VLOOKUP'"),
+        ("=IFERROR(IF(TRUE,1,VLOOKUP(1,2)),7)", "function 'VLOOKUP'"),
+        ("=IFERROR(5,VLOOKUP(1,2))", "function 'VLOOKUP'"),
+        ("=IFERROR(C2,7)", "function 'VLOOKUP'"),
+        ("=IFERROR(SUM(C1:C2),7)", "function 'VLOOKUP'"),
+        ("=IFERROR(SUM(A:A),7)", "unknown identifier 'A'"),
+        ("=IFERROR(NAMED,7)", "unknown identifier 'NAMED'"),
+        ("=IFERROR(A1:A3,7)", "IFERROR argument must be scalar"),
+        ("=IFERROR(ABS(A1:A3),7)", "expected scalar argument"),
+        ("=IFERROR(SUMIF(A1:A3,A2),7)", "#DIV/0!"),
+        // Circular.
+        ("=IFERROR(J10,7)", "circular reference at S!J10"),
+        ("=IFERROR(SUM(J9:J10),7)", "circular reference at S!J10"),
+        // Malformed.
+        ("=IFERROR(SUM(A2,5)", "malformed arguments in IFERROR()"),
+        ("=IFERROR(SUM(A2 5),7)", "malformed arguments in SUM()"),
+        ("=IFERROR(ABS(1,2),7)", "ABS expects 1 argument"),
+        // Excel skips, compares or converts this text and gives a number.
+        ("=IFERROR(SUM(B1,A1),7)", "cannot convert text 'n/a'"),
+        ("=IFERROR(IF(A1=\"x\",1,2),7)", "cannot convert text 'x'"),
+        ("=IFERROR(B3*2,7)", "cannot convert text '1,000'"),
+        (
+            "=IFERROR(COUNT(IFERROR(B3,1)),7)",
+            "cannot convert text '1,000'",
+        ),
+        // Not wrapped, the error itself is reported.
+        ("=SUM(A1:A3)", "#DIV/0!: division by zero"),
+        ("=C1", "#N/A"),
+    ];
+    for (formula, needle) in cases {
+        let err = eval_among_faults(formula).expect_err(formula);
+        assert!(err.contains(needle), "{formula}: got '{err}'");
+    }
+}
+
 #[test]
 fn arithmetic_unary_parentheses_and_comparisons() {
     let cases = [
         ("=3*4", 12.0),
         ("=10/2", 5.0),
+        ("=7-2", 5.0),
+        ("=MAX(3, 8)", 8.0),
         ("=+5", 5.0),
         ("=-5", -5.0),
         ("=(1+2)*3", 9.0),
@@ -109,6 +218,7 @@ fn tokenizer_and_syntax_errors() {
         ("='unterminated", "unterminated sheet"),
         ("=1.2.3", "invalid number"),
         ("=@1", "unexpected character"),
+        ("=A1]", "external workbook references"),
         ("=", "empty formula"),
         ("=1 2", "unexpected trailing tokens"),
         ("=(1+2", "missing closing parenthesis"),
@@ -129,7 +239,7 @@ fn sheet_ident_range_and_function_errors() {
         ("=UNKNOWN_IDENT", "unknown identifier"),
         ("=SUM(FOO:BAR)", "unknown identifier"),
         ("=IFERROR(1)", "IFERROR requires 2 arguments"),
-        ("=IFERROR(1, 2", "missing closing parenthesis for IFERROR"),
+        ("=IFERROR(1, 2", "malformed arguments in IFERROR()"),
         ("=SUM(1 2)", "malformed arguments in SUM()"),
     ];
     for (formula, needle) in cases {
