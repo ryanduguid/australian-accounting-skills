@@ -156,6 +156,10 @@ fn scan_after_label(
     start: usize,
     kind: LabelKind,
 ) -> Option<(Finding, usize)> {
+    // 'Medicare levy' heads amounts and years, never a card number.
+    if matches!(kind, LabelKind::Medicare) && bytes[start..].starts_with(b" levy") {
+        return None;
+    }
     let limit = (start + MAX_GAP_BYTES).min(bytes.len());
     let mut i = start;
     while i < limit && !bytes[i].is_ascii_digit() {
@@ -167,20 +171,24 @@ fn scan_after_label(
     if i >= limit {
         return None;
     }
-    let (digits, end) = collect_digits(bytes, i);
-    let finding_kind = classify(kind, &digits)?;
-    Some((
-        Finding {
+    // A date or another number may follow the identifier, so where the whole run of
+    // digits is not one, try it with the last groups left off.
+    let (digits, groups) = collect_digits(bytes, i);
+    groups.into_iter().rev().find_map(|(len, end)| {
+        let finding = Finding {
             line: line_no,
-            kind: finding_kind,
-            masked: format!("{} digits", digits.len()),
-        },
-        end,
-    ))
+            kind: classify(kind, &digits[..len])?,
+            masked: format!("{len} digits"),
+        };
+        Some((finding, end))
+    })
 }
 
-fn collect_digits(bytes: &[u8], start: usize) -> (Vec<u8>, usize) {
+/// The digits from `start`, across single spaces, with the digit count and the byte
+/// position at the end of each group.
+fn collect_digits(bytes: &[u8], start: usize) -> (Vec<u8>, Vec<(usize, usize)>) {
     let mut digits = Vec::new();
+    let mut groups = Vec::new();
     let mut i = start;
     while i < bytes.len() {
         let b = bytes[i];
@@ -188,12 +196,14 @@ fn collect_digits(bytes: &[u8], start: usize) -> (Vec<u8>, usize) {
             digits.push(b - b'0');
             i += 1;
         } else if b == b' ' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit() {
+            groups.push((digits.len(), i));
             i += 1;
         } else {
             break;
         }
     }
-    (digits, i)
+    groups.push((digits.len(), i));
+    (digits, groups)
 }
 
 fn classify(kind: LabelKind, digits: &[u8]) -> Option<&'static str> {
