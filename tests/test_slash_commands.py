@@ -91,6 +91,15 @@ class SlashCommandTests(unittest.TestCase):
                 )
                 self.assertTrue(text.endswith("\n\n" + PROSE_NOTICE))
 
+    def test_super_check_covers_paydays_as_well_as_quarters(self) -> None:
+        text = (COMMANDS_DIRECTORY / "super-check.md").read_text(encoding="utf-8")
+        for phrase in (
+            "qualifying earnings for paydays from 1 July 2026",
+            "split the regimes at 1 July 2026",
+            "payday by payday from that date and quarter by quarter before it",
+        ):
+            self.assertIn(phrase, text)
+
 
 if __name__ == "__main__":
     unittest.main()
