@@ -11,6 +11,7 @@ mod passage_diff;
 pub mod pii_check;
 pub mod plugin_dist;
 pub mod plugin_evals;
+pub mod repin;
 pub mod review_state;
 pub mod serve_mcp;
 pub mod skill_zips;
