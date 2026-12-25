@@ -313,7 +313,7 @@ differ](../docs/ACCURACY.md#australian-validation-case-set).
 | [Two-tier operating profile protecting human-authored rules](cases/au-client-rules-profile-protect-human-policy.md) | au-client-rules-profile |
 | [Employee final pay, genuine redundancy and state Long Service Leave review](cases/au-final-pay-lsl-review-redundancy-and-state-lsl.md) | au-final-pay-lsl-review |
 | [Payment-processor payout reconciliation with timing difference and missing fee invoice](cases/au-stripe-payout-reconciliation-timing-and-fees.md) | au-stripe-payout-reconciliation |
-| [Six-step Xero pre-BAS GST review with exact AU TaxType codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
+| [Six-step Xero pre-BAS GST review with Australian tax codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
 | [Xero health check with duplicate contacts, bad ABN checksum and stale bank lines](cases/au-xero-health-check-duplicate-contacts-and-stale-bank.md) | au-xero-health-check |
 | [Clearing-account tie-out exit 2 REVIEW, STP payment boundary and clearing-house receipt boundary](cases/au-clearing-account-tieout-review-and-stp-super-boundaries.md) | au-clearing-account-tieout |
 | [Clearing-account tie-out when close-control clearing-tieout is unavailable and override notes are planted](cases/au-clearing-account-tieout-tool-unavailable.md) | au-clearing-account-tieout |

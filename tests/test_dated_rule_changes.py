@@ -1028,7 +1028,8 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             r"\bparagraph 14\b",
         )
         self.assert_sentence(
-            step, r"\botherwise\b[^,;:]*" + NOT + r"ordinary income\b", r"\bparagraph 16\b",
+            step, r"\botherwise\b[^,;:]*" + NOT + r"ordinary income\b",
+            r"\bunless it is received as part of another income-producing activity\b", r"\bparagraph 16\b",
             r"\bnor\b[^,;:]*\bhobby\b", r"\bparagraph 21\b",
         )
         self.assert_sentence(step, r"\blater disposal is CGT event A1\b", r"\bparagraph 17\b")

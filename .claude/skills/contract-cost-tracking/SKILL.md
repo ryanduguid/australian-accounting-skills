@@ -62,7 +62,7 @@ Fabricated from scratch for an invented entity, in AUD. It shows the shape of th
 
 | Step | Working | Result |
 | --- | --- | --- |
-| Forecast final cost | 70,000.00 + 12,000.00 + 8,000.00 = 90,000.00 (posted cost, commitments, cost to complete) | Each input keeps its source |
+| Forecast final cost | 70,000.00 + 12,000.00 + 8,000.00 = 90,000.00 (posted cost, remaining commitments, uncommitted cost to complete) | Each input keeps its source |
 | Against budget | 90,000.00 - 85,000.00 = 5,000.00 | Over budget, explanation requested |
 | Job ledger to GL | 70,000.00 - 69,500.00 = 500.00 | Open, with an owner and next action |
 
