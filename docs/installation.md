@@ -218,13 +218,21 @@ Python, `uv` or Git requirement. Install native `aus-accounting-mcp` `1.0.1` (re
 [`aus-accounting-mcp/v1.0.1`](https://github.com/ryanduguid/australian-accounting/releases/tag/aus-accounting-mcp/v1.0.1),
 signed commit `65598cef1ef4f9ae23395ab0fac65f87cc3b3447`):
 
-- On macOS or Linux with Homebrew: `brew install ryanduguid/tap/aus-accounting-mcp`.
+- On macOS or Linux with Homebrew: `brew install ryanduguid/tap/aus-accounting-mcp`
+  (builds from source with Rust rather than installing a prebuilt bottle).
 - On macOS, Linux or Windows (x86-64 and ARM64): download the matching archive and
   `SHA256SUMS` from the `aus-accounting-mcp/v1.0.1` GitHub Release, verify the checksum
-  (and provenance) before extracting, and place `aus-accounting-mcp` on `PATH`.
+  and provenance before extracting, and place `aus-accounting-mcp` on `PATH`:
 
-Do not install from PyPI: PyPI `aus-accounting-mcp` is archived at `1.0.0`, which predates
-the `1.0.1` fixes for unknown worksheet field refusal and `--audit-log` error handling.
+  ```bash
+  gh attestation verify <archive> -R ryanduguid/australian-accounting --source-digest 65598cef1ef4f9ae23395ab0fac65f87cc3b3447 --source-ref refs/tags/aus-accounting-mcp/v1.0.1
+  ```
+
+Do not install from PyPI: PyPI `aus-accounting-mcp` remains at `1.0.0`, the final release
+on PyPI, which predates the `1.0.1` fixes for unknown worksheet field refusal and
+`--audit-log` error handling. PyPI `1.0.0` and Python `0.17.2` install the same
+`aus-accounting-mcp` binary name onto `PATH`, so run `aus-accounting-mcp --version` and
+confirm it reports `1.0.1` before trusting the plugin.
 The client calls the local server over standard input and output.
 The `div7a-compliance` and `contractor-super-tpar` skills use its Division 7A and
 Payday Super tools, when available, to cross-check their own calculations;

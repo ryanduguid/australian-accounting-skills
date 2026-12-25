@@ -1942,9 +1942,15 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         )
         self.assert_sentence(
             privacy,
-            r"`v0\.18\.0` release still carries the `aus-accounting-mcp` 0\.17\.2 `uvx` pin\b",
+            r"\bOn `v0\.18\.0` and earlier tags, the plugin builds it with `uvx` from the pinned commit on first start\b",
+        )
+        self.assert_sentence(
+            privacy,
+            r"\bThe v0\.18\.0 release starts `aus-accounting-mcp` 0\.17\.2\b",
             rf"/commit/{audited}\)",
         )
+        self.assertEqual(privacy.count(audited), 1)
+        self.assert_sentence(privacy, r"\b1\.0\.0 is the final release on PyPI\b")
         self.assert_sentence(privacy, r"\bAt 0\.14\.2\b", r"\bimport no network library apart from `asyncio`")
         # From 0.10.0 the Python australian-tax-calculators engine is gone: 4 engines from PyPI and lodgment-calendar.
         self.assert_sentence(privacy, r"\bthe 5 engines the plugin's command installs\b")

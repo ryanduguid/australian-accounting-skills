@@ -460,7 +460,7 @@ class SkillMetadataTests(unittest.TestCase):
         self.assertEqual(codex["safety"]["noLodgment"], True)
         self.assertIn("DISCLAIMER.md", codex["interface"]["termsOfServiceURL"])
 
-    def test_bundled_mcp_server_is_pinned_and_documented(self) -> None:
+    def test_bundled_mcp_server_is_documented(self) -> None:
         plugin = json.loads((REPOSITORY / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
         server = plugin["mcpServers"]["aus-accounting"]
         self.assertEqual(server, {"command": "aus-accounting-mcp", "args": []})
@@ -468,6 +468,13 @@ class SkillMetadataTests(unittest.TestCase):
         self.assertIn("aus-accounting-mcp/v1.0.1", installation)
         self.assertIn("brew install ryanduguid/tap/aus-accounting-mcp", installation)
         self.assertIn("65598cef1ef4f9ae23395ab0fac65f87cc3b3447", installation)
+        self.assertIn("aus-accounting-mcp --version", installation)
+        self.assertIn(
+            "gh attestation verify <archive> -R ryanduguid/australian-accounting "
+            "--source-digest 65598cef1ef4f9ae23395ab0fac65f87cc3b3447 "
+            "--source-ref refs/tags/aus-accounting-mcp/v1.0.1",
+            installation,
+        )
 
     def test_every_clone_installs_the_published_tag_or_says_it_does_not(self) -> None:
         """A clone without the tag installs whatever the default branch holds that day."""

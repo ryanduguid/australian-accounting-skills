@@ -445,7 +445,7 @@ class LegalSourceGateTests(unittest.TestCase):
         # 0.17.2 runs an executable only by the 2.3.2 digest, the installed one's or one the operator names.
         self.assertIn("From `aus-accounting-mcp` 0.12.0 that worksheet runs", depreciation)
         self.assertIn("the value in `AUS_TAX_CALCULATORS_SHA256`", depreciation)
-        self.assertIn("The development plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release.", depreciation)
+        self.assertIn("The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release.", depreciation)
         # s 40-880: the 5 year rule and the start-up exception from the Act; the judgements stay the reviewer's.
         step = depreciation[depreciation.index("6a. **Business capital expenditure.**") : depreciation.index("7. Keep capital works")]
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/40-880", step)
@@ -861,8 +861,8 @@ class LegalSourceGateTests(unittest.TestCase):
 
     def test_div7a_skill_records_the_pinned_servers_term_refusals(self) -> None:
         text = " ".join(skill_text("div7a-compliance").split())
-        self.assertIn("The plugin pins `aus-accounting-mcp` 0.17.2, whose `review_div7a_loan` refuses, with no figure", text)
-        self.assertIn("Record the refusal and its code as an exception", text)
+        self.assertIn("The development plugin invokes native `aus-accounting-mcp` 1.0.1; the `v0.18.0` plugin pins `aus-accounting-mcp` 0.17.2, whose `review_div7a_loan` refuses, with no figure", text)
+        self.assertIn("Record any refusal and its code as an exception", text)
 
     def test_site_vehicle_and_div7a_routes_keep_the_decision_with_the_reviewer(self) -> None:
         site = "https://duguid.com.au/tools/business-calculators/"
