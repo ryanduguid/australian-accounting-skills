@@ -24,6 +24,8 @@ pub const SUPPORTED_FUNCTIONS: [&str; 9] = [
 pub enum EvalError {
     /// Non-catchable security or policy violation (e.g. disallowed external function).
     Policy(String),
+    /// Non-catchable formula syntax or structure error.
+    Syntax(String),
     /// Ordinary spreadsheet evaluation error catchable by `IFERROR`.
     Formula(String),
 }
@@ -31,7 +33,7 @@ pub enum EvalError {
 impl EvalError {
     pub fn into_message(self) -> String {
         match self {
-            Self::Policy(msg) | Self::Formula(msg) => msg,
+            Self::Policy(msg) | Self::Syntax(msg) | Self::Formula(msg) => msg,
         }
     }
 }

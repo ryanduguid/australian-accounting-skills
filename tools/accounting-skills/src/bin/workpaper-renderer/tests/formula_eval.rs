@@ -256,3 +256,74 @@ fn sheet_ident_range_and_function_errors() {
         assert!(err.contains(needle), "{formula}: got '{err}'");
     }
 }
+
+#[test]
+fn binary_and_parenthesised_formula_errors_defer_under_iferror() {
+    for (formula, expected) in [
+        ("=IFERROR(1/0 + 1, 99)", 99.0),
+        ("=IFERROR(1 + 1/0, 99)", 99.0),
+        ("=IFERROR(1/0 - 1, 99)", 99.0),
+        ("=IFERROR(1/0 * 2, 99)", 99.0),
+        ("=IFERROR(2 * (1/0), 99)", 99.0),
+        ("=IFERROR(1/0 = 1, 99)", 99.0),
+        ("=IFERROR(1 = 1/0, 99)", 99.0),
+        ("=IFERROR((1/0), 99)", 99.0),
+        ("=IFERROR((1/0) + 1, 99)", 99.0),
+        ("=IFERROR(-(1/0) + 1, 99)", 99.0),
+        ("=IFERROR(SUM(1/0, 1), 99)", 99.0),
+        ("=IFERROR(42, 1/0)", 42.0),
+    ] {
+        let actual = eval_one(formula).expect(formula);
+        assert!((actual - expected).abs() < 1e-9, "{formula}: got {actual}");
+    }
+    for bad in [
+        "=IFERROR(42, *)",
+        "=IFERROR(42, (*))",
+        "=IFERROR(1/0 + *, 99)",
+        "=IFERROR(1/0 + ), 99)",
+        "=IFERROR(1/0 + (*), 99)",
+        "=IFERROR((1/0, 99)",
+    ] {
+        assert!(eval_one(bad).is_err(), "malformed syntax must fail: {bad}");
+    }
+}
+
+#[test]
+fn binary_and_parenthesised_formula_errors_do_not_hide_policy_errors() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
+    grid.insert(coord("S", 1, 0), GridCell::Number(2.0));
+    grid.insert(coord("S", 0, 1), GridCell::Formula("=NOPE(1)".to_owned()));
+    grid.insert(
+        coord("S", 1, 1),
+        GridCell::Formula("=1/0 + NOPE(1)".to_owned()),
+    );
+    let policy_cases = [
+        "=IFERROR(1/0 + NOPE(1), 99)",
+        "=IFERROR(1/0 * NOPE(1), 99)",
+        "=IFERROR(1/0 = NOPE(1), 99)",
+        "=IFERROR((1/0) + NOPE(1), 99)",
+        "=IFERROR((1/0 + NOPE(1)), 99)",
+        "=IFERROR(SUM(1/0, NOPE(1)), 99)",
+        "=IFERROR(SUM(A1:A2) + B1, 99)",
+        "=IFERROR(B2, 99)",
+        "=IFERROR(42, NOPE(1))",
+        "=1/0 + NOPE(1)",
+    ];
+    for (idx, formula) in policy_cases.iter().enumerate() {
+        grid.insert(coord("S", idx, 2), GridCell::Formula((*formula).to_owned()));
+    }
+    let mut ev = WorkbookEvaluator::new(&grid);
+    for (idx, formula) in policy_cases.iter().enumerate() {
+        let err = ev.eval_numeric(&coord("S", idx, 2)).expect_err(formula);
+        assert!(
+            err.contains("unsupported function 'NOPE'"),
+            "{formula}: {err}"
+        );
+    }
+    assert!(
+        eval_one("=IFERROR(1/0 + SUM(A1:A1048577), 99)")
+            .expect_err("oversized rhs range")
+            .contains("covers more than")
+    );
+}
