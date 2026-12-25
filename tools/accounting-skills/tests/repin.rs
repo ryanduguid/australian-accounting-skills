@@ -480,3 +480,45 @@ fn refuses_workflow_errors_and_subdirectory_root() {
     assert!(!missing.status.success());
     assert!(String::from_utf8_lossy(&missing.stderr).contains("is not tracked"));
 }
+
+#[test]
+fn repins_cleanly_with_untouched_file_and_zero_remaining() {
+    let dir = tempdir().expect("tempdir");
+    let root = dir.path();
+    git(root, &["init", "-q"]);
+    git(root, &["config", "core.autocrlf", "false"]);
+    write_bytes(
+        root,
+        ".github/workflows/verify.yml",
+        format!(
+            "env:\n  CALCULATORS_VERSION: \"{OLD_VERSION}\"\n  CALCULATORS_SHA256: \"{OLD_SHA}\"\n"
+        )
+        .as_bytes(),
+    );
+    write_bytes(
+        root,
+        ".claude/skills/alpha/SKILL.md",
+        format!(
+            "https://github.com/ryanduguid/australian-accounting/tree/{OLD_COMMIT}/packages/australian-tax-calculators\n"
+        )
+        .as_bytes(),
+    );
+    write_bytes(root, "notes.txt", b"no pins here\n");
+    commit_all(root, "minimal clean fixture");
+
+    let out = run_repin(root, NEW_VERSION, NEW_COMMIT, NEW_SHA);
+    assert!(
+        out.status.success(),
+        "stderr: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(out.stdout.is_empty(), "expected no remaining lines");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr).trim(),
+        "repin: 2.3.6 -> 2.3.7, updated 2 file(s), 0 line(s) still contain 2.3.6"
+    );
+    assert_eq!(
+        fs::read_to_string(root.join("notes.txt")).expect("read notes"),
+        "no pins here\n"
+    );
+}
