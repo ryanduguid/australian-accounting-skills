@@ -591,7 +591,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_centrelink_budget_visa.py"
+          "test_centrelink_budget_visa.py",
+          "test_corrected_statements.py"
         ],
         "inventory": []
       }
@@ -620,7 +621,8 @@
       },
       "gates": {
         "behavioural": [
-          "test_clearing_account_tieout.py"
+          "test_clearing_account_tieout.py",
+          "test_corrected_statements.py"
         ],
         "inventory": []
       }
@@ -1860,6 +1862,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_legal_source_gates.py"
         ],
         "inventory": []
@@ -2941,6 +2944,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_dated_rule_changes.py",
           "test_legal_source_gates.py"
         ],
@@ -3478,6 +3482,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_worked_examples.py"
         ],
         "inventory": []
@@ -3862,6 +3867,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_legal_source_gates.py"
         ],
         "inventory": []
@@ -3962,6 +3968,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_legal_source_gates.py",
           "test_worked_examples.py"
         ],
@@ -4077,6 +4084,7 @@
       },
       "gates": {
         "behavioural": [
+          "test_corrected_statements.py",
           "test_document_trust.py",
           "test_legal_source_gates.py",
           "test_marketplace_settlements.py",

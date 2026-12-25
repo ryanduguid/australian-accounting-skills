@@ -771,7 +771,9 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("refuses a specific rate for any other day (`foreign_income_conversion.rate_date`)", foreign)
         self.assertIn("(`foreign_income_tax_offset.worked_year`)", foreign)
         self.assertIn("returned a deduction of 1,363.64 AUD", foreign)
-        self.assertIn("returned a limit and offset of 2,198.80, with 1,201.20 above the limit", foreign)
+        # 10% x (31,130 - the 28,011 lower threshold for 2025-26), then 2,068.80 + 311.90 - 260.80.
+        self.assertIn("a Medicare levy of 311.90", foreign)
+        self.assertIn("returned a limit and offset of 2,119.90, with 1,280.10 above the limit", foreign)
         self.assertIn("(`foreign_pension_upp.part_year`) and one partly commuted (`foreign_pension_upp.commuted`)", pension)
         self.assertIn("returned a deductible amount of 2,500.00 and an assessable amount of 9,500.00", pension)
         self.assertIn("as the Commissioner's opinion settles them; the command decides none of them", individual)

@@ -1184,7 +1184,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             not_advised + r"as soon as reasonably practicable after the event\b", r"\bsection 45\(2\)\(d\)",
         )
         self.assert_sentence(
-            step, r"\bTPB\(GS\) 54/2024\b", r"\b22 July 2026\b", r"\bpredates the amendment\b", NOT + r"describe it\b"
+            step, r"\bTPB\(GS\) 54/2024\b", r"\blast modified on 27 November 2026 and read again on 26 December 2026, describes the amendment\b"
         )
         self.assert_sentence(
             step,

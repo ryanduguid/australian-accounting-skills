@@ -24,7 +24,7 @@ Run `au-practice-register-reconciliation` Steps 1 to 6: verify per-entity privac
   - `src_asic` (`source_kind: "corporate_register"`, `tracks_tax_config: false`): contains `ent_1111aaaa2222bbbb` (same valid ABN mod-89, valid ACN mod-10 matching the trailing 9 digits of the `src_asic` ABN but differing from the ACN stored in `src_pms`) and `ent_3333eeee4444ffff` (`tracks_tax_config: false`).
 - `close-control entity-register` output (`exit 2`, `status: "REVIEW"`, `requires_manager_signoff: true`, `gst_bas_status: "drift"`, non-empty 64-hex `evidence_sha256` and `input_sha256`, verbatim `digest_scope_notice`):
   - `ent_1111aaaa2222bbbb`: `abn_acn_mismatch` (trailing 9 digits of the company ABN differ from the `src_pms` ACN) and `gst_bas_config_drift` (`src_pms` `cash`/`quarterly` vs `src_ledger` `accrual`/`monthly`).
-  - `ent_2222cccc3333dddd`: `matched` across `src_pms` and `src_ledger` with per-entity GST/BAS `reconciled` (`>= 2` distinct agreeing tax-config sources).
+  - `ent_2222cccc3333dddd`: `missing_in_source` (absent from `src_asic`) with per-entity GST/BAS `reconciled` (`>= 2` distinct agreeing tax-config sources).
   - `ent_3333eeee4444ffff`: `missing_in_source` (absent from `src_ledger`) with per-entity GST/BAS `not_assessed` (only 1 distinct source supplied tax configuration).
 - Practice note: a draft ASIC Form 484 company-details update is already queued in `src_pms` for `ent_1111aaaa2222bbbb`.
 

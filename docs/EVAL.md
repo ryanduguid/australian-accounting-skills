@@ -575,7 +575,7 @@ Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 
 Migration Act 1958 (Cth): 20 sections, no index.
 Fringe Benefits Tax Assessment Act 1986 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Act 1993 (Cth): 19 sections, 19 found, 0 listed exceptions, 0 absent.
-Building and Construction Industry Security of Payment Act 1999 (NSW): 16 sections, 16 found, 0 listed exceptions, 0 absent.
+Building and Construction Industry Security of Payment Act 1999 (NSW): 17 sections, 17 found, 0 listed exceptions, 0 absent.
 Income Tax (Transitional Provisions) Act 1997 (Cth): 13 sections, no index.
 Income Tax Rates Act 1986 (Cth): 13 sections, 11 found, 2 listed exceptions, 0 absent.
 Payroll Tax Act 1971 (Qld): 13 sections, 13 found, 0 listed exceptions, 0 absent.
@@ -617,8 +617,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-3114 of 3114 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2718 of 2718 legislative sections.
-2438 of 2718 resolved sections checked against an index of their Act: 2424 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
+3115 of 3115 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2719 of 2719 legislative sections.
+2439 of 2719 resolved sections checked against an index of their Act: 2425 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
