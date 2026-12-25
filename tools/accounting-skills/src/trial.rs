@@ -146,14 +146,14 @@ fn inventory(
     Ok(())
 }
 
-pub fn prepare_with(
+pub fn prepare(
     case_id: &str,
     destination: &Path,
     model: &str,
     runtime: &str,
     root: &Path,
-    mut check_link: impl FnMut(&Path) -> Result<bool>,
 ) -> Result<()> {
+    let mut check_link = validation::is_reparse_point;
     static SLUG: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\z").unwrap());
     if !SLUG.is_match(case_id)? {
@@ -231,23 +231,6 @@ pub fn prepare_with(
             .write_all(content)?;
     }
     Ok(())
-}
-
-pub fn prepare(
-    case_id: &str,
-    destination: &Path,
-    model: &str,
-    runtime: &str,
-    root: &Path,
-) -> Result<()> {
-    prepare_with(
-        case_id,
-        destination,
-        model,
-        runtime,
-        root,
-        validation::is_reparse_point,
-    )
 }
 
 pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {

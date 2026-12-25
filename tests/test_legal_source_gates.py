@@ -355,7 +355,7 @@ class LegalSourceGateTests(unittest.TestCase):
         "1.1.0": ("c4a716a25f065ccc957c5db83dec711251cb4121", "0.11.0"),
         "1.2.0": ("31ecb4022aa0127ae9f672798d1d9fbfe6388e85", "0.12.0"),
         "1.4.0": ("007d4271766269f50c22d0224b94b49e70ccfd17", "0.13.0"),
-        "2.3.6": ("ca8d9289bf20d5c94fb60b5928968ea9301e6d82", "0.17.2"),
+        "2.3.7": ("a70220fdcf2f1a6fcc36288c408b2882f169e4d0", "0.17.2"),
     }
 
     #: The aus-accounting-mcp release each commit the plugin may start is.
@@ -398,7 +398,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn(f"gh attestation verify <archive> {pins}", text)
         self.assertIn("Stop if any of the 4 fails.", text)
 
-    def assert_released_calculators(self, name: str, *commands: str, version: str = "2.3.6") -> str:
+    def assert_released_calculators(self, name: str, *commands: str, version: str = "2.3.7") -> str:
         """The skill pins an australian-tax-calculators release, names the aus-accounting-mcp
         release that accepts it, verifies it before use and keeps the written method as the result."""
         text = " ".join(skill_text(name).split())
@@ -433,7 +433,7 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_skills_route_business_costs_and_cars_to_the_released_calculators(self) -> None:
         depreciation = self.assert_released_calculators(
             "au-depreciation-schedule", "business-capital-expenditure", "balancing-adjustment", "trade-in",
-            "depreciation-low-value-pool", "depreciation-small-business-pool", version="2.3.6",
+            "depreciation-low-value-pool", "depreciation-small-business-pool", version="2.3.7",
         )
         # The pool commands take step 4's established amounts; pool entry and taxable use stay with the step.
         pools = depreciation[depreciation.index("4. Apply the pools.") : depreciation.index("5. Apply caps.")]
@@ -464,7 +464,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("give `asset` as `car`, one row per income year held with its `method` and `days_held`", cars)
 
         fbt = self.assert_released_calculators(
-            "fbt-annual-workflow", "fbt-car-statutory", "fbt-car-operating-cost", version="2.3.6"
+            "fbt-annual-workflow", "fbt-car-statutory", "fbt-car-operating-cost", version="2.3.7"
         )
         self.assertIn("used only where a valid logbook supports the operating cost method", fbt)
         self.assertIn("the statutory result's `taxable_value_before_exemption` as `statutory_formula_taxable_value`", fbt)
@@ -477,7 +477,7 @@ class LegalSourceGateTests(unittest.TestCase):
             "borrowing-expenses-schedule",
             "rental-property",
             "capital-works",
-            version="2.3.6",
+            version="2.3.7",
         )
         step = text[text.index("2a. Borrowing expenses:") : text.index("3. Trace borrowed funds")]
         self.assertIn("https://www.ato.gov.au/law/view/document?docid=PAC/19970038/25-25", step)
@@ -549,9 +549,9 @@ class LegalSourceGateTests(unittest.TestCase):
     }
 
     def test_rd_and_residency_skills_route_their_1_2_0_commands(self) -> None:
-        rd = self.assert_released_calculators("au-rd-incentive", "rd-tax-offset", version="2.3.6")
+        rd = self.assert_released_calculators("au-rd-incentive", "rd-tax-offset", version="2.3.7")
         residency = self.assert_released_calculators(
-            "au-tax-residency", "residency-tests", "lodgment-required", version="2.3.6"
+            "au-tax-residency", "residency-tests", "lodgment-required", version="2.3.7"
         )
         for text in (rd, residency):
             self.assertIn("`worksheet-catalogue` command", text)
@@ -565,9 +565,9 @@ class LegalSourceGateTests(unittest.TestCase):
 
     def test_super_and_penalty_skills_route_their_1_2_0_commands(self) -> None:
         sup = self.assert_released_calculators(
-            "au-smsf-death-benefits", "super-benefit-tax", "super-withholding", version="2.3.6"
+            "au-smsf-death-benefits", "super-benefit-tax", "super-withholding", version="2.3.7"
         )
-        pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="2.3.6")
+        pen = self.assert_released_calculators("au-ato-penalties-interest", "ato-interest-penalties", version="2.3.7")
         self.assertIn("penalty unit value at the start of each period", pen)
         self.assertIn("year or period ending most recently", pen)
         self.assertIn("Start the first period on the due date", pen)
@@ -591,7 +591,7 @@ class LegalSourceGateTests(unittest.TestCase):
         text = self.assert_released_calculators(
             "bas-preparation", "gst", "wine-equalisation-tax", "luxury-car-tax", "gst-creditable-purpose-change",
             "gst-annual-apportionment", "gst-financial-acquisitions-threshold", "gst-going-concern",
-            "gst-second-hand-goods", "gst-bad-debt", version="2.3.6",
+            "gst-second-hand-goods", "gst-bad-debt", version="2.3.7",
         )
         self.assertIn("`worksheet-catalogue` command", text)
         self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -607,14 +607,14 @@ class LegalSourceGateTests(unittest.TestCase):
             "au-individual-return", "resident-tax", "foreign-resident-tax", "low-income-tax-offset",
             "study-loan-repayment", "personal-tax-estimate", "work-expenses", "private-health-insurance-rebate",
             "beneficiary-tax-offset", "invalid-carer-tax-offset", "zone-tax-offset",
-            "net-medical-expenses-tax-offset", "government-super-amounts", version="2.3.6",
+            "net-medical-expenses-tax-offset", "government-super-amounts", version="2.3.7",
         )
-        psi = self.assert_released_calculators("au-psi-review", "psi-test", version="2.3.6")
+        psi = self.assert_released_calculators("au-psi-review", "psi-test", version="2.3.7")
         sbito = self.assert_released_calculators(
-            "au-small-business-income-offset", "small-business-income-offset", version="2.3.6"
+            "au-small-business-income-offset", "small-business-income-offset", version="2.3.7"
         )
-        ncl = self.assert_released_calculators("au-non-commercial-losses", "non-commercial-losses", version="2.3.6")
-        dt = self.assert_released_calculators("au-financial-statements", "deferred-tax", version="2.3.6")
+        ncl = self.assert_released_calculators("au-non-commercial-losses", "non-commercial-losses", version="2.3.7")
+        dt = self.assert_released_calculators("au-financial-statements", "deferred-tax", version="2.3.7")
         for text in (individual, psi, sbito, ncl, dt):
             self.assertIn("`worksheet-catalogue` command", text)
             self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -643,10 +643,10 @@ class LegalSourceGateTests(unittest.TestCase):
             "schedule-5-method-b-ii", "seniors-pensioners-withholding", "daily-casual-withholding",
             "horticulture-shearing-withholding", "entertainer-withholding", "return-to-work-withholding",
             "annuity-withholding", "upward-variation-withholding", "payg-withholding", "study-loan-withholding",
-            version="2.3.6",
+            version="2.3.7",
         )
         bas = self.assert_released_calculators(
-            "bas-preparation", "no-abn-withholding", "voluntary-agreement-withholding", version="2.3.6"
+            "bas-preparation", "no-abn-withholding", "voluntary-agreement-withholding", version="2.3.7"
         )
         for text in (payroll, bas):
             self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -701,15 +701,15 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_medicare_super_and_stp_skills_route_their_1_2_0_commands(self) -> None:
         medicare = self.assert_released_calculators(
             "au-medicare-review", "medicare-levy", "medicare-levy-surcharge", "income-tests",
-            "private-health-insurance-rebate", version="2.3.6",
+            "private-health-insurance-rebate", version="2.3.7",
         )
         caps = self.assert_released_calculators(
-            "au-super-contribution-caps", "fhss", "contribution-caps", "government-super-amounts", version="2.3.6"
+            "au-super-contribution-caps", "fhss", "contribution-caps", "government-super-amounts", version="2.3.7"
         )
         stp = self.assert_released_calculators(
-            "stp-finalisation", "payg-withholding", "study-loan-withholding", "quarterly-sg", version="2.3.6"
+            "stp-finalisation", "payg-withholding", "study-loan-withholding", "quarterly-sg", version="2.3.7"
         )
-        sgc = self.assert_released_calculators("au-super-guarantee-charge", "quarterly-sg", version="2.3.6")
+        sgc = self.assert_released_calculators("au-super-guarantee-charge", "quarterly-sg", version="2.3.7")
         for text in (medicare, caps, stp, sgc):
             self.assertIn("`worksheet-catalogue` command", text)
             self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -781,7 +781,7 @@ class LegalSourceGateTests(unittest.TestCase):
 
     def test_capital_gains_routes_cost_base_adjustments_to_the_1_2_0_release(self) -> None:
         text = self.assert_released_calculators(
-            "au-capital-gains", "cgt-parcels", "capital-gains", "cgt-cost-base-adjustments", version="2.3.6"
+            "au-capital-gains", "cgt-parcels", "capital-gains", "cgt-cost-base-adjustments", version="2.3.7"
         )
         self.assertIn("`worksheet-catalogue` command", text)
         self.assertIn("never a client's name, address, TFN, ABN or other identifier", text)
@@ -794,7 +794,7 @@ class LegalSourceGateTests(unittest.TestCase):
     def test_skills_route_the_1_1_0_commands_to_the_pinned_release(self) -> None:
         for name, commands in self.ROUTES_1_1_0.items():
             with self.subTest(skill=name):
-                text = self.assert_released_calculators(name, *commands, version="2.3.6")
+                text = self.assert_released_calculators(name, *commands, version="2.3.7")
                 # The route reads each worksheet's own scope and keeps the client out of the input.
                 self.assertIn("`worksheet-catalogue` command", text)
                 identifiers = (
@@ -884,7 +884,7 @@ class LegalSourceGateTests(unittest.TestCase):
             self.assertIn("Record what it consumed: the page, the date run, the inputs", text)
 
     def test_fbt_skill_routes_entertainment_lines_to_the_pinned_classifier(self) -> None:
-        text = self.assert_released_calculators("fbt-annual-workflow", "fbt-entertainment-classifier", version="2.3.6")
+        text = self.assert_released_calculators("fbt-annual-workflow", "fbt-entertainment-classifier", version="2.3.7")
         self.assertIn('Send `{"kind": "fbt_entertainment_classifier"}` to its `periods` command first', text)
         # Each line and class it cannot settle goes to the reviewer; nothing it says is the reviewer's decision.
         self.assertIn("leaves a line or class `undetermined` where a fact is missing and names the fact", text)
@@ -1450,7 +1450,7 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("it refuses any other key with `input.field_unknown`", text)
         self.assertIn("confirms the position on the public ACNC Charity Register website, searched by the "
                       "organisation's name", text)
-        # 2.3.6 answers a check date long after its copy, so the answer alone does not settle that date.
+        # 2.3.7 answers a check date long after its copy, so the answer alone does not settle that date.
         self.assertIn("Wherever `current_position` is present, and after that refusal, the result does not give the "
                       "position on the check date: the reviewer checks the ACNC Charity Register directly on its "
                       "public website, searched by the organisation's name", text)

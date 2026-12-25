@@ -26,6 +26,7 @@ fn run() -> Result<u8> {
         Some("serve-mcp") => return accounting_skills::serve_mcp::cli(args),
         Some("build-plugin-evals") => return accounting_skills::plugin_evals::cli(args),
         Some("last-changed") => return accounting_skills::last_changed::cli(args),
+        Some("repin") => return accounting_skills::repin::cli(args),
         Some("pii-check") => return accounting_skills::pii_check::cli(args),
         Some("statement-check") => return accounting_skills::statement_check::cli(args),
         Some("check-citations") => return accounting_skills::citations::cli(args),

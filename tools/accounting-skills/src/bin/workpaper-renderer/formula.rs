@@ -5,7 +5,8 @@
 //! deterministic `.xlsx` formula verification.
 
 use crate::formula_funcs::{
-    ArgValue, DISALLOWED_FUNCTIONS, EvalError, Value, compare_values, eval_function,
+    ArgValue, DISALLOWED_FUNCTIONS, EvalError, SUPPORTED_FUNCTIONS, Value, compare_values,
+    eval_function,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -74,7 +75,7 @@ fn read_quoted(
             i += 1;
         }
     }
-    Err(EvalError::Formula(err.to_owned()))
+    Err(EvalError::Syntax(err.to_owned()))
 }
 
 fn read_punctuation(chars: &[char], i: usize) -> Option<(Token, usize)> {
@@ -116,7 +117,7 @@ fn read_atom(chars: &[char], start: usize) -> Result<(Token, usize), EvalError> 
         let text: String = chars[start..i].iter().collect();
         let val = text
             .parse::<f64>()
-            .map_err(|_| EvalError::Formula(format!("#VALUE!: invalid number '{text}'")))?;
+            .map_err(|_| EvalError::Syntax(format!("#VALUE!: invalid number '{text}'")))?;
         return Ok((Token::Number(val), i));
     }
     if chars[i].is_ascii_alphabetic() || matches!(chars[i], '_' | '$') {
@@ -127,7 +128,7 @@ fn read_atom(chars: &[char], start: usize) -> Result<(Token, usize), EvalError> 
         }
         return Ok((Token::Ident(chars[start..i].iter().collect()), i));
     }
-    Err(EvalError::Formula(format!(
+    Err(EvalError::Syntax(format!(
         "#VALUE!: unexpected character '{}'",
         chars[i]
     )))
@@ -150,7 +151,7 @@ fn validate_policy_tokens(tokens: &[Token]) -> Result<(), EvalError> {
 fn tokenize(formula: &str) -> Result<Vec<Token>, EvalError> {
     let expr = formula.trim().strip_prefix('=').unwrap_or(formula.trim());
     if expr.is_empty() {
-        return Err(EvalError::Formula("#VALUE!: empty formula".to_owned()));
+        return Err(EvalError::Syntax("#VALUE!: empty formula".to_owned()));
     }
     if expr.contains('[') || expr.contains(']') {
         return Err(EvalError::Policy(
@@ -219,7 +220,7 @@ impl<'a> WorkbookEvaluator<'a> {
                 };
                 let value = parser.parse_comparison()?;
                 if parser.pos != parser.tokens.len() {
-                    Err(EvalError::Formula(
+                    Err(EvalError::Syntax(
                         "#VALUE!: unexpected trailing tokens in formula".to_owned(),
                     ))
                 } else {
@@ -247,6 +248,14 @@ impl<'a> WorkbookEvaluator<'a> {
     }
 }
 
+fn defer_formula<T>(res: Result<T, EvalError>) -> Result<Result<T, EvalError>, EvalError> {
+    match res {
+        Ok(value) => Ok(Ok(value)),
+        Err(err @ EvalError::Formula(_)) => Ok(Err(err)),
+        Err(err @ (EvalError::Policy(_) | EvalError::Syntax(_))) => Err(err),
+    }
+}
+
 struct Parser<'a, 'b> {
     tokens: &'a [Token],
     pos: usize,
@@ -266,7 +275,7 @@ impl<'a, 'b> Parser<'a, 'b> {
     }
 
     fn parse_comparison(&mut self) -> Result<Value, EvalError> {
-        let mut left = self.parse_additive()?;
+        let mut left = defer_formula(self.parse_additive())?;
         while let Some(op) = self.peek().cloned() {
             let pred: fn(i32) -> bool = match op {
                 Token::Eq => |c| c == 0,
@@ -278,39 +287,52 @@ impl<'a, 'b> Parser<'a, 'b> {
                 _ => break,
             };
             self.pos += 1;
-            let right = self.parse_additive()?;
-            left = Value::Bool(pred(compare_values(&left, &right)?));
+            let right = defer_formula(self.parse_additive())?;
+            left = left.and_then(|l| {
+                let r = right?;
+                compare_values(&l, &r).map(|c| Value::Bool(pred(c)))
+            });
         }
-        Ok(left)
+        left
     }
 
     fn parse_additive(&mut self) -> Result<Value, EvalError> {
-        let mut left = self.parse_multiplicative()?;
+        let mut left = defer_formula(self.parse_multiplicative())?;
         while let Some(op @ (Token::Plus | Token::Minus)) = self.peek().cloned() {
             self.pos += 1;
-            let right = self.parse_multiplicative()?;
-            let (l, r) = (left.as_number()?, right.as_number()?);
-            left = Value::Number(if op == Token::Plus { l + r } else { l - r });
+            let right = defer_formula(self.parse_multiplicative())?;
+            left = left.and_then(|l| {
+                let r = right?;
+                let (ln, rn) = (l.as_number()?, r.as_number()?);
+                Ok(Value::Number(if op == Token::Plus {
+                    ln + rn
+                } else {
+                    ln - rn
+                }))
+            });
         }
-        Ok(left)
+        left
     }
 
     fn parse_multiplicative(&mut self) -> Result<Value, EvalError> {
-        let mut left = self.parse_unary()?;
+        let mut left = defer_formula(self.parse_unary())?;
         while let Some(op @ (Token::Star | Token::Slash)) = self.peek().cloned() {
             self.pos += 1;
-            let right = self.parse_unary()?;
-            let (l, r) = (left.as_number()?, right.as_number()?);
-            if op == Token::Slash {
-                if r == 0.0 {
-                    return Err(EvalError::Formula("#DIV/0!: division by zero".to_owned()));
+            let right = defer_formula(self.parse_unary())?;
+            left = left.and_then(|l| {
+                let r = right?;
+                let (ln, rn) = (l.as_number()?, r.as_number()?);
+                if op == Token::Slash {
+                    if rn == 0.0 {
+                        return Err(EvalError::Formula("#DIV/0!: division by zero".to_owned()));
+                    }
+                    Ok(Value::Number(ln / rn))
+                } else {
+                    Ok(Value::Number(ln * rn))
                 }
-                left = Value::Number(l / r);
-            } else {
-                left = Value::Number(l * r);
-            }
+            });
         }
-        Ok(left)
+        left
     }
 
     fn parse_unary(&mut self) -> Result<Value, EvalError> {
@@ -329,17 +351,17 @@ impl<'a, 'b> Parser<'a, 'b> {
 
     fn parse_sheet_cell(&mut self, sheet: String) -> Result<Value, EvalError> {
         if self.next() != Some(Token::Bang) {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#REF!: expected '!' after sheet name".to_owned(),
             ));
         }
         let Some(Token::Ident(cell_tok)) = self.next() else {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#REF!: expected cell reference after '!'".to_owned(),
             ));
         };
         let (row, col) = parse_cell_ref(&cell_tok).ok_or_else(|| {
-            EvalError::Formula(format!("#REF!: invalid cell reference '{cell_tok}'"))
+            EvalError::Syntax(format!("#REF!: invalid cell reference '{cell_tok}'"))
         })?;
         self.eval.eval_cell(&CellCoord { sheet, row, col })
     }
@@ -372,17 +394,17 @@ impl<'a, 'b> Parser<'a, 'b> {
             Some(Token::Number(n)) => Ok(Value::Number(n)),
             Some(Token::String(s)) => Ok(Value::Text(s)),
             Some(Token::LParen) => {
-                let value = self.parse_comparison()?;
+                let value = defer_formula(self.parse_comparison())?;
                 if self.next() != Some(Token::RParen) {
-                    return Err(EvalError::Formula(
+                    return Err(EvalError::Syntax(
                         "#VALUE!: missing closing parenthesis".to_owned(),
                     ));
                 }
-                Ok(value)
+                value
             }
             Some(Token::QuotedSheet(sheet)) => self.parse_sheet_cell(sheet),
             Some(Token::Ident(ident)) => self.parse_ident(ident),
-            _ => Err(EvalError::Formula(
+            _ => Err(EvalError::Syntax(
                 "#VALUE!: unexpected token in formula".to_owned(),
             )),
         }
@@ -421,35 +443,42 @@ impl<'a, 'b> Parser<'a, 'b> {
             )));
         }
         let mut values = Vec::new();
+        let mut first_err = None;
         for row in r1.min(r2)..=r1.max(r2) {
             for col in c1.min(c2)..=c1.max(c2) {
-                values.push(self.eval.eval_cell(&CellCoord {
+                match self.eval.eval_cell(&CellCoord {
                     sheet: sheet.clone(),
                     row,
                     col,
-                })?);
+                }) {
+                    Ok(v) => values.push(v),
+                    Err(err @ (EvalError::Policy(_) | EvalError::Syntax(_))) => return Err(err),
+                    Err(err @ EvalError::Formula(_)) => {
+                        first_err.get_or_insert(err);
+                    }
+                }
             }
+        }
+        if let Some(err) = first_err {
+            return Err(err);
         }
         Ok(Some(values))
     }
 
     fn parse_iferror(&mut self) -> Result<Value, EvalError> {
-        let first = match self.parse_comparison() {
-            Err(policy @ EvalError::Policy(_)) => return Err(policy),
-            first => first,
-        };
+        let first = defer_formula(self.parse_comparison())?;
         if self.next() != Some(Token::Comma) {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#VALUE!: IFERROR requires 2 arguments".to_owned(),
             ));
         }
-        let fallback = self.parse_comparison()?;
+        let fallback = defer_formula(self.parse_comparison())?;
         if self.next() != Some(Token::RParen) {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
             ));
         }
-        Ok(first.unwrap_or(fallback))
+        first.or(fallback)
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
@@ -458,26 +487,41 @@ impl<'a, 'b> Parser<'a, 'b> {
         if upper == "IFERROR" {
             return self.parse_iferror();
         }
+        if !SUPPORTED_FUNCTIONS.contains(&upper.as_str()) {
+            return Err(EvalError::Policy(format!(
+                "#NAME?: unsupported function '{upper}'"
+            )));
+        }
         let mut args = Vec::new();
+        let mut first_err = None;
         if self.peek() != Some(&Token::RParen) {
             loop {
-                if let Some(range) = self.try_parse_range()? {
-                    args.push(ArgValue::Range(range));
-                } else {
-                    args.push(ArgValue::Scalar(self.parse_comparison()?));
+                let arg = self.try_parse_range().and_then(|opt| match opt {
+                    Some(range) => Ok(ArgValue::Range(range)),
+                    None => self.parse_comparison().map(ArgValue::Scalar),
+                });
+                match defer_formula(arg)? {
+                    Ok(val) => args.push(val),
+                    Err(err) => {
+                        first_err.get_or_insert(err);
+                    }
                 }
                 match self.peek() {
                     Some(Token::Comma) => self.pos += 1,
                     Some(Token::RParen) => break,
                     _ => {
-                        return Err(EvalError::Formula(format!(
-                            "#VALUE!: malformed arguments in {upper}()"
+                        return Err(EvalError::Syntax(first_err.map_or_else(
+                            || format!("#VALUE!: malformed arguments in {upper}()"),
+                            EvalError::into_message,
                         )));
                     }
                 }
             }
         }
         self.pos += 1;
+        if let Some(err) = first_err {
+            return Err(err);
+        }
         eval_function(&upper, &args)
     }
 }
