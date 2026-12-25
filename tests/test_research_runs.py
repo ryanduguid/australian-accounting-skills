@@ -14,15 +14,11 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from skill_prose import section, workflow_step
+from skill_prose import flat, section, workflow_step
 
 RULES = Path(__file__).resolve().parents[1] / ".claude" / "rules" / "research-runs.md"
 RUN = ("### Summary", "### Legislation and guidance", "### Analysis", "### Risk",
        "### Draft recommendations for the reviewer")
-
-
-def flat(text: str) -> str:
-    return " ".join(text.split())
 
 
 def block(text: str, heading: str) -> list[str]:

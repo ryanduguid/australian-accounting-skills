@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import unittest
 
-from skill_prose import PENDING, PENDING_FACT, records, section, workflow_step
+from skill_prose import PENDING, PENDING_FACT, flat, records, section, workflow_step
 
 COVERAGE = "au-aml-ctf-client-coverage"
 RELIANCE = "au-aml-ctf-cdd-reliance"
@@ -25,10 +25,6 @@ TFS = B + "your-amlctf-program/customer-due-diligence/persons-designated-targete
 SMR = B + "your-amlctf-program/reporting-us/suspicious-matter-reports"
 KIT = B + "program-starter-kits/accountant-program-starter-kit/accounting-program-starter-kit-getting-started"
 PDD = B + "your-amlctf-program/personnel-due-diligence-and-training/personnel-due-diligence-pdd"
-
-
-def flat(text: str) -> str:
-    return " ".join(text.split())
 
 
 class AmlCtfEdgeCases(unittest.TestCase):

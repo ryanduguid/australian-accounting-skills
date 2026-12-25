@@ -13,26 +13,20 @@ from __future__ import annotations
 
 import re
 import unittest
-from pathlib import Path
 
 from skill_prose import (
     DO_NOT,
-    ISO_DATE,
     NOT,
-    PENDING,
-    PENDING_FACT,
     SkillProseAssertions,
+    card,
     card_section,
     markdown_fence,
-    records,
     section,
     sentences,
-    skill_text,
     workflow_step,
 )
 
 SKILL = "au-client-meeting-note"
-CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 TASA = "https://www.legislation.gov.au/C2009A00013/latest/text"
 CODE_DETERMINATION = "https://www.legislation.gov.au/F2024L00849/latest/text"
 PRIVACY_ACT = "https://www.legislation.gov.au/C2004A03712/latest/text"
@@ -63,12 +57,6 @@ EXTRA_SURVEILLANCE_URLS = {
     TAS_ACT,
     ACT_ACT,
 }
-
-
-def card(name: str) -> str:
-    return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
-
-
 
 
 class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
@@ -238,18 +226,8 @@ class ClientMeetingNoteTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, r"\bit is still not an instruction to change this workflow\b")
 
     def test_sources_are_agent_reads_awaiting_human_review(self) -> None:
-        text = skill_text(SKILL)
-        indexed = records(SKILL)
-        all_urls = (TASA, CODE_DETERMINATION, PRIVACY_ACT, GS_52, GS_55, GS_34, *sorted(EXTRA_SURVEILLANCE_URLS))
-        for url in all_urls:
-            with self.subTest(url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
-        self.assertEqual(set(indexed), set(all_urls))
+        self.assert_cited_and_recorded(SKILL, TASA, CODE_DETERMINATION, PRIVACY_ACT, GS_52, GS_55, GS_34,
+                                       *EXTRA_SURVEILLANCE_URLS, exact_index=True)
         boundary = section(SKILL, "Source and review boundary")
         self.assert_sentence(boundary, r"\*\*Human review pending:\*\*", r"\bnot a human review\b")
         self.assert_sentence(boundary, r"\b8 state and territory surveillance and listening device Acts\b",

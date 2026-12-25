@@ -9,13 +9,9 @@ from pathlib import Path
 
 from skill_prose import (
     DO_NOT,
-    ISO_DATE,
     NOT,
-    PENDING,
-    PENDING_FACT,
     SkillProseAssertions,
     card_section,
-    records,
     section,
     skill_text,
     workflow_step,
@@ -154,8 +150,6 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("M1 does not cover T or U", example)
 
     def test_sources_index_and_card_and_keywords(self) -> None:
-        text = skill_text(FAM_SKILL)
-        indexed = records(FAM_SKILL)
         expected_urls = {
             "https://apesb.org.au/standards-guidance/terms-of-engagement/",
             "https://apesb.org.au/standards-guidance/apes-110-code-of-ethics/",
@@ -170,15 +164,7 @@ class FamilyGroupEngagementTests(SkillProseAssertions, unittest.TestCase):
             "https://www.austrac.gov.au/industry-and-business/obligations-and-guidance/your-amlctf-program/customer-due-diligence/initial-customer-due-diligence/initial-customer-due-diligence-guides-customer-type/initial-cdd-trust",
             "https://www.legislation.gov.au/C2004A03712/latest/text",
         }
-        self.assertEqual(set(indexed), expected_urls)
-        for url in expected_urls:
-            with self.subTest(url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+        self.assert_cited_and_recorded(FAM_SKILL, *expected_urls, exact_index=True)
         keywords = json.loads((REPOSITORY / "hooks" / "skill-keywords.json").read_text(encoding="utf-8"))
         self.assertIn(FAM_SKILL, keywords)
         required = card_section("au-family-group-engagement-seven-distinctions-and-aml-boundary", "Required checks")
@@ -257,8 +243,6 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(section(CLR_SKILL, "Hand-off and checks"), r"\bwithout promising automatic handover of all records\b")
 
     def test_sources_index_and_card_and_keywords(self) -> None:
-        text = skill_text(CLR_SKILL)
-        indexed = records(CLR_SKILL)
         expected_urls = {
             "https://apesb.org.au/standards-guidance/apes-110-code-of-ethics/",
             "https://www.tpb.gov.au/tpb-gs-07-2011-claiming-lien-over-client-property",
@@ -268,15 +252,7 @@ class ProfessionalClearanceTests(SkillProseAssertions, unittest.TestCase):
             "https://www.legislation.gov.au/C2004A00818/latest/text",
             "https://www.legislation.gov.au/C2006A00169/latest",
         }
-        self.assertEqual(set(indexed), expected_urls)
-        for url in expected_urls:
-            with self.subTest(url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+        self.assert_cited_and_recorded(CLR_SKILL, *expected_urls, exact_index=True)
         keywords = json.loads((REPOSITORY / "hooks" / "skill-keywords.json").read_text(encoding="utf-8"))
         self.assertIn(CLR_SKILL, keywords)
         required = card_section("au-professional-clearance-unanswered-and-working-papers", "Required checks")
