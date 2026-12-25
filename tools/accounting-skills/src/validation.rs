@@ -761,10 +761,7 @@ fn check_result_keys(data: &Value, v2: bool) -> Result<()> {
     for key in ["model", "run_date", "skills_version", "runner"] {
         let value = data[key]
             .as_str()
-            .filter(|s| {
-                !s.trim_matches(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c))
-                    .is_empty()
-            })
+            .filter(|s| !s.trim_matches(crate::source_content::space).is_empty())
             .ok_or_else(|| format!("{key} must be a non-empty string"))?;
         if value.chars().count() > 120 || value.contains(['\r', '\n', '|']) {
             return Err(format!("{key} must be one line of at most 120 characters with no pipe; an output, transcript or note does not belong in a result file").into());
@@ -818,13 +815,12 @@ fn check_provenance(provenance: &Value, status: &str, known: &Names) -> Result<(
         if !evidence.is_object() || keys(evidence) != digest_keys {
             return Err(format!("{case}: provenance fields do not match trial status").into());
         }
-        if !evidence.as_object().unwrap().values().all(|v| {
-            v.as_str().is_some_and(|s| {
-                s.len() == 64
-                    && s.bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            })
-        }) {
+        if !evidence
+            .as_object()
+            .unwrap()
+            .values()
+            .all(|v| v.as_str().is_some_and(|s| crate::is_lower_hex(s, 64)))
+        {
             return Err(
                 format!("{case}: provenance must contain lower-case SHA-256 digests").into(),
             );
@@ -878,11 +874,7 @@ fn check_verdicts(results: &Value, status: &str, known: &Names) -> Result<()> {
 fn check_free_text(data: &Value) -> Result<()> {
     for key in ["model", "skills_version", "runner"] {
         let value = string(&data[key]);
-        let commit = key == "skills_version"
-            && value.len() == 40
-            && value
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        let commit = key == "skills_version" && crate::is_lower_hex(value, 40);
         text::sensitive(
             value,
             &if commit {

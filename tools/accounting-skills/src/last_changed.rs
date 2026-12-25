@@ -90,8 +90,7 @@ fn stale_since(root: &Path, recorded: &str, rows: &[(String, String)]) -> Result
 
 /// Runs the `last-changed` command. `--check` exits 2 when the table is stale
 /// and prints the day it first fell behind as `stale since YYYY-MM-DD`.
-pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut args = args;
+pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     let mut root = std::env::current_dir()?;
     let mut write = false;
     let mut check = false;
@@ -132,7 +131,7 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     }
     let text = render(&rows)?;
     if check {
-        let recorded = read_text(&within_root(&root, Path::new(OUTPUT))?)?.replace("\r\n", "\n");
+        let recorded = read_text(&within_root(&root, Path::new(OUTPUT))?)?;
         if recorded != text {
             eprintln!("{OUTPUT} is stale. Run accounting-skills last-changed --write from main.");
             println!("stale since {}", stale_since(&root, &recorded, &rows)?);

@@ -7,7 +7,8 @@ use accounting_skills::{
 use std::{
     fs,
     io::{self, Write},
-    path::{Path, PathBuf},
+    path::Path,
+    process::ExitCode,
 };
 
 fn run() -> Result<u8> {
@@ -45,11 +46,7 @@ fn run() -> Result<u8> {
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("--root") => {
-                root = PathBuf::from(
-                    args.next()
-                        .filter(|arg| !arg.as_encoded_bytes().starts_with(b"-"))
-                        .ok_or("--root requires a path")?,
-                );
+                root = accounting_skills::root_value(&mut args)?;
             }
             Some("--write") => write = true,
             Some("--check") => check = true,
@@ -113,13 +110,12 @@ fn run() -> Result<u8> {
     Ok(0)
 }
 
-fn main() {
-    let code = match run() {
-        Ok(code) => code,
+fn main() -> ExitCode {
+    match run() {
+        Ok(code) => code.into(),
         Err(error) => {
             let _ = io::stderr().write_all(platform_text(&format!("FAIL {error}\n")).as_bytes());
-            1
+            ExitCode::FAILURE
         }
-    };
-    std::process::exit(i32::from(code));
+    }
 }

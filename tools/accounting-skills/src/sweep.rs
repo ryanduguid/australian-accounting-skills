@@ -140,21 +140,18 @@ pub fn decide(status: i64, counts: &BTreeMap<String, u64>) -> Result<Outcome> {
             (*count != 0).then(|| format!("{count} {category}"))
         })
         .collect();
-    let comment = match unchecked.split_last() {
-        None => "No actionable source findings were reported.".to_owned(),
-        Some((last, [])) => unchecked_comment(last),
-        Some((last, rest)) => unchecked_comment(&format!("{} and {last}", rest.join(", "))),
+    let comment = if unchecked.is_empty() {
+        "No actionable source findings were reported.".to_owned()
+    } else {
+        format!(
+            "No indexed source needs an edit here. {} sources could not be checked and are listed in the report.",
+            crate::listed(&unchecked)
+        )
     };
     Ok(Outcome {
         name: "clean",
         comment,
     })
-}
-
-fn unchecked_comment(list: &str) -> String {
-    format!(
-        "No indexed source needs an edit here. {list} sources could not be checked and are listed in the report."
-    )
 }
 
 pub(crate) fn resolve(path: &Path, links: usize) -> Result<PathBuf> {
@@ -238,8 +235,7 @@ pub fn outcome(status: i64, report: &Path, started: &str, within: &Path) -> Resu
     decide(status, &parse_report(&read_text(&resolved)?, started)?)
 }
 
-pub fn cli(args: impl Iterator<Item = std::ffi::OsString>) -> Result<u8> {
-    let mut args = args;
+pub fn cli(mut args: impl Iterator<Item = std::ffi::OsString>) -> Result<u8> {
     let (mut status, mut report, mut started) = (None, None, None);
     while let Some(arg) = args.next() {
         let option = arg.to_str().ok_or("invalid sweep-outcome option")?;

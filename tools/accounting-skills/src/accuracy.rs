@@ -265,23 +265,14 @@ pub fn check(root: &Path) -> Result<()> {
     }
 }
 
-fn parse_args(args: impl Iterator<Item = OsString>) -> Result<(PathBuf, bool)> {
+fn parse_args(mut args: impl Iterator<Item = OsString>) -> Result<(PathBuf, bool)> {
     let mut root = std::env::current_dir()?;
     let mut write = false;
     let mut check_flag = false;
     let usage = "usage: accounting-skills check-accuracy [--root PATH] [--write | --check]";
-    let mut args = args;
     while let Some(arg) = args.next() {
         match arg.to_str() {
-            Some("--root") => {
-                let Some(path) = args
-                    .next()
-                    .filter(|value| !value.as_encoded_bytes().starts_with(b"-"))
-                else {
-                    return Err("--root requires a path".into());
-                };
-                root = PathBuf::from(path);
-            }
+            Some("--root") => root = crate::root_value(&mut args)?,
             Some("--write") => write = true,
             Some("--check") => check_flag = true,
             _ => return Err(usage.into()),

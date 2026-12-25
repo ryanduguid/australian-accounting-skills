@@ -263,15 +263,14 @@ pub fn check_public_resolution(url: &str) -> Result<()> {
     check_addresses((p.host.as_str(), 443).to_socket_addrs()?.map(|a| a.ip()))
 }
 
-fn python_space(c: char) -> bool {
-    c.is_whitespace() || matches!(c, '\u{1c}'..='\u{1f}')
-}
 pub fn bounded_body(
     response: &mut impl Read,
     encoding: Option<&str>,
     length: Option<&str>,
 ) -> Result<Vec<u8>> {
-    let encoding = encoding.unwrap_or("identity").trim_matches(python_space);
+    let encoding = encoding
+        .unwrap_or("identity")
+        .trim_matches(crate::source_content::space);
     if !encoding.is_empty() && !encoding.eq_ignore_ascii_case("identity") {
         return Err("Encoded response is unsupported.".into());
     }

@@ -14,7 +14,7 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -195,27 +195,20 @@ impl SkillsRunner for NpxRunner {
     }
 }
 
-fn ansi_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))")
-            .expect("valid ANSI escape regex")
-    })
-}
-
-fn found_count_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"\bFound\s+([0-9]+)\s+skills?\b").expect("valid count regex"))
-}
+static ANSI: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\))").unwrap()
+});
+static FOUND_COUNT: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\bFound\s+([0-9]+)\s+skills?\b").unwrap());
 
 /// Strip ANSI CSI (`ESC [ ... @-~`) and OSC (`ESC ] ... BEL/ST`) escape sequences,
 /// leaving unterminated escape sequences intact.
 #[must_use]
 pub fn strip_ansi(input: &str) -> String {
-    ansi_re().replace_all(input, "").into_owned()
+    ANSI.replace_all(input, "").into_owned()
 }
 
-fn is_skill_slug(s: &str) -> bool {
+pub(crate) fn is_skill_slug(s: &str) -> bool {
     let mut bytes = s.bytes();
     let Some(first) = bytes.next() else {
         return false;
@@ -246,7 +239,7 @@ fn parse_clean_output(clean: &str) -> (BTreeSet<String>, Option<usize>) {
             }
         }
     }
-    let reported_count = found_count_re()
+    let reported_count = FOUND_COUNT
         .captures(clean)
         .ok()
         .flatten()
@@ -354,20 +347,11 @@ pub fn verify_with_runner(
 }
 
 /// CLI entrypoint for `accounting-skills verify-skills-cli [--root PATH]`.
-pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut root = env::current_dir()?;
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--root") => {
-                root = PathBuf::from(
-                    args.next()
-                        .filter(|a| !a.as_encoded_bytes().starts_with(b"-"))
-                        .ok_or("--root requires a path")?,
-                );
-            }
-            _ => return Err("usage: accounting-skills verify-skills-cli [--root PATH]".into()),
-        }
-    }
+pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let root = crate::root_only(
+        args,
+        "usage: accounting-skills verify-skills-cli [--root PATH]",
+    )?;
     let root = canonical_root(&root)?;
     verify_with_runner(
         &root,

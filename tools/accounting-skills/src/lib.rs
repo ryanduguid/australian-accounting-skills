@@ -39,8 +39,9 @@ use serde::Serialize;
 use serde_json::Value;
 use std::{
     collections::{BTreeMap, BTreeSet},
+    ffi::OsString,
     fs,
-    io::Write,
+    io::{self, Write},
     path::{Component, Path, PathBuf},
 };
 
@@ -113,6 +114,12 @@ pub fn replace_file(path: &Path, text: &str) -> Result<()> {
     if fs::symlink_metadata(path).is_ok_and(|metadata| !metadata.file_type().is_file()) {
         return Err(format!("{} must be a regular file", name(path)?).into());
     }
+    Ok(write_and_rename(path, text.as_bytes())?)
+}
+
+/// Write `bytes` to a new file beside `path` and rename it over `path`,
+/// removing the new file when either step fails.
+pub fn write_and_rename(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let mut temporary = path.as_os_str().to_owned();
     temporary.push(format!(".{}.tmp", std::process::id()));
     let temporary = PathBuf::from(temporary);
@@ -120,12 +127,12 @@ pub fn replace_file(path: &Path, text: &str) -> Result<()> {
         .write(true)
         .create_new(true)
         .open(&temporary)
-        .and_then(|mut file| file.write_all(text.as_bytes()))
+        .and_then(|mut file| file.write_all(bytes))
         .and_then(|()| fs::rename(&temporary, path));
     if written.is_err() {
         let _ = fs::remove_file(&temporary);
     }
-    Ok(written?)
+    written
 }
 
 /// Run git in `root` and return its trimmed standard output, failing when git does.
@@ -147,6 +154,34 @@ pub(crate) fn git(root: &Path, args: &[&str]) -> Result<String> {
         .map_err(|error| format!("git output is not UTF-8: {error}"))?
         .trim()
         .to_string())
+}
+
+/// Whether `text` is exactly `length` lower-case hexadecimal digits.
+pub(crate) fn is_lower_hex(text: &str, length: usize) -> bool {
+    text.len() == length
+        && text
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The path after `--root`, refusing a missing one and one that reads as an option.
+pub fn root_value(args: &mut impl Iterator<Item = OsString>) -> Result<PathBuf> {
+    args.next()
+        .filter(|value| !value.as_encoded_bytes().starts_with(b"-"))
+        .map(PathBuf::from)
+        .ok_or_else(|| "--root requires a path".into())
+}
+
+/// The root for a command whose only option is `--root`, by default the current folder.
+pub(crate) fn root_only(mut args: impl Iterator<Item = OsString>, usage: &str) -> Result<PathBuf> {
+    let mut root = std::env::current_dir()?;
+    while let Some(arg) = args.next() {
+        if arg != "--root" {
+            return Err(usage.into());
+        }
+        root = root_value(&mut args)?;
+    }
+    Ok(root)
 }
 
 pub fn read_text(path: &Path) -> Result<String> {
@@ -562,12 +597,7 @@ fn confirmed_verdicts(root: &Path, known: &BTreeSet<&String>) -> Result<Verdicts
                 .and_then(|provenance| provenance.get(card))
                 .and_then(|entry| entry.get("rubric_sha256"))
                 .and_then(Value::as_str)
-                .filter(|digest| {
-                    digest.len() == 64
-                        && digest
-                            .bytes()
-                            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-                })
+                .filter(|digest| is_lower_hex(digest, 64))
                 .ok_or_else(|| {
                     format!("{file}: {card} needs a rubric_sha256 of 64 lower-case hex digits")
                 })?;
@@ -679,10 +709,6 @@ pub fn build(root: &Path) -> Result<Matrix> {
         skills: rows,
         legacy: verdicts.legacy,
     })
-}
-
-pub fn rendered(root: &Path) -> Result<String> {
-    Ok(serde_json::to_string_pretty(&build(root)?)? + "\n")
 }
 
 /// The coverage matrix and its verification page, from one build.
@@ -826,11 +852,41 @@ pub fn platform_text(text: &str) -> String {
 
 #[cfg(test)]
 mod lib_unit_tests {
-    use super::{append_missing, listed};
+    use super::{append_missing, is_lower_hex, listed, root_only};
     use std::{
         ffi::OsStr,
         path::{Path, PathBuf},
     };
+
+    #[test]
+    fn is_lower_hex_wants_the_exact_length_and_lower_case_ascii() {
+        assert!(is_lower_hex("0123456789abcdef", 16));
+        assert!(is_lower_hex("", 0));
+        for (text, length) in [
+            ("abc", 4),
+            ("abcde", 4),
+            ("ABCD", 4),
+            ("abcg", 4),
+            ("ab\u{e9}", 4),
+        ] {
+            assert!(!is_lower_hex(text, length), "{text}");
+        }
+    }
+
+    #[test]
+    fn root_only_takes_the_last_root_and_refuses_anything_else() {
+        let root = |args: &[&str]| {
+            root_only(args.iter().map(Into::into), "usage text").map_err(|error| error.to_string())
+        };
+        assert_eq!(root(&[]), Ok(std::env::current_dir().unwrap()));
+        assert_eq!(root(&["--root", "a", "--root", "b"]), Ok("b".into()));
+        for args in [&["--root"][..], &["--root", "--other"], &["--root", "-x"]] {
+            assert_eq!(root(args), Err("--root requires a path".to_owned()));
+        }
+        for args in [&["a"][..], &["--other"], &["--root", "a", "b"]] {
+            assert_eq!(root(args), Err("usage text".to_owned()));
+        }
+    }
 
     #[test]
     fn listed_handles_empty_slice() {

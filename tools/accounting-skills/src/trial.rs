@@ -154,9 +154,7 @@ pub fn prepare_with(
     root: &Path,
     mut check_link: impl FnMut(&Path) -> Result<bool>,
 ) -> Result<()> {
-    static SLUG: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\z").unwrap());
-    if !SLUG.is_match(case_id)? {
+    if !validation::is_slug(case_id) {
         return Err("case ID must be a lowercase hyphenated slug".into());
     }
     let root = fs::canonicalize(root)?;
@@ -183,22 +181,7 @@ pub fn prepare_with(
         checked_components(&folder, &root, &mut check_link)?;
         let mut paths = Vec::new();
         inventory(&folder, &mut paths, &mut check_link)?;
-        paths.sort_by_cached_key(|path| {
-            // pathlib orders component tuples, not the joined pathname.
-            path.components()
-                .map(|part| {
-                    let text = part.as_os_str().to_string_lossy();
-                    #[cfg(windows)]
-                    {
-                        text.to_lowercase()
-                    }
-                    #[cfg(not(windows))]
-                    {
-                        text.into_owned()
-                    }
-                })
-                .collect::<Vec<_>>()
-        });
+        crate::grader_audit::sort_traces(&mut paths);
         for path in paths {
             let relative = path
                 .strip_prefix(&root)?
@@ -250,9 +233,8 @@ pub fn prepare(
     )
 }
 
-pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
+pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     let usage = "usage: accounting-skills prepare-trial CASE_ID DESTINATION [--model MODEL] [--runtime RUNTIME] [--root PATH]";
-    let mut args = args.peekable();
     let mut positional = Vec::new();
     let mut root = std::env::current_dir()?;
     let mut model = "unselected".to_owned();
