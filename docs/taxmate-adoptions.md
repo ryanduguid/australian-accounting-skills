@@ -45,10 +45,8 @@ TaxMate's [individual-return workflow](https://github.com/varnikacreative-spec/t
 
 The earlier source-freshness adoption task records the September integration into accounting skills and tax guardrails. Current local owners were inspected before selecting new work. Other repositories received a fit assessment only; their full current implementations were not audited in this change.
 
-## Licence and verification
+## Licence
 
 TaxMate publishes an [Apache 2.0 licence](https://github.com/varnikacreative-spec/taxmate-australia/blob/42ba67d458439e7882a3e8e0d76bfa6efdecbad7/LICENSE) and a [NOTICE](https://github.com/varnikacreative-spec/taxmate-australia/blob/42ba67d458439e7882a3e8e0d76bfa6efdecbad7/NOTICE) identifying separate rights in cached ATO material. This change adds original workflow text under this repository's existing licence. Source code, generated topic bodies, cached ATO text and tax tables were not imported. The provenance record is in `NOTICE`.
 
-Combined local verification: all 221 unittest tests, validation of 80 fabricated cards and 65 skills, Skills CLI 1.5.22 discovery and coverage checks passed on Python 3.11 to 3.14. Ruff 0.16.6 and mypy 2.3.1 passed, with 25 source files checked by mypy. The normal commit hook and all-file pre-commit checks passed in the standalone delivery clone. Whitespace and final scope checks passed.
-
-These checks verify repository structure and existing gates. The four new cards remain prepared scenarios without confirmed verdicts, and the new instructions have not been evaluated in a fresh agent session. Aikido found no issues in the changed Python test file. GitHub-hosted checks passed on the initial delivery commit; the final documentation correction requires a fresh hosted run. No full-history gitleaks scan, source sweep or current-law verification was performed locally. This change adds evidence controls and no new tax rules or rates.
+This change adds evidence controls and no new tax rules or rates.
