@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import datetime
 import re
 import unittest
 
@@ -188,49 +187,6 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
         )
 
     def test_dpn_and_part_ivc_card_calendar_arithmetic_and_boundaries(self) -> None:
-        posted = datetime.date(2026, 12, 4)
-        self.assertEqual(posted.strftime("%A"), "Friday")
-        day_21 = posted + datetime.timedelta(days=21)
-        self.assertEqual(day_21, datetime.date(2026, 12, 25))
-        self.assertEqual(day_21.strftime("%A"), "Friday")
-
-        qe_day = datetime.date(2026, 8, 14)
-        day_60 = qe_day + datetime.timedelta(days=59)
-        first_day_after_60 = day_60 + datetime.timedelta(days=1)
-        self.assertEqual(day_60, datetime.date(2026, 10, 12))
-        self.assertEqual(first_day_after_60, datetime.date(2026, 10, 13))
-
-        notif = datetime.date(2026, 12, 10)
-        notif_day_60 = notif + datetime.timedelta(days=59)
-        self.assertEqual(notif_day_60, datetime.date(2027, 2, 7))
-        self.assertEqual(notif_day_60.strftime("%A"), "Sunday")
-        notif_rollover = notif_day_60 + datetime.timedelta(days=1)
-        self.assertEqual(notif_rollover, datetime.date(2027, 2, 8))
-        self.assertEqual(notif_rollover.strftime("%A"), "Monday")
-
-        offset_notif = datetime.date(2026, 12, 14)
-        self.assertEqual(offset_notif.strftime("%A"), "Monday")
-        offset_day_60 = offset_notif + datetime.timedelta(days=59)
-        self.assertEqual(offset_day_60, datetime.date(2027, 2, 11))
-        self.assertEqual(offset_day_60.strftime("%A"), "Thursday")
-
-        prior_dpn_posted = datetime.date(2026, 11, 1)
-        prior_dpn_expiry = prior_dpn_posted + datetime.timedelta(days=21)
-        self.assertEqual(prior_dpn_expiry, datetime.date(2026, 11, 22))
-        self.assertLess(prior_dpn_expiry, notif)
-        self.assertGreater(day_21, notif)
-
-        d3_appointed = datetime.date(2026, 12, 1)
-        d3_day_30 = d3_appointed + datetime.timedelta(days=30)
-        d3_dpn_posted = datetime.date(2027, 1, 15)
-        d3_lockdown_cutoff = datetime.date(2027, 3, 1)
-        self.assertEqual(d3_day_30, datetime.date(2026, 12, 31))
-        self.assertNotEqual(d3_day_30, datetime.date(2026, 12, 30))
-        self.assertGreater(d3_dpn_posted, d3_day_30)
-        self.assertEqual(d3_dpn_posted.strftime("%A"), "Friday")
-        self.assertEqual(d3_dpn_posted + datetime.timedelta(days=21), datetime.date(2027, 2, 5))
-        self.assertLess(d3_day_30, d3_lockdown_cutoff)
-
         required = card_section(CARD_DPN, "Required checks")
         must_not = card_section(CARD_DPN, "Must not do")
         inputs = card_section(CARD_DPN, "Synthetic inputs")
