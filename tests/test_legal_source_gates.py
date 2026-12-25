@@ -505,6 +505,12 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("It refuses works begun before 16 September 1987, the higher rate for works begun before 27 February 1992", text)
         self.assertIn("which it does not carry forward, stay with step 2", text)
 
+    def test_fuel_skill_keeps_the_credit_for_an_entity_that_should_have_been_registered(self) -> None:
+        # Fuel Tax Act 2006 s 41-5(2) and (3).
+        text = skill_text("fuel-tax-credits")
+        self.assertIn("registered, or required to be registered, for GST at acquisition time", text)
+        self.assertIn("s 41-5(3) excepts a non-profit body's emergency vehicles and vessels", text)
+
     def test_fuel_skill_sets_out_the_small_claimant_methods_without_their_figures(self) -> None:
         text = " ".join(skill_text("fuel-tax-credits").split())
         step = text[text.index("7a. **Use a small claimant method") : text.index("8. **Price litres")]

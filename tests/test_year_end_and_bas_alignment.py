@@ -140,6 +140,11 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
         self.assertIn("Do not lump `missing_not_supplied` (`hold_active: false`) into emitted `HOLD_UNRECONCILED_BANK` (`hold_active: true`)", card_no)
         self.assertIn("bundle `unreconciled_lines` and `timing_differences_only`", card_no)
 
+    def test_a_price_cut_is_a_decreasing_adjustment_only_for_the_supplier(self) -> None:
+        # GST Act ss 19-55 and 19-80: a supplier's price cut lowers its GST, a purchaser's lowers its credit.
+        inputs = card_section("bas-preparation-li-2023-32-error-correction-and-unclaimed-credits", "Synthetic inputs")
+        self.assertIn("for a June 2026 taxable sale | 120.00 decreasing adjustment |", inputs)
+
     def test_bas_post_bas_review_distinctions_and_citations(self) -> None:
         step7 = workflow_step(BAS, 7)
         for label in ("**Error corrections:**", "**Subsequent adjustments:**", "**Ordinary variances:**"):

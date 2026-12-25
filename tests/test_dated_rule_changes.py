@@ -448,11 +448,13 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
                 r"\b(left out|excluded|not counted)\b[^,;:]*\bnet capital gain\b",
             ),
         )
-        # A beneficiary's extra gain is measured from what remains of each trust gain after steps 1 to 6.
+        # A beneficiary's extra gain is measured from what remains of each trust gain after steps 1 to 4, and after
+        # steps 1 to 6 only for the income year that includes 1 July 2027 and later years.
         self.assert_sentence(
             step,
             r"\bSubdivision 115-C\b", r"\beach capital gain of the trust estate\b", r"\bs 115-215\(3\)\)",
-            r"\bremaining after steps 1 to 6\b", r"\bs 102-5\(1\)", r"\bs 115-225\(1\)\(a\)",
+            r"\bremaining after steps 1 to 4\b", r"\bs 102-5\(1\)", r"\bs 115-225\(1\)\(a\)",
+            r"\bsteps 1 to 6 for the income year that includes 1 July 2027 and later income years\b",
         )
         self.assert_sentence(
             step,
@@ -1590,6 +1592,8 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             affirmed=(r"\bprepare an enquiry item for the responsible practitioner\b",),
         )
         self.assert_sentence(step, r"\bDo not contact the office\b", r"\ban authorised human handles the enquiry\b")
+        # So the calculator's paragraph can't settle it either.
+        self.assertNotIn("Northern Territory has no land tax", skill_text(skill))
 
         # Victorian windfall gains tax keeps its own step.
         self.assert_sentence(

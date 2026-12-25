@@ -568,7 +568,7 @@ Building Industry Fairness (Security of Payment) Act 2017 (Qld): 48 sections, 48
 Social Security Act 1991 (Cth): 47 sections, no index.
 Privacy Act 1988 (Cth): 46 sections, no index.
 A New Tax System (Luxury Car Tax) Act 1999 (Cth): 34 sections, no index.
-Fuel Tax Act 2006 (Cth): 27 sections, 27 found, 0 listed exceptions, 0 absent.
+Fuel Tax Act 2006 (Cth): 28 sections, 28 found, 0 listed exceptions, 0 absent.
 Coal Mining Industry (Long Service Leave) Payroll Levy Collection Act 1992 (Cth): 25 sections, 25 found, 0 listed exceptions, 0 absent.
 Superannuation Industry (Supervision) Regulations 1994 (Cth): 23 sections, 23 found, 0 listed exceptions, 0 absent.
 Queensland Building and Construction Commission Act 1991 (Qld): 21 sections, 21 found, 0 listed exceptions, 0 absent.
@@ -617,8 +617,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-3113 of 3113 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2717 of 2717 legislative sections.
-2437 of 2717 resolved sections checked against an index of their Act: 2423 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
+3114 of 3114 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2718 of 2718 legislative sections.
+2438 of 2718 resolved sections checked against an index of their Act: 2424 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
