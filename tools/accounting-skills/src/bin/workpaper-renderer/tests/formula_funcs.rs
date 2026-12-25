@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use crate::formula_funcs::{
-    ArgValue, Value, cell_ref, col_to_letters, compare_values, eval_function, parse_cell_ref,
+    ArgValue, EvalError, Value, cell_ref, col_to_letters, compare_values, eval_function,
+    parse_cell_ref,
 };
 
 #[test]
@@ -108,10 +109,13 @@ fn aggregates_handle_scalars_empty_ranges_and_errors() {
         .into_message();
     assert!(round_arity.contains("ROUND expects 2 arguments"));
 
-    let unknown = eval_function("UNKNOWN", &[])
-        .expect_err("unknown fn")
-        .into_message();
-    assert!(unknown.contains("unsupported function 'UNKNOWN'"));
+    let unknown = eval_function("UNKNOWN", &[]).expect_err("unknown fn");
+    assert!(matches!(unknown, EvalError::Policy(_)));
+    assert!(
+        unknown
+            .into_message()
+            .contains("unsupported function 'UNKNOWN'")
+    );
 }
 
 #[test]

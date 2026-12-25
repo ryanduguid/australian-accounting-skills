@@ -29,6 +29,125 @@ fn iferror_cannot_mask_a_forbidden_function_or_evaluate_its_arguments() {
 }
 
 #[test]
+fn iferror_handles_range_errors_without_hiding_policy_or_syntax_errors() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Number(10.0));
+    grid.insert(coord("S", 1, 0), GridCell::Formula("=1/0".to_owned()));
+    grid.insert(coord("S", 2, 0), GridCell::Number(30.0));
+    grid.insert(
+        coord("S", 0, 1),
+        GridCell::Formula("=WEBSERVICE(\"https://example.invalid\")".to_owned()),
+    );
+    grid.insert(
+        coord("S", 0, 2),
+        GridCell::Formula("=IFERROR(SUM(A1:A3), 99)".to_owned()),
+    );
+    grid.insert(
+        coord("S", 1, 2),
+        GridCell::Formula("=IFERROR(SUM(A1:A3, B1), 99)".to_owned()),
+    );
+    grid.insert(
+        coord("S", 2, 2),
+        GridCell::Formula("=IFERROR(SUM(A1:A2, 99)".to_owned()),
+    );
+    grid.insert(
+        coord("S", 3, 2),
+        GridCell::Formula("=IFERROR(NOPE(1), 99)".to_owned()),
+    );
+    grid.insert(
+        coord("S", 4, 2),
+        GridCell::Formula("=IFERROR(NOPE(1/0), 99)".to_owned()),
+    );
+    let mut ev = WorkbookEvaluator::new(&grid);
+    assert!((ev.eval_numeric(&coord("S", 0, 2)).expect("range err") - 99.0).abs() < 1e-9);
+    assert!(
+        ev.eval_numeric(&coord("S", 1, 2))
+            .expect_err("later arg policy")
+            .contains("disallowed external or volatile function 'WEBSERVICE'")
+    );
+    assert!(
+        ev.eval_numeric(&coord("S", 2, 2))
+            .expect_err("missing paren")
+            .contains("IFERROR requires 2 arguments")
+    );
+    for row in [3, 4] {
+        assert!(
+            ev.eval_numeric(&coord("S", row, 2))
+                .expect_err("unsupported fn")
+                .contains("unsupported function 'NOPE'")
+        );
+    }
+
+    // Policy error later in the same range must not be hidden by an earlier formula error.
+    let mut range_grid = BTreeMap::new();
+    range_grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
+    range_grid.insert(
+        coord("S", 1, 0),
+        GridCell::Formula("=WEBSERVICE(\"https://example.invalid\")".to_owned()),
+    );
+    range_grid.insert(
+        coord("S", 0, 1),
+        GridCell::Formula("=IFERROR(SUM(A1:A2), 99)".to_owned()),
+    );
+    let mut range_ev = WorkbookEvaluator::new(&range_grid);
+    assert!(
+        range_ev
+            .eval_numeric(&coord("S", 0, 1))
+            .expect_err("later cell policy")
+            .contains("disallowed external or volatile function 'WEBSERVICE'")
+    );
+
+    // First formula error must win over later formula errors in ranges and arg lists,
+    // and indirect/fallback unsupported functions must still refuse as policy errors.
+    let mut order_grid = BTreeMap::new();
+    order_grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
+    order_grid.insert(coord("S", 1, 0), GridCell::Error("#REF!".to_owned()));
+    order_grid.insert(coord("S", 0, 1), GridCell::Error("#REF!".to_owned()));
+    order_grid.insert(coord("S", 1, 1), GridCell::Formula("=1+NOPE(1)".to_owned()));
+    order_grid.insert(
+        coord("S", 0, 2),
+        GridCell::Formula("=SUM(A1:A2)".to_owned()),
+    );
+    order_grid.insert(
+        coord("S", 1, 2),
+        GridCell::Formula("=SUM(A1, B1)".to_owned()),
+    );
+    order_grid.insert(
+        coord("S", 2, 2),
+        GridCell::Formula("=IFERROR(SUM(A1:A2, B2), 99)".to_owned()),
+    );
+    order_grid.insert(
+        coord("S", 3, 2),
+        GridCell::Formula("=IFERROR(1/0, NOPE(1))".to_owned()),
+    );
+    let mut order_ev = WorkbookEvaluator::new(&order_grid);
+    assert!(
+        order_ev
+            .eval_numeric(&coord("S", 0, 2))
+            .expect_err("first range error")
+            .contains("#DIV/0!")
+    );
+    assert!(
+        order_ev
+            .eval_numeric(&coord("S", 1, 2))
+            .expect_err("first arg error")
+            .contains("#DIV/0!")
+    );
+    assert!(
+        order_ev
+            .eval_numeric(&coord("S", 2, 2))
+            .expect_err("indirect unsupported fn")
+            .contains("unsupported function 'NOPE'")
+    );
+    assert!(
+        order_ev
+            .eval_numeric(&coord("S", 3, 2))
+            .expect_err("fallback unsupported fn")
+            .contains("unsupported function 'NOPE'")
+    );
+}
+
+#[test]
 fn arithmetic_unary_parentheses_and_comparisons() {
     let cases = [
         ("=3*4", 12.0),
