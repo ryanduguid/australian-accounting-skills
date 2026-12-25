@@ -28,12 +28,8 @@
   "commands": "./commands",
   "mcpServers": {
     "aus-accounting": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/ryanduguid/australian-accounting@585d50b5f64f718b267b02536ef0ac4cd51e5bcb#subdirectory=apps/aus-accounting-mcp",
-        "aus-accounting-mcp"
-      ]
+      "command": "aus-accounting-mcp",
+      "args": []
     }
   }
 }

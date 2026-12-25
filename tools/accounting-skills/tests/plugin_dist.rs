@@ -75,7 +75,7 @@ fn fixture(root: &Path, skip: &str) {
     let files: [(&str, &[u8]); 17] = [
         (
             ".claude-plugin/plugin.json",
-            br#"{"name": "fixture", "version": "1.0.0", "skills": "./.claude/skills", "commands": "./commands", "mcpServers": {"local": {"command": "uvx"}}}"#,
+            br#"{"name": "fixture", "version": "1.0.0", "skills": "./.claude/skills", "commands": "./commands", "mcpServers": {"local": {"command": "aus-accounting-mcp", "args": []}}}"#,
         ),
         (
             "commands/bas-prep.md",
