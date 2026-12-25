@@ -234,7 +234,7 @@ fn renders_json_workpaper_to_xlsx_docx_pdf_and_verifies_formulas() {
     let xlsx_str = String::from_utf8_lossy(&xlsx_bytes);
     assert!(xlsx_str.contains("DRAFT FOR HUMAN REVIEW"));
     assert!(xlsx_str.contains(r#"<c r="C6" s="5"><f>SUM(C2:C3)+ABS(C4)</f>"#));
-    assert!(xlsx_str.contains(r#"t="inlineStr"><is><t>=SUM(C2:C4)</t></is>"#));
+    assert!(xlsx_str.contains(r#"t="inlineStr"><is><t xml:space="preserve">=SUM(C2:C4)</t></is>"#));
 
     let docx_bytes = fs::read(&docx_path).unwrap();
     let docx_str = String::from_utf8_lossy(&docx_bytes);
@@ -530,20 +530,21 @@ fn a_long_running_balance_renders_and_an_oversized_range_is_refused() {
     let archive = String::from_utf8_lossy(&fs::read(&xlsx_path).unwrap()).into_owned();
     assert!(archive.contains("<v>5000</v>"));
 
-    for range in ["A1:A1048577", "A1:B600000", "A1:A18446744073709551615"] {
+    for (range, refusal) in [
+        ("A1:A1048577", "is not a worksheet range"),
+        ("A1:B600000", "covers more than 1048576 cells"),
+        ("A1:A18446744073709551615", "is not a worksheet range"),
+    ] {
         let output = render(&format!("=SUM(Ledger!{range})"));
         assert_eq!(output.status.code(), Some(1), "{range}: {output:?}");
         let report = fs::read_to_string(&report_path).unwrap();
-        assert!(
-            report.contains("covers more than 1048576 cells"),
-            "{range}: {report:.600}"
-        );
+        assert!(report.contains(refusal), "{range}: {report:.600}");
         let archive = String::from_utf8_lossy(&fs::read(&xlsx_path).unwrap()).into_owned();
         assert!(archive.contains("<v>#REF!</v>"), "{range}");
     }
 
     // IFERROR must not turn the refusal into its fallback or another message.
-    let output = render("=IFERROR(SUM(Ledger!A1:A1048577), 0)");
+    let output = render("=IFERROR(SUM(Ledger!A1:B600000), 0)");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
     let report = fs::read_to_string(&report_path).unwrap();
     assert!(report.contains("covers more than 1048576 cells"));

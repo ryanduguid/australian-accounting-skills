@@ -5,6 +5,11 @@ use crate::formula_funcs::{
     ArgValue, EvalError, Value, cell_ref, col_to_letters, compare_values, eval_function,
     parse_cell_ref,
 };
+use std::cmp::Ordering;
+
+fn column(values: Vec<Value>) -> ArgValue {
+    ArgValue::Range(values, 1)
+}
 
 #[test]
 fn value_conversions_cover_bool_empty_and_text_cases() {
@@ -42,36 +47,69 @@ fn value_conversions_cover_bool_empty_and_text_cases() {
     assert!(bool_err.contains("cannot treat text 'yes'"));
 }
 
+fn text(value: &str) -> Value {
+    Value::Text(value.to_owned())
+}
+
 #[test]
-fn compare_values_handles_text_and_numeric_ordering() {
-    assert_eq!(
-        compare_values(
-            &Value::Text("abc".to_owned()),
-            &Value::Text("ABC".to_owned())
-        )
-        .expect("case-insensitive eq"),
-        0
-    );
-    assert_eq!(
-        compare_values(
-            &Value::Text("apple".to_owned()),
-            &Value::Text("Banana".to_owned())
-        )
-        .expect("text lt"),
-        -1
-    );
-    assert_eq!(
-        compare_values(&Value::Number(5.0), &Value::Number(5.0)).expect("num eq"),
-        0
-    );
-    assert_eq!(
-        compare_values(&Value::Number(2.0), &Value::Number(5.0)).expect("num lt"),
-        -1
-    );
-    assert_eq!(
-        compare_values(&Value::Number(9.0), &Value::Number(5.0)).expect("num gt"),
-        1
-    );
+fn compare_values_orders_as_excel_does() {
+    use Value::{Bool, Empty, Number};
+    // Each row's order was read from Excel.
+    let cases = [
+        (text("abc"), text("ABC"), Ordering::Equal),
+        (text("apple"), text("Banana"), Ordering::Less),
+        (Number(5.0), Number(5.0), Ordering::Equal),
+        (Number(2.0), Number(5.0), Ordering::Less),
+        (Number(9.0), Number(5.0), Ordering::Greater),
+        // 3000000.3000000003 against 3000000.3, then 1E-13 against 0.
+        (
+            Number(1_000_000.1 + 2_000_000.2),
+            Number(3_000_000.3),
+            Ordering::Equal,
+        ),
+        (Number(1e-13), Number(0.0), Ordering::Greater),
+        (text("200"), Number(200.0), Ordering::Greater),
+        (Number(200.0), text("200"), Ordering::Less),
+        (Bool(true), Number(1.0), Ordering::Greater),
+        (Bool(true), text("zzz"), Ordering::Greater),
+        (text("zzz"), Bool(true), Ordering::Less),
+        (Bool(true), Bool(false), Ordering::Greater),
+        (Empty, Empty, Ordering::Equal),
+        (Empty, text(""), Ordering::Equal),
+        (Empty, text("a"), Ordering::Less),
+        (Empty, Number(0.0), Ordering::Equal),
+        (Empty, Bool(false), Ordering::Equal),
+    ];
+    for (left, right, expected) in cases {
+        assert_eq!(
+            compare_values(&left, &right),
+            expected,
+            "{left:?} against {right:?}"
+        );
+    }
+}
+
+#[test]
+fn round_takes_halves_away_from_zero_at_15_digits() {
+    // Each result was read from Excel. In binary, 1.005 * 100 is just under 100.5.
+    for (value, digits, expected) in [
+        (1.005, 2.0, 1.01),
+        (2.675, 2.0, 2.68),
+        (-2.675, 2.0, -2.68),
+        (1_234_567.885, 2.0, 1_234_567.89),
+        (1250.0, -2.0, 1300.0),
+        (0.499_999_999_9, 0.0, 0.0),
+    ] {
+        let args = [value, digits].map(|n| ArgValue::Scalar(Value::Number(n)));
+        let rounded = eval_function("ROUND", &args)
+            .expect("round")
+            .as_number()
+            .expect("round num");
+        assert!(
+            (rounded - expected).abs() < 1e-9,
+            "ROUND({value}, {digits})"
+        );
+    }
 }
 
 #[test]
@@ -81,7 +119,7 @@ fn aggregates_handle_scalars_empty_ranges_and_errors() {
         &[
             ArgValue::Scalar(Value::Empty),
             ArgValue::Scalar(Value::Number(4.0)),
-            ArgValue::Range(vec![Value::Text("skip".to_owned()), Value::Number(6.0)]),
+            column(vec![Value::Text("skip".to_owned()), Value::Number(6.0)]),
         ],
     )
     .expect("sum")
@@ -89,7 +127,7 @@ fn aggregates_handle_scalars_empty_ranges_and_errors() {
     .expect("sum num");
     assert!((sum - 10.0).abs() < 1e-9);
 
-    let avg_err = eval_function("AVERAGE", &[ArgValue::Range(Vec::new())])
+    let avg_err = eval_function("AVERAGE", &[column(Vec::new())])
         .expect_err("empty average")
         .into_message();
     assert!(avg_err.contains("#DIV/0!"));
@@ -99,7 +137,7 @@ fn aggregates_handle_scalars_empty_ranges_and_errors() {
         .into_message();
     assert!(abs_arity.contains("ABS expects 1 argument"));
 
-    let abs_range = eval_function("ABS", &[ArgValue::Range(vec![Value::Number(1.0)])])
+    let abs_range = eval_function("ABS", &[column(vec![Value::Number(1.0)])])
         .expect_err("abs range")
         .into_message();
     assert!(abs_range.contains("expected scalar argument"));
@@ -128,7 +166,7 @@ fn if_covers_arity_range_rejection_and_false_branches() {
     let range_cond = eval_function(
         "IF",
         &[
-            ArgValue::Range(vec![Value::Bool(true)]),
+            column(vec![Value::Bool(true)]),
             ArgValue::Scalar(Value::Number(1.0)),
         ],
     )
@@ -162,7 +200,7 @@ fn if_covers_arity_range_rejection_and_false_branches() {
 
 #[test]
 fn sumif_covers_validation_errors() {
-    let arity = eval_function("SUMIF", &[ArgValue::Range(Vec::new())])
+    let arity = eval_function("SUMIF", &[column(Vec::new())])
         .expect_err("sumif arity")
         .into_message();
     assert!(arity.contains("SUMIF expects 2 or 3 arguments"));
@@ -178,18 +216,15 @@ fn sumif_covers_validation_errors() {
     .into_message();
     assert!(bad_first.contains("first argument must be a range"));
 
-    let bad_second = eval_function(
-        "SUMIF",
-        &[ArgValue::Range(Vec::new()), ArgValue::Range(Vec::new())],
-    )
-    .expect_err("range criterion")
-    .into_message();
+    let bad_second = eval_function("SUMIF", &[column(Vec::new()), column(Vec::new())])
+        .expect_err("range criterion")
+        .into_message();
     assert!(bad_second.contains("criterion must be scalar"));
 
     let bad_third = eval_function(
         "SUMIF",
         &[
-            ArgValue::Range(Vec::new()),
+            column(Vec::new()),
             ArgValue::Scalar(Value::Number(1.0)),
             ArgValue::Scalar(Value::Number(1.0)),
         ],
@@ -200,31 +235,79 @@ fn sumif_covers_validation_errors() {
 }
 
 #[test]
-fn sumif_covers_numeric_and_comparison_criteria() {
-    let vals = || {
-        ArgValue::Range(vec![
+fn sumif_matches_criteria_as_excel_does() {
+    // Each total was read from Excel.
+    let cells = || {
+        column(vec![
             Value::Number(5.0),
             Value::Number(10.0),
-            Value::Number(15.0),
+            text("10"),
             Value::Bool(true),
+            text("GST"),
+            Value::Empty,
         ])
     };
+    let amounts = || column([1.0, 2.0, 4.0, 8.0, 16.0, 32.0].map(Value::Number).to_vec());
     let cases = [
-        (Value::Number(10.0), 10.0),
-        (Value::Text(">=10".to_owned()), 25.0),
-        (Value::Text("<=10".to_owned()), 15.0),
-        (Value::Text(">10".to_owned()), 15.0),
-        (Value::Text("<10".to_owned()), 5.0),
-        (Value::Text("10".to_owned()), 10.0),
-        (Value::Text(">bad".to_owned()), 0.0),
+        (Value::Number(10.0), 6.0),
+        (text("10"), 6.0),
+        (text("=10"), 6.0),
+        (text("<>10"), 61.0),
+        (text(">=10"), 2.0),
+        (text("<=10"), 3.0),
+        (text(">5"), 2.0),
+        (text("<10"), 1.0),
+        (text("> 5"), 2.0),
+        (text("gst"), 16.0),
+        (text("=GST"), 16.0),
+        (text("<>GST"), 47.0),
+        (Value::Bool(true), 8.0),
+        (text("TRUE"), 8.0),
+        (text("<>true"), 55.0),
+        (text("false"), 0.0),
     ];
-    for (crit, expected) in cases {
-        let res = eval_function("SUMIF", &[vals(), ArgValue::Scalar(crit)])
+    for (criterion, expected) in cases {
+        let label = format!("{criterion:?}");
+        let total = eval_function("SUMIF", &[cells(), ArgValue::Scalar(criterion), amounts()])
             .expect("sumif")
             .as_number()
             .expect("sumif num");
-        assert!((res - expected).abs() < 1e-9);
+        assert!((total - expected).abs() < 1e-9, "{label}: {total}");
     }
+    // With no third argument, the matching cells themselves are added.
+    let total = eval_function("SUMIF", &[cells(), ArgValue::Scalar(text(">5"))])
+        .expect("two arguments")
+        .as_number()
+        .expect("sumif num");
+    assert!((total - 10.0).abs() < 1e-9);
+}
+
+#[test]
+fn sumif_refuses_what_it_cannot_match_instead_of_giving_zero() {
+    let range = |len: usize| column(vec![Value::Number(1.0); len]);
+    for criterion in [
+        text("GST*"),
+        text("GS?"),
+        text("~*"),
+        text(">bad"),
+        text(">TRUE"),
+        text(""),
+        text("<>"),
+        Value::Empty,
+    ] {
+        let label = format!("{criterion:?}");
+        let error = eval_function("SUMIF", &[range(2), ArgValue::Scalar(criterion)])
+            .expect_err("unsupported criterion");
+        assert!(matches!(error, EvalError::Policy(_)), "{label}");
+        assert!(error.into_message().contains("unsupported SUMIF criterion"));
+    }
+
+    let error = eval_function(
+        "SUMIF",
+        &[range(3), ArgValue::Scalar(Value::Number(1.0)), range(2)],
+    )
+    .expect_err("shorter sum range");
+    assert!(error.into_message().contains("must be the same shape"));
 }
 
 #[test]
@@ -233,6 +316,10 @@ fn cell_ref_and_col_letters_cover_multi_letter_and_invalid_inputs() {
     assert_eq!(col_to_letters(702), "AAA");
     assert_eq!(cell_ref(0, 26), "AA1");
     assert!(parse_cell_ref("123").is_none());
+    assert_eq!(parse_cell_ref("XFD1048576"), Some((1_048_575, 16_383)));
+    assert!(parse_cell_ref("XFE1").is_none());
+    assert!(parse_cell_ref("A1048577").is_none());
+    assert!(parse_cell_ref("TOTAL1").is_none());
     assert!(parse_cell_ref("A1B").is_none());
     assert!(parse_cell_ref("A_1").is_none());
     assert!(parse_cell_ref("A0").is_none());

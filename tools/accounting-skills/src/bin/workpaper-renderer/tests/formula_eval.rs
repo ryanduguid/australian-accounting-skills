@@ -168,7 +168,6 @@ fn arithmetic_unary_parentheses_and_comparisons() {
         ("=IF(FALSE, 1, 0)", 0.0),
         ("=IF(\"a\"\"b\"=\"a\"\"b\", 1, 0)", 1.0),
         ("=IFERROR(42, 0)", 42.0),
-        ("=SUM()", 0.0),
     ];
     for (formula, expected) in cases {
         let actual = eval_one(formula).expect(formula);
@@ -246,7 +245,7 @@ fn sheet_ident_range_and_function_errors() {
         ("='Sheet2'!123", "expected cell reference"),
         ("='Sheet2'!NOTCELL", "invalid cell reference"),
         ("=UNKNOWN_IDENT", "unknown identifier"),
-        ("=SUM(FOO:BAR)", "unknown identifier"),
+        ("=SUM(FOO:BAR)", "FOO:BAR is not a worksheet range"),
         ("=IFERROR(1)", "IFERROR requires 2 arguments"),
         ("=IFERROR(1, 2", "missing closing parenthesis for IFERROR"),
         ("=SUM(1 2)", "malformed arguments in SUM()"),
@@ -322,8 +321,202 @@ fn binary_and_parenthesised_formula_errors_do_not_hide_policy_errors() {
         );
     }
     assert!(
-        eval_one("=IFERROR(1/0 + SUM(A1:A1048577), 99)")
+        eval_one("=IFERROR(1/0 + SUM(A1:B1048576), 99)")
             .expect_err("oversized rhs range")
             .contains("covers more than")
     );
+}
+
+#[test]
+fn a_reference_that_is_not_in_the_workbook_is_an_error_not_a_blank_cell() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("GST-BAS", 0, 0), GridCell::Number(100.0));
+    let formulas = [
+        // Excel matches a sheet name without regard to case.
+        ("='gst-bas'!A1", Ok(100.0)),
+        ("=SUM('Gst-Bas'!A1:A2)", Ok(100.0)),
+        ("=SUM('GST-BAS'!B1:B2)", Ok(0.0)),
+        // The renderer saves a sheet called GST/BAS as GST-BAS.
+        ("='GST/BAS'!A1", Err("sheet 'GST/BAS' is missing or empty")),
+        ("=SUM('GST/BAS'!A1:A2)", Err("sheet 'GST/BAS' is missing")),
+        ("=IFERROR(Missing!A1,0)", Err("sheet 'Missing' is missing")),
+        ("=TOTAL1+1", Err("unknown identifier 'TOTAL1'")),
+        (
+            "=SUM(A1:A1048577)",
+            Err("A1:A1048577 is not a worksheet range"),
+        ),
+    ];
+    for (row, (formula, _)) in formulas.iter().enumerate() {
+        grid.insert(
+            coord("Checks", row, 0),
+            GridCell::Formula((*formula).to_owned()),
+        );
+    }
+    let mut ev = WorkbookEvaluator::new(&grid);
+    for (row, (formula, expected)) in formulas.into_iter().enumerate() {
+        match (ev.eval_numeric(&coord("Checks", row, 0)), expected) {
+            (Ok(value), Ok(expected)) => {
+                assert!((value - expected).abs() < 1e-9, "{formula}: {value}");
+                assert!(value.is_sign_positive(), "{formula} gave -0.0");
+            }
+            (Err(error), Err(expected)) => assert!(error.contains(expected), "{formula}: {error}"),
+            (found, _) => panic!("{formula}: {found:?}"),
+        }
+    }
+}
+
+#[test]
+fn if_works_out_only_the_branch_it_takes() {
+    // Each value was read from Excel, where B1 is blank.
+    for (formula, expected) in [
+        ("=IF(B1=0,0,1/B1)", 0.0),
+        ("=IF(B1<>0,1/B1,7)", 7.0),
+        ("=IF(B1=\"\",3,4)", 3.0),
+        ("=IF(B1=0,5)", 5.0),
+    ] {
+        assert!(
+            (eval_one(formula).expect(formula) - expected).abs() < 1e-9,
+            "{formula}"
+        );
+    }
+    for (formula, expected) in [
+        ("=IF(B1=0,1/B1,0)", "#DIV/0!"),
+        ("=IF(1/B1,1,2)", "#DIV/0!"),
+        ("=IF(\"yes\",1,2)", "cannot treat text 'yes' as boolean"),
+        ("=IF(B1=0,0,NOPE(1))", "unsupported function 'NOPE'"),
+    ] {
+        let error = eval_one(formula).expect_err(formula);
+        assert!(error.contains(expected), "{formula}: {error}");
+    }
+}
+
+#[test]
+fn aggregates_skip_text_and_booleans_in_a_single_cell() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Number(100.0));
+    grid.insert(coord("S", 1, 0), GridCell::Text("200".to_owned()));
+    grid.insert(coord("S", 2, 0), GridCell::Bool(true));
+    // Each value was read from Excel.
+    let formulas = [
+        ("=SUM(A2)", 0.0),
+        ("=SUM(A1,A2,A3)", 100.0),
+        ("=SUM(S!A1,S!A2)", 100.0),
+        ("=MAX(A2)", 0.0),
+        ("=MIN(A3)", 0.0),
+        ("=COUNT(A1,A2,A3)", 1.0),
+        ("=AVERAGE(A1,A2)", 100.0),
+        ("=SUM(TRUE,\"5\",A2+1)", 207.0),
+    ];
+    for (row, (formula, _)) in formulas.iter().enumerate() {
+        grid.insert(coord("S", row, 3), GridCell::Formula((*formula).to_owned()));
+    }
+    let mut ev = WorkbookEvaluator::new(&grid);
+    for (row, (formula, expected)) in formulas.into_iter().enumerate() {
+        let value = ev.eval_numeric(&coord("S", row, 3)).expect(formula);
+        assert!((value - expected).abs() < 1e-9, "{formula}: {value}");
+    }
+}
+
+#[test]
+fn ledger_checks_and_text_numbers_match_excel() {
+    let mut grid = BTreeMap::new();
+    let amounts = [4330.12, -24691.71, 16240.39, -41898.89, -37847.21, 83867.3];
+    for (row, amount) in amounts.into_iter().enumerate() {
+        grid.insert(coord("S", row, 0), GridCell::Number(amount));
+    }
+    let texts = [
+        "1,000",
+        "$5",
+        "50%",
+        "(5)",
+        "30/06/2026",
+        "GST ",
+        "Café",
+        "6-1000",
+        "$1,234.50",
+    ];
+    for (row, text) in texts.into_iter().enumerate() {
+        grid.insert(coord("S", row, 1), GridCell::Text(text.to_owned()));
+        // 1, 2, 4 and so on, so that a total shows which rows matched.
+        grid.insert(coord("S", row, 2), GridCell::Number(f64::from(1 << row)));
+    }
+    grid.insert(coord("S", 0, 3), GridCell::Formula("=Z1".to_owned()));
+    grid.insert(coord("S", 1, 3), GridCell::Number(50.0));
+    grid.insert(coord("S", 2, 3), GridCell::Formula("=1/0".to_owned()));
+
+    // Each value was read from Excel.
+    let matches_excel = [
+        ("=IF(SUM(A1:A6)=0,1,2)", 1.0),
+        ("=SUM(A1:A6)", 0.0),
+        ("=AVERAGE(A1:A6)", 0.0),
+        ("=A1+A2+A3+A4+A5+A6", 0.0),
+        ("=SUM(0.1,0.2,-0.3)", 0.0),
+        ("=0.1+0.2-0.3", 0.0),
+        ("=(0.1+0.2-0.3)", 5.551115123125783e-17),
+        ("=IF(0.1+0.2-0.3=0,1,2)", 2.0),
+        ("=IF(0=0.1+0.2-0.3,1,2)", 2.0),
+        ("=SUM(0.1,0.2,-0.2999)*10000", 1.0),
+        ("=AVERAGE(D1,D2)", 25.0),
+        ("=COUNT(D1)", 1.0),
+        ("=MIN(D1,5)", 0.0),
+        ("=IF(D1=\"\",1,2)", 2.0),
+        ("=COUNT(IFERROR(Z1,1))", 1.0),
+        ("=B1+0", 1000.0),
+        ("=B2+0", 5.0),
+        ("=B3+0", 0.5),
+        ("=B4+0", -5.0),
+        ("=B9+0", 1234.5),
+        ("=\"-$5\"+0", -5.0),
+        ("=\"+5\"+0", 5.0),
+        ("=SUMIF(B1:B9,1000,C1:C9)", 1.0),
+        ("=SUMIF(B1:B9,\"$1000\",C1:C9)", 1.0),
+        ("=SUMIF(B1:B9,\"<>1,000\",C1:C9)", 511.0),
+        ("=SUMIF(B1:B9,\"café\",C1:C9)", 64.0),
+        ("=SUMIF(B1:B9,\"6-1000\",C1:C9)", 128.0),
+        ("=SUMIF(B1:B9,\"GST\",C1:C9)", 0.0),
+        ("=IF(\"TRUE\",1,2)", 1.0),
+        ("=IF(\"false\",1,2)", 2.0),
+        ("=IF(+B8=\"6-1000\",1,2)", 1.0),
+        ("=IF(\"a 1\"<\"a1\",1,2)", 1.0),
+        ("=IFERROR(B6+0,7)", 7.0),
+    ];
+    // Excel gives most of these a value this evaluator can't work out, so IFERROR must not
+    // turn them into a verified 0. It doesn't accept the rest.
+    let refused = [
+        "=IFERROR(B5+0,0)",
+        "=IFERROR(\"1,00\"+0,0)",
+        "=IFERROR(COUNT(D1:D3),0)",
+        "=IFERROR(COUNT(1,\"abc\"),9)",
+        "=IFERROR(SUMIF(D1:D3,\">1\"),0)",
+        "=IFERROR(SUMIF(A1:A3,10,C1),0)",
+        "=IFERROR(SUMIF(A1:A2,10,B2:C2),0)",
+        "=IFERROR(ABS(),0)",
+        "=IFERROR(IF(1),0)",
+        "=IFERROR(ROUND(1),0)",
+        "=IFERROR(SUMIF(A1:A2),0)",
+        "=IFERROR(SUM(),0)",
+        "=IFERROR(ABS(A1:A2),0)",
+        "=IFERROR(IF(A1:A2,1,2),0)",
+        "=SUMIF(C1:C9,\"30/06/2026\")",
+        "=SUMIF(C1:C9,\"30 June 2026\")",
+        "=IF(\"A-10\"<\"A1\",1,2)",
+        "=IF(\"é\">\"f\",1,2)",
+        "=S!A1$",
+    ];
+    let formulas = matches_excel.iter().map(|(formula, _)| *formula);
+    for (row, formula) in formulas.chain(refused).enumerate() {
+        grid.insert(coord("S", row, 5), GridCell::Formula(formula.to_owned()));
+    }
+    let mut ev = WorkbookEvaluator::new(&grid);
+    for (row, (formula, expected)) in matches_excel.into_iter().enumerate() {
+        let value = ev.eval_numeric(&coord("S", row, 5)).expect(formula);
+        assert!(
+            (value - expected).abs() < expected.abs() * 1e-12 + 1e-20,
+            "{formula}: {value}"
+        );
+    }
+    for (row, formula) in refused.into_iter().enumerate() {
+        let result = ev.eval_numeric(&coord("S", matches_excel.len() + row, 5));
+        assert!(result.is_err(), "{formula}: {result:?}");
+    }
 }

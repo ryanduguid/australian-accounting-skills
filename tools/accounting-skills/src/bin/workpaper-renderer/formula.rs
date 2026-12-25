@@ -5,9 +5,10 @@
 //! deterministic `.xlsx` formula verification.
 
 use crate::formula_funcs::{
-    ArgValue, DISALLOWED_FUNCTIONS, EvalError, SUPPORTED_FUNCTIONS, Value, compare_values,
-    eval_function,
+    ArgValue, DISALLOWED_FUNCTIONS, EvalError, SUPPORTED_FUNCTIONS, Value, clear_residue,
+    compare_values, eval_function, has_known_order,
 };
+use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The most cells a range may cover: 1 full column of a worksheet.
@@ -179,6 +180,7 @@ fn tokenize(formula: &str) -> Result<Vec<Token>, EvalError> {
 
 pub struct WorkbookEvaluator<'a> {
     pub grid: &'a BTreeMap<CellCoord, GridCell>,
+    sheets: BTreeSet<&'a str>,
     cache: BTreeMap<CellCoord, Result<Value, EvalError>>,
     visiting: BTreeSet<CellCoord>,
 }
@@ -187,6 +189,7 @@ impl<'a> WorkbookEvaluator<'a> {
     pub fn new(grid: &'a BTreeMap<CellCoord, GridCell>) -> Self {
         Self {
             grid,
+            sheets: grid.keys().map(|coord| coord.sheet.as_str()).collect(),
             cache: BTreeMap::new(),
             visiting: BTreeSet::new(),
         }
@@ -200,7 +203,19 @@ impl<'a> WorkbookEvaluator<'a> {
         if !num.is_finite() {
             return Err("#NUM!: non-finite result".to_owned());
         }
-        Ok(num)
+        // Adding 0.0 turns -0.0, the sum of no cells, into 0.0.
+        Ok(num + 0.0)
+    }
+
+    /// The workbook's own spelling of a sheet name, which Excel matches without
+    /// regard to case. A sheet that isn't there would otherwise read as blank
+    /// cells, and so as a verified 0.
+    fn sheet_named(&self, name: &str) -> Result<String, EvalError> {
+        self.sheets
+            .iter()
+            .find(|sheet| sheet.eq_ignore_ascii_case(name))
+            .map(|sheet| (*sheet).to_owned())
+            .ok_or_else(|| EvalError::Syntax(format!("#REF!: sheet '{name}' is missing or empty")))
     }
 
     fn eval_cell_inner(&mut self, coord: &CellCoord) -> Result<Value, EvalError> {
@@ -224,7 +239,7 @@ impl<'a> WorkbookEvaluator<'a> {
                         "#VALUE!: unexpected trailing tokens in formula".to_owned(),
                     ))
                 } else {
-                    Ok(value)
+                    Ok(value.or_zero())
                 }
             }
         }
@@ -277,37 +292,47 @@ impl<'a, 'b> Parser<'a, 'b> {
     fn parse_comparison(&mut self) -> Result<Value, EvalError> {
         let mut left = defer_formula(self.parse_additive())?;
         while let Some(op) = self.peek().cloned() {
-            let pred: fn(i32) -> bool = match op {
-                Token::Eq => |c| c == 0,
-                Token::Ne => |c| c != 0,
-                Token::Lt => |c| c < 0,
-                Token::Le => |c| c <= 0,
-                Token::Gt => |c| c > 0,
-                Token::Ge => |c| c >= 0,
+            let pred: fn(Ordering) -> bool = match op {
+                Token::Eq => Ordering::is_eq,
+                Token::Ne => Ordering::is_ne,
+                Token::Lt => Ordering::is_lt,
+                Token::Le => Ordering::is_le,
+                Token::Gt => Ordering::is_gt,
+                Token::Ge => Ordering::is_ge,
                 _ => break,
             };
             self.pos += 1;
             let right = defer_formula(self.parse_additive())?;
-            left = left.and_then(|l| {
-                let r = right?;
-                compare_values(&l, &r).map(|c| Value::Bool(pred(c)))
-            });
+            left = match (left, right) {
+                (Ok(l), Ok(r)) => {
+                    if !matches!(op, Token::Eq | Token::Ne) && !has_known_order(&l, &r) {
+                        return Err(EvalError::Policy(
+                            "#VALUE!: can't order text with symbols or accents".to_owned(),
+                        ));
+                    }
+                    Ok(Value::Bool(pred(compare_values(&l, &r))))
+                }
+                (Err(err), _) | (_, Err(err)) => Err(err),
+            };
         }
         left
     }
 
     fn parse_additive(&mut self) -> Result<Value, EvalError> {
+        let start = self.pos;
         let mut left = defer_formula(self.parse_multiplicative())?;
         while let Some(op @ (Token::Plus | Token::Minus)) = self.peek().cloned() {
             self.pos += 1;
             let right = defer_formula(self.parse_multiplicative())?;
+            let is_last_step = start == 0 && self.pos == self.tokens.len();
             left = left.and_then(|l| {
                 let r = right?;
                 let (ln, rn) = (l.as_number()?, r.as_number()?);
-                Ok(Value::Number(if op == Token::Plus {
-                    ln + rn
+                let total = if op == Token::Plus { ln + rn } else { ln - rn };
+                Ok(Value::Number(if is_last_step {
+                    clear_residue(total, rn)
                 } else {
-                    ln - rn
+                    total
                 }))
             });
         }
@@ -339,7 +364,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         match self.peek() {
             Some(Token::Plus) => {
                 self.pos += 1;
-                Ok(Value::Number(self.parse_unary()?.as_number()?))
+                self.parse_unary()
             }
             Some(Token::Minus) => {
                 self.pos += 1;
@@ -363,6 +388,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         let (row, col) = parse_cell_ref(&cell_tok).ok_or_else(|| {
             EvalError::Syntax(format!("#REF!: invalid cell reference '{cell_tok}'"))
         })?;
+        let sheet = self.eval.sheet_named(&sheet)?;
         self.eval.eval_cell(&CellCoord { sheet, row, col })
     }
 
@@ -410,15 +436,15 @@ impl<'a, 'b> Parser<'a, 'b> {
         }
     }
 
-    fn try_parse_range(&mut self) -> Result<Option<Vec<Value>>, EvalError> {
+    fn try_parse_range(&mut self) -> Result<Option<ArgValue>, EvalError> {
         let saved = self.pos;
         let sheet = match self.peek() {
             Some(Token::QuotedSheet(s) | Token::Ident(s))
                 if self.tokens.get(self.pos + 1) == Some(&Token::Bang) =>
             {
-                let s = s.clone();
+                let sheet = self.eval.sheet_named(s)?;
                 self.pos += 2;
-                s
+                sheet
             }
             _ => self.current_sheet.to_owned(),
         };
@@ -431,8 +457,9 @@ impl<'a, 'b> Parser<'a, 'b> {
             return Ok(None);
         };
         let (Some((r1, c1)), Some((r2, c2))) = (parse_cell_ref(&a), parse_cell_ref(&b)) else {
-            self.pos = saved;
-            return Ok(None);
+            return Err(EvalError::Syntax(format!(
+                "#REF!: {a}:{b} is not a worksheet range"
+            )));
         };
         self.pos += 3;
         let rows = r1.abs_diff(r2).saturating_add(1);
@@ -462,7 +489,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         if let Some(err) = first_err {
             return Err(err);
         }
-        Ok(Some(values))
+        Ok(Some(ArgValue::Range(values, cols)))
     }
 
     fn parse_iferror(&mut self) -> Result<Value, EvalError> {
@@ -478,7 +505,16 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
             ));
         }
-        first.or(fallback)
+        first.map(Value::or_zero).or(fallback)
+    }
+
+    /// Whether the tokens read since `start` are 1 cell reference and nothing else.
+    fn is_cell_since(&self, start: usize) -> bool {
+        match &self.tokens[start..self.pos] {
+            [Token::Ident(name)] => parse_cell_ref(name).is_some(),
+            [_, Token::Bang, _] => true,
+            _ => false,
+        }
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
@@ -492,24 +528,28 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#NAME?: unsupported function '{upper}'"
             )));
         }
-        let mut args = Vec::new();
-        let mut first_err = None;
+        // These skip text and TRUE in a cell, even a single one, but not typed in.
+        let aggregate = matches!(upper.as_str(), "SUM" | "AVERAGE" | "MIN" | "MAX" | "COUNT");
+        let mut args: Vec<Result<ArgValue, EvalError>> = Vec::new();
         if self.peek() != Some(&Token::RParen) {
             loop {
+                let start = self.pos;
                 let arg = self.try_parse_range().and_then(|opt| match opt {
-                    Some(range) => Ok(ArgValue::Range(range)),
-                    None => self.parse_comparison().map(ArgValue::Scalar),
+                    Some(range) => Ok(range),
+                    None => self.parse_comparison().map(|value| {
+                        if aggregate && self.is_cell_since(start) {
+                            ArgValue::Range(vec![value], 1)
+                        } else {
+                            ArgValue::Scalar(value)
+                        }
+                    }),
                 });
-                match defer_formula(arg)? {
-                    Ok(val) => args.push(val),
-                    Err(err) => {
-                        first_err.get_or_insert(err);
-                    }
-                }
+                args.push(defer_formula(arg)?);
                 match self.peek() {
                     Some(Token::Comma) => self.pos += 1,
                     Some(Token::RParen) => break,
                     _ => {
+                        let first_err = args.into_iter().find_map(Result::err);
                         return Err(EvalError::Syntax(first_err.map_or_else(
                             || format!("#VALUE!: malformed arguments in {upper}()"),
                             EvalError::into_message,
@@ -519,9 +559,21 @@ impl<'a, 'b> Parser<'a, 'b> {
             }
         }
         self.pos += 1;
-        if let Some(err) = first_err {
-            return Err(err);
+        // Excel skips an error inside these, so IFERROR must not hide this one.
+        if matches!(upper.as_str(), "COUNT" | "SUMIF")
+            && let Some(Err(err)) = args.iter().find(|arg| arg.is_err())
+        {
+            return Err(EvalError::Policy(err.clone().into_message()));
         }
-        eval_function(&upper, &args)
+        // Excel works out only the branch IF takes, so an error in the other is dropped.
+        if upper == "IF"
+            && let Some(Ok(ArgValue::Scalar(condition))) = args.first()
+        {
+            let untaken = if condition.as_bool()? { 2 } else { 1 };
+            if let Some(branch) = args.get_mut(untaken) {
+                *branch = Ok(ArgValue::Scalar(Value::Empty));
+            }
+        }
+        eval_function(&upper, &args.into_iter().collect::<Result<Vec<_>, _>>()?)
     }
 }

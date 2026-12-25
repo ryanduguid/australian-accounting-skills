@@ -295,7 +295,7 @@ pub(crate) fn render_cell_xml(
         CellSpec::Text(t) => {
             let style = if is_banner { 2 } else { 6 };
             format!(
-                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(t)
             )
         }
@@ -348,7 +348,7 @@ fn render_worksheet_xml(sheet: &SheetData, eval_results: &EvalMap) -> Vec<u8> {
         for (col, h) in headers.iter().enumerate() {
             let r = cell_ref(0, col);
             xml.push_str(&format!(
-                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(h)
             ));
         }
