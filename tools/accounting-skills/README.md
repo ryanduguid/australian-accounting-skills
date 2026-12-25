@@ -167,11 +167,12 @@ in full.
 so a hard link elsewhere keeps its old contents. An output that is a symlink or
 not a regular file is refused.
 
-The build does not look for the digest in the card's git history, because the
-native CI job checks out a single commit, so that list claims only that the
-digests differ. Verdicts under different digests are kept apart, so a pass
-recorded under another digest and a fail on the current card both stand;
-neither digest is taken to identify a particular earlier card. The build
+For `confirmed_noncurrent_digest`, the build does not look for the recorded
+digest in the card's git history, because the native CI job checks out a single
+commit, so that list claims only that the digests differ. Verdicts under
+different digests are kept apart, so a pass recorded under another digest and a
+fail on the current card both stand; neither digest is taken to identify a
+particular earlier card. The build
 refuses a status other than `prepared`, `observed` or `confirmed` (an absent
 status marks a legacy record), a verdict other than `pass` or `fail`, a
 confirmed verdict whose `rubric_sha256` is not 64 lower-case hex digits, one

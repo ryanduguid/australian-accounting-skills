@@ -316,8 +316,9 @@ rubric still matches. The tested skill can change even when the card stays the s
 Static regression and mutation checks do not establish model performance or human acceptance of
 current law.
 
-The figures in the worked examples of 15 skills differ from the cards they mirror, so an
-example does not hand a model a card's answer, but it does show the shape of a passing result.
+The worked examples added to 15 skills on 5 November 2026 use figures that differ from the
+cards they mirror, so an example does not hand a model a card's answer, but it does show the
+shape of a passing result.
 
 Most cards name their target skill, so they cannot show whether a task alone
 selects it. The builder therefore also writes a `route-<id>` case for each of
@@ -390,9 +391,10 @@ does, as the ITAA 1936, TAA 1953 and Corporations Act lists do for their schedul
 hyphenated number must itself be listed, so a section of the ITAA 1997 attributed to one of
 them, such as `s 8-1 of the TAA 1953`, is absent rather than read as sections 8 to 1. A section
 missing from its Act's list fails by file and line unless the folder's `exceptions.txt` gives
-it with a reason, as for an enacted provision the compilation does not hold yet or a repealed
-one that still governs an earlier period; the report counts those apart, and an exception no cited section needs also
-fails. A section of an Act with no list is counted as not indexed, neither passing nor failing.
+it with a reason, as for a provision a Bill proposes, an enacted one the compilation does not
+hold yet or a repealed one that still governs an earlier period; the report counts those apart,
+and an exception no cited section needs also fails. A section of an Act with no list is counted
+as not indexed, neither passing nor failing.
 A list's header also ties a Federal Register address to the instrument it holds: a record whose
 register identifier has a list must carry the list's title, and a record carrying a list's
 title must carry its identifier, or the record owns no citation and its citations fail. The

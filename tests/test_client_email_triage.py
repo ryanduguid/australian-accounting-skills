@@ -17,14 +17,10 @@ import unittest
 
 from skill_prose import (
     DO_NOT,
-    ISO_DATE,
-    PENDING,
-    PENDING_FACT,
     SKILLS,
     SkillProseAssertions,
     card_section,
     markdown_fence,
-    records,
     section,
     skill_text,
     workflow_step,
@@ -120,13 +116,7 @@ class ClientEmailTriageTests(SkillProseAssertions, unittest.TestCase):
         # The skill's one rule, client permission for the AI tool, cites the TPB paragraph it comes from.
         self.assertEqual(re.findall(r"https?://[^\s)]+", skill_text(SKILL)), [GS_55])
         self.assertFalse((SKILLS / SKILL / "sources.exempt.json").exists())
-        indexed = records(SKILL)
-        self.assertEqual(set(indexed), {GS_55})
-        record = indexed[GS_55]
-        self.assertEqual(record["verification_status"], PENDING)
-        self.assertEqual(record["checked_at"], "")
-        self.assertEqual(record["fact"], PENDING_FACT)
-        self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+        self.assert_cited_and_recorded(SKILL, GS_55, exact_index=True)
         gate = self.assert_client_intake(SKILL)
         self.assert_sentence(gate, r"quoted and forwarded messages", r"attachments")
         self.assert_sentence(gate, r"another client", r"clean thread", r"before triage")
