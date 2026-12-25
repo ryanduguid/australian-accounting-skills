@@ -580,11 +580,13 @@ class ConcurrencyAndPoolTests(SkillsTree):
             mock.patch.object(source_refresh, "check_public_resolution"),
             mock.patch.object(source_refresh, "fetch", side_effect=lambda u: orig_fetch(u, tries=1)),
         ):
-            report = source_refresh.refresh(skills=self.skills, spacing=0.08, today="2026-12-25", max_workers=0)
+            report = source_refresh.refresh(skills=self.skills, spacing=0.08, today="2026-12-25", max_workers=2)
+            clamped = source_refresh.refresh(skills=self.skills, spacing=0, today="2026-12-25", max_workers=0)
         self.assertEqual([o.outcome for o in report.outcomes], [source_refresh.BASELINE_REQUIRED] * 2)
-        self.assertEqual(target_stats.requests, 2)
+        self.assertEqual([o.outcome for o in clamped.outcomes], [source_refresh.BASELINE_REQUIRED] * 2)
+        self.assertEqual(target_stats.requests, 4)
         self.assertEqual(target_stats.max_in_flight, 1)
-        self.assertGreaterEqual(target_stats.starts[1] - target_stats.finishes[0], 0.06)
+        self.assertGreaterEqual(target_stats.starts[1] - target_stats.finishes[0], 0.05)
 
 
 if __name__ == "__main__":

@@ -384,9 +384,14 @@ def _open_checked_response(opener, url: str):
 class _HostGate:
     """Serialise in-flight requests and enforce spacing for one resolved host."""
 
-    def __init__(self) -> None:
+    def __init__(self, spacing: float) -> None:
+        self._spacing = spacing
         self.lock = threading.Lock()
         self.next_at = 0.0
+
+    def release(self) -> None:
+        self.next_at = time.monotonic() + self._spacing
+        self.lock.release()
 
 
 class _HostLimiter:
@@ -401,17 +406,17 @@ class _HostLimiter:
         with self._guard:
             gate = self._gates.get(host_key)
             if gate is None:
-                gate = _HostGate()
+                gate = _HostGate(self._spacing)
                 self._gates[host_key] = gate
         gate.lock.acquire()
-        wait = gate.next_at - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
+        try:
+            wait = gate.next_at - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+        except BaseException:  # pragma: no cover - defensive lock release on interrupt
+            gate.lock.release()
+            raise
         return gate
-
-    def release(self, gate: _HostGate) -> None:
-        gate.next_at = time.monotonic() + self._spacing
-        gate.lock.release()
 
 
 class _PooledResponse:
@@ -435,7 +440,7 @@ class _PooledResponse:
     def geturl(self) -> str:
         return self._url
 
-    def read(self, amt: int = -1) -> bytes:
+    def read(self, amt: int | None = None) -> bytes:
         data = self._raw.read(amt)
         if amt != 0 and not data:
             self._drained = True
@@ -459,7 +464,7 @@ class _PooledResponse:
                 self._conn.close()
         finally:
             if self._gate is not None:
-                self._pool.release_gate(self._gate)
+                self._gate.release()
                 self._gate = None
 
     def __enter__(self) -> _PooledResponse:
@@ -476,10 +481,6 @@ class _HostConnections:
         self._conns: dict[tuple[str, str, int], http.client.HTTPConnection] = {}
         self._ssl = ssl.create_default_context()
         self._limiter = limiter
-
-    def release_gate(self, gate: _HostGate) -> None:
-        assert self._limiter is not None
-        self._limiter.release(gate)
 
     def _connect(self, key: tuple[str, str, int], timeout: float) -> http.client.HTTPConnection:
         scheme, host, port = key
@@ -520,7 +521,7 @@ class _HostConnections:
                     retryable = (
                         reused
                         and attempt == 0
-                        and isinstance(exc, (http.client.HTTPException, ConnectionError, ssl.SSLEOFError, OSError))
+                        and isinstance(exc, (http.client.HTTPException, OSError))
                         and not isinstance(exc, TimeoutError)
                     )
                     if not retryable:
@@ -535,7 +536,7 @@ class _HostConnections:
             return _PooledResponse(self, key, conn, raw, url, gate=gate)
         except BaseException:
             if gate is not None:
-                self.release_gate(gate)
+                gate.release()
             raise
 
     def close(self) -> None:
