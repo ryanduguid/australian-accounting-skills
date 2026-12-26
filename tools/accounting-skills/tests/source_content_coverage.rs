@@ -226,6 +226,20 @@ fn html_parser_covers_comments_cdata_special_tags_and_attributes() {
         ("<input disabled><p>ok</p>", "ok"),
         ("<svg/>visible", "visible"),
         ("<main/>outside", "outside"),
+        (
+            "<script>var x='</scripts></scriptx></script';</ScRiPt>after",
+            "after",
+        ),
+        ("<script>x</script\t>t</script>", "t"),
+        ("<script>x</script\n>n", "n"),
+        ("<script>x</script\r>r", "r"),
+        ("<script>x</script\x0c>f", "f"),
+        ("<script>x</script >s", "s"),
+        ("<script>x</script/>sl", "sl"),
+        ("<script></</script>ok", "ok"),
+        ("<script>éé</script>utf8", "utf8"),
+        ("<script>unclosed</script", ""),
+        ("<style>a{}</STYLE>body", "body"),
     ] {
         assert_eq!(
             s::readable_text(html.as_bytes(), Some("utf-8")).expect("parse html"),

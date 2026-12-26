@@ -18,8 +18,58 @@ use std::{
 };
 
 const OUTPUT: &str = "docs/skill-last-changed.md";
+const SKILLS_PREFIX: &str = ".claude/skills/";
 const HISTORY: &str =
     "https://github.com/ryanduguid/australian-accounting-skills/commits/main/.claude/skills";
+
+/// Per-skill commit dates in newest-first order from one `git log` pass.
+fn skill_history(root: &Path) -> Result<BTreeMap<String, Vec<String>>> {
+    let output = git(
+        root,
+        &[
+            "-c",
+            "core.quotepath=false",
+            "log",
+            "-z",
+            "--cc",
+            "--no-renames",
+            "--format=tformat:%x1e%cs%x00",
+            "--name-only",
+            "--",
+            ".claude/skills",
+        ],
+    )?;
+    Ok(parse_history(&output))
+}
+
+/// Parses `git log -z --cc --no-renames --format=tformat:%x1e%cs%x00 --name-only`
+/// output into per-skill commit dates in newest-first order, dropping adjacent
+/// duplicate dates for the same skill.
+fn parse_history(output: &str) -> BTreeMap<String, Vec<String>> {
+    let mut history: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for record in output.split('\x1e') {
+        let mut parts = record.split('\0');
+        let Some(date) = parts.next().map(str::trim).filter(|date| !date.is_empty()) else {
+            continue;
+        };
+        for raw_path in parts {
+            let path = raw_path.trim_start_matches('\n');
+            let Some((skill, _)) = path
+                .strip_prefix(SKILLS_PREFIX)
+                .and_then(|rest| rest.split_once('/'))
+            else {
+                continue;
+            };
+            if !skill.is_empty() {
+                let dates = history.entry(skill.to_owned()).or_default();
+                if dates.last().map(String::as_str) != Some(date) {
+                    dates.push(date.to_owned());
+                }
+            }
+        }
+    }
+    history
+}
 
 /// The table for `rows` of (skill, ISO date), or an error naming a skill with no date.
 pub fn render(rows: &[(String, String)]) -> Result<String> {
@@ -55,7 +105,12 @@ fn recorded_dates(text: &str) -> BTreeMap<&str, &str> {
 /// first change to it dated after its recorded date (any change, if unlisted);
 /// a listed skill that is gone counts from its deletion. A table whose rows are
 /// all right but whose text differs counts from the day it was last written.
-fn stale_since(root: &Path, recorded: &str, rows: &[(String, String)]) -> Result<String> {
+fn stale_since(
+    root: &Path,
+    recorded: &str,
+    rows: &[(String, String)],
+    history: &BTreeMap<String, Vec<String>>,
+) -> Result<String> {
     let listed = recorded_dates(recorded);
     let current: BTreeMap<&str, &str> = rows
         .iter()
@@ -69,13 +124,14 @@ fn stale_since(root: &Path, recorded: &str, rows: &[(String, String)]) -> Result
         if previous.is_some() && previous == date {
             continue;
         }
-        let path = format!(".claude/skills/{skill}");
-        let history = git(root, &["log", "--reverse", "--format=%cs", "--", &path])?;
-        let day = history
-            .lines()
-            .find(|day| previous.is_none_or(|previous| *day > previous))
+        let dates = history.get(*skill).map(Vec::as_slice).unwrap_or_default();
+        let day = dates
+            .iter()
+            .rev()
+            .find(|day| previous.is_none_or(|previous| day.as_str() > previous))
+            .map(String::as_str)
             .or(date)
-            .or(history.lines().last())
+            .or_else(|| dates.first().map(String::as_str))
             .unwrap_or_default()
             .to_string();
         if !day.is_empty() && first.as_ref().is_none_or(|first| day < *first) {
@@ -124,18 +180,27 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     if skills.is_empty() {
         return Err("--root has no skills under .claude/skills".into());
     }
-    let mut rows = Vec::new();
-    for skill in skills {
-        let path = format!(".claude/skills/{skill}");
-        let date = git(&root, &["log", "-1", "--format=%cs", "--", &path])?;
-        rows.push((skill, date));
-    }
+    let history = skill_history(&root)?;
+    let rows: Vec<(String, String)> = skills
+        .into_iter()
+        .map(|skill| {
+            let date = history
+                .get(&skill)
+                .and_then(|dates| dates.first())
+                .cloned()
+                .unwrap_or_default();
+            (skill, date)
+        })
+        .collect();
     let text = render(&rows)?;
     if check {
         let recorded = read_text(&within_root(&root, Path::new(OUTPUT))?)?.replace("\r\n", "\n");
         if recorded != text {
             eprintln!("{OUTPUT} is stale. Run accounting-skills last-changed --write from main.");
-            println!("stale since {}", stale_since(&root, &recorded, &rows)?);
+            println!(
+                "stale since {}",
+                stale_since(&root, &recorded, &rows, &history)?
+            );
             return Ok(2);
         }
         return Ok(0);
@@ -153,7 +218,7 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::{OUTPUT, cli, git, render, stale_since};
+    use super::{OUTPUT, cli, git, parse_history, render, skill_history, stale_since};
     use crate::read_text;
     use std::{ffi::OsString, fs, path::Path, process::Command};
     use tempfile::{TempDir, tempdir};
@@ -347,7 +412,10 @@ mod tests {
             ("newer-skill".to_string(), "2026-03-06".to_string()),
             ("older-skill".to_string(), "2026-01-02".to_string()),
         ];
-        assert_eq!(stale_since(root, &recorded, &rows).unwrap(), "2026-03-06");
+        assert_eq!(
+            stale_since(root, &recorded, &rows, &skill_history(root).unwrap()).unwrap(),
+            "2026-03-06"
+        );
     }
 
     #[test]
@@ -361,14 +429,18 @@ mod tests {
             ("newer-skill".to_string(), "2026-03-04".to_string()),
             ("older-skill".to_string(), "2026-05-06".to_string()),
         ];
-        assert_eq!(stale_since(root, &recorded, &rows).unwrap(), "2026-03-04");
+        let history = skill_history(root).unwrap();
+        assert_eq!(
+            stale_since(root, &recorded, &rows, &history).unwrap(),
+            "2026-03-04"
+        );
         let only_older = &rows[1..];
         assert_eq!(
-            stale_since(root, &recorded, only_older).unwrap(),
+            stale_since(root, &recorded, only_older, &history).unwrap(),
             "2026-04-05"
         );
         let current = render(&rows).unwrap();
-        assert_eq!(stale_since(root, &current, &rows).unwrap(), "");
+        assert_eq!(stale_since(root, &current, &rows, &history).unwrap(), "");
     }
 
     #[test]
@@ -384,7 +456,20 @@ mod tests {
         git(root, &["add", "-A"]).unwrap();
         commit_all(root, "Delete a skill", "2026-04-05T12:00:00+10:00");
         let rows = [("newer-skill".to_string(), "2026-03-04".to_string())];
-        assert_eq!(stale_since(root, &recorded, &rows).unwrap(), "2026-04-05");
+        let history = skill_history(root).unwrap();
+        assert_eq!(
+            stale_since(root, &recorded, &rows, &history).unwrap(),
+            "2026-04-05"
+        );
+        let future = render(&[
+            ("newer-skill".into(), "2026-03-04".into()),
+            ("older-skill".into(), "2026-06-01".into()),
+        ])
+        .unwrap();
+        assert_eq!(
+            stale_since(root, &future, &rows, &history).unwrap(),
+            "2026-04-05"
+        );
     }
 
     #[test]
@@ -399,7 +484,10 @@ mod tests {
         fs::write(root.join(OUTPUT), &recorded).unwrap();
         git(root, &["add", "--", OUTPUT]).unwrap();
         commit_all(root, "Record the snapshot", "2026-05-06T12:00:00+10:00");
-        assert_eq!(stale_since(root, &recorded, &rows).unwrap(), "2026-05-06");
+        assert_eq!(
+            stale_since(root, &recorded, &rows, &skill_history(root).unwrap()).unwrap(),
+            "2026-05-06"
+        );
     }
 
     #[test]
@@ -429,5 +517,84 @@ mod tests {
         let rows = vec![("new-skill".to_string(), String::new())];
         let error = render(&rows).unwrap_err().to_string();
         assert!(error.contains("new-skill has no commit history"));
+    }
+
+    #[test]
+    fn parses_history_deduplicating_adjacent_dates_and_skipping_non_skill_paths() {
+        let raw = concat!(
+            "\x1e2026-04-02\0\0\n.claude/skills/alpha/SKILL.md\0",
+            ".claude/skills/alpha/sources.json\0",
+            ".claude/skills/README.md\0",
+            ".claude/skills//SKILL.md\0",
+            "\x1e\0\n.claude/skills/ignored/SKILL.md\0",
+            "\x1e2026-04-02\0\n.claude/skills/alpha/SKILL.md\0",
+            "\x1e2026-03-01\0\n.claude/skills/alpha/SKILL.md\0",
+            "\x1e2026-04-02\0\n.claude/skills/alpha/SKILL.md\0",
+        );
+        let parsed = parse_history(raw);
+        assert_eq!(
+            parsed.get("alpha").unwrap(),
+            &["2026-04-02", "2026-03-01", "2026-04-02"]
+        );
+        assert!(!parsed.contains_key("ignored"));
+        assert!(!parsed.contains_key("README.md"));
+        assert!(!parsed.contains_key(""));
+    }
+
+    #[test]
+    fn single_pass_history_matches_per_skill_git_log_for_merges_and_renames() {
+        let directory = checkout();
+        let root = directory.path();
+        let main = git(root, &["rev-parse", "--abbrev-ref", "HEAD"]).unwrap();
+        git(root, &["switch", "-qc", "topic"]).unwrap();
+        commit_skill(root, "conflict-skill", "2026-04-01T12:00:00+10:00");
+        git(root, &["switch", "-q", &main]).unwrap();
+        commit_skill(root, "conflict-skill", "2026-04-02T12:00:00+10:00");
+        let _ = Command::new("git")
+            .args(["merge", "--no-commit", "topic"])
+            .current_dir(root)
+            .status()
+            .unwrap();
+        fs::write(
+            root.join(".claude/skills/conflict-skill/SKILL.md"),
+            "resolved\n",
+        )
+        .unwrap();
+        git(root, &["add", "."]).unwrap();
+        commit_all(root, "resolve conflict", "2026-04-10T12:00:00+10:00");
+        fs::rename(
+            root.join(".claude/skills/older-skill"),
+            root.join(".claude/skills/renamed-skill"),
+        )
+        .unwrap();
+        git(root, &["add", "-A"]).unwrap();
+        commit_all(root, "rename older-skill", "2026-04-15T12:00:00+10:00");
+        commit_skill(root, "newer-skill", "2026-03-04T18:00:00+11:00");
+
+        let history = skill_history(root).unwrap();
+        for skill in [
+            "conflict-skill",
+            "older-skill",
+            "renamed-skill",
+            "newer-skill",
+        ] {
+            let path = format!(".claude/skills/{skill}");
+            let expected_latest = git(root, &["log", "-1", "--format=%cs", "--", &path]).unwrap();
+            let actual = history.get(skill).unwrap();
+            assert_eq!(
+                actual.first().map(String::as_str),
+                Some(expected_latest.as_str()),
+                "{skill}"
+            );
+            let raw_rev = git(root, &["log", "--reverse", "--format=%cs", "--", &path]).unwrap();
+            let mut expected_rev: Vec<&str> = Vec::new();
+            for day in raw_rev.lines() {
+                if expected_rev.last() != Some(&day) {
+                    expected_rev.push(day);
+                }
+            }
+            let actual_rev: Vec<&str> = actual.iter().rev().map(String::as_str).collect();
+            assert_eq!(actual_rev, expected_rev, "{skill} history");
+        }
     }
 }
