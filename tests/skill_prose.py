@@ -32,6 +32,11 @@ DO_NOT = r"\b(?:do not|don't|never|must not)\W+"
 IN_PROHIBITED_LIST = DO_NOT + r"(?:[^,.;:]+?(?:,(?:\s+or)?|\s+or)\s+)*$"
 
 
+def flat(text: str) -> str:
+    """`text` on one line, each run of whitespace reduced to a space."""
+    return " ".join(text.split())
+
+
 def skill_text(skill: str) -> str:
     return (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
 
@@ -46,7 +51,7 @@ def raw_section(skill: str, heading: str) -> str:
 
 
 def section(skill: str, heading: str) -> str:
-    return " ".join(raw_section(skill, heading).split())
+    return flat(raw_section(skill, heading))
 
 
 def workflow_step(skill: str, number: int | str) -> str:
@@ -55,13 +60,13 @@ def workflow_step(skill: str, number: int | str) -> str:
     start = re.search(rf"^{number}\. ", workflow, re.MULTILINE)
     assert start, f"{skill} has no workflow step {number}"
     end = re.compile(r"^\d+[a-z]?\. ", re.MULTILINE).search(workflow, start.end())
-    return " ".join(workflow[start.start() : end.start() if end else len(workflow)].split())
+    return flat(workflow[start.start() : end.start() if end else len(workflow)])
 
 
 def table_row(skill: str, heading: str, first_cell: str) -> list[str]:
     """The other cells of the table row under `## <heading>` whose first cell is `first_cell`."""
     for line in raw_section(skill, heading).splitlines():
-        cells = [" ".join(cell.split()) for cell in line.strip().strip("|").split("|")]
+        cells = [flat(cell) for cell in line.strip().strip("|").split("|")]
         if line.lstrip().startswith("|") and cells[0] == first_cell:
             return cells[1:]
     raise AssertionError(f"{skill} has no '{first_cell}' row under '## {heading}'")
@@ -85,11 +90,15 @@ def records(skill: str) -> dict[str, dict[str, object]]:
     return {str(source["url"]): source for source in payload["sources"]}
 
 
+def card(name: str) -> str:
+    return flat((CASES / f"{name}.md").read_text(encoding="utf-8"))
+
+
 def card_section(name: str, heading: str) -> str:
     text = (CASES / f"{name}.md").read_text(encoding="utf-8")
     match = re.search(rf"^## {re.escape(heading)}\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
     assert match, f"{name} has no '## {heading}' section"
-    return " ".join(match.group(1).split())
+    return flat(match.group(1))
 
 
 def markdown_fence(skill: str, heading: str) -> str:

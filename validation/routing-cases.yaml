@@ -676,7 +676,7 @@
 - id: xero-six-step-pre-bas-gst
   skill: au-xero-gst-bas-review
   not: [bas-preparation, xero-exports]
-  prompt: Run a 6-step pre-BAS GST check on our Xero activity statement using exact Australian TaxType codes like CAPITALEXINPUT and GSTONCAPITALIMPORTS, set aside unplaced lines with a human owner and tie out the GST control account.
+  prompt: Run a 6-step pre-BAS GST check on our Xero activity statement using Australian tax codes like CAPEXINPUT and GSTONCAPIMPORTS, set aside unplaced lines with a human owner and tie out the GST control account.
 - id: employee-final-pay-state-lsl
   skill: au-final-pay-lsl-review
   not: [au-etp-redundancy, au-payroll-review]

@@ -128,7 +128,7 @@ fn traces(dir: &Path, found: &mut Vec<PathBuf>) -> Result<()> {
 
 /// Python sorts Windows paths by their lower-cased parts and POSIX paths by
 /// their parts as they are.
-fn sort_traces(found: &mut [PathBuf]) {
+pub(crate) fn sort_traces(found: &mut [PathBuf]) {
     #[cfg(windows)]
     {
         found.sort_by_cached_key(|path| {

@@ -268,6 +268,26 @@ fn a_rewritten_state_fails_against_the_digest_recorded_at_the_review() {
     );
 }
 
+#[test]
+fn a_state_that_is_not_exactly_one_known_record_is_unreadable() {
+    let case = case();
+    write(case.path(), "draft.md", passed(), "2026-11-24").unwrap();
+    let state = case.path().join(STATE_FILE);
+    let text = fs::read_to_string(&state).unwrap();
+    for bad in [
+        format!("{text}{{}}"),
+        text.replacen('{', "{\"extra\": 1, ", 1),
+        String::new(),
+    ] {
+        fs::write(&state, &bad).unwrap();
+        let error = verify(case.path(), None).unwrap_err().to_string();
+        assert!(
+            error.starts_with(&format!("{STATE_FILE} is unreadable: ")),
+            "{error}"
+        );
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn a_sources_link_leading_outside_the_case_is_refused() {

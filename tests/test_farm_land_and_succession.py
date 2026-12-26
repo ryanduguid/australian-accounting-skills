@@ -6,35 +6,17 @@ from __future__ import annotations
 import re
 import unittest
 from decimal import Decimal
-from pathlib import Path
 
-from skill_prose import ISO_DATE, PENDING, PENDING_FACT, records, skill_text, workflow_step
+from skill_prose import SkillProseAssertions, card, skill_text, workflow_step
 
-CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 LAW = "https://www.ato.gov.au/law/view/document?docid="
 
 
-def card(name: str) -> str:
-    return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
-
-
-class FarmLandAndSuccessionTests(unittest.TestCase):
+class FarmLandAndSuccessionTests(SkillProseAssertions):
     def assert_carries(self, text: str, *terms: str) -> None:
         for term in terms:
             with self.subTest(term=term):
                 self.assertIn(term, text)
-
-    def assert_pending_and_cited(self, skill: str, *urls: str) -> None:
-        text = skill_text(skill)
-        indexed = records(skill)
-        for url in urls:
-            with self.subTest(skill=skill, url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
 
     def test_farm_land_paths_keep_their_conditions_and_interactions(self) -> None:
         step = workflow_step("au-gst-property", 5)
@@ -90,7 +72,7 @@ class FarmLandAndSuccessionTests(unittest.TestCase):
             "leave the amount blank for the reviewer",
             "mark the classification `UNVERIFIED`",
         )
-        self.assert_pending_and_cited(
+        self.assert_cited_and_recorded(
             "au-gst-property",
             *(LAW + f"PAC/19990055/{section}" for section in
               ("9-5", "38-325", "38-475", "38-480", "48-40", "58-10", "58-95", "75-5", "75-11", "105-5", "135-5", "135-10", "195-1")),
@@ -147,7 +129,7 @@ class FarmLandAndSuccessionTests(unittest.TestCase):
             "List each as an open decision with its owner; do not recommend one.",
         )
         self.assertIsNone(re.search(r"\$\s?\d|\d\s?%", step), "no threshold or rate is stated")
-        self.assert_pending_and_cited(
+        self.assert_cited_and_recorded(
             "au-primary-production",
             *(LAW + f"PAC/19970038/{section}" for section in
               ("40-295", "40-340", "70-90", "70-100", "70-105", "102-25", "104-10", "104-60", "104-185", "104-190", "116-30",
@@ -169,7 +151,7 @@ class FarmLandAndSuccessionTests(unittest.TestCase):
             "Section 152-205(2) of the ITAA 1997, inserted by No 49 of 2026", "disregards s 152-10(1AA)(b)",
             "applying to assessments for the income year that includes 1 July 2027 and later income years",
         )
-        self.assert_pending_and_cited(
+        self.assert_cited_and_recorded(
             "au-small-business-cgt",
             *(LAW + f"PAC/19970038/{section}" for section in
               ("152-10", "152-35", "152-40", "152-80", "152-105", "152-205", "152-305", "152-325", "152-410")),

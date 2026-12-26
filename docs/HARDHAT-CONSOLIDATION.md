@@ -227,7 +227,7 @@ than becoming a verdict or a review state. The shared rule in
 contributor reading the repository. Neither plugin manifest ships that file,
 so a consumer installing one skill gets the skill alone; the boundaries a
 calculator-using skill depends on are written into the skill itself, and
-`tests/test_hardhat_consolidation.py` checks that they are.
+`tests/test_calculator_safeguards.py` checks that they are.
 
 No statutory requirement, refusal rule, source-review date or human authority
 changed. Original transfer hashes and every earlier amendment record above are

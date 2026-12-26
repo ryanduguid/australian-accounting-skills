@@ -194,3 +194,64 @@ fn missing_extra_or_nonexistent_file_exits_1() {
     assert_eq!(io_err.code, Some(1));
     assert!(io_err.stderr.starts_with("FAIL "));
 }
+
+#[test]
+fn an_identifier_followed_by_another_number_is_still_found() {
+    // Fabricated identifiers. Each line passed the screen before the trailing number was allowed for.
+    for (line, kind, masked) in [
+        (
+            "TFN 123 456 782 30 June 2026",
+            "labelled-tfn-valid",
+            "9 digits",
+        ),
+        ("TFN 123456782 2026", "labelled-tfn-valid", "9 digits"),
+        (
+            "TFN 123 456 789 2026-27",
+            "labelled-tfn-invalid",
+            "9 digits",
+        ),
+        (
+            "ABN 51 824 753 556 2026-27",
+            "labelled-abn-valid",
+            "11 digits",
+        ),
+        ("BSB 062-000 12345678", "labelled-bsb", "6 digits"),
+        (
+            "Account number 12345678 062000 5",
+            "labelled-bank-account",
+            "8 digits",
+        ),
+        (
+            "Medicare 2123 45670 1 07/2027",
+            "labelled-medicare-valid",
+            "10 digits",
+        ),
+    ] {
+        let findings = scan_text(line);
+        assert_eq!(findings.len(), 1, "{line}");
+        assert_eq!(
+            (findings[0].kind, findings[0].masked.as_str()),
+            (kind, masked),
+            "{line}"
+        );
+    }
+    // A longer unbroken number is not an identifier, and the scan goes on after a match.
+    assert!(scan_text("TFN reference 1234567822026").is_empty());
+    let both = scan_text("TFN 123 456 782 2026 ABN 51 824 753 556 2026");
+    assert_eq!(
+        both.iter().map(|finding| finding.kind).collect::<Vec<_>>(),
+        ["labelled-tfn-valid", "labelled-abn-valid"]
+    );
+}
+
+#[test]
+fn medicare_levy_years_are_not_a_card_number() {
+    for text in [
+        "Medicare levy 2025-26 2026-27",
+        "Medicare levy surcharge 2024-25 2025-26",
+        "medicare_levy 2123 45670 1",
+    ] {
+        assert!(scan_text(text).is_empty(), "{text}");
+    }
+    assert_eq!(scan_text("Medicare 2123 45670 1 2026-27").len(), 1);
+}

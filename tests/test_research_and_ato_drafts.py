@@ -17,15 +17,10 @@ import unittest
 from skill_prose import (
     DO_NOT,
     IN_PROHIBITED_LIST,
-    ISO_DATE,
-    PENDING,
-    PENDING_FACT,
     SkillProseAssertions,
     raw_section,
-    records,
     section,
     sentences,
-    skill_text,
     workflow_step,
 )
 
@@ -47,19 +42,6 @@ def lead_paragraph(skill: str, title: str) -> str:
 
 
 class ResearchAndAtoDraftTests(SkillProseAssertions, unittest.TestCase):
-    def assert_pending(self, skill: str, *urls: str) -> None:
-        """Each URL is linked from the skill and indexed as an agent read awaiting human review."""
-        text = skill_text(skill)
-        indexed = records(skill)
-        for url in urls:
-            with self.subTest(skill=skill, url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
-
     # au-partnership-tax: row 13
 
     def test_partnership_abstract_registers_every_instrument_and_each_clause(self) -> None:
@@ -107,7 +89,7 @@ class ResearchAndAtoDraftTests(SkillProseAssertions, unittest.TestCase):
                              r"\bwhen the partner was not a resident, only so much as is also attributable to sources in Australia\b",
                              r"\bs 92\(1\)\(a\) and \(b\)")
         self.assert_carries(step, "Human review pending", "12 November 2026")
-        self.assert_pending(PARTNERSHIP, ITAA_1936, TR_94_8)
+        self.assert_cited_and_recorded(PARTNERSHIP, ITAA_1936, TR_94_8)
 
     # au-tax-research: row 26 and the fact request beside row 69
 
@@ -163,7 +145,7 @@ class ResearchAndAtoDraftTests(SkillProseAssertions, unittest.TestCase):
         step = workflow_step(PENALTIES, 7)
         self.assert_sentence(step, r"\bPS LA 2011/12\b", r"\bparagraph 8\b", r"\bonus\b")
         self.assert_sentence(step, r"\bbeing reviewed\b", r"\brecord its status on the date read\b")
-        self.assert_pending(PENALTIES, PS_LA_2011_12, PS_LA_2006_8)
+        self.assert_cited_and_recorded(PENALTIES, PS_LA_2011_12, PS_LA_2006_8)
 
 
 if __name__ == "__main__":

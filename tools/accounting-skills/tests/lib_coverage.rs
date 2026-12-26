@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use accounting_skills::{
-    discover_skills, last_changed, rendered, rendered_with_page, replace_file, skill_zips,
-    source_evidence, statement_check, sweep,
+    discover_skills, last_changed, rendered_with_page, replace_file, skill_zips, source_evidence,
+    statement_check, sweep,
 };
 use serde_json::json;
 use std::{
@@ -304,7 +304,7 @@ fn lib_verification_page_handles_zero_sources_legacy_pass_and_bad_card_stem() {
         confirmed.to_string(),
     )
     .expect("confirmed result");
-    let err = rendered(dir.path()).expect_err("dotdot card stem must fail");
+    let err = rendered_with_page(dir.path()).expect_err("dotdot card stem must fail");
     assert!(err.to_string().contains("card path escapes"), "{err}");
 }
 

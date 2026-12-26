@@ -162,24 +162,6 @@ fn text_rows(rows: Vec<Vec<String>>) -> Vec<Vec<CellSpec>> {
         .collect()
 }
 
-fn exceptions_sheet(wp: &Workpaper, used: &mut BTreeSet<String>, fallback: usize) -> SheetData {
-    let name = sanitize_sheet_name("Exceptions", used, fallback);
-    (
-        name,
-        Workpaper::exception_headers(),
-        text_rows(wp.exception_rows()),
-    )
-}
-
-fn sources_sheet(wp: &Workpaper, used: &mut BTreeSet<String>, fallback: usize) -> SheetData {
-    let name = sanitize_sheet_name("Sources", used, fallback);
-    (
-        name,
-        Workpaper::source_headers(),
-        text_rows(wp.source_rows()),
-    )
-}
-
 fn build_all_sheets(wp: &Workpaper) -> Vec<SheetData> {
     let mut used = BTreeSet::new();
     let mut out = vec![summary_sheet(wp, &mut used)];
@@ -188,12 +170,18 @@ fn build_all_sheets(wp: &Workpaper) -> Vec<SheetData> {
         out.push((name, sheet.headers.clone(), sheet.rows.clone()));
     }
     if !wp.exceptions.is_empty() {
-        let next = out.len() + 1;
-        out.push(exceptions_sheet(wp, &mut used, next));
+        out.push((
+            sanitize_sheet_name("Exceptions", &mut used, out.len() + 1),
+            Workpaper::exception_headers(),
+            text_rows(wp.exception_rows()),
+        ));
     }
     if !wp.sources.is_empty() {
-        let next = out.len() + 1;
-        out.push(sources_sheet(wp, &mut used, next));
+        out.push((
+            sanitize_sheet_name("Sources", &mut used, out.len() + 1),
+            Workpaper::source_headers(),
+            text_rows(wp.source_rows()),
+        ));
     }
     out
 }
@@ -222,21 +210,16 @@ fn populate_grid(
                     row: r_idx + row_offset,
                     col,
                 };
-                match cell {
-                    CellSpec::Number(n) => {
-                        grid.insert(coord, GridCell::Number(*n));
-                    }
-                    CellSpec::Bool(b) => {
-                        grid.insert(coord, GridCell::Bool(*b));
-                    }
-                    CellSpec::Text(t) => {
-                        grid.insert(coord, GridCell::Text(t.clone()));
-                    }
+                let value = match cell {
+                    CellSpec::Number(n) => GridCell::Number(*n),
+                    CellSpec::Bool(b) => GridCell::Bool(*b),
+                    CellSpec::Text(t) => GridCell::Text(t.clone()),
                     CellSpec::Formula { formula, .. } => {
                         formulas.push((coord.clone(), formula.clone()));
-                        grid.insert(coord, GridCell::Formula(formula.clone()));
+                        GridCell::Formula(formula.clone())
                     }
-                }
+                };
+                grid.insert(coord, value);
             }
         }
     }
@@ -244,39 +227,30 @@ fn populate_grid(
 }
 
 fn evaluate_formulas(
+    sheets: &[SheetData],
     grid: &BTreeMap<CellCoord, GridCell>,
     formulas: &[(CellCoord, String)],
 ) -> (EvalMap, Vec<FormulaCheck>, Vec<String>) {
-    let mut evaluator = WorkbookEvaluator::new(grid);
+    let mut evaluator = WorkbookEvaluator::new(grid, sheets.iter().map(|(name, ..)| name.as_str()));
     let mut eval_results = BTreeMap::new();
     let mut checks = Vec::new();
     let mut errors = Vec::new();
     for (coord, formula) in formulas {
         let res = evaluator.eval_numeric(coord);
         let addr = cell_ref(coord.row, coord.col);
-        match &res {
-            Ok(val) => checks.push(FormulaCheck {
-                sheet: coord.sheet.clone(),
-                cell: addr,
-                formula: formula.clone(),
-                value: Some(*val),
-                cached: Some(*val),
-                ok: true,
-                error: None,
-            }),
-            Err(err) => {
-                errors.push(format!("{}!{addr} ({formula}): {err}", coord.sheet));
-                checks.push(FormulaCheck {
-                    sheet: coord.sheet.clone(),
-                    cell: addr,
-                    formula: formula.clone(),
-                    value: None,
-                    cached: None,
-                    ok: false,
-                    error: Some(err.clone()),
-                });
-            }
+        if let Err(err) = &res {
+            errors.push(format!("{}!{addr} ({formula}): {err}", coord.sheet));
         }
+        let value = res.as_ref().ok().copied();
+        checks.push(FormulaCheck {
+            sheet: coord.sheet.clone(),
+            cell: addr,
+            formula: formula.clone(),
+            value,
+            cached: value,
+            ok: res.is_ok(),
+            error: res.as_ref().err().cloned(),
+        });
         eval_results.insert(coord.clone(), res);
     }
     (eval_results, checks, errors)
@@ -295,7 +269,7 @@ pub(crate) fn render_cell_xml(
         CellSpec::Text(t) => {
             let style = if is_banner { 2 } else { 6 };
             format!(
-                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(t)
             )
         }
@@ -348,7 +322,7 @@ fn render_worksheet_xml(sheet: &SheetData, eval_results: &EvalMap) -> Vec<u8> {
         for (col, h) in headers.iter().enumerate() {
             let r = cell_ref(0, col);
             xml.push_str(&format!(
-                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(h)
             ));
         }
@@ -423,7 +397,7 @@ fn write_workbook_metadata(sheets: &[SheetData], files: &mut BTreeMap<String, Ve
 pub fn render_xlsx(wp: &Workpaper) -> Result<(Vec<u8>, VerificationReport), String> {
     let sheets = build_all_sheets(wp);
     let (grid, formulas) = populate_grid(&sheets);
-    let (eval_results, formula_checks, errors) = evaluate_formulas(&grid, &formulas);
+    let (eval_results, formula_checks, errors) = evaluate_formulas(&sheets, &grid, &formulas);
 
     let mut files = BTreeMap::new();
     write_workbook_metadata(&sheets, &mut files);

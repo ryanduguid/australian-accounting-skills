@@ -2,9 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use accounting_skills::{
-    canonical_root, front_matter, rendered, rendered_with_page, trial::digest, within_root,
+    Result, canonical_root, front_matter, rendered_with_page, trial::digest, within_root,
 };
 use std::{fs, path::Path, process::Command};
+
+fn rendered(root: &Path) -> Result<String> {
+    rendered_with_page(root).map(|(matrix, _)| matrix)
+}
 
 #[test]
 fn inventory_distinguishes_sources_cards_and_quoted_gate_mentions() {

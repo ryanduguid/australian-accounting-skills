@@ -57,12 +57,11 @@ fn decode_inner(body: &[u8], charset: Option<&str>, strict: bool) -> Result<Stri
                 String::from_utf8_lossy(bytes).into_owned()
             }
         }
-        "utf-16" | "utf-16-le" | "utf-16-be" | "utf16" | "utf-32" | "utf-32-le" | "utf-32-be"
-        | "utf32" => {
+        "utf-16" | "utf-16-le" | "utf-16-be" | "utf-32" | "utf-32-le" | "utf-32-be" => {
             let wide = name.contains("32");
             let mut little = !name.ends_with("be");
             let mut bytes = body;
-            if name == "utf-16" || name == "utf16" {
+            if name == "utf-16" {
                 if body.starts_with(&[255, 254]) {
                     bytes = &body[2..];
                     little = true;
@@ -71,7 +70,7 @@ fn decode_inner(body: &[u8], charset: Option<&str>, strict: bool) -> Result<Stri
                     little = false;
                 }
             }
-            if name == "utf-32" || name == "utf32" {
+            if name == "utf-32" {
                 if body.starts_with(&[255, 254, 0, 0]) {
                     bytes = &body[4..];
                     little = true;
@@ -380,24 +379,17 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
     Ok((collapsed.nfc().collect(), root))
 }
 pub fn body_digest(body: &[u8], kind: &str, charset: Option<&str>) -> Result<(String, String)> {
+    let digest = |bytes: &[u8]| {
+        if bytes.is_empty() {
+            String::new()
+        } else {
+            sha256(bytes)
+        }
+    };
     if ["text/html", "application/xhtml+xml"].contains(&kind) {
         let text = readable_text(body, charset)?;
-        Ok((
-            if text.is_empty() {
-                String::new()
-            } else {
-                sha256(text.as_bytes())
-            },
-            "html".to_owned(),
-        ))
+        Ok((digest(text.as_bytes()), "html".to_owned()))
     } else {
-        Ok((
-            if body.is_empty() {
-                String::new()
-            } else {
-                sha256(body)
-            },
-            "bytes".to_owned(),
-        ))
+        Ok((digest(body), "bytes".to_owned()))
     }
 }

@@ -10,7 +10,7 @@
 use crate::{
     Result, canonical_root, platform_text, replace_file, source_content::sha256, within_root,
 };
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::{Deserialize, Serialize};
 use std::{
     ffi::OsString,
     fs,
@@ -110,14 +110,6 @@ fn inside(case: &Path, path: &Path) -> io::Result<PathBuf> {
             format!("{} resolves outside the case folder", path.display()),
         ))
     }
-}
-
-/// Parses `text` as exactly one JSON value of the closed type `T`.
-fn parse<T: DeserializeOwned>(text: &str) -> serde_json::Result<T> {
-    let mut reader = serde_json::Deserializer::from_str(text);
-    let value = T::deserialize(&mut reader)?;
-    reader.end()?;
-    Ok(value)
 }
 
 fn walk(folder: &Path, relative: &str, found: &mut Vec<Digest>) -> Result<()> {
@@ -231,8 +223,8 @@ pub fn verify(case: &Path, recorded: Option<&str>) -> Result<Option<String>> {
             "{STATE_FILE} is not the file whose SHA-256 was recorded at the review"
         )));
     }
-    let state: State =
-        parse(&text).map_err(|error| format!("{STATE_FILE} is unreadable: {error}"))?;
+    let state: State = serde_json::from_str(&text)
+        .map_err(|error| format!("{STATE_FILE} is unreadable: {error}"))?;
     if state.schema_version != SCHEMA_VERSION {
         return Err(format!(
             "{STATE_FILE} has schema version {}, not {SCHEMA_VERSION}",
@@ -283,12 +275,9 @@ fn write_cli(case: &Path, mut args: impl Iterator<Item = OsString>) -> Result<u8
     let (Some(draft), Some(register)) = (draft, register) else {
         return Err(USAGE.into());
     };
-    let register: Register = parse(&fs::read_to_string(register)?)
+    let register: Register = serde_json::from_str(&fs::read_to_string(register)?)
         .map_err(|error| format!("the register is unreadable: {error}"))?;
-    let today = jiff::ZonedDateTime::now()
-        .date()
-        .strftime("%Y-%m-%d")
-        .to_string();
+    let today = jiff::ZonedDateTime::now().date().to_string();
     let (state, digest) = write(case, &draft, register.checks, &today)?;
     let line = format!(
         "wrote {STATE_FILE}: review {}, {} checks, {} sources; record its SHA-256 {digest}\n",

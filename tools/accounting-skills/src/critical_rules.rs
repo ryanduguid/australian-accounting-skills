@@ -15,7 +15,6 @@
 
 use crate::{Result, platform_text, splitlines};
 use fancy_regex::Regex;
-use serde::Deserialize;
 use serde_json::{Map, Value};
 use std::{
     borrow::Cow,
@@ -211,10 +210,7 @@ fn load_keywords(root: &Path) -> Result<BTreeMap<String, Vec<String>>> {
     if bytes.len() as u64 > MAX_KEYWORDS_BYTES {
         return Err("skill-keywords.json is larger than 1 MiB".into());
     }
-    let mut parser = serde_json::Deserializer::from_slice(&bytes);
-    let keywords = BTreeMap::<String, Vec<String>>::deserialize(&mut parser)?;
-    parser.end()?;
-    Ok(keywords)
+    Ok(serde_json::from_slice(&bytes)?)
 }
 
 fn prompt_matches(root: &Path, skills_dir: &Path, prompt: &str) -> Result<Vec<String>> {
@@ -237,9 +233,7 @@ fn prompt_matches(root: &Path, skills_dir: &Path, prompt: &str) -> Result<Vec<St
             found.push((pos, skill));
         }
     }
-    found.sort_by(|(pos_a, name_a), (pos_b, name_b)| {
-        pos_a.cmp(pos_b).then_with(|| name_a.cmp(name_b))
-    });
+    found.sort();
     Ok(found.into_iter().map(|(_, skill)| skill).collect())
 }
 
@@ -270,11 +264,8 @@ fn transcript_matches(skills_dir: &Path, transcript_path: &str) -> Result<Vec<St
             found.push((pos, skill));
         }
     }
-    found.sort_by(|(pos_a, name_a), (pos_b, name_b)| {
-        Reverse(*pos_a)
-            .cmp(&Reverse(*pos_b))
-            .then_with(|| name_a.cmp(name_b))
-    });
+    // Skill names arrive sorted, so a stable sort keeps ties in name order.
+    found.sort_by_key(|(pos, _)| Reverse(*pos));
     Ok(found.into_iter().map(|(_, skill)| skill).collect())
 }
 
@@ -298,7 +289,7 @@ fn context(skills_dir: &Path, skills: &[String], reason: &str) -> Result<String>
     Ok(py_strip(&text).to_owned())
 }
 
-fn json_escape_ascii(text: &str) -> String {
+pub(crate) fn json_escape_ascii(text: &str) -> String {
     use std::fmt::Write;
     let mut out = String::with_capacity(text.len());
     for ch in text.chars() {

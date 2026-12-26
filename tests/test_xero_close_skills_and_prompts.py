@@ -11,7 +11,7 @@ REPOSITORY = Path(__file__).resolve().parents[1]
 SKILLS = REPOSITORY / ".claude" / "skills"
 PROMPT_LIBRARY = REPOSITORY / "docs" / "prompt-library.md"
 
-EXACT_AU_TAX_TYPES = (
+AU_REPORT_TAX_TYPES = (
     "OUTPUT",
     "INPUT",
     "EXEMPTOUTPUT",
@@ -75,12 +75,15 @@ class XeroCloseSkillsTests(unittest.TestCase):
 
     def test_xero_gst_bas_review_exact_tax_types_and_no_one_to_one_table(self) -> None:
         text = read_skill("au-xero-gst-bas-review")
-        for code in EXACT_AU_TAX_TYPES:
+        for code in AU_REPORT_TAX_TYPES:
             with self.subTest(code=code):
                 self.assertIn(f"`{code}`", text)
+        # Xero's API specification: a line's TaxType and its rate's ReportTaxType are spelled differently.
+        for wrong in ("not `CAPEXINPUT`", "not `GSTONCAPIMPORTS`"):
+            self.assertNotIn(wrong, text)
         for required in (
-            "not `CAPEXINPUT`",
-            "not `GSTONCAPIMPORTS`",
+            "Xero's API uses `CAPEXINPUT` and `GSTONCAPIMPORTS` on lines",
+            "one of Xero's 11 Australian `ReportTaxType` values",
             "Do not apply a simplistic 1-to-1 `TaxType`-to-BAS-label mapping table",
             "separate `INPUTTAXED` treatment",
             "Unplaced Lines Exception Register",
@@ -132,6 +135,7 @@ class XeroCloseSkillsTests(unittest.TestCase):
             "reserve_withholding",
             "reserve_releases",
             "fx_adjustments",
+            "Where reserves stay inside the clearing account, leave out both reserve terms",
             "Never force residual differences into suspense",
             "Timing difference",
             "Unexplained variance",

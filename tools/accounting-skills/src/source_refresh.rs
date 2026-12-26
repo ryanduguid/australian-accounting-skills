@@ -152,6 +152,13 @@ pub fn string(value: &Value) -> String {
 fn field(record: &Value, key: &str) -> String {
     record.get(key).map(string).unwrap_or_default()
 }
+/// Whether `key` holds text that is not blank.
+fn has_text(record: &Value, key: &str) -> bool {
+    record
+        .get(key)
+        .and_then(Value::as_str)
+        .is_some_and(|text| !text.trim_matches(content::space).is_empty())
+}
 pub fn content_digest(text: &str) -> String {
     content::sha256(text.as_bytes())
 }
@@ -427,10 +434,7 @@ impl Default for Options {
 }
 fn today(value: &str) -> String {
     if value.is_empty() {
-        jiff::ZonedDateTime::now()
-            .date()
-            .strftime("%Y-%m-%d")
-            .to_string()
+        jiff::ZonedDateTime::now().date().to_string()
     } else {
         value.into()
     }
@@ -598,10 +602,7 @@ pub fn human_readiness(record: &Value, today: &str) -> (String, String) {
     if checked.is_empty() || checked.as_str() > today {
         return fail(checked, "Missing, malformed or future human check date.");
     }
-    if !record.get("fact").is_some_and(|v| {
-        v.as_str()
-            .is_some_and(|s| !s.trim_matches(content::space).is_empty())
-    }) {
+    if !has_text(record, "fact") {
         return fail(checked, "The human review does not record a fact.");
     }
     if let Some(since) = record.get(REVIEW_REQUIRED_FIELD) {
@@ -707,13 +708,7 @@ pub fn source_readiness(record: &Value, outcome: &Outcome, today: &str) -> (bool
             return (false, "Malformed manual review schedule.".into());
         }
         let due = review_date(schedule);
-        if due.is_empty()
-            || due.as_str() < today
-            || !schedule.get("cadence").is_some_and(|v| {
-                v.as_str()
-                    .is_some_and(|s| !s.trim_matches(content::space).is_empty())
-            })
-        {
+        if due.is_empty() || due.as_str() < today || !has_text(schedule, "cadence") {
             return (
                 false,
                 "Manual review is overdue or its schedule is malformed.".into(),
@@ -1005,12 +1000,7 @@ pub fn preflight_with(
     let stamp = today(stamp);
     let heading = format!("# Skill source preflight: {skill}\n\nEvaluated: {stamp}\n");
     let fail = |message: &str, code| (format!("{heading}\n{message}\n{BOUNDARY}"), code);
-    if skill.is_empty()
-        || !skill.as_bytes()[0].is_ascii_lowercase() && !skill.as_bytes()[0].is_ascii_digit()
-        || !skill
-            .bytes()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'-')
-    {
+    if !crate::verify_skills_cli::is_skill_slug(skill) {
         return fail("Invalid exact skill name.", 1);
     }
     let directory = skills.join(skill);
@@ -1025,18 +1015,14 @@ pub fn preflight_with(
     }
     let index = directory.join("sources.json");
     if !index.is_file() {
-        return fail(
-            if directory.join("sources.exempt.json").is_file() {
-                "UNAVAILABLE: source exemption requires live manual verification."
-            } else {
-                "No source index."
-            },
-            if directory.join("sources.exempt.json").is_file() {
-                2
-            } else {
-                1
-            },
-        );
+        return if directory.join("sources.exempt.json").is_file() {
+            fail(
+                "UNAVAILABLE: source exemption requires live manual verification.",
+                2,
+            )
+        } else {
+            fail("No source index.", 1)
+        };
     }
     if fs::symlink_metadata(&index).is_ok_and(|m| m.file_type().is_symlink()) {
         return fail("Linked source index is unsupported.", 1);
@@ -1053,13 +1039,7 @@ pub fn preflight_with(
         return fail("Incomplete or mismatched source index.", 1);
     };
     if payload.get("skill").and_then(Value::as_str) != Some(skill)
-        || entries.iter().any(|r| {
-            !r.is_object()
-                || !r.get("url").is_some_and(|v| {
-                    v.as_str()
-                        .is_some_and(|s| !s.trim_matches(content::space).is_empty())
-                })
-        })
+        || !entries.iter().all(|entry| has_text(entry, "url"))
     {
         return fail("Incomplete or mismatched source index.", 1);
     }

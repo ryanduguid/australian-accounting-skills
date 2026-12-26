@@ -96,6 +96,7 @@ fn parse_cached_value(body: &str) -> CachedValue {
     }
 }
 
+#[derive(Default)]
 struct ParsedWorkbook {
     grid: BTreeMap<CellCoord, GridCell>,
     formulas: Vec<(CellCoord, String, CachedValue)>,
@@ -234,13 +235,7 @@ fn check_single_formula(
 pub fn verify_xlsx_bytes(bytes: &[u8]) -> Result<VerificationReport, String> {
     let entries = read_zip(bytes)?;
     let sheets = parse_sheet_paths(&entries)?;
-    let mut state = ParsedWorkbook {
-        grid: BTreeMap::new(),
-        formulas: Vec::new(),
-        errors: Vec::new(),
-        banner_found: false,
-        unverified_mentions: 0,
-    };
+    let mut state = ParsedWorkbook::default();
     for (sheet_name, path) in &sheets {
         let xml = std::str::from_utf8(
             entries
@@ -258,7 +253,8 @@ pub fn verify_xlsx_bytes(bytes: &[u8]) -> Result<VerificationReport, String> {
             .push("missing mandatory DRAFT FOR HUMAN REVIEW banner in workbook".to_owned());
     }
 
-    let mut evaluator = WorkbookEvaluator::new(&state.grid);
+    let mut evaluator =
+        WorkbookEvaluator::new(&state.grid, sheets.iter().map(|(name, _)| name.as_str()));
     let mut formula_checks = Vec::new();
     for (coord, formula_text, cached) in &state.formulas {
         formula_checks.push(check_single_formula(

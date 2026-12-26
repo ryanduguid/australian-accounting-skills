@@ -17,7 +17,7 @@ Governing document and amendments, purpose and activities, use of funds, registr
 
 3. Test each proposed concession separately, including income tax, GST, FBT and deductible-gift treatment where relevant. Evidence of one status does not establish another.
 
-4. Prepare the relevant self-review questions and supporting documents for the board or authorised reviewer. Reconcile income categories to accounts and retain open status questions. For a charity that self-assesses its income tax exemption or an endorsed DGR, `endorsement-review` in [Tax calculators](#tax-calculators) sets out the ATO's review worksheet from the entity's own answers.
+4. Prepare the relevant self-review questions and supporting documents for the board or authorised reviewer. Reconcile income categories to accounts and retain open status questions. For a charity endorsed as exempt from income tax or an endorsed DGR, `endorsement-review` in [Tax calculators](#tax-calculators) sets out the ATO's review worksheet from the entity's own answers.
 
 ## Tax calculators
 

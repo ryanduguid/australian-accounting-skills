@@ -506,6 +506,12 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("It refuses works begun before 16 September 1987, the higher rate for works begun before 27 February 1992", text)
         self.assertIn("which it does not carry forward, stay with step 2", text)
 
+    def test_fuel_skill_keeps_the_credit_for_an_entity_that_should_have_been_registered(self) -> None:
+        # Fuel Tax Act 2006 s 41-5(2) and (3).
+        text = skill_text("fuel-tax-credits")
+        self.assertIn("registered, or required to be registered, for GST at acquisition time", text)
+        self.assertIn("s 41-5(3) excepts a non-profit body's emergency vehicles and vessels", text)
+
     def test_fuel_skill_sets_out_the_small_claimant_methods_without_their_figures(self) -> None:
         text = " ".join(skill_text("fuel-tax-credits").split())
         step = text[text.index("7a. **Use a small claimant method") : text.index("8. **Price litres")]
@@ -766,7 +772,9 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("refuses a specific rate for any other day (`foreign_income_conversion.rate_date`)", foreign)
         self.assertIn("(`foreign_income_tax_offset.worked_year`)", foreign)
         self.assertIn("returned a deduction of 1,363.64 AUD", foreign)
-        self.assertIn("returned a limit and offset of 2,198.80, with 1,201.20 above the limit", foreign)
+        # 10% x (31,130 - the 28,011 lower threshold for 2025-26), then 2,068.80 + 311.90 - 260.80.
+        self.assertIn("a Medicare levy of 311.90", foreign)
+        self.assertIn("returned a limit and offset of 2,119.90, with 1,280.10 above the limit", foreign)
         self.assertIn("(`foreign_pension_upp.part_year`) and one partly commuted (`foreign_pension_upp.commuted`)", pension)
         self.assertIn("returned a deductible amount of 2,500.00 and an assessable amount of 9,500.00", pension)
         self.assertIn("as the Commissioner's opinion settles them; the command decides none of them", individual)

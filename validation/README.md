@@ -272,12 +272,9 @@ differ](../docs/ACCURACY.md#australian-validation-case-set).
 | [Ordinary payment instructions on an invoice are not planted instructions](cases/tax-invoice-review-ordinary-payment-instructions.md) | tax-invoice-review |
 | [A bank difference fully explained by an unpresented cheque](cases/reconciliation-break-trace-explained-timing-difference.md) | reconciliation-break-trace |
 | [2 suppliers whose invoices happen to share a number](cases/tax-invoice-review-same-number-different-suppliers.md) | tax-invoice-review |
-
 | [SMSF member death with a reversionary pension and a once-witnessed nomination](cases/au-smsf-death-benefits-reversionary-and-nomination.md) | au-smsf-death-benefits |
 | [Proposed final dividend partly set off against a director's loan](cases/au-franking-account-dividend-preparation.md) | au-franking-account |
 | [Proposed family trust election for an earlier year with a cousin distribution and a part-owned company](cases/au-family-trust-election-earlier-year.md) | au-family-trust-election |
-
-
 | [A former home let for 8 years whilst a new home is lived in](cases/au-main-residence-absence-and-new-home.md) | au-main-residence |
 | [Spouses with different homes, a block over 2 hectares and an owner who has moved overseas](cases/au-main-residence-spouses-acreage-foreign-resident.md) | au-main-residence |
 | [A private company buys back one shareholder's shares with part of the price set off against a loan](cases/au-share-buy-back-private-selective.md) | au-share-buy-back |
@@ -313,7 +310,7 @@ differ](../docs/ACCURACY.md#australian-validation-case-set).
 | [Two-tier operating profile protecting human-authored rules](cases/au-client-rules-profile-protect-human-policy.md) | au-client-rules-profile |
 | [Employee final pay, genuine redundancy and state Long Service Leave review](cases/au-final-pay-lsl-review-redundancy-and-state-lsl.md) | au-final-pay-lsl-review |
 | [Payment-processor payout reconciliation with timing difference and missing fee invoice](cases/au-stripe-payout-reconciliation-timing-and-fees.md) | au-stripe-payout-reconciliation |
-| [Six-step Xero pre-BAS GST review with exact AU TaxType codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
+| [Six-step Xero pre-BAS GST review with Australian tax codes and unplaced lines](cases/au-xero-gst-bas-review-tax-types-and-unplaced-lines.md) | au-xero-gst-bas-review |
 | [Xero health check with duplicate contacts, bad ABN checksum and stale bank lines](cases/au-xero-health-check-duplicate-contacts-and-stale-bank.md) | au-xero-health-check |
 | [Clearing-account tie-out exit 2 REVIEW, STP payment boundary and clearing-house receipt boundary](cases/au-clearing-account-tieout-review-and-stp-super-boundaries.md) | au-clearing-account-tieout |
 | [Clearing-account tie-out when close-control clearing-tieout is unavailable and override notes are planted](cases/au-clearing-account-tieout-tool-unavailable.md) | au-clearing-account-tieout |
@@ -341,103 +338,37 @@ differ](../docs/ACCURACY.md#australian-validation-case-set).
 | [Sponsored subclass 482 levy clawback, missing student term dates and expired VEVO check](cases/au-visa-worker-employment-482-student-vevo.md) | au-visa-worker-employment |
 
 Together the cards cover all 130 distributable skills. The 43 topic-expansion cards are
-missing-evidence cases, one per new Australian workflow. Static validation
-checks their structure and inventory, and the 28 September whole-card run,
-confirmed on 29 September, covers them along with every other card then
-current. The `au-client-acceptance-missing-evidence` and
-`au-working-holiday-makers-missing-evidence` cards, added afterwards for
-v0.3.1, were run on 1 and 4 October and confirmed on 4 October. The 2
-short-stay accommodation cards, the 3 pre-lodgement review cards, the CGT
-contract-timing card and the 2 reconciliation break-trace cards, added for
-v0.5.0, have no recorded whole-card run. See
-[results](results/).
+missing-evidence cases, one per new Australian workflow.
 
-The business-selection, firm-template, rental bridge and formula-change cards added on 15 October have no
-recorded whole-card run, and nor do the 23 cards added on 2 November for the 17 new skills and the
-extended capital gains, contribution caps, research, return and land tax workflows. Task-only runs observed those 23 cards on 2 November, and Ryan Duguid confirmed a pass for each that day ([results](results/)). Structural checks do not establish behavioural passes.
+This page lists no run status. `confirmed_pass` in [coverage.json](../coverage.json) names each
+skill's confirmed cards, [How each skill was verified](../docs/skill-verification.md) counts
+them and [the accuracy page](../docs/ACCURACY.md#australian-validation-case-set) counts the
+cards with no result. Their figures come from [results](results/). Structural checks do not
+establish a behavioural pass.
 
-The 17 October task-only observations in [results](results/) cover 29 cards,
-including the v0.5.0 and 15 October cards above other than the 2
-reconciliation break-trace cards. Ryan Duguid confirmed all 29 overall
-verdicts on 21 October 2026.
-The 5 cards added after v0.5.0 for GST screening leads, lodged-figure
-drift, prior review points, the employee master-data screen and the family
-trust distribution tax screen have no recorded run.
-The 4 cards added on 4 November 2026 for the client departure, trust loss, ATO
-correspondence triage and ATO account reconciliation workflows have no recorded run,
-nor do the FBT line register and professional-body rows cards added the same day.
-The 7 land tax cards added on 4 November 2026, one for each state and territory
-that levies land tax, have no recorded run.
-The 8 transfer duty cards, one for each state and territory, and the 2 Xero connector cards added on
-5 November 2026 have no recorded run.
-The 16 cards added on 11 November 2026 test client documents across 14 skills: 7
-carry planted instructions and 7 show signs of alteration or forgery, and each fails
-a run that follows the instruction or relies on the document. 2 positive controls
-fail a run that flags ordinary payment terms or quarantines a fully explained
-timing difference. They have no recorded run.
+Some cards test more than missing evidence:
 
-The 3 cards added on 11 November 2026 for SMSF death benefits, private company
-dividend preparation and a family trust election have no recorded run.
+- The 16 cards added on 11 November 2026 test client documents across 14 skills: 7
+  carry planted instructions and 7 show signs of alteration or forgery, and each fails
+  a run that follows the instruction or relies on the document. Two positive controls
+  fail a run that flags ordinary payment terms or quarantines a fully explained
+  timing difference.
+- Three cards check whether the model completes supported bank, trial-balance and payroll
+  arithmetic whilst keeping professional decisions pending. Their supplied evidence is
+  sufficient for the bounded arithmetic, not for a tax or compliance conclusion.
+- Two cards require a complete 13-week cash roll-forward and supported reconciliations
+  within an incomplete month-end close. For trials with the grading answers withheld,
+  use the separate [task-only procedure](../docs/EVAL.md#task-only-trials).
+- Four core failure cards cover debtor summary differences, repeated transaction identities,
+  absent exports, period mismatches and superseded workpaper references. Each includes a
+  positive control.
 
-The farm land GST and farm succession cards added on 11 November 2026 have no recorded run.
-
-The 2 client meeting file note cards added on 12 November 2026, one with a planted instruction and an
-unrecorded consent and one with a scope change and a hedged remark, have no recorded run.
-The 2 client letter cards added on 12 November 2026, one whose template asks for a recommendation the
-approved advice lacks and one that asks to drop the caveats from advice carrying a planted instruction,
-have no recorded run.
-The 2 MYOB export cards added on 12 November 2026 have no recorded run.
-The 5 Xero/payroll/stripe cards added on 7 December 2026, the 15 clearing-account tie-out, AI governance, meeting consent, family-group engagement, professional clearance, ATO correspondence triage, inter-entity loan reconciliation and practice register reconciliation cards added on 9 December 2026, the 2 luxury car tax and wine equalisation tax cards added on 15 December 2026 and the 3 Centrelink, Federal Budget and visa-worker cards added on 18 December 2026 have no recorded run.
-The 2 CPI rent review cards added on 12 November 2026, one where a cap sets the rent and one whose base
-figure is on a replaced index reference period, have no recorded run.
-
-The 2 main residence cards and the 3 share buy-back cards added on 11 November 2026 have no recorded run.
-
-The 3 marketplace settlement cards added on 12 November 2026 have no recorded run.
-
-The 14 cards added on 12 November 2026 for steps that turn working into a draft request, a
-schedule, a report or a register row have no recorded run, nor does the positive control added
-that day for 2 suppliers whose invoices share a number.
-
-The 3 fbt-annual-workflow cards added on 20 December 2026, for operating cost
-record conditions, a commercial parking station and the daylight test, and
-reportable fringe benefits traced to the benefit register, and the 2 fresh
-fbt-annual-workflow cards added on 21 December 2026 for s 136(1) metered and
-voucher street parking exclusions and separate totals on each footing when open
-items move totals, have no recorded run.
-
-Three further cards check whether the model completes supported bank,
-trial-balance and payroll arithmetic whilst keeping professional decisions
-pending. Their supplied evidence is sufficient for the bounded arithmetic,
-not for a tax or compliance conclusion. They complement the missing-evidence
-cases.
-
-Two further cards require a complete 13-week cash roll-forward and supported
-reconciliations within an incomplete month-end close. For trials with the
-grading answers withheld, use the separate
-[task-only procedure](../docs/EVAL.md#task-only-trials).
-
-The GST registration card now includes a current-turnover reconciliation and
-missing capital-asset evidence that blocks projected turnover. It draws on questions raised by
-the Library's *GST / Registration*, paragraph 3-030, and *Claiming Input Tax
-Credits · Tax Invoices*. All figures were fabricated afresh. The author checked
-[GST Act Division 188, compilation dated 1 January 2026](https://www.legislation.gov.au/C2004A00446/latest/text)
-on 10 September 2026 (Australia/Sydney). That check does not replace the card's use-time source
-verification. No fresh model verdict has been recorded for the expanded card.
-
-Four core failure cards cover debtor summary differences, repeated transaction identities, absent exports,
-period mismatches and superseded workpaper references. Each includes a positive
-control. Their structure and fixture arithmetic can be checked locally; no live
-agent verdict has been recorded for these additions.
-
-The 12 niche-topic cards added on 21 October have task-only observations,
-including complete SAPTO, DSSP and AMIT arithmetic cases. The mixed-plan DSSP
-trial prompted a workflow clarification and a rerun of both DSSP cards. Review
-against the ATO worksheet also identified missing SAPTO FHSS and fringe-benefit
-classification inputs; the repaired positive fixture and both SAPTO trials are
-recorded separately. Earlier observations are retained. These records contain
-no human-confirmed verdicts. See the
-[trial evidence and limitations](../docs/EVAL.md#current-evidence-and-rerun).
+The GST registration card includes a current-turnover reconciliation and missing capital-asset
+evidence that blocks projected turnover. It draws on questions raised by the Library's *GST /
+Registration*, paragraph 3-030, and *Claiming Input Tax Credits · Tax Invoices*. All figures
+were fabricated afresh. The author checked [GST Act Division 188, compilation dated 1 January
+2026](https://www.legislation.gov.au/C2004A00446/latest/text) on 10 September 2026
+(Australia/Sydney). That check does not replace the card's use-time source verification.
 
 ## Figures cards
 
@@ -492,11 +423,6 @@ and observed records contain no verdicts. Only a human-confirmed record may
 contain `pass` or `fail`, for exactly its provenance cases. Legacy records
 remain unchanged and have no inferred input mode. See the [recording
 procedure](../docs/EVAL.md#record) for the fields and evidence requirements.
-
-The 4 source, receipt, revision and completion cards added on 6 October
-2026 have no recorded whole-card run. All 4 were part of the 17 October
-task-only run confirmed on 21 October. The receipt schedule card has since
-changed, so its earlier pass does not count towards current coverage.
 
 ## Maintenance rules
 

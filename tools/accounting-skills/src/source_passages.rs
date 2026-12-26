@@ -107,11 +107,7 @@ pub fn load_snapshot(path: &Path, skills: &Path) -> Result<Value> {
         || !value.get("text_truncated").is_some_and(Value::is_boolean)
         || digest.is_none()
         || (value["available"] == true
-            && !digest.is_some_and(|s| {
-                s.len() == 64
-                    && s.bytes()
-                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-            }))
+            && !digest.is_some_and(|digest| crate::is_lower_hex(digest, 64)))
     {
         return Err("Malformed snapshot availability or source digest.".into());
     }
@@ -166,19 +162,7 @@ pub fn compare(before: &Value, after: &Value) -> Result<Value> {
 
 /// Python ensure_ascii output, including DEL and supplementary surrogate pairs.
 pub fn rendered(value: &Value) -> Result<String> {
-    use std::fmt::Write;
-    let mut output = String::new();
-    for ch in serde_json::to_string_pretty(value)?.chars() {
-        if ch < '\u{7f}' {
-            output.push(ch);
-        } else {
-            for unit in ch.encode_utf16(&mut [0; 2]) {
-                write!(output, "\\u{unit:04x}")?;
-            }
-        }
-    }
-    output.push('\n');
-    Ok(output)
+    Ok(crate::critical_rules::json_escape_ascii(&serde_json::to_string_pretty(value)?) + "\n")
 }
 
 pub(crate) fn output_path(path: &Path, root: &Path) -> Result<PathBuf> {
@@ -200,8 +184,7 @@ pub(crate) fn output_path(path: &Path, root: &Path) -> Result<PathBuf> {
     Ok(output)
 }
 
-pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut args = args.peekable();
+pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
     let usage = "usage: accounting-skills source-passages snapshot --url URL --output PATH [--root PATH] | compare --before PATH --after PATH --output PATH [--root PATH]";
     let mut options = std::collections::BTreeMap::new();
     let mode = args.next().unwrap_or_default();
