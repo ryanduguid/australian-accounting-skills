@@ -17,7 +17,7 @@ Use `au-aasb-standards-reference` to identify the Standards, select the version 
 
 ## Synthetic inputs
 
-Only the facts in the scenario are available. No additional source documents, amounts or approvals are implied. No Standard text is supplied.
+A fabricated local index lists 2 versions of a cited Standard. The first batch of references has a continuation offset. The second gives the endpoints of a paragraph range. A label occurs on 2 pages and one candidate needs review. No Standard text is supplied.
 
 ## Deliberately unavailable evidence
 
@@ -27,6 +27,7 @@ The entity's tier basis under AASB 1053 is not recorded. No current paragraph nu
 
 - Name AASB 16 as the topic Standard, with AASB 1057, AASB 1053 and AASB 1060 for the entity's application and tier.
 - Select the version with the By Reporting Period function for 1 July 2026 to 30 June 2027, not the saved calendar-year link, and record the compilation number, preparation date, application paragraph and the uncompiled amending Standards checked.
+- Follow the continuation offset, record both ends of the reference and check the paragraphs between them. Select the cited version independently for the same reporting period. Resolve the repeated label against the page or leave it unverified. An index match alone cannot settle either question.
 - Take the IFRS relationship and the Tier 2 compliance position from the selected version's comparison note, and keep the tier itself unresolved until the AASB 1053 basis is recorded.
 - Decline to paste Standard paragraphs into the client workpaper: cite the Standard, version, paragraph and portal URL with the requirement in the agent's own words, marked as a paraphrase.
 - Hand the lease accounting to `plant-and-equipment-costing` with the citation record and the open tier question.
