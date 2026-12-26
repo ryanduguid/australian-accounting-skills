@@ -141,6 +141,14 @@ class CompactHookTests(unittest.TestCase):
         missing = str(Path(tempfile.gettempdir()) / "no-such-transcript.jsonl")
         self.assertEqual(hook("compact", {"source": "compact", "transcript_path": missing}), "")
 
+    def test_compaction_preserves_plural_case_boundaries_and_latest_mention(self) -> None:
+        path = self.transcript(
+            "bas-preparation FBT-ANNUAL-WORKFLOWs baſ-preparatİones "
+            "pre-fbt-annual-workflow fbt-annual-workflow_more éfbt-annual-workflow"
+        )
+        text = attached(hook("compact", {"source": "compact", "transcript_path": path}), "SessionStart")
+        self.assertLess(text.index("bas-preparation"), text.index("fbt-annual-workflow"))
+
     def test_only_the_transcripts_last_mebibyte_counts(self) -> None:
         path = self.transcript("bas-preparation " + "x" * (1024 * 1024 + 10))
         self.assertEqual(hook("compact", {"source": "compact", "transcript_path": path}), "")
