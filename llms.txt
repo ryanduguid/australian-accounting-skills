@@ -187,4 +187,4 @@ close, reconciliation and primary-source verification controls.
 
 ## Reuse
 
-- [Reusing this code](https://github.com/ryanduguid/australian-accounting-skills/blob/main/AGENTS.md#reusing-this-code): Ryan Duguid's original work uses Apache-2.0. Preserve applicable notices in NOTICE when redistributing it or a derivative.
+- [Reusing this code](https://github.com/ryanduguid/australian-accounting-skills/blob/main/AGENTS.md#reusing-this-code): Ryan Duguid's original work uses Apache-2.0. Ryan objects to unattributed or paywalled repackaging into proprietary software; redistributions and derivatives must preserve LICENSE, changed-file notices, copyright notices and NOTICE attribution under Apache-2.0 section 4.

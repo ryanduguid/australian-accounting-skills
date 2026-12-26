@@ -19,10 +19,12 @@ use crate::{
 };
 use serde_json::{Map, Value, json};
 use std::{
+    collections::BTreeMap,
     ffi::OsString,
     fs::{self, File},
     io::{self, BufRead, Read, Write},
     path::{Path, PathBuf},
+    time::SystemTime,
 };
 
 /// The revision a request names in `_meta`.
@@ -53,11 +55,104 @@ fn invalid_params(message: impl Into<String>) -> Fault {
     Fault(-32602, message.into(), None)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct FileStamp {
+    len: u64,
+    modified: SystemTime,
+    #[cfg(unix)]
+    platform: (u64, u64, i64, i64),
+    #[cfg(windows)]
+    platform: (u32, u64, u64),
+}
+
+impl FileStamp {
+    fn from_metadata(metadata: &fs::Metadata) -> Option<Self> {
+        if !metadata.is_file() {
+            return None;
+        }
+        let modified = metadata.modified().ok()?;
+        #[cfg(unix)]
+        let platform = {
+            use std::os::unix::fs::MetadataExt;
+            (
+                metadata.dev(),
+                metadata.ino(),
+                metadata.ctime(),
+                metadata.ctime_nsec(),
+            )
+        };
+        #[cfg(windows)]
+        let platform = {
+            use std::os::windows::fs::MetadataExt;
+            (
+                metadata.file_attributes(),
+                metadata.creation_time(),
+                metadata.last_write_time(),
+            )
+        };
+        Some(Self {
+            len: metadata.len(),
+            modified,
+            platform,
+        })
+    }
+}
+
+enum FileState {
+    Missing,
+    Stamp(FileStamp),
+    Unstamped,
+}
+
+fn file_state(path: &Path) -> Result<FileState> {
+    let Some(metadata) = optional_metadata(fs::symlink_metadata(path))? else {
+        return Ok(FileState::Missing);
+    };
+    Ok(FileStamp::from_metadata(&metadata).map_or(FileState::Unstamped, FileState::Stamp))
+}
+
+struct CachedSkill {
+    stamp: Option<FileStamp>,
+    body_len: usize,
+    description: String,
+    head_lower: String,
+    body_lower: String,
+}
+
+struct CachedSource {
+    title_lower: String,
+    rest_lower: String,
+    hit: Value,
+}
+
+impl CachedSource {
+    fn rank(&self, words: &[String]) -> Option<usize> {
+        if words.iter().all(|word| self.title_lower.contains(word)) {
+            Some(0)
+        } else if words
+            .iter()
+            .all(|word| self.title_lower.contains(word) || self.rest_lower.contains(word))
+        {
+            Some(1)
+        } else {
+            None
+        }
+    }
+}
+
+struct CachedSourcesFile {
+    stamp: Option<FileStamp>,
+    file_len: usize,
+    records: Vec<CachedSource>,
+}
+
 struct Server {
     root: PathBuf,
     skills: PathBuf,
     /// The revision agreed by `initialize`, if a client sent one.
     handshake: Option<&'static str>,
+    skills_cache: BTreeMap<String, CachedSkill>,
+    sources_cache: BTreeMap<String, CachedSourcesFile>,
 }
 
 impl Server {
@@ -82,6 +177,8 @@ impl Server {
             root,
             skills,
             handshake: None,
+            skills_cache: BTreeMap::new(),
+            sources_cache: BTreeMap::new(),
         })
     }
 
@@ -214,7 +311,7 @@ impl Server {
         })))
     }
 
-    fn call(&self, params: &Map<String, Value>) -> std::result::Result<Value, Fault> {
+    fn call(&mut self, params: &Map<String, Value>) -> std::result::Result<Value, Fault> {
         let name = params
             .get("name")
             .and_then(Value::as_str)
@@ -246,32 +343,33 @@ impl Server {
 
     /// Every skill, or those whose name, description or `SKILL.md` holds each
     /// word of `query`; name and description matches first, then by name.
-    fn list(&self, query: Option<&str>) -> Result<(Value, Value)> {
+    fn list(&mut self, query: Option<&str>) -> Result<(Value, Value)> {
         let words = query.map(words).transpose()?;
+        let skills = discover_skills(&self.root)?;
+        self.skills_cache
+            .retain(|name, _| skills.binary_search(name).is_ok());
         let mut found = Vec::new();
         let mut room = MAX_REPLY;
-        for skill in discover_skills(&self.root)? {
-            let body = self.read_required(&skill, "SKILL.md", &mut room)?;
-            let description =
-                description(&body).map_err(|error| format!("{skill}/SKILL.md: {error}"))?;
+        for skill in &skills {
+            let cached = self.cached_skill(skill, &mut room)?;
             let rank = match &words {
                 None => 0,
                 Some(words) => {
-                    let head = format!("{skill}\n{description}").to_lowercase();
-                    let body = body.to_lowercase();
-                    if words.iter().all(|word| head.contains(word)) {
+                    if words.iter().all(|word| cached.head_lower.contains(word)) {
                         0
-                    } else if words
-                        .iter()
-                        .all(|word| head.contains(word) || body.contains(word))
-                    {
+                    } else if words.iter().all(|word| {
+                        cached.head_lower.contains(word) || cached.body_lower.contains(word)
+                    }) {
                         1
                     } else {
                         continue;
                     }
                 }
             };
-            found.push((rank, json!({"name": skill, "description": description})));
+            found.push((
+                rank,
+                json!({"name": skill, "description": cached.description}),
+            ));
         }
         // discover_skills returns names in order, and the sort is stable.
         found.sort_by_key(|(rank, _)| *rank);
@@ -280,38 +378,61 @@ impl Server {
         Ok((json!([text(&structured.to_string())]), structured))
     }
 
+    fn cached_skill(&mut self, skill: &str, room: &mut usize) -> Result<&CachedSkill> {
+        let path = self.skills.join(skill).join("SKILL.md");
+        if let FileState::Stamp(stamp) = file_state(&path)?
+            && self
+                .skills_cache
+                .get(skill)
+                .is_some_and(|cached| cached.stamp == Some(stamp))
+        {
+            let cached = &self.skills_cache[skill];
+            *room = room
+                .checked_sub(cached.body_len)
+                .ok_or_else(|| past_cap(&format!("{skill}/SKILL.md")))?;
+            return Ok(cached);
+        }
+        self.skills_cache.remove(skill);
+        let (body, stamp) = self
+            .read_with_stamp(skill, "SKILL.md", room)?
+            .ok_or_else(|| format!("{skill}/SKILL.md is missing"))?;
+        let description =
+            description(&body).map_err(|error| format!("{skill}/SKILL.md: {error}"))?;
+        let built = CachedSkill {
+            stamp,
+            body_len: body.len(),
+            head_lower: format!("{skill}\n{description}").to_lowercase(),
+            body_lower: body.to_lowercase(),
+            description,
+        };
+        self.skills_cache.insert(skill.to_owned(), built);
+        Ok(&self.skills_cache[skill])
+    }
+
     /// The first `limit` records of every skill's `sources.json` whose title,
     /// URL, fact or limitations hold each word of `query`: title matches
     /// first, then by skill and place in the file. `matched` counts them all.
-    /// Refuses a record `source_rank` refuses.
-    fn sources(&self, query: &str, limit: usize) -> Result<(Value, Value)> {
+    /// Refuses a record `parse_source_record` refuses.
+    fn sources(&mut self, query: &str, limit: usize) -> Result<(Value, Value)> {
         let words = words(query)?;
+        let skills = discover_skills(&self.root)?;
+        self.sources_cache
+            .retain(|name, _| skills.binary_search(name).is_ok());
         // Only the first `limit` matches of each rank are kept.
         let mut found = [Vec::new(), Vec::new()];
         let mut matched = 0;
         let mut room = MAX_REPLY;
-        for skill in discover_skills(&self.root)? {
-            let Some(file) = self.read(&skill, "sources.json", &mut room)? else {
+        for skill in &skills {
+            let Some(file) = self.cached_sources(skill, &mut room)? else {
                 continue;
             };
-            let file: Value = serde_json::from_str(&file)
-                .map_err(|error| format!("{skill}/sources.json: {error}"))?;
-            let records = file["sources"]
-                .as_array()
-                .ok_or_else(|| format!("{skill}/sources.json has no sources list"))?;
-            for (index, record) in records.iter().enumerate() {
-                let Some(rank) = source_rank(record, &words)
-                    .map_err(|error| format!("{skill}/sources.json record {index}: {error}"))?
-                else {
+            for record in &file.records {
+                let Some(rank) = record.rank(&words) else {
                     continue;
                 };
                 matched += 1;
                 if found[rank].len() < limit {
-                    let mut hit = json!({"skill": skill});
-                    for name in ["title", "url", "fact", "checked_at", "verification_status"] {
-                        hit[name] = record[name].clone();
-                    }
-                    found[rank].push(hit);
+                    found[rank].push(record.hit.clone());
                 }
             }
         }
@@ -321,6 +442,55 @@ impl Server {
         hits.truncate(limit);
         let structured = json!({"matched": matched, "sources": hits});
         Ok((json!([text(&structured.to_string())]), structured))
+    }
+
+    fn cached_sources(
+        &mut self,
+        skill: &str,
+        room: &mut usize,
+    ) -> Result<Option<&CachedSourcesFile>> {
+        let path = self.skills.join(skill).join("sources.json");
+        let state = file_state(&path)?;
+        if let FileState::Stamp(stamp) = state
+            && self
+                .sources_cache
+                .get(skill)
+                .is_some_and(|cached| cached.stamp == Some(stamp))
+        {
+            let cached = &self.sources_cache[skill];
+            *room = room
+                .checked_sub(cached.file_len)
+                .ok_or_else(|| past_cap(&format!("{skill}/sources.json")))?;
+            return Ok(Some(cached));
+        }
+        self.sources_cache.remove(skill);
+        if !matches!(state, FileState::Missing)
+            && let Some((file, stamp)) = self.read_with_stamp(skill, "sources.json", room)?
+        {
+            let file_len = file.len();
+            let parsed: Value = serde_json::from_str(&file)
+                .map_err(|error| format!("{skill}/sources.json: {error}"))?;
+            let raw_records = parsed["sources"]
+                .as_array()
+                .ok_or_else(|| format!("{skill}/sources.json has no sources list"))?;
+            let mut records = Vec::with_capacity(raw_records.len());
+            for (index, record) in raw_records.iter().enumerate() {
+                records
+                    .push(parse_source_record(record, skill).map_err(|error| {
+                        format!("{skill}/sources.json record {index}: {error}")
+                    })?);
+            }
+            self.sources_cache.insert(
+                skill.to_owned(),
+                CachedSourcesFile {
+                    stamp,
+                    file_len,
+                    records,
+                },
+            );
+            return Ok(Some(&self.sources_cache[skill]));
+        }
+        Ok(None)
     }
 
     /// A skill's `SKILL.md`, its sources file and the files in its
@@ -422,6 +592,17 @@ impl Server {
     /// it, that leaves `.claude/skills`, a file longer than `room` and a file
     /// that is not UTF-8.
     fn read(&self, skill: &str, file: &str, room: &mut usize) -> Result<Option<String>> {
+        Ok(self
+            .read_with_stamp(skill, file, room)?
+            .map(|(text, _)| text))
+    }
+
+    fn read_with_stamp(
+        &self,
+        skill: &str,
+        file: &str,
+        room: &mut usize,
+    ) -> Result<Option<(String, Option<FileStamp>)>> {
         let path = within_root(&self.skills, &Path::new(skill).join(file))
             .map_err(|error| format!("{skill}/{file}: {error}"))?;
         let Some(metadata) = optional_metadata(fs::symlink_metadata(&path))? else {
@@ -430,16 +611,20 @@ impl Server {
         if !metadata.is_file() {
             return Err(format!("{skill}/{file} is not a regular file").into());
         }
+        let handle = File::open(&path)?;
+        // Capture stamp from the open handle before reading so concurrent writes
+        // cannot pair old bytes with a newer stamp.
+        let stamp = handle
+            .metadata()
+            .ok()
+            .and_then(|meta| FileStamp::from_metadata(&meta));
         let mut bytes = Vec::new();
-        File::open(&path)?
-            .take(*room as u64 + 1)
-            .read_to_end(&mut bytes)?;
+        handle.take(*room as u64 + 1).read_to_end(&mut bytes)?;
         *room = room
             .checked_sub(bytes.len())
             .ok_or_else(|| past_cap(&format!("{skill}/{file}")))?;
-        Ok(Some(
-            String::from_utf8(bytes).map_err(|_| format!("{skill}/{file} is not UTF-8"))?,
-        ))
+        let text = String::from_utf8(bytes).map_err(|_| format!("{skill}/{file} is not UTF-8"))?;
+        Ok(Some((text, stamp)))
     }
 }
 
@@ -490,11 +675,11 @@ fn text_argument<'a>(arguments: &'a Map<String, Value>, name: &str) -> Result<&'
         .ok_or_else(|| format!("{name} must be a string"))?)
 }
 
-/// 0 when a sources record's title holds each of `words`, 1 when its title,
-/// URL, fact and limitations hold them between them, otherwise `None`.
-/// Refuses a title, URL or fact that is not a string, and limitations, a
-/// check date or a verification status that is neither a string nor absent.
-fn source_rank(record: &Value, words: &[String]) -> Result<Option<usize>> {
+/// Parses and validates one `sources.json` record into its pre-lowercased
+/// searchable fields and output payload. Refuses a title, URL or fact that is
+/// not a string, and limitations, a check date or a verification status that is
+/// neither a string nor absent.
+fn parse_source_record(record: &Value, skill: &str) -> Result<CachedSource> {
     let field = |name: &str, required: bool| -> Result<String> {
         match &record[name] {
             Value::String(text) => Ok(text.to_lowercase()),
@@ -502,24 +687,26 @@ fn source_rank(record: &Value, words: &[String]) -> Result<Option<usize>> {
             _ => Err(format!("{name} must be a string").into()),
         }
     };
-    field("checked_at", false)?;
-    field("verification_status", false)?;
-    let title = field("title", true)?;
-    let rest = [
+    for name in ["checked_at", "verification_status"] {
+        if !matches!(&record[name], Value::String(_) | Value::Null) {
+            return Err(format!("{name} must be a string").into());
+        }
+    }
+    let title_lower = field("title", true)?;
+    let rest_lower = [
         field("url", true)?,
         field("fact", true)?,
         field("limitations", false)?,
     ]
     .join("\n");
-    Ok(if words.iter().all(|word| title.contains(word)) {
-        Some(0)
-    } else if words
-        .iter()
-        .all(|word| title.contains(word) || rest.contains(word))
-    {
-        Some(1)
-    } else {
-        None
+    let mut hit = json!({"skill": skill});
+    for name in ["title", "url", "fact", "checked_at", "verification_status"] {
+        hit[name] = record[name].clone();
+    }
+    Ok(CachedSource {
+        title_lower,
+        rest_lower,
+        hit,
     })
 }
 
@@ -765,5 +952,188 @@ mod tests {
             .unwrap_err();
         assert_eq!(err.to_string(), "demo/references/lost.md disappeared");
         Capped(Vec::new()).flush().expect("flush");
+    }
+
+    #[test]
+    fn caches_skills_and_invalidates_on_edit_add_and_delete() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let skills = dir.path().join(".claude/skills");
+        let alpha = skills.join("alpha");
+        fs::create_dir_all(&alpha).expect("mkdir alpha");
+        fs::write(
+            alpha.join("SKILL.md"),
+            "---\nname: alpha\ndescription: first desc\n---\nalpha body\n",
+        )
+        .expect("write alpha SKILL.md");
+
+        let mut server = Server::new(dir.path()).expect("open");
+        let (_, listed) = server.list(None).expect("list");
+        assert_eq!(listed["skills"][0]["description"], "first desc");
+        let (_, found) = server.list(Some("body")).expect("search body");
+        assert_eq!(found["skills"][0]["name"], "alpha");
+        let (_, head_hit) = server.list(Some("first")).expect("search head");
+        assert_eq!(head_hit["skills"][0]["name"], "alpha");
+        let (_, miss) = server.list(Some("absent")).expect("search miss");
+        assert!(miss["skills"].as_array().expect("array").is_empty());
+
+        let mut tiny_room = 1;
+        assert!(server.cached_skill("alpha", &mut tiny_room).is_err());
+        assert!(
+            server
+                .cached_skill("missing", &mut MAX_REPLY.clone())
+                .is_err()
+        );
+
+        let dir_state = super::file_state(&alpha).expect("dir state");
+        assert!(matches!(dir_state, super::FileState::Unstamped));
+        let updated = "---\nname: alpha\ndescription: updated description\n---\nnew body text\n";
+        let revised = "---\nname: alpha\ndescription: revised description\n---\nold body text\n";
+        assert_eq!(updated.len(), revised.len());
+        fs::write(alpha.join("SKILL.md"), updated).expect("edit alpha SKILL.md");
+        let (_, listed) = server.list(None).expect("list after edit");
+        assert_eq!(listed["skills"][0]["description"], "updated description");
+        let file = fs::File::create(alpha.join("SKILL.md")).expect("recreate SKILL.md");
+        (&file)
+            .write_all(revised.as_bytes())
+            .expect("rewrite same-length SKILL.md");
+        file.set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(2))
+            .expect("advance mtime");
+        let (_, listed) = server.list(None).expect("list after same-length edit");
+        assert_eq!(listed["skills"][0]["description"], "revised description");
+
+        let beta = skills.join("beta");
+        fs::create_dir_all(&beta).expect("mkdir beta");
+        fs::write(
+            beta.join("SKILL.md"),
+            "---\nname: beta\ndescription: beta desc\n---\nbeta body\n",
+        )
+        .expect("write beta SKILL.md");
+        let (_, listed) = server.list(None).expect("list after add");
+        assert_eq!(listed["skills"].as_array().expect("array").len(), 2);
+
+        fs::remove_dir_all(&beta).expect("remove beta");
+        let (_, listed) = server.list(None).expect("list after delete");
+        assert_eq!(listed["skills"].as_array().expect("array").len(), 1);
+        assert!(server.skills_cache.contains_key("alpha"));
+        assert!(!server.skills_cache.contains_key("beta"));
+    }
+
+    #[test]
+    fn caches_sources_and_invalidates_on_edit_and_delete() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let alpha = dir.path().join(".claude/skills/alpha");
+        let beta = dir.path().join(".claude/skills/beta");
+        fs::create_dir_all(&alpha).expect("mkdir alpha");
+        fs::create_dir_all(&beta).expect("mkdir beta");
+        fs::write(
+            alpha.join("SKILL.md"),
+            "---\nname: alpha\ndescription: a\n---\n",
+        )
+        .expect("md");
+        fs::write(
+            beta.join("SKILL.md"),
+            "---\nname: beta\ndescription: b\n---\n",
+        )
+        .expect("md");
+        fs::write(
+            alpha.join("sources.json"),
+            concat!(
+                r#"{"sources":[{"title":"First Ruling","#,
+                r#""url":"https://example.invalid/1","fact":"fact one"}]}"#,
+            ),
+        )
+        .expect("write alpha sources.json");
+
+        let mut server = Server::new(dir.path()).expect("open");
+        let (_, src) = server.sources("ruling", 10).expect("sources");
+        assert_eq!(src["matched"], 1);
+        assert_eq!(src["sources"][0]["title"], "First Ruling");
+        let (_, src_warm) = server.sources("fact", 10).expect("sources warm");
+        assert_eq!(src_warm["matched"], 1);
+        let (_, src_miss) = server.sources("nomatch", 10).expect("sources miss");
+        assert_eq!(src_miss["matched"], 0);
+
+        let mut tiny_room = 1;
+        assert!(server.cached_sources("alpha", &mut tiny_room).is_err());
+
+        let updated_src = concat!(
+            r#"{"sources":[{"title":"Updated Ruling Title","#,
+            r#""url":"https://example.invalid/2","fact":"fact two"}]}"#,
+        );
+        let revised_src = concat!(
+            r#"{"sources":[{"title":"Revised Ruling Title","#,
+            r#""url":"https://example.invalid/3","fact":"fact six"}]}"#,
+        );
+        assert_eq!(updated_src.len(), revised_src.len());
+        fs::write(alpha.join("sources.json"), updated_src).expect("edit alpha sources.json");
+        let (_, src) = server.sources("updated", 10).expect("sources after edit");
+        assert_eq!(src["matched"], 1);
+        let file = fs::File::create(alpha.join("sources.json")).expect("recreate sources.json");
+        (&file)
+            .write_all(revised_src.as_bytes())
+            .expect("rewrite same-length sources.json");
+        file.set_modified(std::time::SystemTime::now() + std::time::Duration::from_secs(2))
+            .expect("advance mtime");
+        let (_, src) = server
+            .sources("revised", 10)
+            .expect("sources after same-length edit");
+        assert_eq!(src["matched"], 1);
+
+        fs::remove_file(alpha.join("sources.json")).expect("remove sources.json");
+        let (_, src) = server.sources("updated", 10).expect("sources after delete");
+        assert_eq!(src["matched"], 0);
+    }
+
+    #[test]
+    fn sources_cache_rejects_malformed_files_and_call_routes_tools() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let alpha = dir.path().join(".claude/skills/alpha");
+        fs::create_dir_all(&alpha).expect("mkdir alpha");
+        fs::write(
+            alpha.join("SKILL.md"),
+            "---\nname: alpha\ndescription: a\n---\n",
+        )
+        .expect("md");
+        let mut server = Server::new(dir.path()).expect("open");
+
+        let mut list_params = serde_json::Map::new();
+        list_params.insert("name".into(), serde_json::json!("list_skills"));
+        assert!(matches!(
+            server.call(&list_params),
+            Ok(ref called) if called["isError"] == false
+        ));
+        assert!(
+            server
+                .read_with_stamp("alpha", "../x", &mut MAX_REPLY.clone())
+                .is_err()
+        );
+        fs::create_dir(alpha.join("sub")).expect("mkdir sub");
+        assert!(
+            server
+                .read_with_stamp("alpha", "sub", &mut MAX_REPLY.clone())
+                .is_err()
+        );
+        assert!(server.read_with_stamp("alpha", "SKILL.md", &mut 1).is_err());
+        fs::write(alpha.join("bad.bin"), [0xff]).expect("write bad utf8");
+        assert!(
+            server
+                .read_with_stamp("alpha", "bad.bin", &mut MAX_REPLY.clone())
+                .is_err()
+        );
+
+        for (body, expected) in [
+            ("{bad json", "alpha/sources.json:"),
+            ("{}", "alpha/sources.json has no sources list"),
+            (
+                r#"{"sources":[{"checked_at":123}]}"#,
+                "checked_at must be a string",
+            ),
+            (r#"{"sources":[{"title":123}]}"#, "record 0:"),
+        ] {
+            fs::write(alpha.join("sources.json"), body).expect("write malformed");
+            let err = server.sources("a", 10).unwrap_err().to_string();
+            assert!(err.contains(expected), "{err}");
+            assert!(!server.sources_cache.contains_key("alpha"));
+        }
     }
 }
