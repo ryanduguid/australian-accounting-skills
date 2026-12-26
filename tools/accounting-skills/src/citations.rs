@@ -427,11 +427,7 @@ fn section_index(path: &Path) -> Result<SectionIndex> {
         }
     }
     let digest = field("sha256")?;
-    if digest.len() != 64
-        || !digest
-            .bytes()
-            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
-    {
+    if !crate::is_lower_hex(&digest, 64) {
         return Err(format!("{name}: sha256 must be 64 lower-case hexadecimal digits").into());
     }
     if let Some(key) = fields.keys().next() {
@@ -1498,20 +1494,10 @@ pub fn summary(report: &Report) -> String {
 /// Runs the `check-citations` command. Exit 2 when any citation is unmatched,
 /// any section is absent from its Act's index or any exception is unused.
 pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut args = args;
-    let mut root = std::env::current_dir()?;
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--root") => {
-                root = PathBuf::from(
-                    args.next()
-                        .filter(|arg| !arg.as_encoded_bytes().starts_with(b"-"))
-                        .ok_or("--root requires a path")?,
-                );
-            }
-            _ => return Err("usage: accounting-skills check-citations [--root PATH]".into()),
-        }
-    }
+    let root = crate::root_only(
+        args,
+        "usage: accounting-skills check-citations [--root PATH]",
+    )?;
     let root = canonical_root(&root)?;
     if discover_skills(&root)?.is_empty() {
         return Err("--root has no skills under .claude/skills".into());

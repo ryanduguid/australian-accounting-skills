@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 pub const DRAFT_BANNER: &str =
     "DRAFT FOR HUMAN REVIEW - PREP ONLY - NOT FOR LODGEMENT - NOT ADVICE";
 
-const SCHEMA_JSON: &str = r#"{
+pub const SCHEMA_JSON: &str = r#"{
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Australian Accounting Workpaper",
   "type": "object",
@@ -223,24 +223,16 @@ fn count_unverified(text: &str) -> usize {
 }
 
 fn section_unverified(section: &Section) -> usize {
-    let mut total = count_unverified(&section.heading);
-    for p in &section.paragraphs {
-        total += count_unverified(p);
-    }
-    for b in &section.bullets {
-        total += count_unverified(b);
-    }
-    if let Some(table) = &section.table {
-        total += table
-            .headers
-            .iter()
-            .map(|h| count_unverified(h))
-            .sum::<usize>();
-        for row in &table.rows {
-            total += row.iter().map(|c| count_unverified(c)).sum::<usize>();
-        }
-    }
-    total
+    let cells = section
+        .table
+        .iter()
+        .flat_map(|table| table.headers.iter().chain(table.rows.iter().flatten()));
+    std::iter::once(&section.heading)
+        .chain(&section.paragraphs)
+        .chain(&section.bullets)
+        .chain(cells)
+        .map(|text| count_unverified(text))
+        .sum()
 }
 
 impl Workpaper {
@@ -322,8 +314,4 @@ impl Workpaper {
             })
             .collect()
     }
-}
-
-pub fn schema_json() -> &'static str {
-    SCHEMA_JSON
 }

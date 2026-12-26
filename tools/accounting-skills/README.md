@@ -17,11 +17,11 @@ are retired:
 
 `last-changed --write` refreshes `docs/skill-last-changed.md` from Git history.
 `last-changed --check` exits 2 when its dates need a refresh. Both need a full
-clone. Verify checks the report on main and warns when it needs a refresh.
-Run the refresh from main to use the actual squash commit dates.
-`check-citations` is also new: it checks that every cited section and ruling
-has a record in its skill's `sources.json`, and that a cited section exists
-where `section-index/` lists its Act's sections.
+clone. Verify checks the report on main and warns when it needs a refresh. Run
+the refresh from main to use the actual squash commit dates. `check-citations`
+checks that every cited section and ruling has a record in its skill's
+`sources.json`, and that a cited section exists where `section-index/` lists
+its Act's sections.
 
 `check-accuracy [--root PATH] [--write | --check]` runs `check-citations`,
 `validate-validation`, `build-coverage --check` and verifies or refreshes the
@@ -38,34 +38,39 @@ pass, or a draft or source changed, added or removed. A symlink or other special
 (exit 1). It sets no age limit; `written_on` records the date for the reader. The review
 skills write it and `au-client-letter` verifies it before drafting from reviewed work.
 
-`statement-check` is also new: the `statement-to-csv` skill runs it on statement lines transcribed
-to JSON. In exact cents it checks each printed running balance, brought-forward and
-carried-forward balance and closing balance, extracted gross credits and debits against printed
-totals, a sign taken from the running balance, line dates against the period, and continuity
-between statements. The period check can flag a line the issuer legitimately placed on the
-statement, for example under its own posting cutoff, and never passes a line whose `posted` date
-falls outside the period. It prints one `BREAK` line per difference and one `OVERLAP` line per pair of
-overlapping periods, ends with a `PASS` line counting what it compared or a `FAIL` line, and exits
-0 when everything ties, 2 on any break and 1 on malformed input, including an empty one or a
-repeated reference. The input holds figures and line references only, never descriptions.
+`statement-check` is what the `statement-to-csv` skill runs on statement lines
+transcribed to JSON. In exact cents it checks each printed running balance,
+brought-forward and carried-forward balance and closing balance, extracted
+gross credits and debits against printed totals, a sign taken from the running
+balance, line dates against the period, and continuity between statements. The
+period check can flag a line the issuer legitimately placed on the statement,
+for example under its own posting cutoff, and never passes a line whose
+`posted` date falls outside the period. It prints one `BREAK` line per
+difference and one `OVERLAP` line per pair of overlapping periods, ends with a
+`PASS` line counting what it compared or a `FAIL` line, and exits 0 when
+everything ties, 2 on any break and 1 on malformed input, including an empty
+one or a repeated reference. The input holds figures and line references only,
+never descriptions.
 
-`build-skill-zips DESTINATION` is also new: it writes one upload ZIP per skill,
-`NAME.zip`, into a new folder, from the skills committed at HEAD. Each ZIP's
-only root entry is the skill's folder, holding exactly one `SKILL.md` at its
-root, the shape Anthropic's article and OpenAI's Skills API guide describe.
-Entries are stored uncompressed, in path order, with fixed timestamps, so one
-commit always gives the same bytes. It refuses a skill with a second `SKILL.md` and an existing
-destination. `docs/installation.md` gives the upload steps.
+`build-skill-zips DESTINATION` writes one upload ZIP per skill, `NAME.zip`,
+into a new folder, from the skills committed at HEAD. Each ZIP's only root
+entry is the skill's folder, holding exactly one `SKILL.md` at its root, the
+shape Anthropic's article and OpenAI's Skills API guide describe. Entries are
+stored uncompressed, in path order, with fixed timestamps, so one commit always
+gives the same bytes. It refuses a skill with a second `SKILL.md` and an
+existing destination. `docs/installation.md` gives the upload steps.
 
-`serve-mcp [--root PATH]` is also new: a read-only MCP server over stdio with 4 tools,
-`list_skills`, `search_skills`, `get_skill` and `search_sources`, that serves the skills, and
-searches the primary sources they cite, under the root's
-`.claude/skills` to any MCP client. It speaks the 2026-07-28 revision, where each request
-names its version in `_meta`, and answers `initialize` for clients of 2024-11-05, 2025-06-18
-and 2025-11-25; it leaves out 2025-03-26, which requires JSON-RPC batches. It reads only
-regular files inside `.claude/skills`, refuses a skill name `list_skills` did not return and
-a link that leads out of that folder, writes nothing and opens no network connection. It
-refuses a request line over 1 MiB and a reply that would pass 16 MiB. [Installation](../../docs/installation.md#any-mcp-client-through-a-local-server)
+`serve-mcp [--root PATH]` is a read-only MCP server over stdio with 4 tools,
+`list_skills`, `search_skills`, `get_skill` and `search_sources`, that serves
+the skills, and searches the primary sources they cite, under the root's
+`.claude/skills` to any MCP client. It speaks the 2026-07-28 revision, where
+each request names its version in `_meta`, and answers `initialize` for clients
+of 2024-11-05, 2025-06-18 and 2025-11-25; it leaves out 2025-03-26, which
+requires JSON-RPC batches. It reads only regular files inside `.claude/skills`,
+refuses a skill name `list_skills` did not return and a link that leads out of
+that folder, writes nothing and opens no network connection. It refuses a
+request line over 1 MiB and a reply that would pass 16 MiB.
+[Installation](../../docs/installation.md#any-mcp-client-through-a-local-server)
 gives the client set-up and its limits.
 
 `audit-grader-reads` replaces `audit_grader_reads.py`, a script kept outside
@@ -99,14 +104,7 @@ commands in `scripts/` (see [PORTING.md](PORTING.md) for the held cutovers):
 | `source_passages.py` | `source-passages` |
 | `strict_yaml.py` | card YAML within `validate-validation`, `prepare-trial` and `build-plugin-evals` |
 
-`validate-validation` has replaced `validate_validation.py`, which is retired.
-`tests/validation_recorded.rs` holds it to the 7,641 results the script gave
-its own tests and the parity harness's fabricated inputs, recorded before the
-script was removed; the `validation_cards` cargo-fuzz target in `fuzz/`
-replaces the Python fuzz target.
-`strict_yaml.py` has no other script caller. Its remaining callers are the
-Python skill-metadata and entry-point tests, which stay with the Python suite.
-The native card reader is stricter than the shared factory: it also refuses
+The native card reader is stricter than `strict_yaml.py`: it also refuses
 anchors and tags.
 
 Without installing, run a command from the checkout root with
@@ -127,14 +125,15 @@ cargo install --locked --path .
 
 The `native` job in `.github/workflows/verify.yml` runs these checks on Linux
 and Windows, checks this tree with `validate-validation`, `build-coverage
---check` and `check-citations`, then runs the comparison harnesses in `tests/*_parity.py` for the
-candidate ports. Those replay the original Python tests against the native code
-and compare fabricated inputs with the unchanged scripts, with no indexed source
-fetched. On a pull request, the source_refresh, source_codecs, multibyte and
-gb18030 harnesses run only when it changes a file they read; pushes to `main`
-and the weekly and manual runs include them all. Run them on Python 3.14, as
-the job does: under Python 3.15 the source_refresh harness
-stop at their Unicode 16.0 qualification checks. To run one locally, build the debug examples first:
+--check` and `check-citations`, then runs the comparison harnesses in
+`tests/*_parity.py` for the candidate ports. Those replay the original Python
+tests against the native code and compare fabricated inputs with the unchanged
+scripts, with no indexed source fetched. On a pull request, the source_refresh,
+source_codecs, multibyte and gb18030 harnesses run only when it changes a file
+they read; pushes to `main` and the weekly and manual runs include them all.
+Run them on Python 3.14, as the job does: under Python 3.15 the source_refresh
+harness stops at its Unicode 16.0 qualification check. To run one locally,
+build the debug examples first:
 
 ```sh
 cargo build --locked --examples --bins
@@ -157,53 +156,42 @@ accounting-skills build-coverage --root /path/to/checkout --write
 
 The current directory is the default root. A root operand beginning with a dash
 needs an explicit path, such as `./--check`. `--write` takes precedence over
-`--check`, as in the retired Python command. The command also renders
-`docs/skill-verification.md`, a per-skill table from the same matrix, and
-`--check` compares both files. Success prints the matrix unless writing, which
-prints `wrote coverage.json and docs/skill-verification.md`. A stale check
-names each stale file and exits 2. Processing and
-argument errors exit 1 with a diagnostic instead of a Python traceback or
-argparse usage. Options must be spelt in full: argparse's abbreviations (such
-as `--wr`), the `--` terminator and help text are not ported.
+`--check`. The command also renders `docs/skill-verification.md`, a per-skill
+table from the same matrix, and `--check` compares both files. Success prints
+the matrix unless writing, which prints `wrote coverage.json and
+docs/skill-verification.md`. A stale check names each stale file and exits 2.
+Processing and argument errors exit 1 with a diagnostic. Options must be spelt
+in full.
 
-`--write` writes a temporary file beside each output and renames it into
-place, so a hard link elsewhere keeps its old contents. An output that is a
-symlink or not a regular file is refused. The retired Python command wrote
-through either link.
+`--write` writes a temporary file beside each output and renames it into place,
+so a hard link elsewhere keeps its old contents. An output that is a symlink or
+not a regular file is refused.
 
-The Python builder did not have the `reviewed_count`, `confirmed_pass`,
-`confirmed_fail` and `confirmed_noncurrent_digest` fields or their totals; the
-note now describes them. The build does not look for the digest in the card's git history,
-because the native CI job checks out a single commit, so that list claims only
-that the digests differ. Verdicts under different digests are kept apart, so a
-pass recorded under another digest and a fail on the current card both stand;
-neither digest is taken to identify a particular earlier card.
-The build refuses a status other than `prepared`, `observed` or `confirmed`
-(an absent status marks a legacy record), a verdict other than `pass` or
-`fail`, a confirmed verdict whose `rubric_sha256` is not 64 lower-case hex
-digits, one for a card no skill targets, and one card version confirmed both
-pass and fail, naming both records, because no rule yet says which verdict
-supersedes the other. Legacy records are left out of the counts and named in
-the page's legend with any fail they hold.
+For `confirmed_noncurrent_digest`, the build does not look for the recorded
+digest in the card's git history, because the native CI job checks out a single
+commit, so that list claims only that the digests differ. Verdicts under
+different digests are kept apart, so a pass recorded under another digest and a
+fail on the current card both stand; neither digest is taken to identify a
+particular earlier card. The build
+refuses a status other than `prepared`, `observed` or `confirmed` (an absent
+status marks a legacy record), a verdict other than `pass` or `fail`, a
+confirmed verdict whose `rubric_sha256` is not 64 lower-case hex digits, one
+for a card no skill targets, and one card version confirmed both pass and fail,
+naming both records, because no rule yet says which verdict supersedes the
+other. Legacy records are left out of the counts and named in the page's legend
+with any fail they hold.
 
-The schema, field order, note text, source-date distinctions, card deduplication,
-quoted test mentions and platform newline conventions preserve the retired
-Python builder. Native stdout is always UTF-8. The note names this command; it
-named the Python builder until the cutover, so the bytes stayed comparable.
-Human review dates are never advanced.
+Standard output is always UTF-8. Human review dates are never advanced.
 
-The Python builder could exclude inventory sweeps, test files that name every
-skill by construction, from the behavioural evidence. Its list was empty, so
-this command counts every quoted mention in `tests/*.py` and writes empty
-`inventory` lists. A future inventory sweep needs that exclusion added here,
-with a check that the file still names most skills.
+The command counts every quoted mention in `tests/*.py` as behavioural evidence
+and writes empty `inventory` lists. A test file that names every skill by
+construction would need an exclusion here, with a check that it still names
+most skills.
 
 The source schema requires date fields to be strings and, when present,
 `sources` to be an array. A URL must be a string where the matrix reports it,
-in `moved_since_review`. This command refuses malformed types rather than
-reproducing Python's conversion of arbitrary values into provenance strings.
-Input links are followed, as in the original. Non-Unicode
-filenames are refused. Unicode equivalence is sampled, not exhaustive.
+in `moved_since_review`. The command refuses any other type. Input links are
+followed, and non-Unicode filenames are refused.
 
 ## Source sweep outcomes
 
@@ -223,20 +211,16 @@ is a report that script renders: `tests/test_source_sweep.py` fails when the
 renderer's output changes, and `tests/sweep.rs` parses the fixture.
 
 Report paths resolve links and parent components before checking confinement to
-the current directory. Missing and escaping paths fail before file reads.
-Like the original, this local tool assumes the report and its directories do not
-change during resolution and reading; it is not concurrent-mutation isolation.
-The native resolver refuses nested link resolution beyond 40 levels. On Windows, directly supplied
-`link/../report` paths can be refused where the retired script normalised the parent component
-first and read an inside report. These are conservative compatibility limits.
-Invalid timestamps, I/O failures and CLI parsing use native diagnostics and exit 1.
-Timestamp month, day and clock fields accept ASCII digits without space padding;
-The retired script accepted some additional Unicode and space-padded forms. Ordinary producer
-and workflow timestamps use the supported ASCII forms.
-Status operands fit a signed 64-bit integer. Normal flags and `--name=value` are
-supported; argparse's automatic flag abbreviations and help are not ported.
-Decimal classification matches Python 3.14's Unicode 16.0 in qualification;
-new decimal characters in Python 3.15's Unicode 17.0 may be refused.
+the current directory. Missing and escaping paths fail before file reads. This
+local tool assumes the report and its directories do not change during
+resolution and reading; it is not concurrent-mutation isolation. The resolver
+refuses nested link resolution beyond 40 levels and, on Windows, can refuse a
+directly supplied `link/../report` path. Invalid timestamps, I/O failures and
+argument errors exit 1. Timestamp month, day and clock fields accept ASCII
+digits without space padding. Status operands fit a signed 64-bit integer.
+Normal flags and `--name=value` are supported; abbreviated flags are not.
+Decimal classification matches Python 3.14's Unicode 16.0 in qualification; new
+decimal characters in Python 3.15's Unicode 17.0 may be refused.
 
 ## Citations
 
@@ -403,32 +387,30 @@ points in the validation tree, marketplace, catalogue and published skill paths.
 It requires Git, with no Python runtime or network access.
 
 Privacy checks preserve HTML decoding, Unicode NFKC, format-character removal,
-visible Markdown variants and Python-compatible regex boundaries. Each rule runs
-twice, as Python 3.14 (Unicode 16.0) and as Python 3.15 (Unicode 17.0) read it,
-and a match in either refuses the text: neither version's refusals contain the
-other's. The Unicode 17.0 pass takes NFKC from the pinned unicode-normalization
-0.1.25 (U+A7F1 normalises to `S`) and adds the Unicode 17.0 digits and letters
-the regex crate's Unicode 16.0 tables lack to `\d` and the word class; the
-Unicode 16.0 pass treats all 35 Unicode 17.0 NFKC and combining-class additions
-as unassigned barriers so nothing reorders or composes across them. The frozen
-HTML entity and character tables derive from Python 3.14; PYTHON-LICENSE.txt
-contains their PSF licence. yaml-rust2 supplies strict YAML events and tokens.
-Card aliases, anchors, tags and duplicate keys are refused.
-Decimal HTML entities preserve Python's default 4,300-digit conversion ceiling;
-larger entities refuse validation rather than disappearing into replacement text.
+visible Markdown variants and Python-compatible regex boundaries. Each rule
+runs twice, as Python 3.14 (Unicode 16.0) and as Python 3.15 (Unicode 17.0)
+read it, and a match in either refuses the text: neither version's refusals
+contain the other's. The Unicode 17.0 pass takes NFKC from the pinned
+unicode-normalization crate (U+A7F1 normalises to `S`) and adds the Unicode
+17.0 digits and letters the regex crate's Unicode 16.0 tables lack to `\d` and
+the word class; the Unicode 16.0 pass treats all 35 Unicode 17.0 NFKC and
+combining-class additions as unassigned barriers so nothing reorders or
+composes across them. The frozen HTML entity and character tables derive from
+Python 3.14; PYTHON-LICENSE.txt contains their PSF licence. yaml-rust2 supplies
+strict YAML events and tokens. Card aliases, anchors, tags and duplicate keys
+are refused. Decimal HTML entities preserve Python's default 4,300-digit
+conversion ceiling; larger entities refuse validation rather than disappearing
+into replacement text.
 
-The default root is the current directory; the original script derives its root
-from its own path. Normal rule refusals use the original stdout report format
-and exit status. Outer I/O, argument and unexpected failures use native exit-1
-diagnostics. YAML nesting is limited to 128 levels. JSON uses serde_json's depth,
-number and standard JSON limits. Schema comparisons preserve JSON number
-representation: a schema `const` of `2.0` is refused where Python's numeric
-equality accepts it as `2`. Arbitrary malformed scalar diagnostics and
-Python's nonstandard JSON constants are not an unrestricted compatibility claim.
-This card-schema helper does not replace the generic Python strict-YAML factory
-that the Python tests use. Unicode behaviour is qualified against 16.0;
-future Python Unicode versions require renewed comparison. Files and directories
-must remain stable during checks, as with the original implementation.
+Rule refusals print to standard output and exit 1. I/O, argument and unexpected
+failures print to standard error and exit 1. YAML nesting is limited to 128
+levels. JSON uses serde_json's depth, number and standard JSON limits. Schema
+comparisons preserve JSON number representation: a schema `const` of `2.0` is
+refused where Python's numeric equality accepts it as `2`. Arbitrary malformed
+scalar diagnostics and Python's nonstandard JSON constants are not an
+unrestricted compatibility claim. Unicode behaviour is qualified against 16.0;
+future Python Unicode versions require renewed comparison. Files and
+directories must remain stable during checks.
 
 ## Source fetch policy
 
@@ -538,10 +520,6 @@ JSON/depth/number limits. Arbitrary malformed scalar conversion and nonstandard
 JSON constants are not compatibility claims. Files must remain stable during
 checks, as with the original; symlink replacement before writes is rechecked.
 
-Original scripts, consumer commands and CI remain in place. The documented
-source-refresh codec and transport gaps remain unfinished. This crate is not a
-release or consumer cutover.
-
 ## Source passages candidate
 
 ```sh
@@ -567,16 +545,16 @@ normalised LF endings, frozen by hash under the included PSF licence.
 Outputs must be new files outside the selected repository. Resolution follows
 symlinks before parent components and has a 40-level recursion ceiling. Windows
 link/parent spellings with different normalised resolutions are refused.
-Creation is exclusive, with a second path
-check before opening. Directories must remain stable during the check and open,
-as with the original command. Reports preserve Python's ASCII JSON escaping and
-platform newlines. Success exits 0, unavailable results or usage refusals exit 2
-and processing failures emit an unavailable JSON diagnostic and exit 1. Native
-argument spelling and outer I/O/JSON diagnostics can differ from argparse.
-Snapshots are operator-supplied comparison inputs. Their hashes check
-self-consistency; they do not authenticate retrieval or establish readiness.
-Qualification is offline; capture tests inject fabricated fetch results and no
-indexed source is requested. Original scripts, consumers and CI remain in use.
+Creation is exclusive, with a second path check before opening. Directories
+must remain stable during the check and open, as with the original command.
+Reports preserve Python's ASCII JSON escaping and platform newlines. Success
+exits 0, unavailable results or usage refusals exit 2 and processing failures
+emit an unavailable JSON diagnostic and exit 1. Native argument spelling and
+outer I/O/JSON diagnostics can differ from argparse. Snapshots are
+operator-supplied comparison inputs. Their hashes check self-consistency; they
+do not authenticate retrieval or establish readiness. Qualification is offline;
+capture tests inject fabricated fetch results and no indexed source is
+requested.
 
 ## Trial preparation
 
@@ -599,10 +577,9 @@ and special files are refused. Path resolution inherits the source-passages
 Windows link/parent refusal and 40-level ceiling. Files and directories must
 remain stable during checks and reads; this is not concurrent-mutation isolation.
 
-Success exits 0 without stdout, usage errors exit 2 and processing failures exit
-1 with a native diagnostic. Flag spelling and outer errors can differ from the
-retired script's argparse. The default root is the current directory. Card parsing inherits
-the validation candidate's strict YAML restrictions and JSON limits.
+Success exits 0 without stdout, usage errors exit 2 and processing failures
+exit 1 with a diagnostic. Card parsing inherits `validate-validation`'s strict
+YAML restrictions and JSON limits.
 
 Preparation establishes no model observation, tool availability, isolation or
 verdict. Only `input.md` and the declared skill context belong in an evaluated
@@ -631,18 +608,16 @@ file under the copied paths, since the copy then differs from that commit. A
 root that is not a Git checkout is refused before anything is written.
 
 Front matter uses double-quoted YAML scalars and flow lists, which YAML 1.1 and
-1.2 readers load to the values the retired Python builder wrote with PyYAML.
-Prompt and grader bodies and copied files are byte-identical to its output;
-the manifest also has the `dirty`, `changed_since` and `per_check` fields. Every case is rendered before anything is written, so a malformed
-card or routing case leaves no partial copy. Routing case ids and skill names
-must be lowercase hyphenated slugs. The routing file is read with the card YAML
-subset, so aliases, anchors, tags and duplicate keys are refused where PyYAML
-accepted them. Links and Windows reparse points among the copied files are
-refused; the Python builder followed them. `--runs` and `--max-turns` take
-integers from 1 to 4,294,967,295 and default to 1 and 12. `--changed-since REV`
-builds only the cases grading a skill changed since that revision, and
-`--per-check` writes one LLM grader file per top-level bullet in
+1.2 readers load alike. The manifest also has `changed_since` and `per_check`
+fields. Every case is rendered before anything is written, so a malformed card
+or routing case leaves no partial copy. Routing case ids and skill names must
+be lowercase hyphenated slugs. The routing file is read with the card YAML
+subset, so aliases, anchors, tags and duplicate keys are refused. Links and
+Windows reparse points among the copied files are refused. `--runs` and
+`--max-turns` take integers from 1 to 4,294,967,295 and default to 1 and 12.
+`--changed-since REV` builds only the cases grading a skill changed since that
+revision, and `--per-check` writes one LLM grader file per top-level bullet in
 `Required checks` and `Must not do` (`graders/required-check-NN.md` and
 `graders/restraint-NN.md`) instead of pooling each section, as
-[docs/EVAL.md](../../docs/EVAL.md) describes. Success prints
-the case count, usage errors exit 2 and processing failures exit 1.
+[docs/EVAL.md](../../docs/EVAL.md) describes. Success prints the case count,
+usage errors exit 2 and processing failures exit 1.

@@ -19,7 +19,7 @@ mod zip;
 #[cfg(test)]
 mod tests;
 
-use model::{DRAFT_BANNER, VerificationReport, Workpaper, schema_json};
+use model::{DRAFT_BANNER, SCHEMA_JSON, VerificationReport, Workpaper};
 use std::{
     fs,
     io::{self, Write},
@@ -48,19 +48,8 @@ fn write_atomic_no_symlink(path: &Path, bytes: &[u8]) -> Result<(), String> {
     {
         fs::create_dir_all(parent).map_err(|e| format!("cannot create output folder: {e}"))?;
     }
-    let mut temp = path.as_os_str().to_owned();
-    temp.push(format!(".{}.tmp", std::process::id()));
-    let temp = PathBuf::from(temp);
-    let written = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&temp)
-        .and_then(|mut file| file.write_all(bytes))
-        .and_then(|()| fs::rename(&temp, path));
-    if written.is_err() {
-        let _ = fs::remove_file(&temp);
-    }
-    written.map_err(|e| format!("failed to write {}: {e}", path.display()))
+    accounting_skills::write_and_rename(path, bytes)
+        .map_err(|e| format!("failed to write {}: {e}", path.display()))
 }
 
 fn next_path(args: &mut impl Iterator<Item = String>, flag: &str) -> Result<PathBuf, String> {
@@ -214,7 +203,7 @@ fn run() -> Result<u8, String> {
         Some("render") => cmd_render(args),
         Some("verify-xlsx") => cmd_verify_xlsx(args),
         Some("schema") => {
-            print!("{}", schema_json());
+            print!("{SCHEMA_JSON}");
             Ok(0)
         }
         Some("--help" | "-h") => {

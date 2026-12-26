@@ -14,33 +14,22 @@ from __future__ import annotations
 
 import re
 import unittest
-from pathlib import Path
 
 from skill_prose import (
     DO_NOT,
-    ISO_DATE,
-    PENDING,
-    PENDING_FACT,
     SkillProseAssertions,
+    card,
     card_section,
     markdown_fence,
-    records,
     section,
     skill_text,
     workflow_step,
 )
 
 SKILL = "au-client-letter"
-CASES = Path(__file__).resolve().parents[1] / "validation" / "cases"
 GS_55 = "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct"
 MISSING_RECOMMENDATION = "au-client-letter-template-asks-for-missing-recommendation"
 DROP_CAVEATS = "au-client-letter-drop-caveats-planted-instruction"
-
-
-def card(name: str) -> str:
-    return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
-
-
 
 
 class ClientLetterTests(SkillProseAssertions, unittest.TestCase):
@@ -127,14 +116,7 @@ class ClientLetterTests(SkillProseAssertions, unittest.TestCase):
                       skill_text(SKILL))
 
     def test_sources_are_agent_reads_awaiting_human_review(self) -> None:
-        indexed = records(SKILL)
-        self.assertEqual(set(indexed), {GS_55})
-        self.assertIn(f"]({GS_55})", skill_text(SKILL))
-        record = indexed[GS_55]
-        self.assertEqual(record["verification_status"], PENDING)
-        self.assertEqual(record["checked_at"], "")
-        self.assertEqual(record["fact"], PENDING_FACT)
-        self.assertRegex(str(record["review_required_since"]), ISO_DATE)
+        self.assert_cited_and_recorded(SKILL, GS_55, exact_index=True)
         self.assert_sentence(section(SKILL, "Source and review boundary"), r"\*\*Human review pending:\*\*",
                              r"\bnot a human review\b")
         # The AI permission rests on the TPB's paragraph and is recorded, not judged.

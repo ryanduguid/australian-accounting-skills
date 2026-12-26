@@ -550,14 +550,7 @@ fn limit(arguments: &Map<String, Value>) -> Result<usize> {
 fn expected_hash(arguments: &Map<String, Value>) -> Result<Option<&str>> {
     match arguments.get("sha256") {
         None => Ok(None),
-        Some(Value::String(hash))
-            if hash.len() == 64
-                && hash
-                    .bytes()
-                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)) =>
-        {
-            Ok(Some(hash))
-        }
+        Some(Value::String(hash)) if crate::is_lower_hex(hash, 64) => Ok(Some(hash)),
         Some(_) => Err("sha256 must be 64 lower-case hex digits".into()),
     }
 }
@@ -718,20 +711,8 @@ impl Write for Capped {
     }
 }
 
-pub fn cli(mut args: impl Iterator<Item = OsString>) -> Result<u8> {
-    let mut root = std::env::current_dir()?;
-    while let Some(arg) = args.next() {
-        match arg.to_str() {
-            Some("--root") => {
-                root = PathBuf::from(
-                    args.next()
-                        .filter(|arg| !arg.as_encoded_bytes().starts_with(b"-"))
-                        .ok_or("--root requires a path")?,
-                );
-            }
-            _ => return Err("usage: accounting-skills serve-mcp [--root PATH]".into()),
-        }
-    }
+pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let root = crate::root_only(args, "usage: accounting-skills serve-mcp [--root PATH]")?;
     serve(&root, io::stdin().lock(), io::stdout().lock())?;
     Ok(0)
 }

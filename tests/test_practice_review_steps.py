@@ -13,9 +13,7 @@ import unittest
 
 from skill_prose import (
     DO_NOT,
-    ISO_DATE,
     PENDING,
-    PENDING_FACT,
     SKILLS,
     SkillProseAssertions,
     raw_section,
@@ -71,19 +69,6 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
             "same reporting period", "1C and 1D", "1E and 1F",
             "payable and refundable amounts separately", "UNVERIFIED",
         )
-
-    def assert_pending(self, skill: str, *urls: str) -> None:
-        """Each URL is linked from the skill and indexed as an agent read awaiting human review."""
-        text = skill_text(skill)
-        indexed = records(skill)
-        for url in urls:
-            with self.subTest(skill=skill, url=url):
-                self.assertIn(f"]({url})", text)
-                record = indexed[url]
-                self.assertEqual(record["verification_status"], PENDING)
-                self.assertEqual(record["checked_at"], "")
-                self.assertEqual(record["fact"], PENDING_FACT)
-                self.assertRegex(str(record["review_required_since"]), ISO_DATE)
 
     # bas-preparation: R0820 and R0824
 
@@ -165,7 +150,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
                              r"wages in a month, however small its or its group's wages\b",
                              r"\bss 52\(b\) and 53\(1\) of the \[Payroll Tax Act 1971 \(Qld\)\]",
                              r"\bwithin 7 days after the end of that month\b")
-        self.assert_pending("au-payroll-tax-states", QLD_PAYROLL_TAX_ACT)
+        self.assert_cited_and_recorded("au-payroll-tax-states", QLD_PAYROLL_TAX_ACT)
 
     # au-super-guarantee-charge: R0828
 
@@ -202,7 +187,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
         handoff = section("au-super-guarantee-charge", "Hand-off and checks")
         self.assertIn("at a recorded `as_at` date", handoff)
         self.assertIn("who confirmed the low-zone facts", handoff)
-        self.assert_pending("au-super-guarantee-charge", PCG_2026_1, FIRST_YEAR)
+        self.assert_cited_and_recorded("au-super-guarantee-charge", PCG_2026_1, FIRST_YEAR)
 
     # xero-exports: R0842
 
@@ -249,7 +234,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, r"\bnot validated\b", r"\bdoes not guarantee or enforce legal compliance\b")
         self.assert_sentence(step, r"\bApply every condition above to a Peppol RCTI as to any other\b",
                              r"\bdoes not show a written agreement\b")
-        self.assert_pending("tax-invoice-review", SELF_BILLING)
+        self.assert_cited_and_recorded("tax-invoice-review", SELF_BILLING)
 
     def test_rcti_withdrawal_dates_stay_with_the_withdrawal_notice(self) -> None:
         step = workflow_step("tax-invoice-review", 4)
@@ -260,7 +245,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
                              r"\bcontinues to apply to RCTIs issued on or before 14 June 2023\b",
                              r"\bnot to RCTIs issued on or after 15 June 2023\b")
         self.assertEqual(step.count("14 June 2023"), 1)
-        self.assert_pending("tax-invoice-review", WITHDRAWAL_NOTICE)
+        self.assert_cited_and_recorded("tax-invoice-review", WITHDRAWAL_NOTICE)
         limitations = " ".join(str(records("tax-invoice-review")[WITHDRAWAL_NOTICE]["limitations"]).split())
         self.assert_carries(limitations, "withdrawn with effect from 29 July 2026",
                             "on or before 14 June 2023", "on or after 15 June 2023", "F2023L00785",
@@ -283,7 +268,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
                              r"\bpaid company and business name extracts\b", r"\bPPSR searches\b",
                              r"`au-business-acquisition-review`")
         self.assert_sentence(route, DO_NOT + r"register, order or pay\b")
-        self.assert_pending("tax-invoice-review", ASIC_COMPANIES, ASIC_BUSINESS_NAMES)
+        self.assert_cited_and_recorded("tax-invoice-review", ASIC_COMPANIES, ASIC_BUSINESS_NAMES)
         for skill in ("au-business-acquisition-review", "au-aml-ctf-cdd-reliance"):
             with self.subTest(skill=skill):
                 self.assertIn("'Register lookups' section of `tax-invoice-review`", skill_text(skill))
@@ -302,7 +287,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, r"\bkeyed on one field matched against the other stays `UNVERIFIED`")
         self.assert_sentence(step, r"\bleaves archived clients out\b", r"\bpossibly archived, not as an unknown client\b")
         self.assertIn("naming the field it comes from", section("au-aml-ctf-client-coverage", "Inputs"))
-        self.assert_pending("au-aml-ctf-client-coverage", CLIENT_FIELDS)
+        self.assert_cited_and_recorded("au-aml-ctf-client-coverage", CLIENT_FIELDS)
 
     def test_trust_beneficial_owner_evidence_is_tested_role_by_role(self) -> None:
         step = workflow_step("au-aml-ctf-client-coverage", 3)
@@ -361,7 +346,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(step, r"`not run`", r"\bstart dates or fund records\b")
         self.assert_sentence(step, DO_NOT + r"make the request\b", r"`au-super-guarantee-charge`")
         self.assertIn("a stapled fund screen result", section("au-payroll-review", "Hand-off and checks"))
-        self.assert_pending("au-payroll-review", STAPLED, SGAA, SGA_REGULATIONS)
+        self.assert_cited_and_recorded("au-payroll-review", STAPLED, SGAA, SGA_REGULATIONS)
 
     def test_payroll_review_reperforms_withholding_with_the_calculator(self) -> None:
         step = workflow_step("au-payroll-review", "5a")
@@ -403,7 +388,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
                              affirmed=(r"\bList as an exception\b",))
         self.assert_sentence(step, DO_NOT + r"set a value or conclude that a recorded value is market value\b")
         self.assertIn("an asset valuation schedule", raw_section("au-smsf-year-end", "Hand-off and checks"))
-        self.assert_pending("au-smsf-year-end", VALUING)
+        self.assert_cited_and_recorded("au-smsf-year-end", VALUING)
         self.assertIn(SISR, records("au-smsf-year-end"))
 
     # au-asic-company-changes: share capital reductions, added on 16 November 2026
@@ -478,7 +463,7 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
                                    r"for income tax\b", r"\bquestion for the tax adviser\b")
         self.assertIn("Treat a capital return or capital reduction only as a screen",
                       workflow_step("au-franking-account", 8))
-        self.assert_pending(
+        self.assert_cited_and_recorded(
             "au-asic-company-changes",
             "https://www.asic.gov.au/for-business-and-companies/companies/company-share-and-shareholder-rules-and-changes/reduction-in-share-capital",
             "https://www.asic.gov.au/for-business-and-companies/companies/company-share-and-shareholder-rules-and-changes/cancel-company-shares",

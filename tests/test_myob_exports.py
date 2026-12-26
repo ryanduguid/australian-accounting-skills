@@ -19,6 +19,7 @@ from skill_prose import (
     PENDING_FACT,
     SKILLS,
     affirms,
+    card,
     records,
     section,
     sentences,
@@ -31,10 +32,6 @@ CASES = SKILLS.parents[1] / "validation" / "cases"
 TPB = "https://www.tpb.gov.au/tpbgs-552026-use-artificial-intelligence-and-code-professional-conduct"
 CONNECTING = "https://www.myob.com/au/support/myob-business/product-account/connecting-myob"
 CONNECTING_CLAUDE = "https://www.myob.com/au/support/myob-business/product-account/connecting-claude-to-myob"
-
-
-def card(name: str) -> str:
-    return " ".join((CASES / f"{name}.md").read_text(encoding="utf-8").split())
 
 
 class MyobExportsTests(unittest.TestCase):

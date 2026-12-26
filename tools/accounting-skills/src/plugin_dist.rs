@@ -302,13 +302,9 @@ pub(crate) fn committed(root: &Path, sources: &[(&str, &str)]) -> Result<Files> 
             return Err(format!("{source} is not committed at HEAD").into());
         }
     }
-    let oids: Vec<String> = entries.iter().map(|(_, oid)| oid.clone()).collect();
+    let (paths, oids): (Vec<_>, Vec<_>) = entries.into_iter().unzip();
     let blobs = blobs_with("git", root, &oids)?;
-    Ok(entries
-        .into_iter()
-        .map(|(path, _)| path)
-        .zip(blobs)
-        .collect())
+    Ok(paths.into_iter().zip(blobs).collect())
 }
 
 fn parse_cat_file_header(oid: &str, header: &str) -> Result<usize> {
