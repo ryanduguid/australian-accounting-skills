@@ -250,7 +250,8 @@ impl<'a> WorkbookEvaluator<'a> {
             return cached.clone();
         }
         if !self.visiting.insert(coord.clone()) {
-            return Err(EvalError::Formula(format!(
+            // Excel shows 0 for a circle, never the IFERROR fallback.
+            return Err(EvalError::Policy(format!(
                 "#REF!: circular reference at {}!{}",
                 coord.sheet,
                 cell_ref(coord.row, coord.col)
@@ -404,7 +405,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             "FALSE" => Ok(Value::Bool(false)),
             _ => {
                 let (row, col) = parse_cell_ref(&ident).ok_or_else(|| {
-                    EvalError::Formula(format!("#NAME?: unknown identifier '{ident}'"))
+                    EvalError::Syntax(format!("#NAME?: unknown identifier '{ident}'"))
                 })?;
                 self.eval.eval_cell(&CellCoord {
                     sheet: self.current_sheet.to_owned(),
@@ -505,7 +506,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#VALUE!: missing closing parenthesis for IFERROR".to_owned(),
             ));
         }
-        first.map(Value::or_zero).or(fallback)
+        first.or(fallback).map(Value::or_zero)
     }
 
     /// Whether the tokens read since `start` are 1 cell reference and nothing else.
@@ -534,16 +535,19 @@ impl<'a, 'b> Parser<'a, 'b> {
         if self.peek() != Some(&Token::RParen) {
             loop {
                 let start = self.pos;
-                let arg = self.try_parse_range().and_then(|opt| match opt {
-                    Some(range) => Ok(range),
-                    None => self.parse_comparison().map(|value| {
+                let arg = match self.try_parse_range() {
+                    Ok(Some(range)) => Ok(range),
+                    Ok(None) => self.parse_comparison().map(|value| {
                         if aggregate && self.is_cell_since(start) {
                             ArgValue::Range(vec![value], 1)
                         } else {
                             ArgValue::Scalar(value)
                         }
                     }),
-                });
+                    // Excel may use 1 cell of a range here, so its error isn't the result.
+                    Err(EvalError::Formula(msg)) if !aggregate => Err(EvalError::Policy(msg)),
+                    Err(err) => Err(err),
+                };
                 args.push(defer_formula(arg)?);
                 match self.peek() {
                     Some(Token::Comma) => self.pos += 1,

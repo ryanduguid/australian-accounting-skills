@@ -328,6 +328,44 @@ fn binary_and_parenthesised_formula_errors_do_not_hide_policy_errors() {
 }
 
 #[test]
+fn iferror_catches_only_an_error_excel_gives_the_formula() {
+    let grid = BTreeMap::from([
+        (coord("S", 0, 0), GridCell::Number(10.0)),
+        (coord("S", 1, 0), GridCell::Formula("=1/0".to_owned())),
+        (coord("S", 0, 1), GridCell::Formula("=B2+1".to_owned())),
+        (
+            coord("S", 1, 1),
+            GridCell::Formula("=IFERROR(B1,3)".to_owned()),
+        ),
+    ]);
+    let eval_at_j10 = |formula: &str| {
+        let mut grid = grid.clone();
+        grid.insert(coord("S", 9, 9), GridCell::Formula(formula.to_owned()));
+        WorkbookEvaluator::new(&grid).eval_numeric(&coord("S", 9, 9))
+    };
+    for (formula, needle) in [
+        ("=IFERROR(J10,7)", "circular reference at S!J10"),
+        ("=IFERROR(SUM(J9:J10),7)", "circular reference at S!J10"),
+        ("=IFERROR(B1,7)", "circular reference at S!B1"),
+        ("=IFERROR(NAMED,7)", "unknown identifier 'NAMED'"),
+        ("=IFERROR(ABS(A1:A2),7)", "#DIV/0!"),
+        ("=IFERROR(ROUND(1,A1:A2),7)", "#DIV/0!"),
+    ] {
+        let err = eval_at_j10(formula).expect_err(formula);
+        assert!(err.contains(needle), "{formula}: got '{err}'");
+    }
+    for (formula, expected) in [
+        // A blank fallback is 0, so it counts towards the average.
+        ("=AVERAGE(6,IFERROR(A2,C1))", 3.0),
+        ("=IFERROR(AVERAGE(A1:A2),7)", 7.0),
+        ("=IFERROR(ABS(A2),7)", 7.0),
+    ] {
+        let actual = eval_at_j10(formula).expect(formula);
+        assert!((actual - expected).abs() < 1e-9, "{formula}: got {actual}");
+    }
+}
+
+#[test]
 fn a_reference_that_is_not_in_the_workbook_is_an_error_not_a_blank_cell() {
     let mut grid = BTreeMap::new();
     grid.insert(coord("GST-BAS", 0, 0), GridCell::Number(100.0));
