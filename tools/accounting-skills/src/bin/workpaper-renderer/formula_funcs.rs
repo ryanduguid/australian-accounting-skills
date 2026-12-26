@@ -40,18 +40,32 @@ pub enum Value {
     Text(String),
     Empty,
     Error(String),
+    /// A cell the formula refers to. `SUM` and the other aggregates skip text,
+    /// booleans and blanks in a cell, but not ones the formula works out.
+    Ref(Box<Value>),
 }
 
-/// Makes a spreadsheet error a value, so the parser reads the rest of the
-/// formula and `IFERROR` or an untaken `IF` branch can discard the error.
+/// Makes a spreadsheet error, including overflow, a value, so the parser reads
+/// the rest of the formula and `IFERROR` or an untaken `IF` branch can discard it.
 pub fn error_as_value(result: Result<Value, EvalError>) -> Result<Value, EvalError> {
     match result {
         Err(EvalError::Cell(msg)) => Ok(Value::Error(msg)),
+        Ok(Value::Number(n)) if !n.is_finite() => {
+            Ok(Value::Error("#NUM!: non-finite result".to_owned()))
+        }
         other => other,
     }
 }
 
 impl Value {
+    /// The value itself, no longer tied to the cell it came from.
+    pub fn resolved(self) -> Self {
+        match self {
+            Self::Ref(value) => *value,
+            value => value,
+        }
+    }
+
     pub fn as_number(&self) -> Result<f64, EvalError> {
         match self {
             Self::Number(n) => Ok(*n),
@@ -72,17 +86,7 @@ impl Value {
                     }
                 }),
             Self::Error(e) => Err(EvalError::Cell(e.clone())),
-        }
-    }
-
-    /// `as_number` where Excel would skip or compare other text, not raise
-    /// `#VALUE!`, so text that is not a number leaves the result unknown.
-    fn as_number_or_refuse(&self) -> Result<f64, EvalError> {
-        match self {
-            Self::Text(_) => self
-                .as_number()
-                .map_err(|e| EvalError::Formula(e.into_message())),
-            _ => self.as_number(),
+            Self::Ref(value) => value.as_number(),
         }
     }
 
@@ -95,6 +99,7 @@ impl Value {
                 EvalError::Cell(format!("#VALUE!: cannot treat text '{t}' as boolean"))
             }),
             Self::Error(e) => Err(EvalError::Cell(e.clone())),
+            Self::Ref(value) => value.as_bool(),
         }
     }
 }
@@ -120,52 +125,58 @@ fn scalar_value(arg: &ArgValue, msg: &str) -> Result<Value, EvalError> {
     }
 }
 
+/// The values an aggregate uses: each one the formula works out, but only the
+/// numbers and errors in the cells it refers to.
+fn aggregated(args: &[ArgValue]) -> impl Iterator<Item = &Value> {
+    args.iter().flat_map(|arg| {
+        let (values, in_cells) = match arg {
+            ArgValue::Range(cells) => (cells.as_slice(), true),
+            ArgValue::Scalar(Value::Ref(cell)) => (std::slice::from_ref(&**cell), true),
+            ArgValue::Scalar(value) => (std::slice::from_ref(value), false),
+        };
+        values
+            .iter()
+            .filter(move |v| !in_cells || matches!(v, Value::Number(_) | Value::Error(_)))
+    })
+}
+
 fn flatten_numeric(args: &[ArgValue]) -> Result<Vec<f64>, EvalError> {
-    let mut out = Vec::new();
-    for arg in args {
-        match arg {
-            ArgValue::Scalar(Value::Empty) => {}
-            ArgValue::Scalar(v) => out.push(v.as_number_or_refuse()?),
-            ArgValue::Range(values) => {
-                for v in values {
-                    if let Value::Number(_) | Value::Error(_) = v {
-                        out.push(v.as_number()?);
-                    }
-                }
-            }
-        }
-    }
-    Ok(out)
+    aggregated(args).map(Value::as_number).collect()
 }
 
 /// `COUNT` skips errors and text rather than raising them.
 fn count_numeric(args: &[ArgValue]) -> Result<usize, EvalError> {
     let mut count = 0;
-    for arg in args {
-        count += match arg {
-            ArgValue::Scalar(Value::Empty) => 0,
-            ArgValue::Scalar(v) => match v.as_number() {
-                Ok(_) => 1,
-                Err(EvalError::Cell(_)) => 0,
-                Err(refused) => return Err(refused),
-            },
-            ArgValue::Range(values) => values
-                .iter()
-                .filter(|v| matches!(v, Value::Number(_)))
-                .count(),
-        };
+    for value in aggregated(args) {
+        match value.as_number() {
+            Ok(_) => count += 1,
+            Err(EvalError::Cell(_)) => {}
+            Err(refused) => return Err(refused),
+        }
     }
     Ok(count)
 }
 
+/// Excel puts every number before every text and every text before every
+/// boolean. A blank compares as the empty text, 0 or `FALSE`.
 pub fn compare_values(left: &Value, right: &Value) -> Result<i32, EvalError> {
     match (left, right) {
+        (Value::Ref(cell), other) => compare_values(cell, other),
+        (other, Value::Ref(cell)) => compare_values(other, cell),
         (Value::Error(e), _) | (_, Value::Error(e)) => Err(EvalError::Cell(e.clone())),
         (Value::Text(a), Value::Text(b)) => {
             Ok(a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()) as i32)
         }
+        (Value::Text(t), Value::Empty) => Ok(i32::from(!t.is_empty())),
+        (Value::Empty, Value::Text(t)) => Ok(-i32::from(!t.is_empty())),
+        (Value::Number(_), Value::Text(_) | Value::Bool(_)) | (Value::Text(_), Value::Bool(_)) => {
+            Ok(-1)
+        }
+        (Value::Text(_) | Value::Bool(_), Value::Number(_)) | (Value::Bool(_), Value::Text(_)) => {
+            Ok(1)
+        }
         _ => {
-            let (a, b) = (left.as_number_or_refuse()?, right.as_number_or_refuse()?);
+            let (a, b) = (left.as_number()?, right.as_number()?);
             if (a - b).abs() < 1e-12 {
                 Ok(0)
             } else if a < b {
@@ -228,12 +239,12 @@ fn eval_iferror(args: &[ArgValue]) -> Result<Value, EvalError> {
             "#VALUE!: IFERROR requires 2 arguments".to_owned(),
         ));
     };
-    let scalar = |arg| scalar_value(arg, "#VALUE!: IFERROR argument must be scalar");
+    let scalar =
+        |arg| scalar_value(arg, "#VALUE!: IFERROR argument must be scalar").map(Value::resolved);
     let (first, fallback) = (scalar(first)?, scalar(fallback)?);
-    Ok(match (first, fallback) {
-        (Value::Error(_), Value::Empty) | (Value::Empty, _) => Value::Number(0.0),
-        (Value::Error(_), fallback) => fallback,
-        (first, _) => first,
+    Ok(match first {
+        Value::Error(_) => fallback,
+        first => first,
     })
 }
 
@@ -248,14 +259,10 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
             "#VALUE!: SUMIF first argument must be a range".to_owned(),
         ));
     };
-    let ArgValue::Scalar(criterion) = &args[1] else {
-        return Err(EvalError::Formula(
-            "#VALUE!: SUMIF criterion must be scalar".to_owned(),
-        ));
-    };
+    let criterion = scalar_value(&args[1], "#VALUE!: SUMIF criterion must be scalar")?.resolved();
     if let Value::Error(e) = criterion {
         // Excel sums the cells that hold the same error, which is not supported.
-        return Err(EvalError::Formula(e.clone()));
+        return Err(EvalError::Formula(e));
     }
     let sum_range = if args.len() == 3 {
         let ArgValue::Range(r) = &args[2] else {
@@ -269,7 +276,7 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     };
     let mut total = 0.0;
     for (i, item) in criteria_range.iter().enumerate() {
-        if matches_criterion(item, criterion)
+        if matches_criterion(item, &criterion)
             && let Some(v @ (Value::Number(_) | Value::Error(_))) = sum_range.get(i)
         {
             total += v.as_number()?;
@@ -330,7 +337,14 @@ fn eval_round(args: &[ArgValue]) -> Result<Value, EvalError> {
     let val = scalar_number(&args[0])?;
     let digits = scalar_number(&args[1])?.trunc() as i32;
     let factor = 10_f64.powi(digits);
-    Ok(Value::Number((val * factor).round() / factor))
+    let rounded = (val * factor).round() / factor;
+    if !rounded.is_finite() {
+        // Excel still gives a number here, so `IFERROR` must not catch this.
+        return Err(EvalError::Formula(
+            "#NUM!: ROUND is out of range".to_owned(),
+        ));
+    }
+    Ok(Value::Number(rounded))
 }
 
 pub fn col_to_letters(mut col: usize) -> String {

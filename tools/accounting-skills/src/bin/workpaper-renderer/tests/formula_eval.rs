@@ -16,7 +16,7 @@ fn eval_one(formula: &str) -> Result<f64, String> {
     let mut grid = BTreeMap::new();
     let target = coord("S", 0, 0);
     grid.insert(target.clone(), GridCell::Formula(formula.to_owned()));
-    let mut ev = WorkbookEvaluator::new(&grid);
+    let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
     ev.eval_numeric(&target)
 }
 
@@ -28,8 +28,8 @@ fn iferror_cannot_mask_a_forbidden_function_or_evaluate_its_arguments() {
     }
 }
 
-/// `eval_one` at J10 of a sheet that holds error, text and blank (B2) cells.
-fn eval_among_faults(formula: &str) -> Result<f64, String> {
+/// `eval_one` at J10 of a sheet that holds a cell of each kind. B2 is blank.
+fn eval_among_cells(formula: &str) -> Result<f64, String> {
     let grid = BTreeMap::from([
         (coord("S", 0, 0), GridCell::Number(10.0)),
         (coord("S", 1, 0), GridCell::Formula("=1/0".to_owned())),
@@ -41,15 +41,30 @@ fn eval_among_faults(formula: &str) -> Result<f64, String> {
             coord("S", 1, 2),
             GridCell::Formula("=VLOOKUP(1,A1:A3,1)".to_owned()),
         ),
+        (coord("S", 0, 3), GridCell::Bool(true)),
+        (coord("S", 1, 3), GridCell::Text("5".to_owned())),
+        (coord("S", 2, 3), GridCell::Formula("=B2".to_owned())),
+        (coord("S", 0, 4), GridCell::Number(9e307)),
+        (coord("Data", 0, 0), GridCell::Number(4.0)),
         (coord("S", 9, 9), GridCell::Formula(formula.to_owned())),
     ]);
-    WorkbookEvaluator::new(&grid).eval_numeric(&coord("S", 9, 9))
+    WorkbookEvaluator::new(&grid, ["S", "Data", "Empty"]).eval_numeric(&coord("S", 9, 9))
+}
+
+fn assert_among_cells(cases: &[(&str, f64)]) {
+    for (formula, expected) in cases {
+        let actual = eval_among_cells(formula).expect(formula);
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "{formula}: got {actual}, expected {expected}"
+        );
+    }
 }
 
 #[test]
 fn spreadsheet_errors_give_the_result_excel_gives() {
     // Every expected value is what Excel 16 calculated for the same cells.
-    let cases = [
+    assert_among_cells(&[
         // The error is found part-way through argument 1.
         ("=IFERROR(SUM(A1:A3),7)", 7.0),
         ("=IFERROR(SUM(C1:C1),7)", 7.0),
@@ -84,13 +99,67 @@ fn spreadsheet_errors_give_the_result_excel_gives() {
         // A blank cell comes out of IFERROR as 0.
         ("=AVERAGE(6,IFERROR(B2,7))", 3.0),
         ("=AVERAGE(6,IFERROR(A2,B2))", 3.0),
-    ];
-    for (formula, expected) in cases {
-        let actual = eval_among_faults(formula).expect(formula);
-        assert!(
-            (actual - expected).abs() < 1e-9,
-            "{formula}: got {actual}, expected {expected}"
-        );
+        // Overflow.
+        ("=IFERROR(E1*10,7)", 7.0),
+        ("=IFERROR(SUM(E1,E1),7)", 7.0),
+        ("=IF(TRUE,1,E1*10)", 1.0),
+        ("=COUNT(E1*10,1)", 1.0),
+        // A sheet the workbook does not have.
+        ("=IFERROR(Missing!A1,7)", 7.0),
+        ("=IFERROR(SUM('Missing'!A1:A2),7)", 7.0),
+        ("=COUNT(Missing!A1:A2,1)", 1.0),
+    ]);
+}
+
+#[test]
+fn references_and_types_give_the_result_excel_gives() {
+    // Every expected value is what Excel 16 calculated for the same cells.
+    assert_among_cells(&[
+        // Aggregates skip text, booleans and blanks in a cell.
+        ("=MAX(D2)", 0.0),
+        ("=MIN((D1))", 0.0),
+        ("=SUM(B1,A1)", 10.0),
+        ("=SUM(IF(TRUE,D2),1)", 1.0),
+        ("=AVERAGE(D1,B2,4)", 4.0),
+        ("=COUNT(D1,D2,B2,A1)", 1.0),
+        // They use the same values once a formula works them out.
+        ("=SUM(\"5\",TRUE)", 6.0),
+        ("=MAX(+D2)", 5.0),
+        ("=MAX(IFERROR(D2,0))", 5.0),
+        ("=COUNT(+B2)", 1.0),
+        ("=AVERAGE(D3,4)", 2.0),
+        // Numbers come before text, and text before booleans.
+        ("=IF(D2=5,1,2)", 2.0),
+        ("=IF(D2>5,1,2)", 1.0),
+        ("=IF(5<D2,1,2)", 1.0),
+        ("=IF(A1=\"x\",1,2)", 2.0),
+        ("=IF(D1>A1,1,2)", 1.0),
+        ("=IF(A1<D1,1,2)", 1.0),
+        ("=IF(D1>\"z\",1,2)", 1.0),
+        ("=IF(\"z\"<D1,1,2)", 1.0),
+        ("=IF(D1=TRUE,1,2)", 1.0),
+        // A blank takes the type it is compared with.
+        ("=IF(B2=\"\",1,2)", 1.0),
+        ("=IF(\"\"=B2,1,2)", 1.0),
+        ("=IF(B2<\"a\",1,2)", 1.0),
+        ("=IF(\"a\">B2,1,2)", 1.0),
+        ("=IF(B2=0,1,2)", 1.0),
+        ("=IF(B2=FALSE,1,2)", 1.0),
+        ("=IF(IFERROR(B2,1)=\"\",1,2)", 1.0),
+        ("=IF(D3=\"\",1,2)", 2.0),
+        ("=SUMIF(A1:A3,A1)", 10.0),
+        // Sheet names ignore case, and a sheet may be empty.
+        ("=data!A1", 4.0),
+        ("=SUM('DATA'!A1:A2)", 4.0),
+        ("=Empty!A1+1", 1.0),
+    ]);
+}
+
+#[test]
+fn a_zero_result_is_never_negative() {
+    for formula in ["=SUM()", "=-B2", "=0*-1", "=ROUND(-0.4,0)"] {
+        let actual = eval_among_cells(formula).expect(formula);
+        assert_eq!(actual.to_bits(), 0.0_f64.to_bits(), "{formula}");
     }
 }
 
@@ -117,9 +186,8 @@ fn iferror_cannot_hide_what_the_evaluator_cannot_work_out() {
         ("=IFERROR(SUM(A2,5)", "malformed arguments in IFERROR()"),
         ("=IFERROR(SUM(A2 5),7)", "malformed arguments in SUM()"),
         ("=IFERROR(ABS(1,2),7)", "ABS expects 1 argument"),
-        // Excel skips, compares or converts this text and gives a number.
-        ("=IFERROR(SUM(B1,A1),7)", "cannot convert text 'n/a'"),
-        ("=IFERROR(IF(A1=\"x\",1,2),7)", "cannot convert text 'x'"),
+        // Excel gives a number.
+        ("=IFERROR(ROUND(5,400),7)", "ROUND is out of range"),
         ("=IFERROR(B3*2,7)", "cannot convert text '1,000'"),
         (
             "=IFERROR(COUNT(IFERROR(B3,1)),7)",
@@ -128,9 +196,10 @@ fn iferror_cannot_hide_what_the_evaluator_cannot_work_out() {
         // Not wrapped, the error itself is reported.
         ("=SUM(A1:A3)", "#DIV/0!: division by zero"),
         ("=C1", "#N/A"),
+        ("=Missing!A1", "#REF!: no sheet named 'Missing'"),
     ];
     for (formula, needle) in cases {
-        let err = eval_among_faults(formula).expect_err(formula);
+        let err = eval_among_cells(formula).expect_err(formula);
         assert!(err.contains(needle), "{formula}: got '{err}'");
     }
 }
@@ -194,7 +263,7 @@ fn cross_sheet_refs_ranges_bool_error_and_non_finite_overflow() {
     grid.insert(coord("S", 1, 4), GridCell::Formula("=B1+1".to_owned()));
     grid.insert(coord("S", 1, 5), GridCell::Formula("=C1*10".to_owned()));
 
-    let mut ev = WorkbookEvaluator::new(&grid);
+    let mut ev = WorkbookEvaluator::new(&grid, ["S", "Sheet2", "Bob's Sheet"]);
     assert!((ev.eval_numeric(&coord("S", 1, 0)).expect("quoted") - 7.0).abs() < 1e-9);
     assert!((ev.eval_numeric(&coord("S", 1, 1)).expect("unquoted") - 10.0).abs() < 1e-9);
     assert!((ev.eval_numeric(&coord("S", 1, 2)).expect("range") - 30.0).abs() < 1e-9);
@@ -207,6 +276,12 @@ fn cross_sheet_refs_ranges_bool_error_and_non_finite_overflow() {
     assert!(
         ev.eval_numeric(&coord("S", 1, 5))
             .expect_err("overflow")
+            .contains("#NUM!: non-finite result")
+    );
+    let too_long = format!("={}", "9".repeat(400));
+    assert!(
+        eval_one(&too_long)
+            .expect_err("literal beyond the range of f64")
             .contains("#NUM!: non-finite result")
     );
 }

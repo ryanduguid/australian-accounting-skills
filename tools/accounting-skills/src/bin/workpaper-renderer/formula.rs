@@ -178,14 +178,20 @@ fn tokenize(formula: &str) -> Result<Vec<Token>, EvalError> {
 
 pub struct WorkbookEvaluator<'a> {
     pub grid: &'a BTreeMap<CellCoord, GridCell>,
+    /// Each sheet's name under its lower case form, because Excel ignores case.
+    sheets: BTreeMap<String, &'a str>,
     cache: BTreeMap<CellCoord, Result<Value, EvalError>>,
     visiting: BTreeSet<CellCoord>,
 }
 
 impl<'a> WorkbookEvaluator<'a> {
-    pub fn new(grid: &'a BTreeMap<CellCoord, GridCell>) -> Self {
+    pub fn new(
+        grid: &'a BTreeMap<CellCoord, GridCell>,
+        sheets: impl IntoIterator<Item = &'a str>,
+    ) -> Self {
         Self {
             grid,
+            sheets: sheets.into_iter().map(|s| (s.to_lowercase(), s)).collect(),
             cache: BTreeMap::new(),
             visiting: BTreeSet::new(),
         }
@@ -199,7 +205,26 @@ impl<'a> WorkbookEvaluator<'a> {
         if !num.is_finite() {
             return Err("#NUM!: non-finite result".to_owned());
         }
-        Ok(num)
+        // Excel has no negative zero, which `=-A1` gives for 0.
+        Ok(num + 0.0)
+    }
+
+    /// The sheet a formula names, or the error Excel shows if there is none.
+    fn sheet(&self, name: &str) -> Result<String, Value> {
+        match self.sheets.get(&name.to_lowercase()) {
+            Some(sheet) => Ok((*sheet).to_owned()),
+            None => Err(Value::Error(format!("#REF!: no sheet named '{name}'"))),
+        }
+    }
+
+    fn eval_ref(&mut self, sheet: &str, row: usize, col: usize) -> Result<Value, EvalError> {
+        match self.sheet(sheet) {
+            Ok(sheet) => {
+                let value = self.eval_cell(&CellCoord { sheet, row, col })?;
+                Ok(Value::Ref(Box::new(value)))
+            }
+            Err(missing) => Ok(missing),
+        }
     }
 
     fn eval_cell_inner(&mut self, coord: &CellCoord) -> Result<Value, EvalError> {
@@ -223,7 +248,11 @@ impl<'a> WorkbookEvaluator<'a> {
                         "#VALUE!: unexpected trailing tokens in formula".to_owned(),
                     ))
                 } else {
-                    Ok(value)
+                    // A formula never leaves its own cell blank.
+                    Ok(match value.resolved() {
+                        Value::Empty => Value::Number(0.0),
+                        value => value,
+                    })
                 }
             }
         }
@@ -319,7 +348,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         match self.peek() {
             Some(Token::Plus) => {
                 self.pos += 1;
-                self.parse_unary()
+                self.parse_unary().map(Value::resolved)
             }
             Some(Token::Minus) => {
                 self.pos += 1;
@@ -330,7 +359,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         }
     }
 
-    fn parse_sheet_cell(&mut self, sheet: String) -> Result<Value, EvalError> {
+    fn parse_sheet_cell(&mut self, sheet: &str) -> Result<Value, EvalError> {
         if self.next() != Some(Token::Bang) {
             return Err(EvalError::Formula(
                 "#REF!: expected '!' after sheet name".to_owned(),
@@ -344,7 +373,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         let (row, col) = parse_cell_ref(&cell_tok).ok_or_else(|| {
             EvalError::Formula(format!("#REF!: invalid cell reference '{cell_tok}'"))
         })?;
-        self.eval.eval_cell(&CellCoord { sheet, row, col })
+        self.eval.eval_ref(sheet, row, col)
     }
 
     fn parse_ident(&mut self, ident: String) -> Result<Value, EvalError> {
@@ -352,7 +381,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             return self.parse_function(&ident);
         }
         if self.peek() == Some(&Token::Bang) {
-            return self.parse_sheet_cell(ident);
+            return self.parse_sheet_cell(&ident);
         }
         match ident.to_ascii_uppercase().as_str() {
             "TRUE" => Ok(Value::Bool(true)),
@@ -361,11 +390,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 let (row, col) = parse_cell_ref(&ident).ok_or_else(|| {
                     EvalError::Formula(format!("#NAME?: unknown identifier '{ident}'"))
                 })?;
-                self.eval.eval_cell(&CellCoord {
-                    sheet: self.current_sheet.to_owned(),
-                    row,
-                    col,
-                })
+                self.eval.eval_ref(self.current_sheet, row, col)
             }
         }
     }
@@ -383,7 +408,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 }
                 Ok(value)
             }
-            Some(Token::QuotedSheet(sheet)) => self.parse_sheet_cell(sheet),
+            Some(Token::QuotedSheet(sheet)) => self.parse_sheet_cell(&sheet),
             Some(Token::Ident(ident)) => self.parse_ident(ident),
             _ => Err(EvalError::Formula(
                 "#VALUE!: unexpected token in formula".to_owned(),
@@ -391,7 +416,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         }
     }
 
-    fn try_parse_range(&mut self) -> Result<Option<Vec<Value>>, EvalError> {
+    fn try_parse_range(&mut self) -> Result<Option<ArgValue>, EvalError> {
         let saved = self.pos;
         let sheet = match self.peek() {
             Some(Token::QuotedSheet(s) | Token::Ident(s))
@@ -423,6 +448,10 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
             )));
         }
+        let sheet = match self.eval.sheet(&sheet) {
+            Ok(sheet) => sheet,
+            Err(missing) => return Ok(Some(ArgValue::Scalar(missing))),
+        };
         let mut values = Vec::new();
         for row in r1.min(r2)..=r1.max(r2) {
             for col in c1.min(c2)..=c1.max(c2) {
@@ -433,7 +462,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                 })?);
             }
         }
-        Ok(Some(values))
+        Ok(Some(ArgValue::Range(values)))
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
@@ -442,11 +471,10 @@ impl<'a, 'b> Parser<'a, 'b> {
         let mut args = Vec::new();
         if self.peek() != Some(&Token::RParen) {
             loop {
-                if let Some(range) = self.try_parse_range()? {
-                    args.push(ArgValue::Range(range));
-                } else {
-                    args.push(ArgValue::Scalar(self.parse_comparison()?));
-                }
+                args.push(match self.try_parse_range()? {
+                    Some(range) => range,
+                    None => ArgValue::Scalar(self.parse_comparison()?),
+                });
                 match self.peek() {
                     Some(Token::Comma) => self.pos += 1,
                     Some(Token::RParen) => break,
