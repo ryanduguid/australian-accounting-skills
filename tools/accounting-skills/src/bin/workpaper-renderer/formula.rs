@@ -5,7 +5,8 @@
 //! deterministic `.xlsx` formula verification.
 
 use crate::formula_funcs::{
-    ArgValue, DISALLOWED_FUNCTIONS, EvalError, Value, compare_values, error_as_value, eval_function,
+    ArgValue, DISALLOWED_FUNCTIONS, EvalError, SUPPORTED_FUNCTIONS, Value, compare_values,
+    error_as_value, eval_function,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -74,7 +75,7 @@ fn read_quoted(
             i += 1;
         }
     }
-    Err(EvalError::Formula(err.to_owned()))
+    Err(EvalError::Syntax(err.to_owned()))
 }
 
 fn read_punctuation(chars: &[char], i: usize) -> Option<(Token, usize)> {
@@ -116,7 +117,7 @@ fn read_atom(chars: &[char], start: usize) -> Result<(Token, usize), EvalError> 
         let text: String = chars[start..i].iter().collect();
         let val = text
             .parse::<f64>()
-            .map_err(|_| EvalError::Formula(format!("#VALUE!: invalid number '{text}'")))?;
+            .map_err(|_| EvalError::Syntax(format!("#VALUE!: invalid number '{text}'")))?;
         return Ok((Token::Number(val), i));
     }
     if chars[i].is_ascii_alphabetic() || matches!(chars[i], '_' | '$') {
@@ -127,7 +128,7 @@ fn read_atom(chars: &[char], start: usize) -> Result<(Token, usize), EvalError> 
         }
         return Ok((Token::Ident(chars[start..i].iter().collect()), i));
     }
-    Err(EvalError::Formula(format!(
+    Err(EvalError::Syntax(format!(
         "#VALUE!: unexpected character '{}'",
         chars[i]
     )))
@@ -138,7 +139,7 @@ fn validate_policy_tokens(tokens: &[Token]) -> Result<(), EvalError> {
         if let [Token::Ident(name), Token::LParen] = pair {
             let upper = name.to_ascii_uppercase();
             if DISALLOWED_FUNCTIONS.contains(&upper.as_str()) {
-                return Err(EvalError::Formula(format!(
+                return Err(EvalError::Policy(format!(
                     "#NAME?: disallowed external or volatile function '{upper}'"
                 )));
             }
@@ -150,10 +151,10 @@ fn validate_policy_tokens(tokens: &[Token]) -> Result<(), EvalError> {
 fn tokenize(formula: &str) -> Result<Vec<Token>, EvalError> {
     let expr = formula.trim().strip_prefix('=').unwrap_or(formula.trim());
     if expr.is_empty() {
-        return Err(EvalError::Formula("#VALUE!: empty formula".to_owned()));
+        return Err(EvalError::Syntax("#VALUE!: empty formula".to_owned()));
     }
     if expr.contains('[') || expr.contains(']') {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Policy(
             "#REF!: external workbook references are disallowed".to_owned(),
         ));
     }
@@ -244,7 +245,7 @@ impl<'a> WorkbookEvaluator<'a> {
                 };
                 let value = parser.parse_comparison()?;
                 if parser.pos != parser.tokens.len() {
-                    Err(EvalError::Formula(
+                    Err(EvalError::Syntax(
                         "#VALUE!: unexpected trailing tokens in formula".to_owned(),
                     ))
                 } else {
@@ -263,7 +264,7 @@ impl<'a> WorkbookEvaluator<'a> {
             return cached.clone();
         }
         if !self.visiting.insert(coord.clone()) {
-            return Err(EvalError::Formula(format!(
+            return Err(EvalError::Policy(format!(
                 "#REF!: circular reference at {}!{}",
                 coord.sheet,
                 cell_ref(coord.row, coord.col)
@@ -282,7 +283,7 @@ fn arithmetic(op: &Token, left: &Value, right: &Value) -> Result<Value, EvalErro
         Token::Plus => l + r,
         Token::Minus => l - r,
         Token::Star => l * r,
-        _ if r == 0.0 => return Err(EvalError::Cell("#DIV/0!: division by zero".to_owned())),
+        _ if r == 0.0 => return Err(EvalError::Formula("#DIV/0!: division by zero".to_owned())),
         _ => l / r,
     }))
 }
@@ -361,17 +362,17 @@ impl<'a, 'b> Parser<'a, 'b> {
 
     fn parse_sheet_cell(&mut self, sheet: &str) -> Result<Value, EvalError> {
         if self.next() != Some(Token::Bang) {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#REF!: expected '!' after sheet name".to_owned(),
             ));
         }
         let Some(Token::Ident(cell_tok)) = self.next() else {
-            return Err(EvalError::Formula(
+            return Err(EvalError::Syntax(
                 "#REF!: expected cell reference after '!'".to_owned(),
             ));
         };
         let (row, col) = parse_cell_ref(&cell_tok).ok_or_else(|| {
-            EvalError::Formula(format!("#REF!: invalid cell reference '{cell_tok}'"))
+            EvalError::Syntax(format!("#REF!: invalid cell reference '{cell_tok}'"))
         })?;
         self.eval.eval_ref(sheet, row, col)
     }
@@ -388,7 +389,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             "FALSE" => Ok(Value::Bool(false)),
             _ => {
                 let (row, col) = parse_cell_ref(&ident).ok_or_else(|| {
-                    EvalError::Formula(format!("#NAME?: unknown identifier '{ident}'"))
+                    EvalError::Policy(format!("#NAME?: unknown identifier '{ident}'"))
                 })?;
                 self.eval.eval_ref(self.current_sheet, row, col)
             }
@@ -402,7 +403,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             Some(Token::LParen) => {
                 let value = self.parse_comparison()?;
                 if self.next() != Some(Token::RParen) {
-                    return Err(EvalError::Formula(
+                    return Err(EvalError::Syntax(
                         "#VALUE!: missing closing parenthesis".to_owned(),
                     ));
                 }
@@ -410,7 +411,7 @@ impl<'a, 'b> Parser<'a, 'b> {
             }
             Some(Token::QuotedSheet(sheet)) => self.parse_sheet_cell(&sheet),
             Some(Token::Ident(ident)) => self.parse_ident(ident),
-            _ => Err(EvalError::Formula(
+            _ => Err(EvalError::Syntax(
                 "#VALUE!: unexpected token in formula".to_owned(),
             )),
         }
@@ -444,7 +445,7 @@ impl<'a, 'b> Parser<'a, 'b> {
         let rows = r1.abs_diff(r2).saturating_add(1);
         let cols = c1.abs_diff(c2).saturating_add(1);
         if rows.saturating_mul(cols) > MAX_RANGE_CELLS {
-            return Err(EvalError::Formula(format!(
+            return Err(EvalError::Policy(format!(
                 "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
             )));
         }
@@ -468,6 +469,11 @@ impl<'a, 'b> Parser<'a, 'b> {
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {
         let upper = name.to_ascii_uppercase();
         self.pos += 1;
+        if !SUPPORTED_FUNCTIONS.contains(&upper.as_str()) {
+            return Err(EvalError::Policy(format!(
+                "#NAME?: unsupported function '{upper}'"
+            )));
+        }
         let mut args = Vec::new();
         if self.peek() != Some(&Token::RParen) {
             loop {
@@ -479,7 +485,7 @@ impl<'a, 'b> Parser<'a, 'b> {
                     Some(Token::Comma) => self.pos += 1,
                     Some(Token::RParen) => break,
                     _ => {
-                        return Err(EvalError::Formula(format!(
+                        return Err(EvalError::Syntax(format!(
                             "#VALUE!: malformed arguments in {upper}()"
                         )));
                     }

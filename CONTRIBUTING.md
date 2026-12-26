@@ -61,6 +61,12 @@ reported skill names from the CLI with the skill directories in the current tree
   cargo llvm-cov --locked --all-targets --fail-under-lines 98
   ```
 
+- The `native-release-windows` job builds the Windows release binary, runs the
+  native tree checks and uploads the Windows candidate artefact in parallel with `native`.
+
+- The `native-compare-windows` job runs the Windows Python-versus-Rust parity
+  comparisons in parallel with `native`.
+
 - The `coverage` job holds the unit tests' branch coverage of `scripts/` at 100%:
 
   ```bash

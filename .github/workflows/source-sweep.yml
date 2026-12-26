@@ -64,12 +64,22 @@ jobs:
           python-version: "3.15"
           allow-prereleases: true
 
-      - name: Build the outcome command
+      - name: Install the pinned Rust toolchain
         working-directory: tools/accounting-skills
         # rustup reads the version from rust-toolchain.toml in this directory.
-        run: |
-          rustup toolchain install
-          cargo build --locked --release --bin accounting-skills
+        run: rustup toolchain install
+
+      - name: Restore the dependency build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: tools/accounting-skills
+          key: native
+          add-job-id-key: false
+          save-if: false
+
+      - name: Build the outcome command
+        working-directory: tools/accounting-skills
+        run: cargo build --locked --release --bin accounting-skills
 
       - name: Sweep the indexed sources
         id: sweep

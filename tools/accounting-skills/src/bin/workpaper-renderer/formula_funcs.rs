@@ -16,19 +16,25 @@ pub const DISALLOWED_FUNCTIONS: [&str; 9] = [
     "CMD",
 ];
 
+pub const SUPPORTED_FUNCTIONS: [&str; 10] = [
+    "SUM", "AVERAGE", "MIN", "MAX", "COUNT", "ABS", "ROUND", "IF", "IFERROR", "SUMIF",
+];
+
 #[derive(Debug, Clone)]
 pub enum EvalError {
-    /// The formula is disallowed, malformed or beyond this evaluator, so its
-    /// result is unknown. `IFERROR` must not hide that behind its fallback.
-    Formula(String),
+    /// Non-catchable: disallowed or beyond this evaluator, so the result is
+    /// unknown and `IFERROR` must not hide that behind its fallback.
+    Policy(String),
+    /// Non-catchable formula syntax or structure error.
+    Syntax(String),
     /// An error Excel itself would show, which `error_as_value` makes a value.
-    Cell(String),
+    Formula(String),
 }
 
 impl EvalError {
     pub fn into_message(self) -> String {
         match self {
-            Self::Formula(msg) | Self::Cell(msg) => msg,
+            Self::Policy(msg) | Self::Syntax(msg) | Self::Formula(msg) => msg,
         }
     }
 }
@@ -49,7 +55,7 @@ pub enum Value {
 /// the rest of the formula and `IFERROR` or an untaken `IF` branch can discard it.
 pub fn error_as_value(result: Result<Value, EvalError>) -> Result<Value, EvalError> {
     match result {
-        Err(EvalError::Cell(msg)) => Ok(Value::Error(msg)),
+        Err(EvalError::Formula(msg)) => Ok(Value::Error(msg)),
         Ok(Value::Number(n)) if !n.is_finite() => {
             Ok(Value::Error("#NUM!: non-finite result".to_owned()))
         }
@@ -80,12 +86,12 @@ impl Value {
                     let msg = format!("#VALUE!: cannot convert text '{t}' to number");
                     // Excel also reads text such as '1,000', '$5' and '1/7/2026' as numbers.
                     if t.contains(|c: char| c.is_ascii_digit()) {
-                        EvalError::Formula(msg)
+                        EvalError::Policy(msg)
                     } else {
-                        EvalError::Cell(msg)
+                        EvalError::Formula(msg)
                     }
                 }),
-            Self::Error(e) => Err(EvalError::Cell(e.clone())),
+            Self::Error(e) => Err(EvalError::Formula(e.clone())),
             Self::Ref(value) => value.as_number(),
         }
     }
@@ -96,9 +102,9 @@ impl Value {
             Self::Number(n) => Ok(*n != 0.0),
             Self::Empty => Ok(false),
             Self::Text(t) => t.to_ascii_lowercase().parse().map_err(|_| {
-                EvalError::Cell(format!("#VALUE!: cannot treat text '{t}' as boolean"))
+                EvalError::Formula(format!("#VALUE!: cannot treat text '{t}' as boolean"))
             }),
-            Self::Error(e) => Err(EvalError::Cell(e.clone())),
+            Self::Error(e) => Err(EvalError::Formula(e.clone())),
             Self::Ref(value) => value.as_bool(),
         }
     }
@@ -112,7 +118,7 @@ pub enum ArgValue {
 fn scalar_number(arg: &ArgValue) -> Result<f64, EvalError> {
     match arg {
         ArgValue::Scalar(v) => v.as_number(),
-        ArgValue::Range(_) => Err(EvalError::Formula(
+        ArgValue::Range(_) => Err(EvalError::Policy(
             "#VALUE!: expected scalar argument, found range".to_owned(),
         )),
     }
@@ -121,7 +127,7 @@ fn scalar_number(arg: &ArgValue) -> Result<f64, EvalError> {
 fn scalar_value(arg: &ArgValue, msg: &str) -> Result<Value, EvalError> {
     match arg {
         ArgValue::Scalar(v) => Ok(v.clone()),
-        ArgValue::Range(_) => Err(EvalError::Formula(msg.to_owned())),
+        ArgValue::Range(_) => Err(EvalError::Policy(msg.to_owned())),
     }
 }
 
@@ -150,7 +156,7 @@ fn count_numeric(args: &[ArgValue]) -> Result<usize, EvalError> {
     for value in aggregated(args) {
         match value.as_number() {
             Ok(_) => count += 1,
-            Err(EvalError::Cell(_)) => {}
+            Err(EvalError::Formula(_)) => {}
             Err(refused) => return Err(refused),
         }
     }
@@ -163,7 +169,7 @@ pub fn compare_values(left: &Value, right: &Value) -> Result<i32, EvalError> {
     match (left, right) {
         (Value::Ref(cell), other) => compare_values(cell, other),
         (other, Value::Ref(cell)) => compare_values(other, cell),
-        (Value::Error(e), _) | (_, Value::Error(e)) => Err(EvalError::Cell(e.clone())),
+        (Value::Error(e), _) | (_, Value::Error(e)) => Err(EvalError::Formula(e.clone())),
         (Value::Text(a), Value::Text(b)) => {
             Ok(a.to_ascii_lowercase().cmp(&b.to_ascii_lowercase()) as i32)
         }
@@ -219,7 +225,7 @@ fn match_numeric_expr(a: f64, expr: &str) -> bool {
 
 fn eval_if(args: &[ArgValue]) -> Result<Value, EvalError> {
     if !(2..=3).contains(&args.len()) {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Syntax(
             "#VALUE!: IF expects 2 or 3 arguments".to_owned(),
         ));
     }
@@ -235,7 +241,7 @@ fn eval_if(args: &[ArgValue]) -> Result<Value, EvalError> {
 
 fn eval_iferror(args: &[ArgValue]) -> Result<Value, EvalError> {
     let [first, fallback] = args else {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Syntax(
             "#VALUE!: IFERROR requires 2 arguments".to_owned(),
         ));
     };
@@ -248,29 +254,31 @@ fn eval_iferror(args: &[ArgValue]) -> Result<Value, EvalError> {
     })
 }
 
+fn sumif_range<'a>(arg: &'a ArgValue, position: &str) -> Result<&'a [Value], EvalError> {
+    match arg {
+        ArgValue::Range(cells) => Ok(cells),
+        // The range names a sheet the workbook does not have.
+        ArgValue::Scalar(Value::Error(e)) => Err(EvalError::Formula(e.clone())),
+        ArgValue::Scalar(_) => Err(EvalError::Syntax(format!(
+            "#VALUE!: SUMIF {position} argument must be a range"
+        ))),
+    }
+}
+
 fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     if !(2..=3).contains(&args.len()) {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Syntax(
             "#VALUE!: SUMIF expects 2 or 3 arguments".to_owned(),
         ));
     }
-    let ArgValue::Range(criteria_range) = &args[0] else {
-        return Err(EvalError::Formula(
-            "#VALUE!: SUMIF first argument must be a range".to_owned(),
-        ));
-    };
+    let criteria_range = sumif_range(&args[0], "first")?;
     let criterion = scalar_value(&args[1], "#VALUE!: SUMIF criterion must be scalar")?.resolved();
     if let Value::Error(e) = criterion {
         // Excel sums the cells that hold the same error, which is not supported.
-        return Err(EvalError::Formula(e));
+        return Err(EvalError::Policy(e));
     }
     let sum_range = if args.len() == 3 {
-        let ArgValue::Range(r) = &args[2] else {
-            return Err(EvalError::Formula(
-                "#VALUE!: SUMIF third argument must be a range".to_owned(),
-            ));
-        };
-        r
+        sumif_range(&args[2], "third")?
     } else {
         criteria_range
     };
@@ -291,7 +299,9 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
         "AVERAGE" => {
             let nums = flatten_numeric(args)?;
             if nums.is_empty() {
-                return Err(EvalError::Cell("#DIV/0!: AVERAGE of empty set".to_owned()));
+                return Err(EvalError::Formula(
+                    "#DIV/0!: AVERAGE of empty set".to_owned(),
+                ));
             }
             Ok(Value::Number(nums.iter().sum::<f64>() / nums.len() as f64))
         }
@@ -313,7 +323,7 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
         "IF" => eval_if(args),
         "IFERROR" => eval_iferror(args),
         "SUMIF" => eval_sumif(args),
-        _ => Err(EvalError::Formula(format!(
+        _ => Err(EvalError::Policy(format!(
             "#NAME?: unsupported function '{upper}'"
         ))),
     }
@@ -321,7 +331,7 @@ pub fn eval_function(upper: &str, args: &[ArgValue]) -> Result<Value, EvalError>
 
 fn eval_abs(args: &[ArgValue]) -> Result<Value, EvalError> {
     if args.len() != 1 {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Syntax(
             "#VALUE!: ABS expects 1 argument".to_owned(),
         ));
     }
@@ -330,7 +340,7 @@ fn eval_abs(args: &[ArgValue]) -> Result<Value, EvalError> {
 
 fn eval_round(args: &[ArgValue]) -> Result<Value, EvalError> {
     if args.len() != 2 {
-        return Err(EvalError::Formula(
+        return Err(EvalError::Syntax(
             "#VALUE!: ROUND expects 2 arguments".to_owned(),
         ));
     }
@@ -340,9 +350,7 @@ fn eval_round(args: &[ArgValue]) -> Result<Value, EvalError> {
     let rounded = (val * factor).round() / factor;
     if !rounded.is_finite() {
         // Excel still gives a number here, so `IFERROR` must not catch this.
-        return Err(EvalError::Formula(
-            "#NUM!: ROUND is out of range".to_owned(),
-        ));
+        return Err(EvalError::Policy("#NUM!: ROUND is out of range".to_owned()));
     }
     Ok(Value::Number(rounded))
 }

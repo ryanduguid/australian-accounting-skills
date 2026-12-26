@@ -105,6 +105,15 @@ jobs:
         # rustup reads the version from rust-toolchain.toml in this directory.
         run: rustup toolchain install
 
+      - name: Restore the dependency build cache
+        if: steps.version.outputs.build == 'true'
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: tools/accounting-skills
+          key: native
+          add-job-id-key: false
+          save-if: false
+
       - name: Build the plugin
         if: steps.version.outputs.build == 'true'
         run: cargo run --locked -- build-plugin-dist "$RUNNER_TEMP/plugin" --root "$GITHUB_WORKSPACE"
