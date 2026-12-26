@@ -79,11 +79,18 @@ def transcript_matches(transcript: str) -> list[str]:
         size = handle.seek(0, 2)
         handle.seek(max(0, size - TRANSCRIPT_TAIL))
         tail = handle.read().decode("utf-8", errors="replace")
-    found: dict[str, int] = {}
+    # Index every spelling once. A plural may also name another skill.
+    names: dict[str, list[str]] = {}
     for skill in skill_names():
-        last = [m.start() for m in pattern(skill).finditer(tail)]
-        if last:
-            found[skill] = last[-1]
+        for ending in ("", "s", "es"):
+            names.setdefault(skill + ending, []).append(skill)
+    # Match re.I for ASCII skill names, including its 4 extra Unicode letters.
+    if not tail.isascii():
+        tail = tail.translate(str.maketrans("İıſK", "iisk"))
+    found: dict[str, int] = {}
+    for match in re.finditer(r"[\w-]+", tail.lower()):
+        for skill in names.get(match[0], ()):
+            found[skill] = match.start()
     return sorted(found, key=lambda skill: (-found[skill], skill))
 
 
