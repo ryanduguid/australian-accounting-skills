@@ -82,7 +82,7 @@ fn compare_values_orders_as_excel_does() {
     ];
     for (left, right, expected) in cases {
         assert_eq!(
-            compare_values(&left, &right),
+            compare_values(&left, &right).expect("no error value"),
             expected,
             "{left:?} against {right:?}"
         );

@@ -258,7 +258,8 @@ pub fn verify_xlsx_bytes(bytes: &[u8]) -> Result<VerificationReport, String> {
             .push("missing mandatory DRAFT FOR HUMAN REVIEW banner in workbook".to_owned());
     }
 
-    let mut evaluator = WorkbookEvaluator::new(&state.grid);
+    let mut evaluator =
+        WorkbookEvaluator::new(&state.grid, sheets.iter().map(|(name, _)| name.as_str()));
     let mut formula_checks = Vec::new();
     for (coord, formula_text, cached) in &state.formulas {
         formula_checks.push(check_single_formula(

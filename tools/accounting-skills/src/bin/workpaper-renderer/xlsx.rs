@@ -244,10 +244,11 @@ fn populate_grid(
 }
 
 fn evaluate_formulas(
+    sheets: &[SheetData],
     grid: &BTreeMap<CellCoord, GridCell>,
     formulas: &[(CellCoord, String)],
 ) -> (EvalMap, Vec<FormulaCheck>, Vec<String>) {
-    let mut evaluator = WorkbookEvaluator::new(grid);
+    let mut evaluator = WorkbookEvaluator::new(grid, sheets.iter().map(|(name, ..)| name.as_str()));
     let mut eval_results = BTreeMap::new();
     let mut checks = Vec::new();
     let mut errors = Vec::new();
@@ -423,7 +424,7 @@ fn write_workbook_metadata(sheets: &[SheetData], files: &mut BTreeMap<String, Ve
 pub fn render_xlsx(wp: &Workpaper) -> Result<(Vec<u8>, VerificationReport), String> {
     let sheets = build_all_sheets(wp);
     let (grid, formulas) = populate_grid(&sheets);
-    let (eval_results, formula_checks, errors) = evaluate_formulas(&grid, &formulas);
+    let (eval_results, formula_checks, errors) = evaluate_formulas(&sheets, &grid, &formulas);
 
     let mut files = BTreeMap::new();
     write_workbook_metadata(&sheets, &mut files);
