@@ -2,12 +2,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::{
-    MAX_CHARS, MAX_KEYWORDS_BYTES, TRANSCRIPT_TAIL, compile_phrase, context, format_hook_output,
-    load_keywords, next_match, plural_suffix_len, prompt_matches, rules, run_mode,
-    transcript_matches,
+    MAX_CHARS, MAX_KEYWORDS_BYTES, TRANSCRIPT_TAIL, ascii_lowercase, compile_phrase, context,
+    format_hook_output, load_keywords, next_ascii_match, next_match, plural_suffix_len,
+    prompt_matches, rules, run_mode, transcript_matches,
 };
 use serde_json::{Map, Value, json};
-use std::{fs, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    fs,
+    path::{Path, PathBuf},
+};
 use tempfile::TempDir;
 
 fn canonical(root: &TempDir) -> PathBuf {
@@ -304,4 +308,162 @@ fn unix_rejects_non_utf8_skill_folder_and_directory_transcript() {
     let utf8_err = prompt_matches(&canonical(&root), &skills(&root), "alpha")
         .expect_err("non-utf8 skill folder must fail");
     assert!(utf8_err.to_string().contains("not UTF-8"), "{utf8_err}");
+}
+
+fn collect_ascii_hits(haystack: &str, phrase: &str) -> Vec<usize> {
+    let lower_haystack = ascii_lowercase(haystack);
+    let lower_phrase = ascii_lowercase(phrase);
+    let mut pos = 0;
+    let mut hits = Vec::new();
+    while let Some(start) =
+        next_ascii_match(lower_haystack.as_ref(), lower_phrase.as_ref(), &mut pos)
+    {
+        hits.push(start);
+    }
+    hits
+}
+
+fn collect_regex_hits(re: &fancy_regex::Regex, haystack: &str, empty_phrase: bool) -> Vec<usize> {
+    let mut pos = 0;
+    let mut hits = Vec::new();
+    while let Some(start) = next_match(re, haystack, &mut pos, empty_phrase).expect("match") {
+        hits.push(start);
+    }
+    hits
+}
+
+#[test]
+fn ascii_fast_path_matches_regex_for_all_repo_keywords_and_edge_cases() {
+    let keywords_path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../hooks/skill-keywords.json");
+    let raw = fs::read_to_string(&keywords_path).expect("read skill-keywords.json");
+    let keywords: BTreeMap<String, Vec<String>> =
+        serde_json::from_str(&raw).expect("parse skill-keywords.json");
+
+    let mut phrases: Vec<String> = Vec::new();
+    for (skill, extra) in &keywords {
+        phrases.push(skill.clone());
+        phrases.extend(extra.iter().cloned());
+    }
+    let synthetic = [
+        "",
+        " ",
+        "s",
+        "es",
+        "a",
+        "aa",
+        "a a",
+        "a_b",
+        "x/y",
+        "FOO-Bar",
+        "mixed Case",
+        "dot.star+plus?(q)[a]{1}|b^c$d\\e",
+    ];
+    phrases.extend(synthetic.into_iter().map(str::to_owned));
+
+    let haystacks = [
+        "",
+        "a",
+        "s",
+        "es",
+        "ss",
+        "sss",
+        "!s!",
+        "-",
+        "_",
+        "  ",
+        "---",
+        "a a a",
+        "aa aa",
+        "bas bases bass basS BASES basesx basil",
+        "CHECK BAS, GST, CGT, R&D TAX INCENTIVE, AND APP 1.7!",
+        "app 1x7 APP 1.7 app 1.7s app 1.7es",
+        "pre-tax tax-free tax_id tax2 2tax taxes TAXES! (TAX)",
+        "fbt-like fbt2 FBT FBTes fbtS",
+        "a_b a_bs a_bes a_b-c x/y x/ys x/yes x/y2",
+        "foo-bar FOO-BAR foo-bars FOO-BARES x-foo-bar foo-bar-x",
+        "dot.star+plus?(q)[a]{1}|b^c$d\\e dotXstar+plus?(q)[a]{1}|b^c$d\\e",
+        "mixed case MIXED CASES Mixed  Case",
+        "bas-preparation BAS-PREPARATIONs AU-DIV-293 division 7a div7as section 100as",
+        "buy-back buy-backs share buy-back non-commercial losses non-commercial loss",
+        "aml/ctf ml/tf risk assessment r&d tax incentive",
+    ];
+
+    assert_eq!(keywords.len(), 130, "expected 130 skills in keywords file");
+    for phrase in &phrases {
+        assert!(phrase.is_ascii(), "expected ASCII phrase: {phrase:?}");
+        let re = compile_phrase(phrase).expect("compile phrase");
+        for haystack in haystacks {
+            assert_eq!(
+                collect_ascii_hits(haystack, phrase),
+                collect_regex_hits(&re, haystack, phrase.is_empty()),
+                "mismatch for phrase={phrase:?} haystack={haystack:?}"
+            );
+        }
+    }
+    let mut past_end = 5;
+    assert_eq!(next_ascii_match("abc", "a", &mut past_end), None);
+    let mut at_end = 3;
+    assert_eq!(next_ascii_match("abc", "a", &mut at_end), None);
+}
+
+#[test]
+fn ascii_fast_path_and_unicode_fallback_cover_prompt_and_compact() {
+    let root = fixture_root(
+        &[
+            ("bas-preparation", "R <!-- rule: no-lodgement -->\n"),
+            ("caf\u{00e9}-review", "R <!-- rule: no-lodgement -->\n"),
+            ("kelvin-check", "R <!-- rule: no-lodgement -->\n"),
+        ],
+        json!({
+            "bas-preparation": ["BAS", "tax"],
+            "caf\u{00e9}-review": ["caf\u{00e9}"],
+            "kelvin-check": ["kilo"],
+        }),
+    );
+    let root_dir = canonical(&root);
+    let skills_dir = skills(&root);
+
+    // ASCII prompt + non-ASCII keyword falls back cleanly without false hits.
+    assert_eq!(
+        prompt_matches(&root_dir, &skills_dir, "Check BASES and taxes").expect("ascii prompt"),
+        ["bas-preparation"]
+    );
+    // Non-ASCII prompt + ASCII keyword matches Kelvin sign (U+212A) via regex fallback.
+    assert_eq!(
+        prompt_matches(&root_dir, &skills_dir, "\u{212a}ilo check").expect("unicode prompt"),
+        ["kelvin-check"]
+    );
+    // Non-ASCII keyword matches non-ASCII prompt.
+    assert_eq!(
+        prompt_matches(&root_dir, &skills_dir, "CAF\u{00c9} time").expect("accented prompt"),
+        ["caf\u{00e9}-review"]
+    );
+    // Huge 1 MiB ASCII prompt still matches accurately.
+    let huge_prompt = format!("{} BAS", "x ".repeat(TRANSCRIPT_TAIL as usize / 2));
+    assert_eq!(
+        prompt_matches(&root_dir, &skills_dir, &huge_prompt).expect("huge prompt"),
+        ["bas-preparation"]
+    );
+
+    // ASCII transcript with non-ASCII skill name tests both branches in transcript_matches.
+    let ascii_transcript = root.path().join("ascii.jsonl");
+    fs::write(&ascii_transcript, "BAS-PREPARATION then bas-preparations\n")
+        .expect("write ascii transcript");
+    assert_eq!(
+        transcript_matches(&skills_dir, ascii_transcript.to_str().expect("path"))
+            .expect("ascii transcript"),
+        ["bas-preparation"]
+    );
+
+    // Non-ASCII / malformed-UTF-8 transcript falls back cleanly to regex.
+    let bad_utf8 = root.path().join("bad-utf8.jsonl");
+    let mut raw = b"bad \xff \xfe kelvin-check ".to_vec();
+    raw.extend_from_slice("CAF\u{00c9}-review".as_bytes());
+    fs::write(&bad_utf8, raw).expect("write malformed transcript");
+    assert_eq!(
+        transcript_matches(&skills_dir, bad_utf8.to_str().expect("path"))
+            .expect("malformed transcript"),
+        ["caf\u{00e9}-review", "kelvin-check"]
+    );
 }
