@@ -28,7 +28,7 @@ fn index(files: &mut Files) -> Result<()> {
         r"(?:com|org|net|gov|edu|dev|app|test|example|invalid|xyz|info|online|site|biz|cloud|",
         r"(?!md|rs|pq|ts)[a-z]{2})\b|",
         r"\b(?:readme|changelog|homepage|documentationurl|privacypolicyurl|supporturl|",
-        r"author\.url|repository field)\b|(?-i:(?:^|[^\w-])LICENSE\b)",
+        r"author\.url|repository[^a-z0-9]+field)\b|(?-i:(?:^|[^\w-])LICENSE\b)",
     ))?;
     let mut sources = BTreeMap::new();
     for (path, bytes) in files.iter_mut() {
@@ -145,10 +145,33 @@ fn site_name(address: &str) -> Option<&'static str> {
     })
 }
 
+// After JSON validation, each colon outside a string marks one member.
+// A map drops earlier duplicate keys, even inside arrays of objects.
+fn members(json: &[u8]) -> usize {
+    let mut bytes = json.iter();
+    let mut quoted = false;
+    let mut count = 0;
+    while let Some(byte) = bytes.next() {
+        match byte {
+            b'\\' => {
+                bytes.next();
+            }
+            b'"' => quoted = !quoted,
+            b':' if !quoted => count += 1,
+            _ => {}
+        }
+    }
+    count
+}
+
 fn check(path: &str, bytes: &[u8], forbidden: &Regex) -> Result<()> {
     let decoded;
-    let text = if path.ends_with(".json") {
+    let text = if super::extension(path) == "json" {
         let mut data: Value = serde_json::from_slice(bytes)?;
+        let rendered = data.to_string();
+        if members(bytes) != members(rendered.as_bytes()) {
+            return Err(format!("{path} contains duplicate JSON keys").into());
+        }
         if path == MANIFEST {
             let keys = data.as_object_mut().ok_or("invalid plugin.json")?;
             for field in [
@@ -166,8 +189,10 @@ fn check(path: &str, bytes: &[u8], forbidden: &Regex) -> Result<()> {
                     return Err(format!("{path} has an invalid {field} link").into());
                 }
             }
+            decoded = data.to_string();
+        } else {
+            decoded = rendered;
         }
-        decoded = data.to_string();
         &decoded
     } else {
         std::str::from_utf8(bytes)?
@@ -316,6 +341,8 @@ mod tests {
             ("skills/b/SKILL.md", "Check the homepage field."),
             ("skills/b/SKILL.md", "See author.url."),
             ("skills/b/SKILL.md", "See the repository field."),
+            ("skills/b/SKILL.md", "See the `repository` field."),
+            ("skills/b/SKILL.md", "Read the **repository**\nfield."),
             ("skills/b/SKILL.md", "See `LICENSE`."),
             ("skills/b/SKILL.md", "See example.xyz."),
             ("skills/b/SKILL.md", "See //example.com/path"),
@@ -333,5 +360,25 @@ mod tests {
             assert_eq!(bad, before);
         }
         Ok(())
+    }
+
+    #[test]
+    fn duplicate_keys_cannot_hide_an_address() -> Result<()> {
+        let path = "skills/b/sources.json";
+        for data in [
+            r#"{"description":"https://example.org","description":"OK"}"#,
+            r#"{"nested":[{"url":"example\u002eorg","\u0075rl":"OK"}]}"#,
+        ] {
+            let mut files = Files::from([
+                ("README.md".into(), b"Listing".to_vec()),
+                (path.into(), data.as_bytes().to_vec()),
+            ]);
+            let unchanged = files.clone();
+            let error = prepare(&mut files).expect_err("duplicate key");
+            assert!(error.to_string().contains("duplicate"), "{error}");
+            assert_eq!(files, unchanged);
+        }
+        let literal = br#"{"quote":"a \"key\": value","time":"12:34","path":"a\\b","list":[{"a":1},{"a":2}]}"#;
+        prepare(&mut Files::from([(path.into(), literal.to_vec())]))
     }
 }
