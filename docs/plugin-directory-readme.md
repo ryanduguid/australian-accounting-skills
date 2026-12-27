@@ -16,6 +16,6 @@ Describe the task and period, then ask what evidence the skill needs. Use fabric
 
 Match each source code in a workpaper to the source index below. Some entries point to a dated citation record. Follow the named source in that record and check the version and period before relying on it.
 
-For help, [open an issue](https://github.com/ryanduguid/australian-accounting-skills/issues) with a fictional example. Keep client records and credentials private. Report security concerns privately as [SECURITY.md](SECURITY.md) describes.
+For help, [open an issue](https://github.com/ryanduguid/australian-accounting-skills/issues) with a fictional example. Keep client records and credentials private. [Report security concerns privately](https://github.com/ryanduguid/australian-accounting-skills/security/advisories/new) as [SECURITY.md](SECURITY.md) describes.
 
 [Source and releases](https://github.com/ryanduguid/australian-accounting-skills) · [Disclaimer](DISCLAIMER.md) · [Privacy](PRIVACY.md) · [Licence](LICENSE) · [Notices](NOTICE)
