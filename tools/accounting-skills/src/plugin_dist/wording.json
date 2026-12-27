@@ -2483,5 +2483,13 @@
     "edits": [
       [1, "the released classifier in [Tax calculators](#tax-calculators) is available", "a classifier result from [Tax calculators](#tax-calculators) is supplied"]
     ]
+  },
+  {
+    "paths": [
+      "skills/au-car-expenses/SKILL.md"
+    ],
+    "edits": [
+      [1, "check it before step 2 with the site's [vehicle classifier]", "before step 2 review any supplied result from the site's [vehicle classifier]"]
+    ]
   }
 ]
