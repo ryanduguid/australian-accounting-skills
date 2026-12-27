@@ -249,6 +249,15 @@ fn the_build_refuses_a_missing_path_and_an_executable_file() {
 }
 
 #[test]
+fn duplicate_manifest_keys_are_rejected_before_the_server_is_removed() {
+    let input = br#"{"version":"1.0.0","mcpServers":{"name":"first","\u006eame":"last"}}"#;
+    assert_eq!(
+        manifest(input).unwrap_err().to_string(),
+        ".claude-plugin/plugin.json contains duplicate JSON keys"
+    );
+}
+
+#[test]
 fn manifest_drops_only_the_mcp_servers_and_refuses_an_unknown_component() {
     let source = br#"{"$schema": "s", "name": "n", "version": "2.0.0", "skills": "./.claude/skills", "keywords": ["a"], "mcpServers": {}}"#;
     let shipped = String::from_utf8(manifest(source).unwrap()).unwrap();

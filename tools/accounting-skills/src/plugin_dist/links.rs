@@ -164,14 +164,19 @@ fn members(json: &[u8]) -> usize {
     count
 }
 
+pub(super) fn check_keys(path: &str, bytes: &[u8], rendered: &[u8]) -> Result<()> {
+    if members(bytes) != members(rendered) {
+        return Err(format!("{path} contains duplicate JSON keys").into());
+    }
+    Ok(())
+}
+
 fn check(path: &str, bytes: &[u8], forbidden: &Regex) -> Result<()> {
     let decoded;
     let text = if super::extension(path) == "json" {
         let mut data: Value = serde_json::from_slice(bytes)?;
         let rendered = data.to_string();
-        if members(bytes) != members(rendered.as_bytes()) {
-            return Err(format!("{path} contains duplicate JSON keys").into());
-        }
+        check_keys(path, bytes, rendered.as_bytes())?;
         if path == MANIFEST {
             let keys = data.as_object_mut().ok_or("invalid plugin.json")?;
             for field in [

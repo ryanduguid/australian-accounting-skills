@@ -168,6 +168,7 @@ fn plain_version(version: &str) -> bool {
 /// with the skills at `./skills`.
 pub fn manifest(bytes: &[u8]) -> Result<Vec<u8>> {
     let mut manifest: Map<String, Value> = serde_json::from_slice(bytes)?;
+    links::check_keys(MANIFEST, bytes, &serde_json::to_vec(&manifest)?)?;
     manifest.shift_remove("mcpServers");
     if let Some(key) = manifest
         .keys()
