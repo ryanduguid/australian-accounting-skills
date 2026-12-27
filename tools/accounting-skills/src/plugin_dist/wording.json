@@ -1,0 +1,1468 @@
+[
+  {
+    "paths": [
+      ".claude-plugin/plugin.json"
+    ],
+    "edits": [
+      [1, "  \"documentationUrl\": \"https://github.com/ryanduguid/australian-accounting-skills/blob/main/docs/installation.md\",", "  \"documentationUrl\": \"https://github.com/ryanduguid/australian-accounting-skills/blob/claude-plugin/README.md\","],
+      [1, "  \"$schema\": \"https://anthropic.com/claude-code/plugin.schema.json\",\n", ""]
+    ]
+  },
+  {
+    "paths": [
+      "PRIVACY.md"
+    ],
+    "edits": [
+      [1, "- **The bundled MCP server** (`aus-accounting-mcp`) invokes the installed native executable on `PATH` (targeting `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly with no Python, `uv` or Git requirement). It runs locally over stdio; its results go back to your agent and so to the model provider. The earlier `v0.18.0` release instead uses `uvx` to build Python `aus-accounting-mcp` 0.17.2 from its pinned release commit on GitHub, with its dependencies (and, on x86-64 Windows and Linux, `australian-tax-calculators`) from PyPI, when your agent first starts it.\n- **Tax calculators** receive from the skills only amounts, dates and the facts each command takes, never a client's name, address, TFN, ABN or other identifier. The one exception is `au-not-for-profit`, which gives the client's own ABN, a public identifier, to the local `charity-check` command after checking its 11 digits and check digit; it never goes to a remote calculator, a URL or a log.\n- **The plugin's hooks** read the skill files and, after compaction, the end of the session transcript on your machine, and add matching skills' rules to the conversation. They make no network request.\n", "- **Workpapers** should contain only the amounts, dates and facts needed for review. Do not send client identifiers to external services. Keep checks that need an identifier in the firm’s approved records.\n"]
+    ]
+  },
+  {
+    "paths": [
+      "commands/bas-prep.md",
+      "commands/cgt-workpaper.md",
+      "commands/depreciation-check.md",
+      "commands/div7a-review.md",
+      "commands/fbt-scan.md",
+      "commands/individual-return.md",
+      "commands/land-tax-duty.md",
+      "commands/stp-finalise.md",
+      "commands/super-check.md",
+      "commands/trust-distribution.md"
+    ],
+    "edits": [
+      [1, "`$ARGUMENTS`", "the request"],
+      [1, "To package the finished structured workpaper into a draft `.xlsx` (with formula verification), `.docx` or `.pdf` pack in a firm-approved secure location, run `workpaper-renderer render`.", "Where a draft workbook, document or PDF is required, keep it in a firm-approved secure location and verify workbook formulas."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md"
+    ],
+    "edits": [
+      [1, ", a release `aus-accounting-mcp` 0.17.2 also accepts for its tax worksheets. On x86-64 Windows and Linux, installing `aus-accounting-mcp` also installs a 2.3 release of the calculators, 2.3.2 or later, which may not be this one. This skill uses the separately installed, verified `australian-tax-calculators` release described below. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS`, and verify both before extracting anything:\n\n```text\ngh release download australian-tax-calculators/v2.3.7 --repo ryanduguid/australian-accounting --pattern SHA256SUMS --pattern <archive>\ngh attestation verify SHA256SUMS --repo ryanduguid/australian-accounting --source-ref refs/tags/australian-tax-calculators/v2.3.7 --source-digest a70220fdcf2f1a6fcc36288c408b2882f169e4d0 --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\nsha256sum --check --ignore-missing SHA256SUMS\ngh attestation verify <archive> --repo ryanduguid/australian-accounting --source-ref refs/tags/australian-tax-calculators/v2.3.7 --source-digest a70220fdcf2f1a6fcc36288c408b2882f169e4d0 --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\n```\n\nStop if any of the 4 fails. On another platform, build the tagged commit from its lock file with Rust 1.99 or later, into a tool directory of its own; `cargo install --list --root <tool-dir>` must show `australian-tax-calculators v2.3.7` with that commit in its source:\n\n```text\ncargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev a70220fdcf2f1a6fcc36288c408b2882f169e4d0 australian-tax-calculators\n```\n\nRun it by its full path, the extracted `australian-tax-calculators` or `<tool-dir>/bin/australian-tax-calculators` (`.exe` on Windows), never one found on `PATH`, as other builds also report 2.3.7; check that `--version` prints exactly `australian-tax-calculators 2.3.7`, and pass `--refusal-json` after the command so a refusal (exit 2) prints its code. Use this local executable; a remote calculator is used only where the user has explicitly permitted that call for this question, on fabricated or firm-approved inputs, and never as a fallback when a local tool refuses.", ". Treat the named checks as evidence to review in supplied workpapers. Do not run software or send data to a service. Complete the written method even if a result is available. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer.\n\nCheck that a supplied result came from the verified local release. Accept a remote check only with explicit permission for this question and fabricated or firm-approved inputs, never as a fallback after a local refusal."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-partnership-tax/SKILL.md",
+      "skills/au-trust-distributions/SKILL.md",
+      "skills/au-trust-losses/SKILL.md"
+    ],
+    "edits": [
+      [1, " It is installed separately, and `pip` does not install it: PyPI holds the earlier Python release. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS` and verify both before extracting anything:\n\n```text\ngh release download solomons-sword/v1.0.0 --repo ryanduguid/australian-accounting --pattern SHA256SUMS --pattern <archive>\ngh attestation verify SHA256SUMS --repo ryanduguid/australian-accounting --source-ref refs/tags/solomons-sword/v1.0.0 --source-digest 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\nsha256sum --check --ignore-missing SHA256SUMS\ngh attestation verify <archive> --repo ryanduguid/australian-accounting --source-ref refs/tags/solomons-sword/v1.0.0 --source-digest 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\n```\n\nStop if any of the 4 fails. On another platform, build the tagged commit from its lock file with Rust 1.99 or later, into a tool directory of its own; `cargo install --list --root <tool-dir>` must show `solomons-sword v1.0.0` with that commit in its source:\n\n```text\ncargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b solomons-sword\n```\n\nRun it by its full path, the extracted `solomons-sword` or `<tool-dir>/bin/solomons-sword` (`.exe` on Windows), never one found on `PATH`, as other builds also report 1.0.0; check that `--version` prints exactly `solomons-sword 1.0.0`. Each JSON command reads one JSON object on stdin and prints one JSON result, with amounts as decimal strings; an invalid or refused request exits 2 and writes `error: <reason>` to stderr. ", ". Treat the named checks as evidence to review in supplied workpapers. Do not run software or send data to a service. Complete the written method even if a result is available. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer.\n\nCheck that the supplied result came from the verified local release. "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, ", a release `aus-accounting-mcp` 0.17.2 also accepts for its tax worksheets. On x86-64 Windows and Linux, installing `aus-accounting-mcp` also installs a 2.3 release of the calculators, 2.3.2 or later, which may not be this one. This skill uses the separately installed, verified `australian-tax-calculators` release described below. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS`, and verify both before extracting anything:\n\n```text\ngh release download australian-tax-calculators/v2.3.7 --repo ryanduguid/australian-accounting --pattern SHA256SUMS --pattern <archive>\ngh attestation verify SHA256SUMS --repo ryanduguid/australian-accounting --source-ref refs/tags/australian-tax-calculators/v2.3.7 --source-digest a70220fdcf2f1a6fcc36288c408b2882f169e4d0 --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\nsha256sum --check --ignore-missing SHA256SUMS\ngh attestation verify <archive> --repo ryanduguid/australian-accounting --source-ref refs/tags/australian-tax-calculators/v2.3.7 --source-digest a70220fdcf2f1a6fcc36288c408b2882f169e4d0 --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\n```\n\nStop if any of the 4 fails. On another platform, build the tagged commit from its lock file with Rust 1.99 or later, into a tool directory of its own; `cargo install --list --root <tool-dir>` must show `australian-tax-calculators v2.3.7` with that commit in its source:\n\n```text\ncargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev a70220fdcf2f1a6fcc36288c408b2882f169e4d0 australian-tax-calculators\n```\n\nRun it by its full path, the extracted `australian-tax-calculators` or `<tool-dir>/bin/australian-tax-calculators` (`.exe` on Windows), never one found on `PATH`, as other builds also report 2.3.7; check that `--version` prints exactly `australian-tax-calculators 2.3.7`, and pass `--refusal-json` so a refusal (exit 2) prints its code. Use this local executable; a remote calculator is used only where the user has explicitly permitted that call for this question, on fabricated or firm-approved inputs, and never as a fallback when a local tool refuses.", ". Treat the named checks as evidence to review in supplied workpapers. Do not run software or send data to a service. Complete the written method even if a result is available. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer.\n\nCheck that a supplied result came from the verified local release. Accept a remote check only with explicit permission for this question and fabricated or firm-approved inputs, never as a fallback after a local refusal."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/sources.json",
+      "skills/au-asic-company-changes/sources.json",
+      "skills/au-ato-penalties-interest/sources.json",
+      "skills/au-capital-gains/sources.json",
+      "skills/au-car-expenses/sources.json",
+      "skills/au-company-tax/sources.json",
+      "skills/au-depreciation-schedule/sources.json",
+      "skills/au-division-293/sources.json",
+      "skills/au-division-296/sources.json",
+      "skills/au-employee-share-schemes/sources.json",
+      "skills/au-etp-redundancy/sources.json",
+      "skills/au-final-pay-lsl-review/sources.json",
+      "skills/au-financial-statements/sources.json",
+      "skills/au-foreign-income/sources.json",
+      "skills/au-foreign-pensions/sources.json",
+      "skills/au-gst-property/sources.json",
+      "skills/au-individual-return/sources.json",
+      "skills/au-land-tax/sources.json",
+      "skills/au-lump-sum-arrears/sources.json",
+      "skills/au-main-residence/sources.json",
+      "skills/au-medicare-review/sources.json",
+      "skills/au-mit-amit-trustee/sources.json",
+      "skills/au-non-commercial-losses/sources.json",
+      "skills/au-nonresident-cgt/sources.json",
+      "skills/au-not-for-profit/sources.json",
+      "skills/au-payg-instalment-variation/sources.json",
+      "skills/au-payroll-review/sources.json",
+      "skills/au-payroll-tax-states/sources.json",
+      "skills/au-professional-firm-profits/sources.json",
+      "skills/au-psi-review/sources.json",
+      "skills/au-rd-incentive/sources.json",
+      "skills/au-rental-property/sources.json",
+      "skills/au-sapto/sources.json",
+      "skills/au-small-business-cgt/sources.json",
+      "skills/au-small-business-income-offset/sources.json",
+      "skills/au-smsf-death-benefits/sources.json",
+      "skills/au-smsf-year-end/sources.json",
+      "skills/au-super-contribution-caps/sources.json",
+      "skills/au-super-guarantee-charge/sources.json",
+      "skills/au-tax-residency/sources.json",
+      "skills/au-transfer-duty/sources.json",
+      "skills/au-working-holiday-makers/sources.json",
+      "skills/bas-preparation/sources.json",
+      "skills/coal-lsl-levy/sources.json",
+      "skills/fbt-annual-workflow/sources.json",
+      "skills/fuel-tax-credits/sources.json",
+      "skills/plant-and-equipment-costing/sources.json",
+      "skills/stp-finalisation/sources.json",
+      "skills/workers-compensation-premium/sources.json",
+      "skills/year-end-workpapers/sources.json"
+    ],
+    "edits": [
+      [2, "https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.7", "https://api.github.com/repos/ryanduguid/australian-accounting/releases/496931843"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/statement-to-csv/SKILL.md"
+    ],
+    "edits": [
+      [1, "Do this arithmetic with `accounting-skills statement-check` from the repository's [native tooling](https://github.com/ryanduguid/australian-accounting-skills/tree/main/tools/accounting-skills) when it is installed, which `accounting-skills statement-check` run without a file shows by printing `usage: accounting-skills statement-check FILE`. Otherwise record the checker as not run, tie out by hand and tell the operator how to get it: no release is published, so it is built from source with `cargo install --locked --path tools/accounting-skills` in a checkout of that repository, which needs Rust 1.99 or newer. Do not install it yourself, and do not describe what it would have found. ", "Compare this arithmetic with any supplied result from `accounting-skills statement-check` in the repository's [native tooling](https://github.com/ryanduguid/australian-accounting-skills/tree/main/tools/accounting-skills). Otherwise record the checker as not run, tie out by hand and do not describe what it would have found. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer. "],
+      [1, "Run `accounting-skills statement-check <file>` and quote its output unchanged in the workpaper.", "Quote any supplied checker output unchanged in the workpaper."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-clearing-account-tieout/SKILL.md"
+    ],
+    "edits": [
+      [1, "Verify whether the local deterministic `close-control` executable is installed (`close-control --version`) and supports `clearing-tieout` (`close-control clearing-tieout --help`; ", "Check that the recorded `close-control` version supports `clearing-tieout` ("],
+      [1, "Only when approved by the operator may they install or build from their vetted release or checked-out `packages/monthly-close-control-plane` directory (`cargo install --locked --path .`, Rust `1.99` or newer; installing downloads crates). ", "Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer. "],
+      [1, "4. **Execute `close-control clearing-tieout`, check coverage completeness and interpret exits fail-closed.**\n   Run inside an approved local folder outside any checkout:\n   ```text\n   close-control clearing-tieout --input <input.json> --out-json <workpaper.json> --out-md <workpaper.md>\n   ```\n", "4. **Review `close-control clearing-tieout`, check coverage completeness and interpret exits fail-closed.**\n   Check the supplied JSON and Markdown workpapers against the input JSON in an approved local folder outside any checkout.\n"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-inter-entity-loan-reconciliation/SKILL.md"
+    ],
+    "edits": [
+      [1, "Run `close-control --version` and `close-control inter-entity-tieout --help` inside the practitioner environment before building tie-out JSON. ", "Confirm that the practitioner has supplied version and capability evidence for `close-control inter-entity-tieout` before building tie-out JSON. "],
+      [1, "   - Run:\n     ```text\n     close-control inter-entity-tieout --input <sanitised-input.json> --out-json <workpaper.json> --out-md <workpaper.md>\n     ```\n", "   - Check the supplied `close-control inter-entity-tieout` JSON and Markdown workpapers against the sanitised input JSON.\n"],
+      [1, "the installed binary", "the binary in use"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/month-end-close/SKILL.md"
+    ],
+    "edits": [
+      [1, "Run it when `close-control --version` shows it is installed and both trial balances are in the canonical CSV ", "Review the supplied result when both trial balances use the canonical CSV "],
+      [1, "if it is missing, and if the tool is missing tell the operator how to get it: no release is published, so it is built from source with `cargo install --locked --path .` in `packages/monthly-close-control-plane` of an accounting-review-pipeline checkout, which needs Rust 1.99 or newer. Do not install it yourself, and do not describe what it would have found.", "if it is missing and do not describe what the tool would have found. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "The engine is\na Rust binary and `pip` does not install it. When installation is approved, build the\nidentical revision and package from its lock file with Rust 1.99 or later, into a tool\ndirectory of its own:\n\n```text\ncargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev a5a56e5e126c6d8eabb6341cbba2f2a18e0c3d7b the-wip-tally\n```\n\nVerify the installed revision before relying on it: `cargo install --list --root <tool-dir>`\nmust show `the-wip-tally v1.0.0` with that commit in its source. Run the engine by its\nfull path, `<tool-dir>/bin/wip-tally` (`wip-tally.exe` on Windows), for `--version` and\n`schedule` alike, never a `wip-tally` found on `PATH`: other builds also report 1.0.0, and\nthe retired Python package installed a `wip-tally` too. `--version` must print\n`wip-tally 1.0.0`. An installation ", "Require evidence for that exact source revision and `the-wip-tally v1.0.0`. Other builds also report 1.0.0 and the retired Python package used the same name. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer. A version "],
+      [1, "Run `wip-tally schedule` on that file in the approved environment, calling the pinned binary by its full path as set out below.", "Require a reviewed schedule for that exact file from the approved environment and verify its provenance as set out below."],
+      [1, "If the CLI is not installed, stop and ask rather than hand-calculating.", "If the schedule is missing, stop and ask. Do not calculate it by hand."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-ai-governance-tpb-privacy/SKILL.md"
+    ],
+    "edits": [
+      [1, "When the repository's local `accounting-skills` binary is already installed, an operator can run `accounting-skills pii-check <file>` offline ", "Where the firm supplies a local offline privacy check, an operator may use it "],
+      [1, "do not install it yourself, and a pass", "a pass"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-client-rules-profile/SKILL.md"
+    ],
+    "edits": [
+      [1, "Coordinate downstream checks through documented local tools when installed (such as the bundled Python MCP server `aus-accounting-mcp` `0.17.2`, `close-control` for Trial Balance CSVs and `review-ready` for assembled workpaper folders)", "Review documented results for trial balances and assembled workpapers"],
+      [1, "plugin installation", "plugin folder"],
+      [1, "a fresh installation", "a new copy"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-cpi-rent-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Data downloads section", "section for data files"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aasb-standards-reference/SKILL.md"
+    ],
+    "edits": [
+      [1, "allowed download, display", "allowed saving a local copy, display"],
+      [1, "download date", "retrieval date"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/marketplace-settlements/SKILL.md"
+    ],
+    "edits": [
+      [1, "the person who downloaded it", "the person who obtained it"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-ato-account-reconciliation/SKILL.md"
+    ],
+    "edits": [
+      [1, "downloaded from", "obtained from"],
+      [1, "The downloaded column headings", "The exported column headings"],
+      [1, "downloads of", "exports of"],
+      [7, "download", "export"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-tax-agent-obligations/SKILL.md"
+    ],
+    "edits": [
+      [2, "downloaded from", "obtained from"],
+      [2, "download date", "retrieval date"],
+      [1, "can download it", "can obtain it"],
+      [1, "downloads separate lists", "obtains separate lists"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/myob-exports/SKILL.md"
+    ],
+    "edits": [
+      [1, "download location", "original location"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-client-email-triage/SKILL.md"
+    ],
+    "edits": [
+      [1, "installed list", "list of available skills"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-practice-register-reconciliation/SKILL.md"
+    ],
+    "edits": [
+      [1, "):\n     ```text\n     close-control entity-register --input <immutable-validated-snapshot.json> --out-json <staged-workpaper.json> --out-md <staged-workpaper.md>\n     ```\n", "). Check the supplied `close-control entity-register` workpapers against the immutable input snapshot.\n"],
+      [1, "Run `close-control --version` and `close-control entity-register --help` in the practitioner environment", "Confirm the version and capabilities of `close-control entity-register` in the practitioner environment"],
+      [1, "stage `--out-json` and `--out-md`", "stage the JSON and Markdown outputs"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/xero-exports/references/debtor-review.md"
+    ],
+    "edits": [
+      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom an Accounting Review Pipeline checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "review the supplied verifier result or\nperform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\n"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-tax-research/SKILL.md"
+    ],
+    "edits": [
+      [1, "`fadden search define` with `--follow`", "The definition search with reference tracing enabled"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-short-stay-accommodation/SKILL.md"
+    ],
+    "edits": [
+      [1, "first used or installed", "first used or put in place"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/wip-over-under-billing/sources.json"
+    ],
+    "edits": [
+      [1, "Cargo.lock", "the Rust dependency lockfile"],
+      [1, "README disclaimer layout", "layout of the introductory disclaimer"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-franking-account/sources.json"
+    ],
+    "edits": [
+      [1, "README wording", "introductory wording"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-clearing-account-tieout/sources.json",
+      "skills/au-inter-entity-loan-reconciliation/sources.json",
+      "skills/au-practice-register-reconciliation/sources.json"
+    ],
+    "edits": [
+      [1, "the installed executable", "the executable in use, including its"],
+      [1, "Verify the executable in use, including its version and schema at use time.", "Verify the executable version and schema at use time."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/SKILL.md",
+      "skills/au-xero-mcp-safety-guardrails/sources.json"
+    ],
+    "edits": [
+      [1, "au-xero-mcp-safety-guardrails", "au-xero-connector-safety-guardrails"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-ato-correspondence-triage/sources.json"
+    ],
+    "edits": [
+      [2, "https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/au-ato-correspondence-triage/sources.json#L202"],
+      [1, "the installed release", "the release in use"],
+      [2, "aus-accounting-mcp", "Australian Accounting Model Context Protocol server"],
+      [1, "MCP contract", "accounting server contract"],
+      [1, "Verify the release in use and version at use time.", "Verify the release and version at use time."]
+    ]
+  },
+  {
+    "paths": [
+      "NOTICE"
+    ],
+    "edits": [
+      [1, "gunba/australian-legal-mcp", "gunba, Australian Legal Model Context Protocol project"],
+      [1, "william-laverty/ato-mcp", "william-laverty, ATO Model Context Protocol project"],
+      [1, "no ato-mcp code", "no code from that project"],
+      [1, "no code from that project, schemas, prompts or prose were used.", "no code, schemas, prompts or prose from that project were used."],
+      [1, "f900398e92d509031402534eac1803b45f376a21", "f900398e92d509031402534eac1803b45f376a21 (https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/NOTICE#L51)"],
+      [1, "aa0d341bbca4", "aa0d341bbca4 (https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/NOTICE#L68)"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-health-check/SKILL.md"
+    ],
+    "edits": [
+      [1, "Orchestrate documented local tools only when already installed rather than duplicating calculation or validation code: the bundled Python MCP server `aus-accounting-mcp` ", "Review any supplied results from the Python accounting server "],
+      [1, "Delegate ABN modulus-89 checksum validation to `aus-accounting-mcp` (`validate_abn`) where available.", "Check supplied ABN modulus-89 checksum results (`validate_abn`) where available."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-ato-correspondence-triage/SKILL.md"
+    ],
+    "edits": [
+      [1, "call `aus-accounting-mcp`'s", "check the supplied accounting server results for"],
+      [1, "the `aus-accounting-mcp` deadline tool contracts", "the accounting server deadline tool contracts"],
+      [1, "Native `aus-accounting-mcp` tool contracts", "Native accounting server tool contracts"],
+      [1, "the MCP server is unavailable", "the accounting server is unavailable"],
+      [1, "The bundled Python server 0.17.2", "The separate Python server 0.17.2"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/tax-invoice-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Run the local check digit test first whenever", "Check the local check digit result first whenever"],
+      [1, "the `validate_abn` or `validate_acn` tool of the bundled `aus-accounting-mcp` server, which runs locally", "a supplied `validate_abn` or `validate_acn` result from the local accounting server"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "[`australian-tax-calculators` 2.3.7](https://github.com/ryanduguid/australian-accounting/releases/tag/australian-tax-calculators/v2.3.7) ([source at its tagged commit](https://github.com/ryanduguid/australian-accounting/tree/a70220fdcf2f1a6fcc36288c408b2882f169e4d0/packages/australian-tax-calculators))", "[Australian Tax Calculators 2.3.7](https://api.github.com/repos/ryanduguid/australian-accounting/releases/496931843) ([source at its tagged commit](https://github.com/ryanduguid/australian-accounting/tree/a70220fdcf2f1a6fcc36288c408b2882f169e4d0))"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/sources.json",
+      "skills/au-asic-company-changes/sources.json",
+      "skills/au-ato-penalties-interest/sources.json",
+      "skills/au-capital-gains/sources.json",
+      "skills/au-car-expenses/sources.json",
+      "skills/au-company-tax/sources.json",
+      "skills/au-depreciation-schedule/sources.json",
+      "skills/au-division-293/sources.json",
+      "skills/au-division-296/sources.json",
+      "skills/au-employee-share-schemes/sources.json",
+      "skills/au-etp-redundancy/sources.json",
+      "skills/au-financial-statements/sources.json",
+      "skills/au-foreign-income/sources.json",
+      "skills/au-foreign-pensions/sources.json",
+      "skills/au-gst-property/sources.json",
+      "skills/au-individual-return/sources.json",
+      "skills/au-land-tax/sources.json",
+      "skills/au-lump-sum-arrears/sources.json",
+      "skills/au-main-residence/sources.json",
+      "skills/au-medicare-review/sources.json",
+      "skills/au-mit-amit-trustee/sources.json",
+      "skills/au-non-commercial-losses/sources.json",
+      "skills/au-nonresident-cgt/sources.json",
+      "skills/au-not-for-profit/sources.json",
+      "skills/au-payg-instalment-variation/sources.json",
+      "skills/au-payroll-review/sources.json",
+      "skills/au-payroll-tax-states/sources.json",
+      "skills/au-professional-firm-profits/sources.json",
+      "skills/au-psi-review/sources.json",
+      "skills/au-rd-incentive/sources.json",
+      "skills/au-rental-property/sources.json",
+      "skills/au-sapto/sources.json",
+      "skills/au-small-business-cgt/sources.json",
+      "skills/au-small-business-income-offset/sources.json",
+      "skills/au-smsf-death-benefits/sources.json",
+      "skills/au-smsf-year-end/sources.json",
+      "skills/au-super-contribution-caps/sources.json",
+      "skills/au-super-guarantee-charge/sources.json",
+      "skills/au-tax-residency/sources.json",
+      "skills/au-transfer-duty/sources.json",
+      "skills/au-working-holiday-makers/sources.json",
+      "skills/bas-preparation/sources.json",
+      "skills/coal-lsl-levy/sources.json",
+      "skills/fbt-annual-workflow/sources.json",
+      "skills/fuel-tax-credits/sources.json",
+      "skills/plant-and-equipment-costing/sources.json",
+      "skills/stp-finalisation/sources.json",
+      "skills/workers-compensation-premium/sources.json",
+      "skills/year-end-workpapers/sources.json"
+    ],
+    "edits": [
+      [2, "https://github.com/ryanduguid/australian-accounting/tree/a70220fdcf2f1a6fcc36288c408b2882f169e4d0/packages/australian-tax-calculators", "https://github.com/ryanduguid/australian-accounting/tree/a70220fdcf2f1a6fcc36288c408b2882f169e4d0"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-inter-entity-loan-reconciliation/SKILL.md",
+      "skills/au-practice-register-reconciliation/SKILL.md"
+    ],
+    "edits": [
+      [2, "au-xero-mcp-safety-guardrails", "au-xero-connector-safety-guardrails"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/sources.json"
+    ],
+    "edits": [
+      [2, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
+      [1, "XeroAPI/xero-mcp-server", "XeroAPI open source server"],
+      [1, "Remote MCP", "Remote Model Context Protocol"],
+      [1, "MCP ", "connector "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-franking-account/SKILL.md"
+    ],
+    "edits": [
+      [1, " It is installed separately, and `pip` does not install it: PyPI holds the earlier Python release. When installation is approved, download the release's x86_64 Linux or Windows archive with its `SHA256SUMS` and verify both before extracting anything:\n\n```text\ngh release download the-exchequer-tally/v1.0.0 --repo ryanduguid/australian-accounting --pattern SHA256SUMS --pattern <archive>\ngh attestation verify SHA256SUMS --repo ryanduguid/australian-accounting --source-ref refs/tags/the-exchequer-tally/v1.0.0 --source-digest 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\nsha256sum --check --ignore-missing SHA256SUMS\ngh attestation verify <archive> --repo ryanduguid/australian-accounting --source-ref refs/tags/the-exchequer-tally/v1.0.0 --source-digest 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b --signer-workflow ryanduguid/release-policy/.github/workflows/release-binary.yml\n```\n\nStop if any of the 4 fails. On another platform, build the tagged commit from its lock file with Rust 1.99 or later, into a tool directory of its own; `cargo install --list --root <tool-dir>` must show `the-exchequer-tally v1.0.0` with that commit in its source:\n\n```text\ncargo install --locked --root <tool-dir> --git https://github.com/ryanduguid/australian-accounting --rev 527f3ad4b0d87316ea66da5665d7b0e94cf9f97b the-exchequer-tally\n```\n\nRun it by its full path, the extracted `the-exchequer-tally` or `<tool-dir>/bin/the-exchequer-tally` (`.exe` on Windows), never one found on `PATH`, as other builds also report 1.0.0; check that `--version` prints exactly `the-exchequer-tally 1.0.0`. Each JSON command reads one JSON object on stdin and prints one JSON result, with amounts as decimal strings; an invalid or refused request exits 2 and writes `error: <reason>` to stderr. ", ". Treat the named checks as evidence to review in supplied workpapers. Do not run software or send data to a service. Complete the written method even if a result is available. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer.\n\nCheck that the supplied result came from the verified local release. "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/sources.json"
+    ],
+    "edits": [
+      [2, "https://github.com/ryanduguid/australian-accounting/blob/a70220fdcf2f1a6fcc36288c408b2882f169e4d0/packages/australian-tax-calculators/README.md#franking-account", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/au-company-tax/sources.json#L106"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/SKILL.md"
+    ],
+    "edits": [
+      [2, "Without the executable, follow the written method.", "If a result is unavailable, follow the written method."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-franking-account/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-partnership-tax/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-trust-distributions/SKILL.md",
+      "skills/au-trust-losses/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "Without the executable, follow the written method.", "If a result is unavailable, follow the written method."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/sources.json",
+      "skills/au-asic-company-changes/sources.json",
+      "skills/au-ato-penalties-interest/sources.json",
+      "skills/au-capital-gains/sources.json",
+      "skills/au-car-expenses/sources.json",
+      "skills/au-company-tax/sources.json",
+      "skills/au-depreciation-schedule/sources.json",
+      "skills/au-division-293/sources.json",
+      "skills/au-division-296/sources.json",
+      "skills/au-employee-share-schemes/sources.json",
+      "skills/au-etp-redundancy/sources.json",
+      "skills/au-final-pay-lsl-review/sources.json",
+      "skills/au-financial-statements/sources.json",
+      "skills/au-foreign-income/sources.json",
+      "skills/au-foreign-pensions/sources.json",
+      "skills/au-gst-property/sources.json",
+      "skills/au-individual-return/sources.json",
+      "skills/au-land-tax/sources.json",
+      "skills/au-lump-sum-arrears/sources.json",
+      "skills/au-main-residence/sources.json",
+      "skills/au-medicare-review/sources.json",
+      "skills/au-mit-amit-trustee/sources.json",
+      "skills/au-non-commercial-losses/sources.json",
+      "skills/au-nonresident-cgt/sources.json",
+      "skills/au-not-for-profit/sources.json",
+      "skills/au-payg-instalment-variation/sources.json",
+      "skills/au-payroll-review/sources.json",
+      "skills/au-payroll-tax-states/sources.json",
+      "skills/au-professional-firm-profits/sources.json",
+      "skills/au-psi-review/sources.json",
+      "skills/au-rd-incentive/sources.json",
+      "skills/au-rental-property/sources.json",
+      "skills/au-sapto/sources.json",
+      "skills/au-small-business-cgt/sources.json",
+      "skills/au-small-business-income-offset/sources.json",
+      "skills/au-smsf-death-benefits/sources.json",
+      "skills/au-smsf-year-end/sources.json",
+      "skills/au-super-contribution-caps/sources.json",
+      "skills/au-super-guarantee-charge/sources.json",
+      "skills/au-tax-residency/sources.json",
+      "skills/au-transfer-duty/sources.json",
+      "skills/au-working-holiday-makers/sources.json",
+      "skills/bas-preparation/sources.json",
+      "skills/coal-lsl-levy/sources.json",
+      "skills/fbt-annual-workflow/sources.json",
+      "skills/fuel-tax-credits/sources.json",
+      "skills/plant-and-equipment-costing/sources.json",
+      "skills/stp-finalisation/sources.json",
+      "skills/workers-compensation-premium/sources.json",
+      "skills/year-end-workpapers/sources.json"
+    ],
+    "edits": [
+      [1, "australian-tax-calculators 2.3.7", "Australian Tax Calculators 2.3.7"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-client-letter/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-pre-lodgement-review/SKILL.md",
+      "skills/workpaper-tie-out/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, " Do not install the tool yourself: no release is published, and it is built from source with `cargo install --locked --path tools/accounting-skills` in a checkout of this repository, which needs Rust 1.99 or newer.", " Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-financial-statements/SKILL.md",
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "3. Set `$pdfSha256` to the selected full 64-character `document_sha256`, separately for each standard. Keep that hash on every search, paragraph and page lookup. The PowerShell examples use configured absolute `$aasbCorpus` and `$aasbSnapshot` paths; `$standard`, `$query`, `$label`, `$page` and `$quote` are task-specific values. Check each command's exit before using its JSON.\n\n```powershell\n& $aasbCorpus catalogue $aasbSnapshot --standard $standard --limit 100 --offset 0\n& $aasbCorpus search $aasbSnapshot $query --standard $standard --version $pdfSha256 --limit 20 --offset 0\n& $aasbCorpus paragraph $aasbSnapshot $pdfSha256 $label\n& $aasbCorpus page $aasbSnapshot $pdfSha256 $page\n& $aasbCorpus verify-quote $aasbSnapshot $pdfSha256 $page $quote\n```", "3. Record the full 64-character `document_sha256` separately for each selected standard. Keep it on every search, paragraph and page lookup. Check supplied catalogue, search, paragraph, page and quotation results against the same document and version. Check each result’s exit status before relying on its JSON."],
+      [1, "download dates", "retrieval dates"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-land-tax/SKILL.md"
+    ],
+    "edits": [
+      [1, "a copy can be downloaded in", "a copy is available in"],
+      [1, "view and download in", "view and save in"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/plant-and-equipment-costing/SKILL.md"
+    ],
+    "edits": [
+      [1, "Look it up in the relevant", "Verify it in the relevant"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-depreciation-schedule/SKILL.md"
+    ],
+    "edits": [
+      [3, "installed ready for use", "put in place ready for use"],
+      [3, "are installed", "are available"],
+      [1, "9. If the `aus-accounting` MCP tools are available in this session, they can cross-check the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use, using the `depreciation` worksheet of `calculate_tax_worksheet`; it does not check any other step. From `aus-accounting-mcp` 0.12.0 that worksheet runs the calculators executable. The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release. It uses the executable `AUS_TAX_CALCULATORS_BIN` names by its absolute path, else the one installed with the server on x86-64 Windows and Linux, else one on `PATH`, and refuses where it finds none. It runs one only if its SHA-256 is that of the 2.3.2 release's executable or the one installed with the server, or the value in `AUS_TAX_CALCULATORS_SHA256`. Prefer both variables, naming the executable verified as [Tax calculators](#tax-calculators) describes and its SHA-256. An earlier server, such as 0.17.0, accepts only an earlier release and refuses this one. ", "9. A supplied `depreciation` worksheet from `calculate_tax_worksheet` can cross-check only the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use. From accounting server 0.12.0 the worksheet uses Australian Tax Calculators. The native 1.0.1 server links 2.3.7 directly. The Python 0.17.2 server accepts 2.3.2 or a later 2.3 release. It checks the absolute path specified by `AUS_TAX_CALCULATORS_BIN`, then its own copy on x86-64 Windows and Linux, then `PATH`. It refuses a missing calculator or a SHA-256 that matches none of the 2.3.2 release, the server copy and `AUS_TAX_CALCULATORS_SHA256`. Prefer evidence of both the exact path and verified SHA-256 as [Tax calculators](#tax-calculators) describes. An earlier server such as 0.17.0 accepts only an earlier release and refuses this one. "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-nonresident-cgt/SKILL.md"
+    ],
+    "edits": [
+      [1, "fixed or installed on land", "fixed or put in place on land"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-trust-distributions/SKILL.md"
+    ],
+    "edits": [
+      [1, "`--beneficiary` label", "beneficiary label"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-bookkeeping/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-xero-gst-bas-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "where installed", "where available"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/bas-preparation/references/transaction-gst-review.md"
+    ],
+    "edits": [
+      [1, "when installed", "when available"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-super-guarantee-charge/SKILL.md"
+    ],
+    "edits": [
+      [1, "where the `aus-accounting` MCP tools are not available in the session, run it from this executable and record it as step 7 says.", "record any supplied result as step 7 says."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-smsf-year-end/SKILL.md"
+    ],
+    "edits": [
+      [1, "`australian-tax-calculators`", "Australian Tax Calculators"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-pre-lodgement-review/SKILL.md",
+      "skills/workpaper-tie-out/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where the repository's [native tooling](https://github.com/ryanduguid/australian-accounting-skills/tree/main/tools/accounting-skills) is installed (`accounting-skills review-state` run alone prints its usage), save", "For workpapers reviewed with the repository's [native tooling](https://github.com/ryanduguid/australian-accounting-skills/tree/main/tools/accounting-skills), keep"],
+      [1, "Then run `accounting-skills review-state write <case-dir> --draft <draft path in the folder> --register <register file>`. It writes", "Check the supplied review record against the draft, sources and register. The review process produces"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-gst-bas-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Orchestrate documented local tools when already installed (`aus-accounting-mcp` `0.17.2`, the bundled Python MCP server for `calculate_tax_worksheet` GST worksheets, ", "Review any supplied results from local tools (Python accounting server `0.17.2` for `calculate_tax_worksheet` GST worksheets "],
+      [1, "and `aus-accounting-mcp` (`calculate_tax_worksheet`", "and supplied accounting results (`calculate_tax_worksheet`"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-payroll-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "If the `aus-accounting` MCP tools are available in this session, reperform", "Where a worksheet is supplied, check"],
+      [1, "where the `aus-accounting` MCP tools are not available in the session, run them from this executable and record them as step 5a says.", "record any supplied results as step 5a says."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-final-pay-lsl-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Orchestrate documented local tools when available (`aus-accounting-mcp` `0.17.2`, the bundled Python MCP server that runs Rust `australian-tax-calculators` `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `australian-tax-calculators` `2.3.7` directly under [Tax calculators](#tax-calculators), and `payday-super-check` for Payday Super contribution timing) ", "Review any supplied results (Python accounting server `0.17.2` with Australian Tax Calculators `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `2.3.7` directly under [Tax calculators](#tax-calculators) and `payday-super-check` for Payday Super contribution timing) "],
+      [1, "4. **Delegate numeric calculations to deterministic Rust calculators.** Use the pinned local Rust `australian-tax-calculators` `2.3.7` executable directly (the bundled Python MCP server `aus-accounting-mcp` `0.17.2` runs that executable only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it): ", "4. **Check the figures against supplied calculator evidence.** Require results from the pinned local Australian Tax Calculators `2.3.7` (Python accounting server `0.17.2` uses that release only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it). Check "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-client-letter/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-pre-lodgement-review/SKILL.md",
+      "skills/workpaper-tie-out/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where the tool is not installed, record", "Where the tool is unavailable, record"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-client-letter/SKILL.md"
+    ],
+    "edits": [
+      [1, "run `accounting-skills review-state verify <case-dir> --state-sha256 <digest>` before drafting, with", "require a verification result before drafting, tied to"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/bas-preparation/SKILL.md",
+      "skills/cashflow-forecast-13week/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/contract-cost-tracking/SKILL.md",
+      "skills/contracting-exports/SKILL.md",
+      "skills/contractor-super-tpar/SKILL.md",
+      "skills/div7a-compliance/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/month-end-close/SKILL.md",
+      "skills/myob-exports/SKILL.md",
+      "skills/payroll-tax-contractors/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/progress-claim-preparation/SKILL.md",
+      "skills/reconciliation-break-trace/SKILL.md",
+      "skills/retention-schedule/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/wip-over-under-billing/SKILL.md",
+      "skills/workpaper-tie-out/SKILL.md",
+      "skills/xero-exports/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "CLAUDE.md privacy rules", "privacy rules"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-individual-return/SKILL.md"
+    ],
+    "edits": [
+      [1, "If the installed accounting MCP offers `itr_label`, look up", "If an `itr_label` result is available, verify"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-pre-lodgement-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "the bundled `get_ato_benchmarks` tool, after `list_ato_benchmark_industries`, can return the published ranges where the server is available", "supplied `get_ato_benchmarks` results can show the published ranges for an industry identified by `list_ato_benchmark_industries`"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "delivered-but-not-installed", "delivered but not yet put in place"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/myob-exports/SKILL.md"
+    ],
+    "edits": [
+      [1, "2010 or later installed", "2010 or later on the computer"],
+      [1, "with `$top`", "with the page size specified"],
+      [1, "**Downloads** folder", "default folder for saved files"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/bas-preparation/SKILL.md"
+    ],
+    "edits": [
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile bas` before handing over the full pack", "expects, check any supplied `review-ready` result for the matching profile (`bas`) before handover"],
+      [3, "`--bank-reconciliation`", "bank reconciliation evidence"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/month-end-close/SKILL.md"
+    ],
+    "edits": [
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile month_end` before handing it to a reviewer", "expects, check any supplied `review-ready` result for the matching profile (`month_end`) before handover"],
+      [1, "Run `close-control review --current <current.csv> --prior <prior.csv> --output <directory>`, adding `--mapping`, `--subledger` and the other optional inputs the close has, with the output directory ", "Check the supplied `close-control review` result against the current and prior CSVs, mapping, subledger and any other optional inputs available for this close. Keep the output directory "]
+    ]
+  },
+  {
+    "paths": [
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile year_end` before handing it to a reviewer", "expects, check any supplied `review-ready` result for the matching profile (`year_end`) before handover"],
+      [1, "with `--balance-date` set to the balance date and `--format`", "with the balance date specified and the output format set to"],
+      [1, "Pass `--scope-confirmed`", "Confirm the scope"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/workpaper-tie-out/SKILL.md"
+    ],
+    "edits": [
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate` first with the matching profile (`--profile bas`, `--profile month_end` or `--profile year_end`)", "expects, check any supplied `review-ready` result for the matching profile (`bas`, `month_end` or `year_end`) before starting the tie-out"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/xero-exports/SKILL.md"
+    ],
+    "edits": [
+      [1, "resolves `--out`", "resolves the output path"],
+      [1, "pass a relative `--out`", "specify a relative output path"],
+      [1, "or `--token-file`", "or the token file option"],
+      [1, "the install directory", "the program directory"],
+      [1, "version actually installed", "version actually in use"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "pinned README", "pinned package documentation"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md"
+    ],
+    "edits": [
+      [1, "where it is installed", "where it is available"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/div7a-compliance/SKILL.md"
+    ],
+    "edits": [
+      [1, "If the `aus-accounting` MCP tools are available in this session (the Claude Code plugin starts them), use them to check the arithmetic in steps 3 and 4. ", "Use supplied accounting worksheet results to check the arithmetic in steps 3 and 4. "],
+      [1, "The development plugin invokes native `aus-accounting-mcp` 1.0.1; the `v0.18.0` plugin pins `aus-accounting-mcp` 0.17.2", "The native accounting server is at 1.0.1. The Python server at 0.17.2"],
+      [1, "The native accounting server is at 1.0.1. The Python server at 0.17.2, whose `review_div7a_loan` refuses", "The development version uses the native accounting server 1.0.1. In the Python server 0.17.2 pinned at `v0.18.0`, `review_div7a_loan` refuses"],
+      [1, "Then call `get_div7a_benchmark_rate`", "Then check the supplied `get_div7a_benchmark_rate` result"],
+      [1, "call `review_div7a_loan` once per amalgamated loan, passing only facts the records establish,", "check one `review_div7a_loan` result per amalgamated loan against the established facts"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/contractor-super-tpar/SKILL.md"
+    ],
+    "edits": [
+      [1, "If the `aus-accounting` MCP tools are available in this session, they can cross-check", "Supplied accounting results can cross-check"],
+      [1, "only: run `review_payday_super_contributions`", "only. Check `review_payday_super_contributions` results"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/contract-cost-tracking/SKILL.md",
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "not yet installed", "not yet put in place"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-tax-research/SKILL.md",
+      "skills/bas-preparation/SKILL.md"
+    ],
+    "edits": [
+      [1, "is not installed", "is unavailable"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/SKILL.md",
+      "skills/xero-exports/SKILL.md"
+    ],
+    "edits": [
+      [1, "https://developer.xero.com/documentation/guides/remote-mcp/overview", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-car-expenses/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "are installed", "are available"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/SKILL.md"
+    ],
+    "edits": [
+      [1, "https://github.com/ryanduguid/australian-accounting/blob/a70220fdcf2f1a6fcc36288c408b2882f169e4d0/packages/australian-tax-calculators/README.md#franking-account", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/au-company-tax/sources.json#L106"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/contract-cost-tracking/SKILL.md"
+    ],
+    "edits": [
+      [1, "uninstalled materials", "materials yet to be put in place"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "uninstalled or delivered but not yet put in place materials", "materials yet to be put in place, including those already delivered"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-tax-research/SKILL.md"
+    ],
+    "edits": [
+      [1, "In `aus-accounting-mcp`, use", "In the local accounting service, use"],
+      [1, "in `aus-accounting-mcp`", "in the local accounting service"],
+      [1, "where an operator has built [PaulGoodman](https://github.com/ryanduguid/PaulGoodman) from source, `python -m fadden as_at YYYY-MM-DD` classifies each title in the build against that date", "a dated [PaulGoodman](https://github.com/ryanduguid/PaulGoodman) report classifies each title in that build against the specified date (YYYY-MM-DD)"],
+      [1, "`fadden search refs` takes a row identifier or a citation naming the Act. The definition search with reference tracing enabled traces references in definitions.", "a reference search takes a row identifier or a citation naming the Act. Follow references in definitions."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/xero-exports/SKILL.md"
+    ],
+    "edits": [
+      [1, "https://github.com/ryanduguid/xero-mcp-server/tree/a115f181895d82d0f9e0604546ef00671e9c47a6", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L169"],
+      [1, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
+      [1, "`ryanduguid/xero-mcp-server`", "the ryanduguid fork of the XeroAPI server"],
+      [3, "Remote MCP", "Remote Model Context Protocol"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/SKILL.md"
+    ],
+    "edits": [
+      [3, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
+      [1, "`https://api.xero.com/mcp/v1`", "version 1 endpoint, [published overview citation](https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157)"],
+      [1, "Model Context Protocol (MCP) servers", "Model Context Protocol servers"],
+      [7, "`XeroAPI/xero-mcp-server`", "the XeroAPI open source server"],
+      [2, "exposed_mcp_tools", "exposed_connector_tools"],
+      [3, "MCP-gateway", "connector gateway"],
+      [5, "Remote MCP", "Remote Model Context Protocol"],
+      [4, "MCP server", "connector server"],
+      [14, "MCP ", "connector "],
+      [1, "upstream [the XeroAPI open source server]", "[the upstream XeroAPI open source server]"],
+      [1, "Upstream the XeroAPI open source server", "The upstream XeroAPI open source server"],
+      [1, "upstream the XeroAPI open source server", "the upstream XeroAPI open source server"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-trust-distributions/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/stp-finalisation/SKILL.md"
+    ],
+    "edits": [
+      [1, "is installed", "is available"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-financial-statements/SKILL.md",
+      "skills/wip-over-under-billing/SKILL.md"
+    ],
+    "edits": [
+      [1, "Confirm the executable and snapshot exist and run `aasb-corpus verify SNAPSHOT`.", "Check the supplied `aasb-corpus` verification for that exact snapshot."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "run its `fbt-entertainment-classifier` on", "check its `fbt-entertainment-classifier` result against"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md"
+    ],
+    "edits": [
+      [1, "Send `{}` to its `worksheet-catalogue` command for", "Check the supplied `worksheet-catalogue` result for"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md"
+    ],
+    "edits": [
+      [1, "Before running a command, send its worksheet name, the command's name with underscores, to its `periods` command, such as", "Check the `periods` result for the worksheet name (the command name with underscores), such as"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-rental-property/SKILL.md"
+    ],
+    "edits": [
+      [1, "Send the command's name in underscores to its `periods` command first, such as", "First check the `periods` result for the command name with underscores, such as"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-mit-amit-trustee/SKILL.md"
+    ],
+    "edits": [
+      [1, "Before running the command, send `{\"kind\": \"cgt_cost_base_adjustments\"}` to its `periods` command", "Check the `periods` result for `{\"kind\": \"cgt_cost_base_adjustments\"}`"],
+      [1, "The command reads one JSON object on stdin", "The input must be one JSON object"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-not-for-profit/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where a command is a worksheet, confirm with its `periods` command", "For worksheets, confirm from the `periods` result"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md"
+    ],
+    "edits": [
+      [1, "Each command reads one JSON object on stdin", "Each input must be one JSON object"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-company-tax/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md"
+    ],
+    "edits": [
+      [1, "flag: set it only once each condition in the scope statement the command returns is evidenced", "flag. Accept confirmation only when each condition in the returned scope statement is evidenced"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-company-tax/SKILL.md"
+    ],
+    "edits": [
+      [2, "Send only amounts,", "Inputs must contain only amounts,"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-aml-ctf-client-coverage/SKILL.md",
+      "skills/au-asic-company-changes/SKILL.md",
+      "skills/au-ato-penalties-interest/SKILL.md",
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-car-expenses/SKILL.md",
+      "skills/au-depreciation-schedule/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-employee-share-schemes/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-final-pay-lsl-review/SKILL.md",
+      "skills/au-financial-statements/SKILL.md",
+      "skills/au-foreign-income/SKILL.md",
+      "skills/au-foreign-pensions/SKILL.md",
+      "skills/au-franking-account/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/au-land-tax/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-mit-amit-trustee/SKILL.md",
+      "skills/au-non-commercial-losses/SKILL.md",
+      "skills/au-nonresident-cgt/SKILL.md",
+      "skills/au-not-for-profit/SKILL.md",
+      "skills/au-partnership-tax/SKILL.md",
+      "skills/au-payg-instalment-variation/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-professional-firm-profits/SKILL.md",
+      "skills/au-psi-review/SKILL.md",
+      "skills/au-rd-incentive/SKILL.md",
+      "skills/au-sapto/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-small-business-income-offset/SKILL.md",
+      "skills/au-smsf-death-benefits/SKILL.md",
+      "skills/au-smsf-year-end/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/au-super-guarantee-charge/SKILL.md",
+      "skills/au-tax-residency/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md",
+      "skills/au-trust-distributions/SKILL.md",
+      "skills/au-trust-losses/SKILL.md",
+      "skills/au-working-holiday-makers/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/coal-lsl-levy/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md",
+      "skills/stp-finalisation/SKILL.md",
+      "skills/workers-compensation-premium/SKILL.md",
+      "skills/year-end-workpapers/SKILL.md"
+    ],
+    "edits": [
+      [1, "Send only amounts,", "Inputs must contain only amounts,"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "For car benefits, send `{\"kind\": \"fbt_car_statutory\"}` to its `periods` command first", "For car benefits, first check the `periods` result for `{\"kind\": \"fbt_car_statutory\"}`"],
+      [1, "Send `{\"kind\": \"fbt_entertainment_classifier\"}` to its `periods` command first", "First check the `periods` result for `{\"kind\": \"fbt_entertainment_classifier\"}`"],
+      [1, "Send `{\"kind\": \"<worksheet>\"}`, such as `{\"kind\": \"fbt_loan\"}`, to its `periods` command first, and `{}` to its `worksheet-catalogue` command for", "First check the `periods` result for `{\"kind\": \"<worksheet>\"}`, such as `{\"kind\": \"fbt_loan\"}`, and the `worksheet-catalogue` result for"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-payroll-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "some pays this executable covers", "some pays the local calculator covers"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/stp-finalisation/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where `au-payroll-review` is available, run its", "Where `au-payroll-review` is available, apply its"]
+    ]
+  }
+]
