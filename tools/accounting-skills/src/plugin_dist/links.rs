@@ -25,9 +25,10 @@ fn index(files: &mut Files) -> Result<()> {
     ))?;
     let forbidden = Regex::new(concat!(
         r"(?i)://|//[a-z0-9]|www\.|\b(?:[a-z0-9-]+\.)+",
-        r"(?:com|org|net|gov|au|edu|io|dev|co|uk|ai|nz|eu|test|example|invalid)\b|",
-        r"\b(?:readme|changelog|homepage|documentationurl|privacypolicyurl|supporturl)\b|",
-        r"(?-i:(?:^|[\s/(])LICENSE\b)",
+        r"(?:com|org|net|gov|edu|dev|app|test|example|invalid|xyz|info|online|site|biz|cloud|",
+        r"(?!md|rs|pq|ts)[a-z]{2})\b|",
+        r"\b(?:readme|changelog|homepage|documentationurl|privacypolicyurl|supporturl|",
+        r"author\.url|repository field)\b|(?-i:(?:^|[^\w-])LICENSE\b)",
     ))?;
     let mut sources = BTreeMap::new();
     for (path, bytes) in files.iter_mut() {
@@ -105,6 +106,15 @@ fn cite(text: &str, addresses: &Regex, sources: &mut BTreeMap<String, String>) -
         } else {
             out.push_str(before);
             if let Some(name) = site_name(address) {
+                let name = if before
+                    .split_whitespace()
+                    .next_back()
+                    .is_some_and(|word| word.eq_ignore_ascii_case("the"))
+                {
+                    name.strip_prefix("the ").unwrap_or(name)
+                } else {
+                    name
+                };
                 out.push_str(&format!("{name} (Source {id})"));
             } else {
                 out.push_str(&format!("Source {id}"));
@@ -215,6 +225,43 @@ mod tests {
     }
 
     #[test]
+    fn bare_sources_keep_the_authority_without_repeating_the_article() -> Result<()> {
+        let mut files = Files::from([
+            ("README.md".into(), b"Listing\n".to_vec()),
+            ("skills/a/SKILL.md".into(), b"Cite the legislation.gov.au compilation. Check the ato.gov.au rate. See ato.gov.au.".to_vec()),
+        ]);
+        prepare(&mut files)?;
+        let cited = std::str::from_utf8(&files["skills/a/SKILL.md"])?;
+        assert!(cited.starts_with("Cite the Federal Register of Legislation (Source "));
+        assert!(cited.contains("Check the ATO (Source "));
+        assert!(cited.contains("See the ATO (Source "));
+        for (address, authority) in [
+            (
+                "github.com/ryanduguid/australian-accounting-skills",
+                "Australian Accounting Skills",
+            ),
+            ("standards.aasb.gov.au", "AASB"),
+            ("legislation.nsw.gov.au", "NSW legislation"),
+            ("revenue.nsw.gov.au", "Revenue NSW"),
+            ("nt.gov.au", "Northern Territory"),
+            ("developer.xero.com", "Xero"),
+            ("www.judgments.fedcourt.gov.au", "Federal Court"),
+            ("budget.gov.au", "Budget"),
+            ("data.gov.au", "data portal"),
+            ("aph.gov.au", "Parliament"),
+        ] {
+            let mut standalone = Files::from([
+                ("README.md".into(), b"Listing".to_vec()),
+                ("commands/a.md".into(), address.as_bytes().to_vec()),
+            ]);
+            prepare(&mut standalone)?;
+            assert!(std::str::from_utf8(&standalone["commands/a.md"])?.contains(authority));
+            assert!(std::str::from_utf8(&standalone["README.md"])?.contains(address));
+        }
+        Ok(())
+    }
+
+    #[test]
     fn credits_survive_and_ambiguous_references_fail_without_partial_changes() -> Result<()> {
         let mut files = Files::from([
             ("README.md".into(), b"Listing".to_vec()),
@@ -256,6 +303,7 @@ mod tests {
             ),
             ("README.md".into(), b"See https://example.com".to_vec()),
             ("LICENSE".into(), b"http://apache.org/".to_vec()),
+            ("NOTICE".into(), b"See PYTHON-LICENSE.txt.".to_vec()),
             ("icon.png".into(), vec![0x89, 0xff]),
         ]);
         let unchanged = files.clone();
@@ -266,6 +314,10 @@ mod tests {
             (MANIFEST, r#"{"homepage":{"fake":"https://example.org"}}"#),
             ("commands/test.md", "Refer to README.md."),
             ("skills/b/SKILL.md", "Check the homepage field."),
+            ("skills/b/SKILL.md", "See author.url."),
+            ("skills/b/SKILL.md", "See the repository field."),
+            ("skills/b/SKILL.md", "See `LICENSE`."),
+            ("skills/b/SKILL.md", "See example.xyz."),
             ("skills/b/SKILL.md", "See //example.com/path"),
             ("skills/b/SKILL.md", "See www.example.test"),
             (
