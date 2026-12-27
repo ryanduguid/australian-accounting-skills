@@ -548,7 +548,7 @@
       "skills/au-xero-mcp-safety-guardrails/sources.json"
     ],
     "edits": [
-      [2, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
+      [2, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md?plain=1#L157"],
       [1, "XeroAPI/xero-mcp-server", "XeroAPI open source server"],
       [1, "Remote MCP", "Remote Model Context Protocol"],
       [1, "MCP ", "connector "]
@@ -922,7 +922,7 @@
       "skills/bas-preparation/SKILL.md"
     ],
     "edits": [
-      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile bas` before handing over the full pack", "expects, check any supplied `review-ready` result for the matching profile (`bas`) before handover"],
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile bas` before handing over the full pack", "expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`bas`) before handover. Without it, leave readiness `UNVERIFIED`"],
       [3, "`--bank-reconciliation`", "bank reconciliation evidence"]
     ]
   },
@@ -931,7 +931,7 @@
       "skills/month-end-close/SKILL.md"
     ],
     "edits": [
-      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile month_end` before handing it to a reviewer", "expects, check any supplied `review-ready` result for the matching profile (`month_end`) before handover"],
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile month_end` before handing it to a reviewer", "expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`month_end`) before handover. Without it, leave readiness `UNVERIFIED`"],
       [1, "Run `close-control review --current <current.csv> --prior <prior.csv> --output <directory>`, adding `--mapping`, `--subledger` and the other optional inputs the close has, with the output directory ", "Check the supplied `close-control review` result against the current and prior CSVs, mapping, subledger and any other optional inputs available for this close. Keep the output directory "]
     ]
   },
@@ -940,7 +940,7 @@
       "skills/year-end-workpapers/SKILL.md"
     ],
     "edits": [
-      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile year_end` before handing it to a reviewer", "expects, check any supplied `review-ready` result for the matching profile (`year_end`) before handover"],
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate --profile year_end` before handing it to a reviewer", "expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`year_end`) before handover. Without it, leave readiness `UNVERIFIED`"],
       [1, "with `--balance-date` set to the balance date and `--format`", "with the balance date specified and the output format set to"],
       [1, "Pass `--scope-confirmed`", "Confirm the scope"]
     ]
@@ -950,7 +950,7 @@
       "skills/workpaper-tie-out/SKILL.md"
     ],
     "edits": [
-      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate` first with the matching profile (`--profile bas`, `--profile month_end` or `--profile year_end`)", "expects, check any supplied `review-ready` result for the matching profile (`bas`, `month_end` or `year_end`) before starting the tie-out"]
+      [1, "expects and the operator has already installed the `review-ready` tool, run `review-ready gate` first with the matching profile (`--profile bas`, `--profile month_end` or `--profile year_end`)", "expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`bas`, `month_end` or `year_end`) before starting the tie-out. Without it, leave readiness `UNVERIFIED`"]
     ]
   },
   {
@@ -1028,7 +1028,7 @@
       "skills/xero-exports/SKILL.md"
     ],
     "edits": [
-      [1, "https://developer.xero.com/documentation/guides/remote-mcp/overview", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"]
+      [1, "https://developer.xero.com/documentation/guides/remote-mcp/overview", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md?plain=1#L157"]
     ]
   },
   {
@@ -1080,8 +1080,8 @@
       "skills/xero-exports/SKILL.md"
     ],
     "edits": [
-      [1, "https://github.com/ryanduguid/xero-mcp-server/tree/a115f181895d82d0f9e0604546ef00671e9c47a6", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L169"],
-      [1, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
+      [1, "https://github.com/ryanduguid/xero-mcp-server/tree/a115f181895d82d0f9e0604546ef00671e9c47a6", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md?plain=1#L169"],
+      [1, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md?plain=1#L157"],
       [1, "`ryanduguid/xero-mcp-server`", "the ryanduguid fork of the XeroAPI server"],
       [3, "Remote MCP", "Remote Model Context Protocol"]
     ]
@@ -1091,8 +1091,8 @@
       "skills/au-xero-mcp-safety-guardrails/SKILL.md"
     ],
     "edits": [
-      [3, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157"],
-      [1, "`https://api.xero.com/mcp/v1`", "version 1 endpoint, [published overview citation](https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md#L157)"],
+      [3, "https://github.com/XeroAPI/xero-mcp-server", "https://github.com/ryanduguid/australian-accounting-skills/blob/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills/xero-exports/SKILL.md?plain=1#L157"],
+      [1, "`https://api.xero.com/mcp/v1`", "version 1 endpoint, [Xero safety guardrails, step 2, plane 2](https://github.com/ryanduguid/australian-accounting-skills/tree/a4657a16f58780ec63d27942f91695e6fcbe819a/.claude/skills)"],
       [1, "Model Context Protocol (MCP) servers", "Model Context Protocol servers"],
       [7, "`XeroAPI/xero-mcp-server`", "the XeroAPI open source server"],
       [2, "exposed_mcp_tools", "exposed_connector_tools"],
@@ -1463,6 +1463,14 @@
     ],
     "edits": [
       [1, "Where `au-payroll-review` is available, run its", "Where `au-payroll-review` is available, apply its"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-pre-lodgement-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Cite only an ato.gov.au page opened at use time", "Cite only a page from ato.gov.au opened at use time"]
     ]
   }
 ]
