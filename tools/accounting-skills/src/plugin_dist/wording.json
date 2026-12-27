@@ -2431,5 +2431,57 @@
     "edits": [
       [1, "Check the `periods` result for `{\"kind\": \"cgt_cost_base_adjustments\"}`", "For each worksheet check its `periods` result, for example `{\"kind\": \"cgt_cost_base_adjustments\"}`,"]
     ]
+  },
+  {
+    "paths": [
+      "skills/tax-invoice-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Re-read the linked page before relying on a step, and record the search term, the date and time, what the result showed and who ran the search in the exception schedule or RCTI agreement register.", "The authorised operator should check the current register instructions and retain the search term, time, result and operator identity privately. In the exception schedule or RCTI agreement register, record only the opaque evidence reference, date and time, operator code and de-identified result. The following routes describe the operator’s checks. Never submit a name or identifier yourself."],
+      [1, "search by name rather than correcting the digits", "ask the authorised operator for a name check rather than correcting the digits"],
+      [1, "select the ABN to open its details. Record the 'Current details' tab", "the operator selects the ABN to open its details. The operator retains the 'Current details' tab"],
+      [1, "On ASIC Connect, under 'Search ASIC Registers', select", "On ASIC Connect, under 'Search ASIC Registers', the operator selects"],
+      [1, "Organisation & Business names' and enter", "Organisation & Business names' and enters"],
+      [1, "To find who holds a name, under 'Search business names register' select", "To find who holds a name, the operator selects"],
+      [1, "'Search within: Business names index' and enter the name.", "'Search within: Business names index' under 'Search business names register' and enters the name."],
+      [1, "organisation holds, select 'Business names holder", "organisation holds, the operator selects 'Business names holder"],
+      [1, "holder - organisation' and enter the name, ABN or ACN.", "holder - organisation' and enters the name, ABN or ACN."],
+      [1, "Compare the holder and its ABN with the entity and ABN on the invoice, and list a difference", "Ask the operator to compare the holder and its ABN with the entity and ABN on the invoice. List a difference"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fuel-tax-credits/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where the released `fuel-tax-credits` command in [Tax calculators](#tax-calculators) is available, check the workpaper's lines with it on the same established facts.", "Compare the workpaper's lines with any supplied `fuel-tax-credits` result in [Tax calculators](#tax-calculators) on the same established facts."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-car-expenses/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "the released calculators in [Tax calculators](#tax-calculators) are available, cross-check", "results from [Tax calculators](#tax-calculators) are supplied, cross-check"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-depreciation-schedule/SKILL.md"
+    ],
+    "edits": [
+      [3, "the released calculators in [Tax calculators](#tax-calculators) are available, cross-check", "results from [Tax calculators](#tax-calculators) are supplied, cross-check"],
+      [1, "giving each the taxable use or taxable purpose amounts this step establishes", "checking that both results use the taxable use or taxable purpose amounts this step establishes"],
+      [1, "giving it each year's decline and deduction from this schedule", "checking that the recorded inputs include each year's decline and deduction from this schedule"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "the released classifier in [Tax calculators](#tax-calculators) is available", "a classifier result from [Tax calculators](#tax-calculators) is supplied"]
+    ]
   }
 ]
