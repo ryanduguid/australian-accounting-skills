@@ -170,6 +170,10 @@ fn plugin_dist_cli_builds_valid_tree_and_resolves_dot_links() {
             ("PRIVACY.md", b"Privacy\n"),
             ("SECURITY.md", b"Security\n"),
             (
+                "tools/accounting-skills/src/plugin_dist/wording.json",
+                b"[]",
+            ),
+            (
                 "docs/plugin-directory-readme.md",
                 b"See [disclaimer](./DISCLAIMER.md).\n",
             ),

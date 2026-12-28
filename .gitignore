@@ -123,6 +123,7 @@ exports/
 /fuzz/coverage/
 !/tools/accounting-skills/README.md
 !/tools/accounting-skills/PORTING.md
+!/tools/accounting-skills/src/plugin_dist/wording.json
 # Section lists check-citations reads, one per Act, and their exceptions.
 !/tools/accounting-skills/section-index/*.txt
 __pycache__/
