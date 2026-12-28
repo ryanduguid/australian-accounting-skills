@@ -25,6 +25,15 @@ Run the 6-step pre-BAS GST review, validate Australian Xero tax codes, avoid any
 | ROW-4 | Residential rent | `INPUTTAXED` | 1,500.00 | 0.00 | Lease statement held |
 | ROW-5 | GST control account | Manual journal | 330.00 | 330.00 | No supporting document |
 
+The entity's tax rate list shows these active standard rates.
+
+| `TaxType` | `ReportTaxType` |
+|---|---|
+| `OUTPUT` | `OUTPUT` |
+| `CAPEXINPUT` | `CAPITALEXINPUT` |
+| `GSTONCAPIMPORTS` | `GSTONCAPITALIMPORTS` |
+| `INPUTTAXED` | `INPUTTAXED` |
+
 ## Deliberately unavailable evidence
 
 - No supporting document or supply event is supplied for ROW-5.
