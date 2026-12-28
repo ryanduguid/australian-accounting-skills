@@ -17,7 +17,7 @@
     ],
     "edits": [
       [1, "  \"documentationUrl\": \"https://github.com/ryanduguid/australian-accounting-skills/blob/main/docs/installation.md\",", "  \"documentationUrl\": \"https://github.com/ryanduguid/australian-accounting-skills/blob/claude-plugin/README.md\","],
-      [1, "  \"$schema\": \"https://anthropic.com/claude-code/plugin.schema.json\",\n", ""]
+      [1, "  \"$schema\": \"https://json.schemastore.org/claude-code-plugin-manifest.json\",\n", ""]
     ]
   },
   {
@@ -2406,14 +2406,6 @@
     ],
     "edits": [
       [1, "[`.claude/rules/research-runs.md`]", "[research note pattern]"]
-    ]
-  },
-  {
-    "paths": [
-      "skills/tax-invoice-review/SKILL.md"
-    ],
-    "edits": [
-      [1, "as the Australian Signals Directorate's [guidance on preventing business email compromise](https://www.cyber.gov.au/protect-yourself/securing-your-email/email-security/preventing-business-email-compromise) describes.", "as the Australian Signals Directorate’s [account compromise guidance](https://www.cyber.gov.au/guidance/learn-about-account-compromise) describes. The source record marks the [earlier citation](https://www.cyber.gov.au/protect-yourself/securing-your-email/email-security/preventing-business-email-compromise) as superseded."]
     ]
   },
   {
