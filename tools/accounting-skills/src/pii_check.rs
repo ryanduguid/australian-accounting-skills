@@ -157,6 +157,15 @@ fn scan_after_label(
     kind: LabelKind,
 ) -> Option<(Finding, usize)> {
     let limit = (start + MAX_GAP_BYTES).min(bytes.len());
+    // Adjacent income years after a Medicare levy heading can look like a card.
+    if matches!(kind, LabelKind::Medicare)
+        && bytes[start..limit]
+            .trim_ascii_start()
+            .strip_prefix(b"levy")
+            .is_some_and(|rest| rest.first().is_none_or(|&b| !is_word_byte(b)))
+    {
+        return None;
+    }
     let mut i = start;
     while i < limit && !bytes[i].is_ascii_digit() {
         if match_label(bytes, i).is_some() {
@@ -167,33 +176,41 @@ fn scan_after_label(
     if i >= limit {
         return None;
     }
-    let (digits, end) = collect_digits(bytes, i);
-    let finding_kind = classify(kind, &digits)?;
+    let (finding_kind, len, end) = labelled_number(bytes, i, kind)?;
     Some((
         Finding {
             line: line_no,
             kind: finding_kind,
-            masked: format!("{} digits", digits.len()),
+            masked: format!("{len} digits"),
         },
         end,
     ))
 }
 
-fn collect_digits(bytes: &[u8], start: usize) -> (Vec<u8>, usize) {
-    let mut digits = Vec::new();
-    let mut i = start;
-    while i < bytes.len() {
-        let b = bytes[i];
-        if b.is_ascii_digit() {
-            digits.push(b - b'0');
-            i += 1;
-        } else if b == b' ' && i + 1 < bytes.len() && bytes[i + 1].is_ascii_digit() {
-            i += 1;
-        } else {
+/// Keep the longest match ending at a group boundary. A following date or amount
+/// must not hide it, and a longer unbroken number must not match a prefix.
+fn labelled_number(
+    bytes: &[u8],
+    mut i: usize,
+    kind: LabelKind,
+) -> Option<(&'static str, usize, usize)> {
+    let mut digits = [0; 11]; // ABNs and Medicare cards have at most 11 digits.
+    let mut found = None;
+    for len in 1..=digits.len() {
+        digits[len - 1] = bytes[i] - b'0';
+        i += 1;
+        if bytes.get(i).is_some_and(u8::is_ascii_digit) {
+            continue;
+        }
+        if let Some(label) = classify(kind, &digits[..len]) {
+            found = Some((label, len, i));
+        }
+        if bytes.get(i) != Some(&b' ') || !bytes.get(i + 1).is_some_and(u8::is_ascii_digit) {
             break;
         }
+        i += 1;
     }
-    (digits, i)
+    found
 }
 
 fn classify(kind: LabelKind, digits: &[u8]) -> Option<&'static str> {
