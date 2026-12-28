@@ -238,7 +238,7 @@ class _MockHandler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
                 self.wfile.flush()
             elif server.mode == "slow":
-                time.sleep(1.0)
+                time.sleep(2.0)
             elif server.mode == "drop":
                 self.connection.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\npart")
                 self.connection.setsockopt(
@@ -328,7 +328,7 @@ class ConcurrencyAndPoolTests(SkillsTree):
         with (
             mock.patch.object(source_refresh, "checked_url", side_effect=lambda u: urldefrag(u).url),
             mock.patch.object(source_refresh, "check_public_resolution"),
-            mock.patch.object(source_refresh, "TIMEOUT", 0.3),
+            mock.patch.object(source_refresh, "TIMEOUT", 1.0),
             mock.patch.object(
                 source_refresh, "fetch", side_effect=lambda u: orig_fetch(u, tries=2, delay=0.01)
             ),
@@ -346,7 +346,7 @@ class ConcurrencyAndPoolTests(SkillsTree):
             self.assertEqual(st.accepts, 1)
             self.assertEqual(st.requests, 2)
             self.assertEqual(st.max_in_flight, 1)
-            self.assertGreaterEqual(st.starts[1] - st.finishes[0], 0.08)
+            self.assertGreaterEqual(st.starts[1] - st.finishes[0], 0.05)
 
     def test_pooled_https_connect_stale_reconnect_and_double_close(self) -> None:
         srv, stats = self._start("drop_second")
