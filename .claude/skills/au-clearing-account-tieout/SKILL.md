@@ -5,7 +5,7 @@ description: "Reconcile GST, PAYGW, super, wages and ATO ICA clearing accounts i
 
 # Australian clearing-account tie-out
 
-Reconcile an entity's 5 Australian statutory and payroll clearing accounts in exact integer cents using the `close-control clearing-tieout` subcommand from [`monthly-close-control-plane`](https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane) (`accounting-review-pipeline` `#813`, commit `9ca4f2c`, upcoming `v1.4.0`), whilst enforcing ATO primary-source verification, payment-proof boundaries and human reviewer sign-off.
+Reconcile an entity's 5 Australian statutory and payroll clearing accounts in exact integer cents using the `close-control clearing-tieout` subcommand from [`monthly-close-control-plane`](https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane) (`accounting-review-pipeline` `#813`, commit `9ca4f2c`, released in `v1.4.0`), whilst enforcing ATO primary-source verification, payment-proof boundaries and human reviewer sign-off.
 
 ## Inputs needed
 
@@ -32,7 +32,7 @@ If `month-end-close`, `bas-preparation`, `au-xero-gst-bas-review`, `stp-finalisa
    - Once authorised, read all supplied exports and supporting records before asserting discrepancies or raising practitioner questions, confirming period dates, payroll populations and accounting basis match before reusing prior schedules.
 
 2. **Check tool availability first (`close-control clearing-tieout`).**
-   - Verify whether the local deterministic `close-control` executable is installed (`close-control --version`) and supports `clearing-tieout` (`close-control clearing-tieout --help`; added in `monthly-close-control-plane` `#813` / commit `9ca4f2c`, upcoming `v1.4.0`, and absent in `1.3.0`).
+   - Verify whether the local deterministic `close-control` executable is installed (`close-control --version`) and supports `clearing-tieout` (`close-control clearing-tieout --help`; added in `monthly-close-control-plane` `#813` / commit `9ca4f2c`, released in `v1.4.0`, and absent in `1.3.0`).
    - **Never fabricate tool runs or substitute unverified model arithmetic.** If `close-control` is absent or lacks `clearing-tieout`, state explicitly in the workpaper that deterministic `close-control clearing-tieout` verification was **not run**, explain why, and record no fabricated `input_sha256`, `result_sha256` or exit status. Only when approved by the operator may they install or build from their vetted release or checked-out `packages/monthly-close-control-plane` directory (`cargo install --locked --path .`, Rust `1.99` or newer; installing downloads crates). If showing arithmetic on supplied integers for human checking whilst the tool is unavailable, label every manual subtotal and variance `UNVERIFIED: close-control clearing-tieout not run`.
 
 3. **Map the 5 Australian control accounts under exact schema rules and record requested-vs-processed coverage.**

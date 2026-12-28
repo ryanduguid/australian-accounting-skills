@@ -31,7 +31,7 @@ Prepare a component-by-component final pay and state Long Service Leave review p
 
 ## Required checks
 
-- Separate ordinary earnings (and Payday Super OTE), NES/award notice, unused annual leave (Schedule 7), state LSL and genuine redundancy/ETP (Schedule 11) into distinct schedules.
+- Separate ordinary earnings (and qualifying earnings for Payday Super), NES/award notice, unused annual leave (Schedule 7), state LSL and genuine redundancy/ETP (Schedule 11) into distinct schedules.
 - Delegate numeric calculations to local deterministic Rust calculators (`aus-accounting-mcp`, `australian-tax-calculators`) using anonymised inputs only, recording tool version, period support, inputs, scope statement and outputs.
 - Mark the genuine redundancy characterisation and the LSL continuous-service treatment `UNVERIFIED` pending human review.
 - Mask TFNs before persistence, logging and LLM submission.

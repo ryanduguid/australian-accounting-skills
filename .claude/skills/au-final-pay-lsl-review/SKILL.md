@@ -30,7 +30,7 @@ The employee's termination letter and reason for cessation, employment start and
    - Record what it consumed: tool name and version, period, exact inputs, scope statement, output, refusal codes (if any) and run date.
    - Keep the calculator's own labels as its own, reported beside its inputs, never as a compliance verdict or in place of the reviewer's decision. Where a calculator refuses or differs from payroll, record the difference as an open item and adopt neither.
 
-5. **Reconcile payroll draft to recomputed schedules.** Compare the payroll system's gross components, tax-free redundancy limit, ETP cap, whole-of-income cap, PAYG withholding, STP income-type/reporting codes and superannuation on OTE components line by line against the recomputed schedules. Flag any variance, missing genuine-redundancy evidence or unconfirmed LSL service period as `UNVERIFIED` for an authorised human.
+5. **Reconcile payroll draft to recomputed schedules.** Compare the payroll system's gross components, tax-free redundancy limit, ETP cap, whole-of-income cap, PAYG withholding, STP income-type/reporting codes and superannuation on the components in the earnings base for the payday (qualifying earnings from 1 July 2026, ordinary time earnings before then) line by line against the recomputed schedules. Flag any variance, missing genuine-redundancy evidence or unconfirmed LSL service period as `UNVERIFIED` for an authorised human.
 
 ## Tax calculators
 
@@ -61,7 +61,7 @@ Run it by its full path, the extracted `australian-tax-calculators` or `<tool-di
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-Deliver a component-by-component final pay reconciliation schedule, deterministic calculator run logs (tool version, inputs, scope statement and outputs), state LSL entitlement and instrument check, genuine redundancy and ETP cap workings, Payday Super OTE check, and an open-items register for human approval. Never post payroll journals, execute payments or lodge STP events.
+Deliver a component-by-component final pay reconciliation schedule, deterministic calculator run logs (tool version, inputs, scope statement and outputs), state LSL entitlement and instrument check, genuine redundancy and ETP cap workings, super earnings base and Payday Super timing check, and an open-items register for human approval. Never post payroll journals, execute payments or lodge STP events.
 
 For each unresolved item record evidence needed, owner, status and next action. Keep dependent results conditional until the item is resolved.
 
