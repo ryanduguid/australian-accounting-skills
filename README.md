@@ -31,28 +31,30 @@ Australian Accounting Skills is a set of agent skills for Australian accountants
 
 Each skill takes an agent through the workflow, sends it to current primary sources for anything that changes and ends in a review-ready workpaper. [Scope, limits and examples](https://duguid.com.au/tools/australian-tax-ai-agents/) are on the author's site.
 
+If you used v0.18.0, check the [corrections to the foreign income example and other workflows](RELEASE_NOTES.md#corrections-since-v0180).
+
 ## Install
 
-Install the 130 workflows in the published release, [v0.18.0](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.18.0). All 3 routes below use this release. On Linux on 12 December 2026, clean v0.12.0 installs and [upgrades from v0.7.0 to v0.12.0](docs/installation.md#upgrading-from-an-earlier-release) matched all 502 files in that release’s skills directory; they were not rerun on v0.18.0.
+Install the 130 workflows in the published release, [v0.19.0](https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.19.0). All 3 routes below use this release. On Linux on 12 December 2026, clean v0.12.0 installs and [upgrades from v0.7.0 to v0.12.0](docs/installation.md#upgrading-from-an-earlier-release) matched all 502 files in that release’s skills directory; they were not rerun on v0.19.0.
 
-Claude Code, as a plugin:
+For the Claude Code marketplace plugin, [install the native accounting server](docs/installation.md#claude-code-plugin) on `PATH` if you use its tools. Then add the plugin.
 
 ```bash
-claude plugin marketplace add ryanduguid/australian-accounting-skills#v0.18.0
+claude plugin marketplace add ryanduguid/australian-accounting-skills#v0.19.0
 claude plugin install australian-accounting-skills@ryanduguid
 ```
 
 Codex, as a plugin:
 
 ```bash
-codex plugin marketplace add ryanduguid/australian-accounting-skills --ref v0.18.0
+codex plugin marketplace add ryanduguid/australian-accounting-skills --ref v0.19.0
 codex plugin add australian-accounting-skills@ryanduguid
 ```
 
 Any agent that reads `SKILL.md`, from a separate project directory:
 
 ```bash
-git clone --branch v0.18.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git accounting-skills-release
+git clone --branch v0.19.0 --depth 1 https://github.com/ryanduguid/australian-accounting-skills.git accounting-skills-release
 npx --yes skills@1.5.22 add ./accounting-skills-release --agent claude-code codex --skill '*' --yes --copy
 ```
 
@@ -178,13 +180,13 @@ A development installation tracks the default branch, and a citation names the p
 
 ### Development installation
 
-The marketplace added without a tag resolves the default branch, which can be ahead of v0.18.0. It is not a published release; see [Claude Code plugin](docs/installation.md#claude-code-plugin) for the untagged install commands.
+The marketplace added without a tag resolves the default branch, which can be ahead of v0.19.0. It is not a published release; see [Claude Code plugin](docs/installation.md#claude-code-plugin) for the untagged install commands.
 
-The default branch serves 130 workflows (version 0.18.0). See the [Australian topic coverage map](docs/au-guide-coverage.md) for the additions and verification limits, and [Installation](docs/installation.md) for the Hardhat Ledger collision warning.
+The default branch serves 130 workflows (version 0.19.0). See the [Australian topic coverage map](docs/au-guide-coverage.md) for the additions and verification limits, and [Installation](docs/installation.md) for the Hardhat Ledger collision warning.
 
-[CITATION.cff](CITATION.cff) identifies the published v0.18.0 release and its 130 workflows. Cite the tag or exact commit you used; earlier citation records remain in their original revisions. The [Hardhat consolidation record](docs/HARDHAT-CONSOLIDATION.md) explains the expanded inventory.
+[CITATION.cff](CITATION.cff) identifies the published v0.19.0 release and its 130 workflows. Cite the tag or exact commit you used; earlier citation records remain in their original revisions. The [Hardhat consolidation record](docs/HARDHAT-CONSOLIDATION.md) explains the expanded inventory.
 
-Historical citation: Ryan Duguid (2026), Australian Accounting Skills, v0.1.5, the original 9-skill practice pack released on 23 August 2026 under MIT. Use this citation only for that historical version: https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.1.5. Its tagged source predates CITATION.cff. The default citation above identifies the published v0.18.0 pack.
+Historical citation: Ryan Duguid (2026), Australian Accounting Skills, v0.1.5, the original 9-skill practice pack released on 23 August 2026 under MIT. Use this citation only for that historical version: https://github.com/ryanduguid/australian-accounting-skills/releases/tag/v0.1.5. Its tagged source predates CITATION.cff. The default citation above identifies the published v0.19.0 pack.
 
 ## Guides
 

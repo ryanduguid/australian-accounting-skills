@@ -420,6 +420,8 @@ fn the_directory_checks_non_markdown_text_and_all_code_shapes() {
         "curl",
         "CLAUDE.md",
         "settings.local.json",
+        "never read `.env`",
+        "<HTTPS://example.org>",
         "PreToolUse",
         "$TOKEN",
         "$_value",
@@ -595,8 +597,9 @@ fn the_repository_plugin_fits_the_directory() {
     let sources: BTreeSet<_> = readme
         .lines()
         .filter_map(|line| {
-            line.strip_prefix("- Source ")?
-                .split_once("  ")
+            line.strip_prefix("- [Source ")?
+                .strip_suffix(')')?
+                .split_once("](https://")
                 .map(|(id, _)| id)
         })
         .collect();

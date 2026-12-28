@@ -467,7 +467,10 @@ class LegalSourceGateTests(unittest.TestCase):
         fbt = self.assert_released_calculators(
             "fbt-annual-workflow", "fbt-car-statutory", "fbt-car-operating-cost", version="2.3.7"
         )
-        self.assertIn("used only where a valid logbook supports the operating cost method", fbt)
+        self.assertIn(
+            "used only where the employer has elected the operating cost method, with `business_use` 0 where step 4's record conditions are not met", fbt
+        )
+        self.assertNotIn("valid logbook", fbt)
         self.assertIn("the statutory result's `taxable_value_before_exemption` as `statutory_formula_taxable_value`", fbt)
         self.assertIn("Their results are taxable values before gross-up, and neither applies the reportable fringe benefits threshold", fbt)
 
