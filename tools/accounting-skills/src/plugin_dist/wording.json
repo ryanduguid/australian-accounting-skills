@@ -215,7 +215,7 @@
     ],
     "edits": [
       [1, "Run it when `close-control --version` shows it is installed and both trial balances are in the canonical CSV ", "Review the supplied result when both trial balances use the canonical CSV "],
-      [1, "if it is missing, and if the tool is missing tell the operator how to get it: no release is published, so it is built from source with `cargo install --locked --path .` in `packages/monthly-close-control-plane` of an accounting-review-pipeline checkout, which needs Rust 1.99 or newer. Do not install it yourself, and do not describe what it would have found.", "if it is missing and do not describe what the tool would have found. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer."]
+      [1, "if it is missing, and if the tool is missing tell the operator how to get it: no release is published, so it is built from source with `cargo install --locked --path .` in `packages/monthly-close-control-plane` of a MonthEndgame checkout, which needs Rust 1.99 or newer. Do not install it yourself, and do not describe what it would have found.", "if it is missing and do not describe what the tool would have found. Use a reviewed source for every figure and check that it covers the period. Never supply a figure from memory. If evidence is missing, mark the item `UNVERIFIED` for the reviewer."]
     ]
   },
   {
@@ -328,7 +328,7 @@
       "skills/xero-exports/references/debtor-review.md"
     ],
     "edits": [
-      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom an Accounting Review Pipeline checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "check the supplied verifier result\nor supplied arithmetic against the source rows. Flag missing evidence for review.\nNever invent a tool run when the verifier is absent.\n\n"]
+      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom a MonthEndgame checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "check the supplied verifier result\nor supplied arithmetic against the source rows. Flag missing evidence for review.\nNever invent a tool run when the verifier is absent.\n\n"]
     ]
   },
   {
