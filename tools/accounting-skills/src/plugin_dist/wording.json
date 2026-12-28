@@ -201,9 +201,12 @@
       "skills/au-inter-entity-loan-reconciliation/SKILL.md"
     ],
     "edits": [
-      [1, "Run `close-control --version` and `close-control inter-entity-tieout --help` inside the practitioner environment before building tie-out JSON. ", "Confirm that the practitioner has supplied version and capability evidence for `close-control inter-entity-tieout` before building tie-out JSON. "],
+      [1, "Run `close-control --version` and `close-control inter-entity-tieout --help` inside the practitioner environment before building tie-out JSON. ", "Check the practitioner's version and capability evidence for the `close-control inter-entity-tieout` run that produced the supplied workpapers. "],
       [1, "   - Run:\n     ```text\n     close-control inter-entity-tieout --input <sanitised-input.json> --out-json <workpaper.json> --out-md <workpaper.md>\n     ```\n", "   - Check the supplied `close-control inter-entity-tieout` JSON and Markdown workpapers against the sanitised input JSON.\n"],
-      [1, "the installed binary", "the binary in use"]
+      [1, "the installed binary supports", "the version used for that run supports"],
+      [1, "if the binary is absent, outdated for multi-account input or returns exit `1`, stop automated tie-out and mark `UNVERIFIED: close-control inter-entity-tieout not run`.", "stop the tie-out and mark it `UNVERIFIED` if the run, version or exit code cannot be verified, if the version cannot handle the supplied input or if the run returned exit `1`. Record the reason. Use `UNVERIFIED: close-control inter-entity-tieout not run` only when the practitioner confirms there was no run."],
+      [1, "use multi-account mode (`accounts` array and matching `account_codes` array; each movement carrying its `account_code`) rather than omitting sub-accounts or summing balances by hand", "verify that the supplied input includes every sub-account in the `accounts` array, a matching `account_codes` array and the `account_code` for each movement. Reject omitted sub-accounts or balances summed by hand"],
+      [1, " or `UNVERIFIED: close-control inter-entity-tieout not run`, plus", " or `UNVERIFIED` with the reason recorded in step 2, plus"]
     ]
   },
   {
