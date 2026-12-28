@@ -184,6 +184,14 @@ class CgtGapWorkflowTests(SkillProseAssertions, unittest.TestCase):
             "https://www.legislation.gov.au/C2026A00049/asmade/text",
         )
 
+    def test_the_deemed_sale_is_on_30_june_2027_and_the_reacquisition_on_1_july(self) -> None:
+        # ITAA 1997 s 112-155(2) and note 1, and s 112-160 for the deferral.
+        self.assert_sentence(
+            " ".join(skill_text("au-capital-gains").split()),
+            r"\bresident individual or trust holds at the end of 30 June 2027\b",
+            r"\bsold on that day and reacquired on 1 July 2027\b", r"\bdeferred until a later realisation event\b",
+        )
+
     def test_capital_gains_routes_a_main_residence_claim(self) -> None:
         text = " ".join(skill_text("au-capital-gains").split())
         self.assert_sentence(text, r"\bmain-residence exemption\b", rf"`{MAIN_RESIDENCE}`")

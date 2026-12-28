@@ -165,7 +165,7 @@ These 5 preparation-only workflows and the [Australian accounting prompt library
 | [`au-client-rules-profile`](../.claude/skills/au-client-rules-profile/SKILL.md) | Two-tier Firm Policy and Client Override 7-section operating profile with explicit human-authored vs agent-learned provenance |
 | [`au-final-pay-lsl-review`](../.claude/skills/au-final-pay-lsl-review/SKILL.md) | Employee final pay, genuine redundancy tax-free cap, ETP and state Long Service Leave review delegating numeric work to deterministic calculators |
 | [`au-stripe-payout-reconciliation`](../.claude/skills/au-stripe-payout-reconciliation/SKILL.md) | Payment-processor payout-to-bank deposit reconciliation across gross sales, merchant fees with GST, refunds, disputes and timing variances |
-| [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | Six-step Australian Xero pre-BAS GST review across exact 11 AU TaxType codes, control-account tie-outs and unplaced-line exceptions |
+| [`au-xero-gst-bas-review`](../.claude/skills/au-xero-gst-bas-review/SKILL.md) | Six-step Australian Xero pre-BAS GST review across Australian Xero tax codes, control-account tie-outs and unplaced-line exceptions |
 | [`au-xero-health-check`](../.claude/skills/au-xero-health-check/SKILL.md) | Read-only Australian Xero file diagnostic health check: duplicate contacts, ABN checksums, dormant accounts, GST anomalies, stale bank lines and duplicate bills |
 
 ## Additions from 9 December 2026

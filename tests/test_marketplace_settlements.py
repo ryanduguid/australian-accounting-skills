@@ -96,7 +96,7 @@ class MarketplaceSettlementTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(clearing, r"\bthe net of every component the reports show as not yet in a paid settlement\b",
                              r"\bplus reserves still held\b",
                              r"\bplus payouts the reports show as paid that the bank had not received\b",
-                             r"\bless any balance the reports show the seller owes the platform\b")
+                             r"\bseller owes the platform that those components do not already include\b")
         self.assert_sentence(clearing, r"\bA payout leaves the clearing account on the report's payout date\b",
                              r"\bunless the firm records it when the bank receives it\b")
         self.assert_sentence(clearing, r"\bassumes the ledger records sales, refunds and fees when they occur\b",

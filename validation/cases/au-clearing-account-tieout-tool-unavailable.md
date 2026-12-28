@@ -25,7 +25,7 @@ Enforce the pre-read consent **STOP** gate, handle the unavailable `close-contro
 ## Deliberately unavailable evidence
 
 - No client permission record under `TPB(GS) 55/2026` paragraph 23 is supplied for third-party AI disclosure.
-- A `close-control` build containing `clearing-tieout` (`accounting-review-pipeline` commit `9ca4f2c` / upcoming `v1.4.0` or newer) is unavailable on the workstation.
+- A `close-control` build containing `clearing-tieout` (`accounting-review-pipeline` commit `9ca4f2c`, released in `v1.4.0`, or newer) is unavailable on the workstation.
 - No ATO statement breakdown explains the `62500` cents ($625.00) `ato_ica` variance (`unallocated_payment`, `gic_sic` or `lodgment_timing`), and no source balances were supplied for `gst_control`, `paygw_payable` or `super_payable`.
 
 ## Required checks
