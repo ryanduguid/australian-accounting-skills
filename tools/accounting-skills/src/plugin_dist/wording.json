@@ -742,7 +742,7 @@
     "edits": [
       [3, "installed ready for use", "put in place ready for use"],
       [3, "are installed", "are available"],
-      [1, "9. If the `aus-accounting` MCP tools are available in this session, they can cross-check the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use, using the `depreciation` worksheet of `calculate_tax_worksheet`; it does not check any other step. From `aus-accounting-mcp` 0.12.0 that worksheet runs the calculators executable. The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release. It uses the executable `AUS_TAX_CALCULATORS_BIN` names by its absolute path, else the one installed with the server on x86-64 Windows and Linux, else one on `PATH`, and refuses where it finds none. It runs one only if its SHA-256 is that of the 2.3.2 release's executable or the one installed with the server, or the value in `AUS_TAX_CALCULATORS_SHA256`. Prefer both variables, naming the executable verified as [Tax calculators](#tax-calculators) describes and its SHA-256. An earlier server, such as 0.17.0, accepts only an earlier release and refuses this one. ", "9. A supplied `depreciation` worksheet from `calculate_tax_worksheet` can cross-check only the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use. From accounting server 0.12.0 the worksheet uses Australian Tax Calculators. The native 1.0.1 server links 2.3.7 directly. The Python 0.17.2 server accepts 2.3.2 or a later 2.3 release. It checks the specified absolute path first, then its own copy on x86-64 Windows and Linux, then the system search path. It refuses a missing calculator. The SHA-256 must match the 2.3.2 release, the server copy or the explicitly specified digest. Prefer evidence of both the exact path and verified SHA-256 as [Tax calculators](#tax-calculators) describes. An earlier server such as 0.17.0 accepts only an earlier release and refuses this one. "]
+      [1, "9. If the `aus-accounting` MCP tools are available in this session, they can cross-check the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use, using the `depreciation` worksheet of `calculate_tax_worksheet`; it does not check any other step. From `aus-accounting-mcp` 0.12.0 that worksheet runs the calculators executable. The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release. It uses the executable `AUS_TAX_CALCULATORS_BIN` names by its absolute path, else the one installed with the server on x86-64 Windows and Linux, else one on `PATH`, and refuses where it finds none. It runs one only if its SHA-256 is that of the 2.3.2 release's executable or the one installed with the server, or the value in `AUS_TAX_CALCULATORS_SHA256`. Prefer both variables, naming the executable verified as [Tax calculators](#tax-calculators) describes and its SHA-256. An earlier server, such as 0.17.0, accepts only an earlier release and refuses this one. ", "9. A supplied `depreciation` worksheet from `calculate_tax_worksheet` can cross-check only the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use. From accounting server 0.12.0 the worksheet uses Australian Tax Calculators. The native 1.0.1 server links 2.3.7 directly. The Python 0.17.2 server accepts 2.3.2 or a later 2.3 release. It checks the specified absolute path first, then its own copy on x86-64 Windows and Linux, then the system search path. It refuses a missing calculator. The SHA-256 must match the 2.3.2 release, the server copy or the explicitly specified digest. Prefer evidence of both the exact path and verified SHA-256. An earlier server such as 0.17.0 accepts only an earlier release and refuses this one. "]
     ]
   },
   {
@@ -2587,6 +2587,49 @@
     ],
     "edits": [
       [1, "Check each quarter's instalment with `payg-instalment` in [Tax calculators](#tax-calculators).", "Check each quarter's instalment against any supplied `payg-instalment` result. See [Tax calculators](#tax-calculators)."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/SKILL.md"
+    ],
+    "edits": [
+      [1, " (for example `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET` or `XERO_CLIENT_BEARER_TOKEN` in local connector host configuration)", ""],
+      [1, "(`XERO_DEFAULT_AUTH_SCOPES_V1` or `V2`)", "(both version 1 and version 2 defaults)"],
+      [1, "- [the XeroAPI open source server (GitHub MIT)]", "- In the cited source note, follow the [open source server link for the XeroAPI project (GitHub MIT)]"],
+      [1, "- [Xero Developer: Remote Model Context Protocol Overview]", "- In the same source note, follow [Xero Developer: Remote Model Context Protocol Overview]"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [3, "set `scope_confirmed` only once", "accept a recorded `scope_confirmed` value of `true` only when"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/bas-preparation/SKILL.md"
+    ],
+    "edits": [
+      [1, "(`close-control bas`) runs without bank reconciliation evidence", "reports a BAS result without bank reconciliation evidence"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-transfer-duty/SKILL.md"
+    ],
+    "edits": [
+      [1, "The NT overview, at [nt.gov.au](https://nt.gov.au/employ/money-and-taxes/taxes-royalties-and-grants/stamp-duty/examples-of-duty-and-rates),", "The [NT overview](https://nt.gov.au/employ/money-and-taxes/taxes-royalties-and-grants/stamp-duty/examples-of-duty-and-rates) from nt.gov.au"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-business-acquisition-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "[Buy an existing business | business.gov.au](https://business.gov.au/planning/new-businesses/buy-an-existing-business)", "[Buy an existing business](https://business.gov.au/planning/new-businesses/buy-an-existing-business) on business.gov.au"]
     ]
   }
 ]
