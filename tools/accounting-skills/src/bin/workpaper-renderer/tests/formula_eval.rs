@@ -470,11 +470,19 @@ fn cross_sheet_refs_ranges_bool_error_and_non_finite_overflow() {
             .contains("#NUM!: non-finite result")
     );
     let too_long = format!("={}", "9".repeat(400));
-    assert!(
-        eval_one(&too_long)
-            .expect_err("literal beyond the range of f64")
-            .contains("#NUM!: non-finite result")
-    );
+    for f in [
+        too_long.clone(),
+        format!("=COUNT({},1)", &too_long[1..]),
+        format!("=IF({}={},1,2)", &too_long[1..], &too_long[1..]),
+        format!("=IFERROR({},7)", &too_long[1..]),
+    ] {
+        assert!(
+            eval_one(&f)
+                .expect_err("literal beyond the range of f64")
+                .contains("#NUM!: non-finite result"),
+            "{f}"
+        );
+    }
 }
 
 #[test]

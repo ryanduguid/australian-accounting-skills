@@ -311,6 +311,79 @@ fn sumif_refuses_what_it_cannot_match_instead_of_giving_zero() {
     )
     .expect_err("shorter sum range");
     assert!(error.into_message().contains("must be the same shape"));
+
+    // Year-shaped account codes, account codes beside numbers and missing criteria ranges refuse.
+    let err_year = eval_function(
+        "SUMIF",
+        &[
+            column(vec![text("6-2025")]),
+            ArgValue::Scalar(text("6-2025")),
+            column(vec![Value::Number(10.0)]),
+        ],
+    )
+    .expect_err("6-2025 looks like a month-year date");
+    assert!(matches!(err_year, EvalError::Policy(_)), "{err_year:?}");
+
+    let err_mixed = eval_function(
+        "SUMIF",
+        &[
+            column(vec![text("6-1000"), Value::Number(1.0)]),
+            ArgValue::Scalar(text("6-1000")),
+            column(vec![Value::Number(10.0), Value::Number(20.0)]),
+        ],
+    )
+    .expect_err("account code with numeric criteria cell must refuse");
+    assert!(matches!(err_mixed, EvalError::Policy(_)), "{err_mixed:?}");
+
+    let missing_range = ArgValue::Range(CellRange {
+        shape: (1, 1),
+        cells: Err(Value::Error("#REF!".to_owned())),
+    });
+    let err_missing = eval_function("SUMIF", &[missing_range, ArgValue::Scalar(text("6-1000"))])
+        .expect_err("missing criteria sheet with account-code-like text must refuse");
+    assert!(
+        matches!(err_missing, EvalError::Policy(_)),
+        "{err_missing:?}"
+    );
+
+    // Date-like text inside criteria.cells against a numeric equality criterion must refuse.
+    let err_date_cell = eval_function(
+        "SUMIF",
+        &[
+            column(vec![text("30/06/2026")]),
+            ArgValue::Scalar(Value::Number(46_203.0)),
+            column(vec![Value::Number(10.0)]),
+        ],
+    )
+    .expect_err("date-like text cell vs numeric criterion must refuse");
+    assert!(
+        matches!(err_date_cell, EvalError::Policy(_)),
+        "{err_date_cell:?}"
+    );
+
+    // Non-Excel numeric text forms must not coerce under SUMIF equality.
+    for bad in ["1,2e3", "$100%", "0,000", "\u{a0}5"] {
+        let total = eval_function(
+            "SUMIF",
+            &[
+                column(vec![text(bad)]),
+                ArgValue::Scalar(Value::Number(if bad == "1,2e3" {
+                    12_000.0
+                } else if bad == "$100%" {
+                    1.0
+                } else if bad == "0,000" {
+                    0.0
+                } else {
+                    5.0
+                })),
+                column(vec![Value::Number(99.0)]),
+            ],
+        )
+        .expect("non-numeric text does not error")
+        .as_number()
+        .expect("number");
+        assert!(total.abs() < 1e-9, "bad text {bad:?} matched as {total}");
+    }
 }
 
 #[test]

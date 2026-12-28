@@ -119,6 +119,9 @@ fn read_atom(chars: &[char], start: usize) -> Result<(Token, usize), EvalError> 
         let val = text
             .parse::<f64>()
             .map_err(|_| EvalError::Syntax(format!("#VALUE!: invalid number '{text}'")))?;
+        if !val.is_finite() {
+            return Err(EvalError::Policy("#NUM!: non-finite result".to_owned()));
+        }
         return Ok((Token::Number(val), i));
     }
     if chars[i].is_ascii_alphabetic() || matches!(chars[i], '_' | '$') {

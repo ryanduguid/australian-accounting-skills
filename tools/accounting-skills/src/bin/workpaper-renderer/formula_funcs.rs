@@ -43,22 +43,34 @@ impl EvalError {
 
 /// The number Excel reads in `text`: `1,000`, `$5`, `50%` and `(5)` as well as `1000`.
 fn numeric_text(text: &str) -> Option<f64> {
-    let text = text.trim();
+    let text = text.trim_ascii();
     let bracketed = text.strip_prefix('(').and_then(|t| t.strip_suffix(')'));
     let (sign, text) = match bracketed.or_else(|| text.strip_prefix('-')) {
         Some(rest) => (-1.0, rest),
         None => (1.0, text.strip_prefix('+').unwrap_or(text)),
     };
-    let (text, scale) = text
+    let (text, scale, has_percent) = text
         .strip_suffix('%')
-        .map_or((text, 1.0), |rest| (rest, 100.0));
-    let text = text.strip_prefix('$').unwrap_or(text);
+        .map_or((text, 1.0, false), |rest| (rest, 100.0, true));
+    let (text, has_dollar) = text
+        .strip_prefix('$')
+        .map_or((text, false), |rest| (rest, true));
+    if has_percent && has_dollar {
+        return None;
+    }
     let (whole, fraction) = text.split_once('.').unwrap_or((text, ""));
+    let has_comma = whole.contains(',');
     let (first, rest) = whole.split_once(',').unwrap_or((whole, "000"));
     if !text.starts_with(|c: char| c.is_ascii_digit() || c == '.')
         || fraction.contains(',')
-        || rest.split(',').any(|group| group.len() != 3)
-        || (whole.contains(',') && first.len() > 3)
+        || rest
+            .split(',')
+            .any(|group| group.len() != 3 || !group.bytes().all(|b| b.is_ascii_digit()))
+        || (has_comma
+            && (first.is_empty()
+                || first.len() > 3
+                || first.starts_with('0')
+                || !first.bytes().all(|b| b.is_ascii_digit())))
     {
         return None;
     }
@@ -387,7 +399,8 @@ fn sumif_range<'a>(arg: &'a ArgValue, position: &str) -> Result<&'a CellRange, E
     }
 }
 
-/// An account code such as 6-1000 may be compared as text in a column of labels.
+/// An account code such as 6-1000 may be compared as text in a column of labels,
+/// excluding year-shaped codes such as 6-2025 that Excel parses as month-year dates.
 fn is_account_code(text: &str) -> bool {
     text.split_once('-').is_some_and(|(group, code)| {
         group.len() == 1
@@ -396,7 +409,33 @@ fn is_account_code(text: &str) -> bool {
                 .bytes()
                 .chain(code.bytes())
                 .all(|b| b.is_ascii_digit())
+            && code.parse::<u16>().is_ok_and(|c| c < 1900)
     })
+}
+
+/// Whether `text` looks like a date/time whose Excel serial could equal `target`.
+fn may_be_date_equal(text: &str, target: f64) -> bool {
+    if !may_be_a_number(text) || is_account_code(text) || target < 0.0 {
+        return false;
+    }
+    let has_date_shape =
+        text.contains(['/', '-', ':']) || text.bytes().any(|b| b.is_ascii_alphabetic());
+    if !has_date_shape {
+        return false;
+    }
+    let year = text.split(|c: char| !c.is_ascii_digit()).find_map(|part| {
+        (part.len() == 4)
+            .then(|| part.parse::<i32>().ok())
+            .flatten()
+    });
+    match year {
+        Some(y) if (1900..=9999).contains(&y) => {
+            let lo = (y - 1900) * 365 + (y - 1900) / 4 - 40;
+            let hi = lo + 450;
+            target >= f64::from(lo) && target <= f64::from(hi)
+        }
+        _ => true,
+    }
 }
 
 fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
@@ -424,10 +463,10 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     if let Value::Text(t) = &criterion.target
         && may_be_a_number(t)
         && (!is_account_code(t)
-            || criteria
-                .cells
-                .as_ref()
-                .is_ok_and(|cells| cells.iter().any(|v| matches!(v, Value::Number(_)))))
+            || match &criteria.cells {
+                Ok(cells) => cells.iter().any(|v| matches!(v, Value::Number(_))),
+                Err(_) => true,
+            })
     {
         return Err(EvalError::Policy(format!(
             "#VALUE!: SUMIF can't tell whether '{t}' is a date"
@@ -437,6 +476,16 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
         (Ok(criteria), Ok(amounts)) => (criteria, amounts),
         (Err(error), _) | (_, Err(error)) => return Ok(error.clone()),
     };
+    if criterion.op == "="
+        && let Value::Number(target) = criterion.target
+        && criteria
+            .iter()
+            .any(|v| matches!(v, Value::Text(t) if may_be_date_equal(t, target)))
+    {
+        return Err(EvalError::Policy(
+            "#VALUE!: SUMIF can't tell whether text in criteria range is a date".to_owned(),
+        ));
+    }
     let mut total = 0.0;
     for (item, amount) in criteria.iter().zip(amounts) {
         if criterion.matches(item) && matches!(amount, Value::Number(_) | Value::Error(_)) {
