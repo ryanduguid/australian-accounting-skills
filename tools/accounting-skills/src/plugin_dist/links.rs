@@ -58,12 +58,12 @@ fn index(files: &mut Files) -> Result<()> {
         .ok_or("missing directory README.md")?;
     readme.extend_from_slice(b"\n<details>\n<summary>Source index</summary>\n\n");
     for (id, address) in sources {
-        let target = if address.contains("://") {
-            format!("<{address}>")
+        let scheme = if address.contains("://") {
+            ""
         } else {
-            address
+            "https://"
         };
-        readme.extend_from_slice(format!("- Source {id}  {target}\n").as_bytes());
+        readme.extend_from_slice(format!("- [Source {id}]({scheme}{address})\n").as_bytes());
     }
     readme.extend_from_slice(b"\n</details>\n");
     Ok(())
@@ -255,9 +255,10 @@ mod tests {
         assert_eq!(row["url"], id);
         assert_eq!(row["limitations"], "Review required");
         let listing = std::str::from_utf8(&files["README.md"])?;
-        assert_eq!(listing.matches(&format!("<{url}>")).count(), 1);
-        assert!(listing.contains(&id));
-        assert!(std::str::from_utf8(&more["README.md"])?.contains("ato.gov.au"));
+        assert_eq!(listing.matches(&format!("- [{id}]({url})\n")).count(), 1);
+        let bare_id = &sha256(b"ato.gov.au")[..10];
+        let index = std::str::from_utf8(&more["README.md"])?;
+        assert!(index.contains(&format!("- [Source {bare_id}](https://ato.gov.au)\n")));
         assert!(std::str::from_utf8(&more["commands/a.md"])?.contains("): Register."));
         Ok(())
     }

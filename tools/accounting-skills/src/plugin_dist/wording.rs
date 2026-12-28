@@ -61,7 +61,7 @@ pub(super) fn rename_skill(files: &mut Files) -> Result<()> {
     Ok(())
 }
 
-const REFUSED: [&str; 24] = [
+const REFUSED: [&str; 26] = [
     "australian-tax-calculators",
     "aus-accounting",
     "install",
@@ -76,6 +76,8 @@ const REFUSED: [&str; 24] = [
     "claude.local.md",
     "agents.md",
     "gemini.md",
+    ".env",
+    "<http",
     ".mcp.json",
     "settings.json",
     "settings.local.json",
