@@ -100,7 +100,7 @@ class Aasb18TransitionCheck(unittest.TestCase):
             for s in json.loads((SKILL_DIR / "sources.json").read_text(encoding="utf-8"))["sources"]
         }
         for url in (
-            "https://standards.aasb.gov.au/node/3710",
+            "https://standards.aasb.gov.au/aasb-18-jun-2024",
             "https://standards.aasb.gov.au/aasb-108-mar-2021",
         ):
             self.assertIn(f"]({url})", self.text)

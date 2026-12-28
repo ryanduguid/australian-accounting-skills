@@ -306,11 +306,14 @@ codex plugin add australian-accounting-skills@ryanduguid
 ### Cursor plugin
 
 `.cursor-plugin/plugin.json` follows Cursor's
-[plugins reference](https://cursor.com/docs/reference/plugins) as read on
-12 November 2026. It has not been loaded in Cursor, so treat this route as
-untested. It declares the skills folder and no MCP server.
+[plugins reference](https://docs.grok.com/build/agents-window/reference/plugins) as read on
+12 November 2026. That page and the plugins page below have since moved to
+Grok Build's documentation, which on 28 December 2026 calls the product Grok
+Build and its marketplace the Grok Build Marketplace. The manifest has not been
+loaded in Cursor, so treat this route as untested. It declares the skills
+folder and no MCP server.
 
-Cursor's [plugins page](https://cursor.com/docs/plugins), read on
+Cursor's [plugins page](https://docs.grok.com/build/agents-window/plugins), read on
 12 November 2026, documents the Cursor Marketplace, which lists only plugins
 its team has reviewed, a team marketplace on a Teams or Enterprise plan, and a
 local plugins folder. This plugin is not in the Cursor Marketplace. The clone

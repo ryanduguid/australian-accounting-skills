@@ -1,5 +1,5 @@
 {
-  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "australian-accounting-skills",
   "version": "0.18.0",
   "description": "Australian accounting and tax preparation workflows with source checks and human review. Not tax advice.",

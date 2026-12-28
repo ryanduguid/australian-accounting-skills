@@ -38,7 +38,7 @@ GN11 = "https://a-nz-peppol.github.io/Guidance-documents/GuidanceNote11_Use_of_T
 GN01 = "https://a-nz-peppol.github.io/Guidance-documents/GuidanceNote01_WETandLCT"
 ASIC_COMPANIES = "https://www.asic.gov.au/online-services/search-asic-registers/company-and-organisation-registers"
 ASIC_BUSINESS_NAMES = "https://www.asic.gov.au/online-services/search-asic-registers/business-names-register"
-CLIENT_FIELDS = "https://central.xero.com/s/article/Create-a-client-in-Practice-Manager-AU"
+CLIENT_FIELDS = "https://central.xero.com/0/article/Set-up-and-manage-your-clients-AU"
 STAPLED = (
     "https://www.ato.gov.au/businesses-and-organisations/super-for-employers/setting-up-super-for-your-business/"
     "offer-employees-a-choice-of-super-fund/stapled-super-funds-for-employers"
