@@ -1,12 +1,12 @@
 australian-accounting-skills
-Copyright 2026 Ryan Duguid (https://github.com/ryanduguid)
+Copyright 2026 Ryan Duguid (Source f6090226d5)
 
-Ryan Duguid's original work is licensed under the Apache License, Version 2.0 (see LICENSE).
+Ryan Duguid's original work is licensed under the Apache License, Version 2.0.
 
-This product includes work by Ryan Duguid (https://github.com/ryanduguid/australian-accounting-skills).
+This product includes work by Ryan Duguid (Source c15531a2d7).
 
 The accounting-skills tooling includes Python-derived code and tables under
-the Python Software Foundation licence. See tools/accounting-skills/PYTHON-LICENSE.txt.
+the Python Software Foundation licence. The source project records the terms in tools/accounting-skills/PYTHON-LICENSE.txt.
 
 Provenance
 
@@ -14,7 +14,7 @@ The mid-month transfer, messy-workbook and external-items ideas in 3 payroll
 tax validation cards adapt scenarios S03, S08 and S07 from
 Tim-Claessen/payrolltaxdatasets, commit
 8f7d9bb79578fc2b62c3885c54640695cb4355b7 (CC0-1.0), inspected on 5 November
-2026: https://github.com/Tim-Claessen/payrolltaxdatasets. The cards use newly
+2026: Source a66b13b442. The cards use newly
 fabricated amounts and no upstream rows, identifiers, rates or generator code.
 The remaining jurisdiction cards are original. Existing grouping and
 threshold-edge cards already cover the S04 and S10 topics, and the back-pay
@@ -48,7 +48,7 @@ in these MIT-licensed software repositories:
 - marinasofia/statement-agent, b34c2ddc3062eff247e151d26fb126241162cab4
 - kiwizznz/au-tax-return, 00256983631cc88cf6f08d78166351ac6d5174d5
 - cynco-labs/ai-accounting-skills, 8d527e57164ee6581612178670234778b0a29440
-- gunba/australian-legal-mcp, f900398e92d509031402534eac1803b45f376a21
+- gunba, Australian Legal Model Context Protocol project, f900398e92d509031402534eac1803b45f376a21 (Source 752cd61a00)
 - FoundrySoftHQ/agent-for-accounting, 7a9e8f9a81eb314b70418051b75213cf6230a01f
 
 The new instructions and fabricated validation cards are independently
@@ -65,9 +65,9 @@ independently written. No upstream skill text,
 evaluation case, code, rates data or refusal codes were copied.
 
 The idea of a pre-lodgement review list came from the published feature list
-of william-laverty/ato-mcp (AGPL-3.0), commit aa0d341bbca4, on 15 October
+of william-laverty, ATO Model Context Protocol project (AGPL-3.0), commit aa0d341bbca4 (Source 4c05995b77), on 15 October
 2026. The au-pre-lodgement-review workflow is an original design written
-from ATO sources; no ato-mcp code, schemas, prompts or prose were used.
+from ATO sources; no code, schemas, prompts or prose from that project were used.
 
 The idea of a reconciliation break-trace workflow, with a one-sentence cause
 per break and a diagnose-only boundary, came from the break-trace skill in

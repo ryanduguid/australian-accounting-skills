@@ -60,27 +60,20 @@ Agreement between row and column totals cannot establish each contact's ageing
 allocation; independent Detail is required for that check. Missing footer,
 screen or comparable control evidence prevents summary `PASS`.
 
-The existing [Power Query adapter](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/powerquery/Xero.AgedReceivables.pq)
+The existing [Power Query adapter] (Source efd72626e3)
 parses the observed export and preserves signed amounts and contacts named
 `Total`. It identifies the terminal footer from an amount-bearing `Total` and
 `Percentage of total` pair. A lone terminal label requires an explicit
 `HasSummaryFooter` choice; confirm its role against the original records.
 
-The [stdlib summary verifier](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py)
+The [stdlib summary verifier] (Source ce53332deb)
 implements these ties beside that adapter. It requires a supplied manifest and
 accepts an optional independent control. Sectioned exports and rows with wholly
 blank amounts require population review. Record the generated timestamp with its
-timezone. The [fabricated manifest](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json)
-shows its fields. It is not bundled with a copied skill; use an authorised local
-installation or perform the same supported arithmetic with an available local tool.
+timezone. The [fabricated manifest] (Source e05e1d4aa7)
+shows its fields. It is not bundled with a copied skill; check the supplied verifier result
+or supplied arithmetic against the source rows. Flag missing evidence for review.
 Never invent a tool run when the verifier is absent.
-
-From an Accounting Review Pipeline checkout, this fabricated example runs with
-Python 3.14 or later and no installed dependencies:
-
-```powershell
-python adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json
-```
 
 The three fabricated contact totals are `100`, `-25` and `10`, giving `85`.
 Two contacts share `00123`; the third is named `Total`. All remain separate.
@@ -105,4 +98,4 @@ Keep real exports and outputs in the firm's approved location outside every
 version-control checkout. Not tax, legal or assurance advice. An authorised
 human resolves the evidence and decides what action to take.
 
-Copyright 2026 Ryan Duguid. From github.com/ryanduguid/australian-accounting-skills, Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.
+Copyright 2026 Ryan Duguid. From Australian Accounting Skills (Source 6e5eb6af9c), Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.
