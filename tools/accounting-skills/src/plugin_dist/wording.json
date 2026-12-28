@@ -258,7 +258,8 @@
     ],
     "edits": [
       [1, "allowed download, display", "allowed saving a local copy, display"],
-      [1, "download date", "retrieval date"]
+      [1, "download date", "retrieval date"],
+      [1, "Where an approved local `aasb-corpus` server is available, use `list_aasb_documents` to identify each PDF and retain its `document_sha256`. If the server offers `browse_aasb_document`, pass that hash as `version` to list labels, or set `references` to `true` for outgoing citations. Follow `next_offset` until it is null before treating the list as complete. A range may show only its endpoints. Use `read_aasb_paragraph` with the selected hash and label, then inspect `cited_by` for documents that refer back. A repeated label, a review flag or any status other than `found` needs a page check. Verify the passage and its application on the portal. If the index lacks an entry or a tool, go straight to the portal.", "For a supplied list of PDFs from an approved local `aasb-corpus` server, identify each PDF in the `list_aasb_documents` results and retain its `document_sha256`. For supplied `browse_aasb_document` results, check that `version` matches the hash and that `references` was `true` for outgoing citations. Check the label list and every page up to a null `next_offset` before treating the results as complete. A range may show only its endpoints. Match the `read_aasb_paragraph` extract to the selected hash and label, then inspect `cited_by` for documents that refer back. A repeated label, a review flag or any status other than `found` needs a page check. Verify the passage and its application on the portal. If an entry or result is missing, check the portal directly."]
     ]
   },
   {
@@ -322,7 +323,7 @@
       "skills/xero-exports/references/debtor-review.md"
     ],
     "edits": [
-      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom an Accounting Review Pipeline checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "review the supplied verifier result or\nperform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\n"]
+      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom an Accounting Review Pipeline checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "check the supplied verifier result\nor supplied arithmetic against the source rows. Flag missing evidence for review.\nNever invent a tool run when the verifier is absent.\n\n"]
     ]
   },
   {
@@ -1081,8 +1082,9 @@
       "skills/au-tax-research/SKILL.md"
     ],
     "edits": [
-      [1, "In `aus-accounting-mcp`, use", "In the local accounting service, use"],
-      [1, "in `aus-accounting-mcp`", "in the local accounting service"],
+      [1, "**If approved local tools are available**, use public identifiers and search terms only. In `aus-accounting-mcp`, use `search_tax_legislation` to find candidates and `read_tax_legislation_section` with `as_at` to read the provision for the event date. Read every part. Use `find_citing_provisions` for references back to it. With a local PaulGoodman index, ", "**For supplied legislation search results**, confirm that the search used approved local tools and only public identifiers and search terms. Treat `search_tax_legislation` matches as candidates. Check the `as_at` date in the supplied `read_tax_legislation_section` result against the event date. Read every part. Check `find_citing_provisions` results for references back to the provision. Flag any missing evidence for review. In a supplied PaulGoodman index, "],
+      [1, "such as the optional local library search in `aus-accounting-mcp`", "such as an approved local library search"],
+      [1, "For a local rulings index, use `search_ato_rulings` to find a paragraph and `read_ato_ruling` to retrieve it.", "For supplied rulings research, match the paragraph in the `search_ato_rulings` results to the `read_ato_ruling` extract."],
       [1, "where an operator has built [PaulGoodman](https://github.com/ryanduguid/PaulGoodman) from source, `python -m fadden as_at YYYY-MM-DD` classifies each title in the build against that date", "a dated [PaulGoodman](https://github.com/ryanduguid/PaulGoodman) report classifies each title in that build against the specified date (YYYY-MM-DD)"],
       [1, "`fadden search refs` takes a row identifier or a citation naming the Act. The definition search with reference tracing enabled traces references in definitions.", "a reference search takes a row identifier or a citation naming the Act. Follow references in definitions."]
     ]
@@ -2025,7 +2027,7 @@
     ],
     "edits": [
       [1, "delegate arithmetic to `close-control inter-entity-tieout`", "check arithmetic against the supplied `close-control inter-entity-tieout` results"],
-      [1, "Unlink pre-existing output artifacts before running to prevent stale reuse, require", "Reject pre-existing output files as stale evidence. Require"],
+      [1, "Unlink pre-existing output artifacts before running to prevent stale reuse, require", "Confirm that both workpapers came from the same run on the sanitised input. Reject stale or mismatched outputs and any pair whose origin cannot be verified. Require"],
       [1, "running `close-control`", "examining `close-control` results"],
       [1, "`close-control inter-entity-tieout` availability", "the supplied `close-control inter-entity-tieout` evidence"]
     ]
@@ -2582,7 +2584,7 @@
     ],
     "edits": [
       [1, "Where a worksheet is supplied, check each regular weekly, fortnightly or monthly pay on an established scale with `calculate_tax_worksheet`: the `payg_withholding` worksheet, or `study_loan_withholding` for a payee who declared a loan debt.", "Check any supplied `calculate_tax_worksheet` result against each regular weekly, fortnightly or monthly pay on an established scale. The relevant worksheet is `payg_withholding`, or `study_loan_withholding` for a payee who declared a loan debt."],
-      [1, "If the tools are not available, open the schedule for the payday at the ATO", "Whether or not a worksheet is supplied, open the schedule for the payday at the ATO"]
+      [1, "If the tools are not available, open the schedule for the payday at the ATO, record its title, URL, effective period, check date and the coefficients applied, and reperform from it; if it cannot be opened, mark the withholding `UNVERIFIED` for the payroll officer.", "Whether or not a worksheet is supplied, check the supplied ATO schedule for the payday. Record its title, URL, effective period, check date and the coefficients applied. Reperform withholding from the schedule. If the schedule or supporting evidence is missing or does not cover the payday, mark the withholding `UNVERIFIED` for the payroll officer."]
     ]
   },
   {

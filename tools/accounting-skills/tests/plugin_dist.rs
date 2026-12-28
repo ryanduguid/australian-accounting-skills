@@ -622,6 +622,28 @@ fn the_repository_plugin_fits_the_directory() {
             (path, blob)
         })
         .collect();
+    for (file, required) in [
+        (
+            "xero-exports/references/debtor-review.md",
+            "supplied arithmetic",
+        ),
+        (
+            "au-tax-research/SKILL.md",
+            "supplied legislation search results",
+        ),
+        (
+            "au-aasb-standards-reference/SKILL.md",
+            "supplied list of PDFs",
+        ),
+        ("au-payroll-review/SKILL.md", "supplied ATO schedule"),
+        (
+            "au-inter-entity-loan-reconciliation/SKILL.md",
+            "same run on the sanitised input",
+        ),
+    ] {
+        let text = fs::read_to_string(destination.join("skills").join(file)).unwrap();
+        assert!(text.contains(required), "{file}: {required}");
+    }
     let mut skill_files = 0;
     let mut command_files = 0;
     for (&path, &blob) in &tree {
@@ -691,6 +713,8 @@ fn the_repository_plugin_fits_the_directory() {
             let new = after["sources"].as_array().unwrap();
             assert_eq!(old.len(), new.len(), "{path}");
             for (a, b) in old.iter().zip(new) {
+                let id = b["url"].as_str().unwrap().strip_prefix("Source ").unwrap();
+                assert!(sources.contains(id), "{path} has an invalid source ID {id}");
                 for key in [
                     "verification_status",
                     "review_required_since",

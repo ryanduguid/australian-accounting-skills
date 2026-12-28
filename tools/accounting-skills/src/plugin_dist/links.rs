@@ -74,13 +74,22 @@ fn cite(text: &str, addresses: &Regex, sources: &mut BTreeMap<String, String>) -
     let mut from = 0;
     for found in addresses.find_iter(text) {
         let found = found?;
-        let address = found.as_str().trim_end_matches(['.', ',', ';', ':']);
+        let before = &text[from..found.start()];
         let rest = &text[found.end()..];
+        // Inside explicit delimiters, punctuation belongs to the address.
+        let delimited = [('"', '"'), ('<', '>'), ('(', ')'), ('[', ']'), ('`', '`')]
+            .into_iter()
+            .any(|(open, close)| before.ends_with(open) && rest.starts_with(close));
+        let address = if delimited {
+            found.as_str()
+        } else {
+            found.as_str().trim_end_matches(['.', ',', ';', ':'])
+        };
         if rest.starts_with(['(', '['])
             || rest
                 .strip_prefix(':')
                 .is_some_and(|s| s.starts_with(|c: char| c.is_ascii_digit()))
-            || text[found.end()..]
+            || rest
                 .strip_prefix('.')
                 .is_some_and(|s| s.starts_with(char::is_alphanumeric))
         {
@@ -92,7 +101,6 @@ fn cite(text: &str, addresses: &Regex, sources: &mut BTreeMap<String, String>) -
         {
             return Err(format!("duplicate source ID {id}").into());
         }
-        let before = &text[from..found.start()];
         from = found.start() + address.len();
         let after = &text[from..];
         if before.ends_with("](") && after.starts_with(')') {
@@ -218,7 +226,7 @@ mod tests {
 
     #[test]
     fn the_same_source_keeps_one_id_in_markdown_and_json() -> Result<()> {
-        let url = "https://www.ato.gov.au/a?x=2&y=3#section";
+        let url = "https://www.ato.gov.au/a?x=2&y=3#section.";
         let mut files = Files::from([
             ("README.md".into(), b"Listing\n".to_vec()),
             (
@@ -247,7 +255,7 @@ mod tests {
         assert_eq!(row["url"], id);
         assert_eq!(row["limitations"], "Review required");
         let listing = std::str::from_utf8(&files["README.md"])?;
-        assert_eq!(listing.matches(url).count(), 1);
+        assert_eq!(listing.matches(&format!("<{url}>")).count(), 1);
         assert!(listing.contains(&id));
         assert!(std::str::from_utf8(&more["README.md"])?.contains("ato.gov.au"));
         assert!(std::str::from_utf8(&more["commands/a.md"])?.contains("): Register."));
