@@ -90,7 +90,7 @@ class YearEndAndBasAlignmentTests(SkillProseAssertions, unittest.TestCase):
             r"\bAny unresolved `HOLD_UNRECONCILED_BANK` must be cleared before practitioner sign-off and lodgment\b",
             r"\bmust not erase the original `HOLD_UNRECONCILED_BANK` finding\b",
         )
-        self.assertIn("https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane", intro)
+        self.assertIn("https://github.com/ryanduguid/MonthEndgame/tree/main/packages/monthly-close-control-plane", intro)
 
         inputs = section(BAS, "Inputs needed")
         self.assertIn("Bank reconciliation report(s)", inputs)

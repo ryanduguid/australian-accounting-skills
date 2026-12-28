@@ -252,7 +252,7 @@ class ClearingAccountTieoutSkillTests(unittest.TestCase):
         self.assertEqual(payload["skill"], "au-clearing-account-tieout")
         urls = {entry["url"] for entry in payload["sources"]}
         self.assertIn(
-            "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane",
+            "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/monthly-close-control-plane",
             urls,
         )
         self.assertIn(

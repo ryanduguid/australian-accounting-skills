@@ -3,13 +3,13 @@
   "notes": "Mutable ATO, Fair Work, TPB and tool-release facts. Re-verify at use time. This index is provenance, not a substitute for a live source check.",
   "sources": [
     {
-      "title": "Monthly Close Controls (monthly-close-control-plane in accounting-review-pipeline)",
-      "url": "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane",
+      "title": "Monthly Close Controls (monthly-close-control-plane in MonthEndgame)",
+      "url": "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/monthly-close-control-plane",
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
       "limitations": "Agent verified HTTP 200 availability and inspected close-control clearing-tieout at commit 9ca4f2cc0dc269374803d9c492ea1dd82dd1092a (#813, upcoming v1.4.0) on 9 December 2026. Human review pending. Verify the installed executable version and schema at use time.",
-      "final_url": "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane",
+      "final_url": "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/monthly-close-control-plane",
       "http_status": 200,
       "fetched_at": "2026-12-09",
       "review_required_since": "2026-12-09",
