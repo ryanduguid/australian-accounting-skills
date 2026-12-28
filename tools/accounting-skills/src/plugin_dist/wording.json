@@ -2144,8 +2144,7 @@
     ],
     "edits": [
       [1, "using close-control clearing-tieout for review", "against supplied close-control clearing-tieout results for review"],
-      [1, "using the `close-control clearing-tieout` subcommand", "against supplied `close-control clearing-tieout` workpapers"],
-      [2, "commit `9ca4f2c`, upcoming `v1.4.0`", "commit `9ca4f2c`, then upcoming `v1.4.0`"]
+      [1, "using the `close-control clearing-tieout` subcommand", "against supplied `close-control clearing-tieout` workpapers"]
     ]
   },
   {

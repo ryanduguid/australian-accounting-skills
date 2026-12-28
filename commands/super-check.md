@@ -1,6 +1,6 @@
 ---
 description: "Prepare a superannuation guarantee charge review and route contribution cap checks."
-argument-hint: "[quarter-or-year] [sgc|caps|both]"
+argument-hint: "[payday-quarter-or-year] [sgc|caps|both]"
 ---
 
 # Superannuation guarantee and contribution caps command
@@ -12,9 +12,9 @@ Run `au-super-guarantee-charge` for employer SG payment and SGC exposure checks,
 
 ## Steps
 
-1. Confirm the quarter or income year, OTE payroll records, clearing-house receipt dates (checking fund receipt dates rather than payment initiation dates alone), and member total super balance and contribution history where caps are in scope.
-2. Follow `au-super-guarantee-charge` to test quarterly SG timeliness, identify late or short payments, separate OTE from SGC salary and wages and check Choice/stapling evidence; follow `au-super-contribution-caps` for cap, carry-forward and excess contribution checks.
-3. Verify current SG rate, maximum contribution base and contribution caps against primary ATO sources and list every shortfall or missing fund-receipt record for reviewer action.
+1. Confirm the paydays, quarter or income year, payroll records of the earnings base for each period (qualifying earnings for paydays from 1 July 2026, ordinary time earnings and salary or wages for quarters before then), fund receipt dates rather than payment or clearing-house dates alone, and member total super balance and contribution history where caps are in scope.
+2. Follow `au-super-guarantee-charge` to split the regimes at 1 July 2026, test receipt payday by payday from that date and quarter by quarter before it, identify late or short payments and check Choice/stapling evidence; follow `au-super-contribution-caps` for cap, carry-forward and excess contribution checks.
+3. Verify the SG rate, maximum contributions base and contribution caps for each period against primary ATO sources and list every shortfall or missing fund-receipt record for reviewer action.
 
 ## Boundaries
 
