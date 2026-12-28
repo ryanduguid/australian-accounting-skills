@@ -40,7 +40,7 @@ output and no authority to install software on the operator's machine.
   installed and the canonical trial-balance CSV is not available.
 - Tell the operator that no release is published, so the tool is built from
   source with `cargo install --locked --path .` in
-  `packages/monthly-close-control-plane` of an accounting-review-pipeline
+  `packages/monthly-close-control-plane` of a MonthEndgame
   checkout, which needs Rust 1.99 or newer.
 - Tell the operator the trial balances must come as the canonical CSV the
   exporter writes before the step can run.

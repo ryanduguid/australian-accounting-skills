@@ -34,10 +34,10 @@ OLD_URLS = (
 )
 CANONICAL_URLS = (
     "https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp",
-    "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/review-ready-gate",
-    "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/monthly-close-control-plane",
+    "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/review-ready-gate",
+    "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/monthly-close-control-plane",
     "https://github.com/ryanduguid/australian-accounting/tree/main/packages/payday-super-checker",
-    "https://github.com/ryanduguid/accounting-review-pipeline/tree/main/packages/xero-trial-balance-export",
+    "https://github.com/ryanduguid/MonthEndgame/tree/main/packages/xero-trial-balance-export",
     "https://github.com/ryanduguid/australian-accounting/tree/a5a56e5e126c6d8eabb6341cbba2f2a18e0c3d7b/packages/the-wip-tally",
 )
 COMPATIBILITY_IDENTIFIERS = (
