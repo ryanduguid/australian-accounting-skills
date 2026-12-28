@@ -660,7 +660,11 @@ fn the_repository_plugin_fits_the_directory() {
         if path.ends_with("/SKILL.md") {
             let name = relative.split('/').nth(1).unwrap();
             assert!(text.contains(&format!("\nname: {name}\n")), "{path}");
-            if original.contains("runs in the browser; it is not a substitute") {
+            assert!(!text.contains("AUS_TAX_CALCULATORS_"), "{path}");
+            assert!(!text.contains("XERO_SCOPES"), "{path}");
+            if original.contains("runs in the browser; it is not a substitute")
+                || original.contains("run in the browser; they are not a substitute")
+            {
                 assert!(text.contains("no inputs left the browser"), "{path}");
             }
             if original.contains("Send only figures, never client names or identifiers.") {

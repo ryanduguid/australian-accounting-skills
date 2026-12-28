@@ -742,7 +742,7 @@
     "edits": [
       [3, "installed ready for use", "put in place ready for use"],
       [3, "are installed", "are available"],
-      [1, "9. If the `aus-accounting` MCP tools are available in this session, they can cross-check the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use, using the `depreciation` worksheet of `calculate_tax_worksheet`; it does not check any other step. From `aus-accounting-mcp` 0.12.0 that worksheet runs the calculators executable. The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release. It uses the executable `AUS_TAX_CALCULATORS_BIN` names by its absolute path, else the one installed with the server on x86-64 Windows and Linux, else one on `PATH`, and refuses where it finds none. It runs one only if its SHA-256 is that of the 2.3.2 release's executable or the one installed with the server, or the value in `AUS_TAX_CALCULATORS_SHA256`. Prefer both variables, naming the executable verified as [Tax calculators](#tax-calculators) describes and its SHA-256. An earlier server, such as 0.17.0, accepts only an earlier release and refuses this one. ", "9. A supplied `depreciation` worksheet from `calculate_tax_worksheet` can cross-check only the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use. From accounting server 0.12.0 the worksheet uses Australian Tax Calculators. The native 1.0.1 server links 2.3.7 directly. The Python 0.17.2 server accepts 2.3.2 or a later 2.3 release. It checks the absolute path specified by `AUS_TAX_CALCULATORS_BIN`, then its own copy on x86-64 Windows and Linux, then `PATH`. It refuses a missing calculator or a SHA-256 that matches none of the 2.3.2 release, the server copy and `AUS_TAX_CALCULATORS_SHA256`. Prefer evidence of both the exact path and verified SHA-256 as [Tax calculators](#tax-calculators) describes. An earlier server such as 0.17.0 accepts only an earlier release and refuses this one. "]
+      [1, "9. If the `aus-accounting` MCP tools are available in this session, they can cross-check the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use, using the `depreciation` worksheet of `calculate_tax_worksheet`; it does not check any other step. From `aus-accounting-mcp` 0.12.0 that worksheet runs the calculators executable. The development plugin invokes native `aus-accounting-mcp` 1.0.1, which links `australian-tax-calculators` 2.3.7 directly. The `v0.18.0` plugin starts 0.17.2, which accepts 2.3.2 or a later 2.3 release. It uses the executable `AUS_TAX_CALCULATORS_BIN` names by its absolute path, else the one installed with the server on x86-64 Windows and Linux, else one on `PATH`, and refuses where it finds none. It runs one only if its SHA-256 is that of the 2.3.2 release's executable or the one installed with the server, or the value in `AUS_TAX_CALCULATORS_SHA256`. Prefer both variables, naming the executable verified as [Tax calculators](#tax-calculators) describes and its SHA-256. An earlier server, such as 0.17.0, accepts only an earlier release and refuses this one. ", "9. A supplied `depreciation` worksheet from `calculate_tax_worksheet` can cross-check only the first-year decline in value of an ordinary tangible Division 40 asset with an established effective life and taxable use. From accounting server 0.12.0 the worksheet uses Australian Tax Calculators. The native 1.0.1 server links 2.3.7 directly. The Python 0.17.2 server accepts 2.3.2 or a later 2.3 release. It checks the specified absolute path first, then its own copy on x86-64 Windows and Linux, then the system search path. It refuses a missing calculator. The SHA-256 must match the 2.3.2 release, the server copy or the explicitly specified digest. Prefer evidence of both the exact path and verified SHA-256 as [Tax calculators](#tax-calculators) describes. An earlier server such as 0.17.0 accepts only an earlier release and refuses this one. "]
     ]
   },
   {
@@ -831,8 +831,8 @@
       "skills/au-final-pay-lsl-review/SKILL.md"
     ],
     "edits": [
-      [1, "Orchestrate documented local tools when available (`aus-accounting-mcp` `0.17.2`, the bundled Python MCP server that runs Rust `australian-tax-calculators` `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `australian-tax-calculators` `2.3.7` directly under [Tax calculators](#tax-calculators), and `payday-super-check` for Payday Super contribution timing) ", "Review any supplied results (Python accounting server `0.17.2` with Australian Tax Calculators `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `2.3.7` directly under [Tax calculators](#tax-calculators) and `payday-super-check` for Payday Super contribution timing) "],
-      [1, "4. **Delegate numeric calculations to deterministic Rust calculators.** Use the pinned local Rust `australian-tax-calculators` `2.3.7` executable directly (the bundled Python MCP server `aus-accounting-mcp` `0.17.2` runs that executable only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it): ", "4. **Check the figures against supplied calculator evidence.** For each supplied local result, confirm it came from the pinned Australian Tax Calculators release `2.3.7` (Python accounting server `0.17.2` uses that release only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` identify it). Check the supplied results for "]
+      [1, "Orchestrate documented local tools when available (`aus-accounting-mcp` `0.17.2`, the bundled Python MCP server that runs Rust `australian-tax-calculators` `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `australian-tax-calculators` `2.3.7` directly under [Tax calculators](#tax-calculators), and `payday-super-check` for Payday Super contribution timing) ", "Python accounting server `0.17.2` accepts Australian Tax Calculators `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`. This review requires `2.3.7` for direct local calculations under [Tax calculators](#tax-calculators). Review supplied results, including `payday-super-check` for Payday Super contribution timing, "],
+      [1, "4. **Delegate numeric calculations to deterministic Rust calculators.** Use the pinned local Rust `australian-tax-calculators` `2.3.7` executable directly (the bundled Python MCP server `aus-accounting-mcp` `0.17.2` runs that executable only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it): ", "4. **Check the figures against supplied calculator evidence.** For each supplied local result from a direct calculation, verify the pinned Australian Tax Calculators release `2.3.7`. For a worksheet from Python accounting server `0.17.2`, attribute it to `2.3.7` only if the supplied path and SHA-256 identify that release. Check the supplied results for "]
     ]
   },
   {
@@ -1942,7 +1942,7 @@
       "skills/au-rental-property/SKILL.md"
     ],
     "edits": [
-      [1, "so run it once for each loan and year", "so require a separate result for each loan and year"]
+      [1, "so run it once for each loan and year", "so check that any supplied results cover each loan and year separately"]
     ]
   },
   {
@@ -2509,7 +2509,7 @@
       "skills/au-transfer-duty/SKILL.md"
     ],
     "edits": [
-      [1, "If a calculator is used or compared, prefer a local one and keep its evidence.", "Prefer supplied local results and retain the supporting evidence."],
+      [1, "If a calculator is used or compared, prefer a local one and keep its evidence. Before relying on it, confirm it supports", "Prefer supplied local results and retain the supporting evidence. Confirm that the calculator supports"],
       [1, "The recorded inputs must include only figures, never client names or identifiers.", "Keep client names and identifiers out of all inputs. For any remote result, verify that the service received only figures."]
     ]
   },
@@ -2542,6 +2542,51 @@
     "edits": [
       [1, "Check the tax on the verified taxable value with `land-tax`, and any foreign or absentee owner surcharge with `foreign-purchaser-surcharge`, in [Tax calculators](#tax-calculators).", "For the verified taxable value, check the tax against any supplied `land-tax` result and the foreign or absentee owner surcharge against any supplied `foreign-purchaser-surcharge` result. See [Tax calculators](#tax-calculators)."],
       [1, "Check the tax on the notice's values with `vic-property-taxes` in [Tax calculators](#tax-calculators).", "Using the values shown on the notice, check the tax against any supplied `vic-property-taxes` result. See [Tax calculators](#tax-calculators)."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-xero-mcp-safety-guardrails/SKILL.md"
+    ],
+    "edits": [
+      [1, "an edited `XERO_SCOPES` string", "an edited list of requested scopes"],
+      [1, "whenever `XERO_SCOPES` is omitted", "when no scopes are specified"],
+      [1, "where the config specifies `XERO_SCOPES=\"accounting.invoices.read accounting.reports.trialbalance.read\"`", "which requests only `accounting.invoices.read` and `accounting.reports.trialbalance.read`"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-individual-return/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "run in the browser; they are not a substitute for the executable and are not used when the executable refuses.", "run in the browser. Accept each supplied comparison only if the firm has verified that no inputs left the browser. Never use these pages instead of the executable or after the executable refuses."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-payroll-review/SKILL.md"
+    ],
+    "edits": [
+      [1, "Where a worksheet is supplied, check each regular weekly, fortnightly or monthly pay on an established scale with `calculate_tax_worksheet`: the `payg_withholding` worksheet, or `study_loan_withholding` for a payee who declared a loan debt.", "Check any supplied `calculate_tax_worksheet` result against each regular weekly, fortnightly or monthly pay on an established scale. The relevant worksheet is `payg_withholding`, or `study_loan_withholding` for a payee who declared a loan debt."],
+      [1, "If the tools are not available, open the schedule for the payday at the ATO", "Whether or not a worksheet is supplied, open the schedule for the payday at the ATO"]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-rental-property/SKILL.md"
+    ],
+    "edits": [
+      [1, "Cross-check each loan and year with `borrowing-expenses` in [Tax calculators](#tax-calculators).", "For each loan and year, cross-check any supplied `borrowing-expenses` result. See [Tax calculators](#tax-calculators)."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/bas-preparation/SKILL.md"
+    ],
+    "edits": [
+      [1, "Check each quarter's instalment with `payg-instalment` in [Tax calculators](#tax-calculators).", "Check each quarter's instalment against any supplied `payg-instalment` result. See [Tax calculators](#tax-calculators)."]
     ]
   }
 ]
