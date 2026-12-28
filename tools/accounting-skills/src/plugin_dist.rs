@@ -18,6 +18,9 @@ use std::{
     process::{Command, Stdio},
 };
 
+mod links;
+mod wording;
+
 /// Each committed path or folder the build ships, and where it ships it.
 pub const SOURCES: [(&str, &str); 10] = [
     (MANIFEST, MANIFEST),
@@ -165,6 +168,7 @@ fn plain_version(version: &str) -> bool {
 /// with the skills at `./skills`.
 pub fn manifest(bytes: &[u8]) -> Result<Vec<u8>> {
     let mut manifest: Map<String, Value> = serde_json::from_slice(bytes)?;
+    links::check_keys(MANIFEST, bytes, &serde_json::to_vec(&manifest)?)?;
     manifest.shift_remove("mcpServers");
     if let Some(key) = manifest
         .keys()
@@ -182,9 +186,8 @@ pub fn manifest(bytes: &[u8]) -> Result<Vec<u8>> {
     Ok(out)
 }
 
-/// Refuse a file the directory would refuse, and say whether it is Markdown,
-/// whose links `check` then resolves.
-fn accept(path: &str, bytes: &[u8]) -> Result<bool> {
+/// Check each file and return Markdown for link validation.
+fn accept<'a>(path: &str, bytes: &'a [u8]) -> Result<Option<&'a str>> {
     let parts: Vec<&str> = path.split('/').collect();
     if parts.contains(&".claude") || parts[1..].contains(&".claude-plugin") {
         return Err(format!("{path} is in a folder the directory refuses").into());
@@ -197,7 +200,7 @@ fn accept(path: &str, bytes: &[u8]) -> Result<bool> {
     }
     let kind = extension(path);
     if IMAGES.contains(&kind.as_str()) {
-        return Ok(false);
+        return Ok(None);
     }
     if !TEXT.contains(&kind.as_str()) && !BARE_TEXT.contains(&path) {
         return Err(format!("{path} is not a file type the directory accepts").into());
@@ -209,10 +212,16 @@ fn accept(path: &str, bytes: &[u8]) -> Result<bool> {
         )
         .into());
     }
-    if std::str::from_utf8(bytes).is_err() || bytes.contains(&0) {
+    let Some(text) = std::str::from_utf8(bytes)
+        .ok()
+        .filter(|s| !s.contains('\0'))
+    else {
         return Err(format!("{path} must be UTF-8 text without NUL bytes").into());
+    };
+    if let Some(word) = wording::refused_word(text) {
+        return Err(format!("{path} contains wording the directory refuses: {word}").into());
     }
-    Ok(kind == "md")
+    Ok((kind == "md").then_some(text))
 }
 
 /// Refuse a plugin the directory would refuse, or one whose Markdown links
@@ -227,10 +236,9 @@ pub fn check(files: &Files) -> Result<usize> {
         .into());
     }
     for (path, bytes) in files {
-        if !accept(path, bytes)? {
+        let Some(text) = accept(path, bytes)? else {
             continue;
-        }
-        let text = std::str::from_utf8(bytes)?;
+        };
         let base = path.rsplit_once('/').map_or("", |(folder, _)| folder);
         for target in targets(text) {
             let Some(target_path) = local(target) else {
@@ -373,6 +381,16 @@ pub fn build(root: &Path, destination: &Path) -> Result<(usize, usize)> {
     });
     let generated = manifest(&files[MANIFEST])?;
     files.insert(MANIFEST.to_owned(), generated);
+    let table = crate::git(
+        root,
+        &[
+            "show",
+            "HEAD:tools/accounting-skills/src/plugin_dist/wording.json",
+        ],
+    )?;
+    wording::reword(&mut files, &table)?;
+    wording::rename_skill(&mut files)?;
+    links::prepare(&mut files)?;
     let entries = check(&files)?;
     fs::create_dir_all(destination.parent().ok_or("destination has no parent")?)?;
     fs::create_dir(destination)?;
