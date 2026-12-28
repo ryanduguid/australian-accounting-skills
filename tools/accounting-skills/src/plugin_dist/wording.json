@@ -2631,5 +2631,14 @@
     "edits": [
       [1, "[Buy an existing business | business.gov.au](https://business.gov.au/planning/new-businesses/buy-an-existing-business)", "[Buy an existing business](https://business.gov.au/planning/new-businesses/buy-an-existing-business) on business.gov.au"]
     ]
+  },
+  {
+    "paths": [
+      "skills/au-car-expenses/SKILL.md",
+      "skills/fbt-annual-workflow/SKILL.md"
+    ],
+    "edits": [
+      [1, "The recorded inputs must include only the specification, price and use answers", "For the vehicle classifier, confirm with the firm that no inputs left the browser. Otherwise apply the checks for a remote result. The recorded inputs must include only the specification, price and use answers"]
+    ]
   }
 ]
