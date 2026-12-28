@@ -1,6 +1,18 @@
 [
   {
     "paths": [
+      "README.md"
+    ],
+    "edits": [
+      [1, "](../SECURITY.md)", "](SECURITY.md)"],
+      [1, "](../DISCLAIMER.md)", "](DISCLAIMER.md)"],
+      [1, "](../PRIVACY.md)", "](PRIVACY.md)"],
+      [1, "](../LICENSE)", "](LICENSE)"],
+      [1, "](../NOTICE)", "](NOTICE)"]
+    ]
+  },
+  {
+    "paths": [
       ".claude-plugin/plugin.json"
     ],
     "edits": [
