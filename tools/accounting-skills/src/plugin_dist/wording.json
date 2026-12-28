@@ -832,7 +832,7 @@
     ],
     "edits": [
       [1, "Orchestrate documented local tools when available (`aus-accounting-mcp` `0.17.2`, the bundled Python MCP server that runs Rust `australian-tax-calculators` `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `australian-tax-calculators` `2.3.7` directly under [Tax calculators](#tax-calculators), and `payday-super-check` for Payday Super contribution timing) ", "Review any supplied results (Python accounting server `0.17.2` with Australian Tax Calculators `2.3.2` or a later 2.3 release for `calculate_tax_worksheet`, the pinned `2.3.7` directly under [Tax calculators](#tax-calculators) and `payday-super-check` for Payday Super contribution timing) "],
-      [1, "4. **Delegate numeric calculations to deterministic Rust calculators.** Use the pinned local Rust `australian-tax-calculators` `2.3.7` executable directly (the bundled Python MCP server `aus-accounting-mcp` `0.17.2` runs that executable only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it): ", "4. **Check the figures against supplied calculator evidence.** Require results from the pinned local Australian Tax Calculators `2.3.7` (Python accounting server `0.17.2` uses that release only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it). Check "]
+      [1, "4. **Delegate numeric calculations to deterministic Rust calculators.** Use the pinned local Rust `australian-tax-calculators` `2.3.7` executable directly (the bundled Python MCP server `aus-accounting-mcp` `0.17.2` runs that executable only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` name it): ", "4. **Check the figures against supplied calculator evidence.** For each supplied local result, confirm it came from the pinned Australian Tax Calculators release `2.3.7` (Python accounting server `0.17.2` uses that release only when `AUS_TAX_CALCULATORS_BIN` and `AUS_TAX_CALCULATORS_SHA256` identify it). Check the supplied results for "]
     ]
   },
   {
@@ -1968,7 +1968,8 @@
     "edits": [
       [1, "Use a local deterministic executable first; a remote calculator is used only where explicitly permitted", "Prefer supplied results from a local calculator. Accept a remote result only where explicitly permitted"],
       [1, "delegate LSL and termination calculations to deterministic Rust calculators with", "check supplied LSL and termination calculations from deterministic Rust calculators with"],
-      [1, "deterministic tool delegation", "calculator evidence"]
+      [1, "deterministic tool delegation", "calculator evidence"],
+      [1, "deterministic calculator run logs (tool version, inputs, scope statement and outputs)", "a run log for each supplied calculator result (tool version, inputs, scope statement and outputs) or an open item for missing evidence"]
     ]
   },
   {
@@ -2489,6 +2490,58 @@
     ],
     "edits": [
       [1, "check it before step 2 with the site's [vehicle classifier]", "before step 2 review any supplied result from the site's [vehicle classifier]"]
+    ]
+  },
+  {
+    "paths": [
+      "commands/super-check.md"
+    ],
+    "edits": [
+      [1, "cap checks are requested in the request.", "cap checks are requested."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-etp-redundancy/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-tax-rates-verification/SKILL.md",
+      "skills/au-transfer-duty/SKILL.md"
+    ],
+    "edits": [
+      [1, "If a calculator is used or compared, prefer a local one and keep its evidence.", "Prefer supplied local results and retain the supporting evidence."],
+      [1, "The recorded inputs must include only figures, never client names or identifiers.", "Keep client names and identifiers out of all inputs. For any remote result, verify that the service received only figures."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-capital-gains/SKILL.md",
+      "skills/au-division-293/SKILL.md",
+      "skills/au-division-296/SKILL.md",
+      "skills/au-gst-property/SKILL.md",
+      "skills/au-lump-sum-arrears/SKILL.md",
+      "skills/au-main-residence/SKILL.md",
+      "skills/au-medicare-review/SKILL.md",
+      "skills/au-payroll-review/SKILL.md",
+      "skills/au-payroll-tax-states/SKILL.md",
+      "skills/au-rental-property/SKILL.md",
+      "skills/au-small-business-cgt/SKILL.md",
+      "skills/au-super-contribution-caps/SKILL.md",
+      "skills/bas-preparation/SKILL.md",
+      "skills/fuel-tax-credits/SKILL.md",
+      "skills/plant-and-equipment-costing/SKILL.md"
+    ],
+    "edits": [
+      [1, "runs in the browser; it is not a substitute for the executable and is not used when the executable refuses.", "runs in the browser. Accept a supplied comparison only if the firm has verified that no inputs left the browser. Never use the page instead of the executable or after the executable refuses."]
+    ]
+  },
+  {
+    "paths": [
+      "skills/au-land-tax/SKILL.md"
+    ],
+    "edits": [
+      [1, "Check the tax on the verified taxable value with `land-tax`, and any foreign or absentee owner surcharge with `foreign-purchaser-surcharge`, in [Tax calculators](#tax-calculators).", "For the verified taxable value, check the tax against any supplied `land-tax` result and the foreign or absentee owner surcharge against any supplied `foreign-purchaser-surcharge` result. See [Tax calculators](#tax-calculators)."],
+      [1, "Check the tax on the notice's values with `vic-property-taxes` in [Tax calculators](#tax-calculators).", "Using the values shown on the notice, check the tax against any supplied `vic-property-taxes` result. See [Tax calculators](#tax-calculators)."]
     ]
   }
 ]

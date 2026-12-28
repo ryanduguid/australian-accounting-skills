@@ -648,6 +648,7 @@ fn the_repository_plugin_fits_the_directory() {
                 text.split_once("## Steps").unwrap().0,
                 original
                     .replace("`$ARGUMENTS`", "the request")
+                    .replace("requested in the request.", "requested.")
                     .split_once("## Steps")
                     .unwrap()
                     .0,
@@ -659,6 +660,16 @@ fn the_repository_plugin_fits_the_directory() {
         if path.ends_with("/SKILL.md") {
             let name = relative.split('/').nth(1).unwrap();
             assert!(text.contains(&format!("\nname: {name}\n")), "{path}");
+            if original.contains("runs in the browser; it is not a substitute") {
+                assert!(text.contains("no inputs left the browser"), "{path}");
+            }
+            if original.contains("Send only figures, never client names or identifiers.") {
+                assert!(text.contains("the service received only figures"), "{path}");
+            }
+            if name == "au-final-pay-lsl-review" {
+                assert!(text.contains("For each supplied local result"), "{path}");
+                assert!(text.contains("an open item for missing evidence"), "{path}");
+            }
             if original.contains("cargo install") {
                 assert!(text.contains("reviewed source"), "{path}");
                 assert!(text.contains("Never supply a figure from memory"), "{path}");
