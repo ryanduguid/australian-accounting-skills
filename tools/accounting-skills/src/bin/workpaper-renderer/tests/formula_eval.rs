@@ -455,6 +455,14 @@ fn cross_sheet_refs_ranges_bool_error_and_non_finite_overflow() {
 
 #[test]
 fn non_finite_numeric_literals_refuse_even_under_iferror() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Number(f64::INFINITY));
+    let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
+    assert!(
+        ev.eval_numeric(&coord("S", 0, 0))
+            .expect_err("non-finite cell value")
+            .contains("#NUM!: non-finite result")
+    );
     let too_long = format!("={}", "9".repeat(400));
     for f in [
         too_long.clone(),

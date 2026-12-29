@@ -366,6 +366,23 @@ fn sumif_refuses_ambiguous_dates_and_non_excel_numeric_text() {
 }
 
 #[test]
+fn sumif_refuses_date_text_without_four_digit_year() {
+    let err_short_date = eval_function(
+        "SUMIF",
+        &[
+            column(vec![text("30/06/26")]),
+            ArgValue::Scalar(Value::Number(46_203.0)),
+            column(vec![Value::Number(10.0)]),
+        ],
+    )
+    .expect_err("date-like text without a 4-digit year must refuse");
+    assert!(
+        matches!(err_short_date, EvalError::Policy(_)),
+        "{err_short_date:?}"
+    );
+}
+
+#[test]
 fn sumif_does_not_coerce_non_excel_numeric_text() {
     for (bad, target) in [
         ("1,2e3", 12_000.0),
