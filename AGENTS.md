@@ -135,8 +135,8 @@ The `native` job builds and tests the Rust tooling, holds its `llvm-cov`
 line-coverage floor at 98% (with Codecov holding all 45 Rust files at 100% LCOV
 with no filter), from `tools/accounting-skills/`:
 `cargo llvm-cov --locked --all-targets --fail-under-lines 98`. The `coverage`
-job holds the unit tests' branch coverage of `scripts/` at 100%:
-`python -m coverage run --branch --source=scripts -m unittest discover -s tests`,
+job holds the unit tests' branch coverage of `scripts/` and `hooks/` at 100%:
+`python -m coverage run --branch --source=scripts,hooks -m unittest discover -s tests`,
 then `python -m coverage report --fail-under=100`. The `shared-conformance`
 job runs the shared `verify-skills.yml` workflow from `ryanduguid/release-policy`,
 and the `llms` job runs `release-policy check-llms --repository ryanduguid/australian-accounting-skills`.
