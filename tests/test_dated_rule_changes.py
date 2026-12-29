@@ -317,7 +317,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             step, r"\bTR 2026/D2\b", r"\bdraft for public comment\b", r"\bpreliminary view\b", NOT + r"(a\W+)?final ruling\b"
         )
-        self.assert_sentence(step, r"\bcomments\b.*\b27 November 2026\b")
+        self.assert_sentence(step, r"\bcomments closed\b.*\b27 November 2026\b")
         self.assert_sentence(step, r"\bparagraph 108\b", affirmed=(r"\bproposed to apply both before and after\b",))
         self.assert_sentence(
             step, r"\bTo be advised\b", r"\bbefore relying\b",
@@ -1099,7 +1099,9 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             step, r"\bparagraph 31\b", NOT + r"just the amount above\b",
             affirmed=(r"\bmust have incurred\b", r"\bmust substantiate the full amount claimed\b"),
         )
-        self.assert_sentence(step, r"\bin December 2026\b", affirmed=(r"\bcheck whether it has issued\b",))
+        self.assert_sentence(
+            step, r"\b21 December 2026\b", r"\bin January 2027\b", affirmed=(r"\bcheck whether it has issued\b",)
+        )
         self.assert_sentence(
             step, r"\bresidency\b", r"\bassessable labour income\b", r"\bis unknown\b",
             affirmed=(r"\bleave the comparison `UNVERIFIED`",),
