@@ -2,7 +2,7 @@
 
 Generated from [coverage.json](../coverage.json) by `accounting-skills build-coverage --write`. Its `--check` mode fails when this page disagrees with the tree.
 
-Totals: 130 skills, 1184 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 25 skills with an unreachable source, 18 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
+Totals: 130 skills, 1197 indexed primary sources of which 341 have a recorded human review, 7 skills exempt from source indexing, 25 skills with an unreachable source, 18 skills with a source changed since review, 84 skills with a confirmed pass, 0 skills with a confirmed fail and 3 skills with a confirmed verdict whose rubric digest does not match the current card.
 
 - **Sources**: primary sources in the skill's `sources.json`, or 'exempt' for a skill with a recorded exemption.
 - **Earliest review**: the oldest date on which a person recorded reading one of those sources, then how many of them carry a review date at all. A source with no review date has not been reviewed. A fetch is not a review.
@@ -15,20 +15,20 @@ Totals: 130 skills, 1184 indexed primary sources of which 341 have a recorded hu
 
 | Skill | Sources | Earliest review | Unreachable | Changed since review | Cards | Confirmed pass | Confirmed fail | Non-current digest |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [`au-aasb-standards-reference`](../.claude/skills/au-aasb-standards-reference/SKILL.md) | [12](../.claude/skills/au-aasb-standards-reference/sources.json) | none (0 of 12) | 0 | 0 | 1 | 0 | 0 | 0 |
+| [`au-aasb-standards-reference`](../.claude/skills/au-aasb-standards-reference/SKILL.md) | [14](../.claude/skills/au-aasb-standards-reference/sources.json) | none (0 of 14) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`au-ai-governance-tpb-privacy`](../.claude/skills/au-ai-governance-tpb-privacy/SKILL.md) | [16](../.claude/skills/au-ai-governance-tpb-privacy/sources.json) | none (0 of 16) | 7 | 0 | 3 | 0 | 0 | 0 |
 | [`au-aml-ctf-cdd-reliance`](../.claude/skills/au-aml-ctf-cdd-reliance/SKILL.md) | [15](../.claude/skills/au-aml-ctf-cdd-reliance/sources.json) | none (0 of 15) | 0 | 0 | 1 | 0 | 0 | 0 |
-| [`au-aml-ctf-client-coverage`](../.claude/skills/au-aml-ctf-client-coverage/SKILL.md) | [18](../.claude/skills/au-aml-ctf-client-coverage/sources.json) | 2026-10-14 (6 of 18) | 4 | 0 | 4 | 1 | 0 | 0 |
+| [`au-aml-ctf-client-coverage`](../.claude/skills/au-aml-ctf-client-coverage/SKILL.md) | [18](../.claude/skills/au-aml-ctf-client-coverage/sources.json) | 2026-10-14 (6 of 18) | 3 | 0 | 4 | 1 | 0 | 0 |
 | [`au-aml-ctf-designated-services`](../.claude/skills/au-aml-ctf-designated-services/SKILL.md) | [11](../.claude/skills/au-aml-ctf-designated-services/sources.json) | none (0 of 11) | 0 | 0 | 2 | 0 | 0 | 0 |
-| [`au-aml-ctf-risk-assessment`](../.claude/skills/au-aml-ctf-risk-assessment/SKILL.md) | [14](../.claude/skills/au-aml-ctf-risk-assessment/sources.json) | none (0 of 14) | 0 | 0 | 1 | 0 | 0 | 0 |
-| [`au-asic-company-changes`](../.claude/skills/au-asic-company-changes/SKILL.md) | [14](../.claude/skills/au-asic-company-changes/sources.json) | 2026-11-02 (10 of 14) | 0 | 0 | 1 | 1 | 0 | 0 |
+| [`au-aml-ctf-risk-assessment`](../.claude/skills/au-aml-ctf-risk-assessment/SKILL.md) | [15](../.claude/skills/au-aml-ctf-risk-assessment/sources.json) | none (0 of 15) | 0 | 0 | 1 | 0 | 0 | 0 |
+| [`au-asic-company-changes`](../.claude/skills/au-asic-company-changes/SKILL.md) | [15](../.claude/skills/au-asic-company-changes/sources.json) | 2026-11-02 (10 of 15) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-ato-account-reconciliation`](../.claude/skills/au-ato-account-reconciliation/SKILL.md) | [6](../.claude/skills/au-ato-account-reconciliation/sources.json) | none (0 of 6) | 0 | 0 | 2 | 0 | 0 | 0 |
 | [`au-ato-correspondence-triage`](../.claude/skills/au-ato-correspondence-triage/SKILL.md) | [14](../.claude/skills/au-ato-correspondence-triage/sources.json) | none (0 of 14) | 6 | 2 | 4 | 0 | 0 | 0 |
 | [`au-ato-objection`](../.claude/skills/au-ato-objection/SKILL.md) | [9](../.claude/skills/au-ato-objection/sources.json) | 2026-11-02 (7 of 9) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-ato-penalties-interest`](../.claude/skills/au-ato-penalties-interest/SKILL.md) | [12](../.claude/skills/au-ato-penalties-interest/sources.json) | 2026-09-30 (6 of 12) | 0 | 0 | 3 | 2 | 0 | 0 |
 | [`au-award-underpayment-review`](../.claude/skills/au-award-underpayment-review/SKILL.md) | [6](../.claude/skills/au-award-underpayment-review/sources.json) | 2026-11-02 (1 of 6) | 5 | 0 | 1 | 1 | 0 | 0 |
 | [`au-bookkeeping`](../.claude/skills/au-bookkeeping/SKILL.md) | [6](../.claude/skills/au-bookkeeping/sources.json) | 2026-10-14 (1 of 6) | 0 | 0 | 6 | 4 | 0 | 0 |
-| [`au-business-acquisition-review`](../.claude/skills/au-business-acquisition-review/SKILL.md) | [5](../.claude/skills/au-business-acquisition-review/sources.json) | 2026-11-02 (5 of 5) | 0 | 0 | 2 | 1 | 0 | 0 |
+| [`au-business-acquisition-review`](../.claude/skills/au-business-acquisition-review/SKILL.md) | [7](../.claude/skills/au-business-acquisition-review/sources.json) | 2026-11-02 (5 of 7) | 0 | 0 | 2 | 1 | 0 | 0 |
 | [`au-business-formation`](../.claude/skills/au-business-formation/SKILL.md) | [2](../.claude/skills/au-business-formation/sources.json) | 2026-10-14 (1 of 2) | 0 | 0 | 1 | 1 | 0 | 0 |
 | [`au-capital-gains`](../.claude/skills/au-capital-gains/SKILL.md) | [10](../.claude/skills/au-capital-gains/sources.json) | 2026-09-30 (7 of 10) | 0 | 0 | 3 | 3 | 0 | 0 |
 | [`au-car-expenses`](../.claude/skills/au-car-expenses/SKILL.md) | [7](../.claude/skills/au-car-expenses/sources.json) | 2026-10-14 (2 of 7) | 1 | 0 | 2 | 1 | 0 | 0 |
@@ -122,7 +122,7 @@ Totals: 130 skills, 1184 indexed primary sources of which 341 have a recorded hu
 | [`bas-preparation`](../.claude/skills/bas-preparation/SKILL.md) | [34](../.claude/skills/bas-preparation/sources.json) | 2026-10-14 (5 of 34) | 0 | 0 | 18 | 7 | 0 | 0 |
 | [`cashflow-forecast-13week`](../.claude/skills/cashflow-forecast-13week/SKILL.md) | [6](../.claude/skills/cashflow-forecast-13week/sources.json) | 2026-09-30 (5 of 6) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`coal-lsl-levy`](../.claude/skills/coal-lsl-levy/SKILL.md) | [9](../.claude/skills/coal-lsl-levy/sources.json) | 2026-09-30 (5 of 9) | 0 | 0 | 2 | 2 | 0 | 0 |
-| [`contract-cost-tracking`](../.claude/skills/contract-cost-tracking/SKILL.md) | [4](../.claude/skills/contract-cost-tracking/sources.json) | 2026-10-29 (2 of 4) | 0 | 0 | 2 | 2 | 0 | 0 |
+| [`contract-cost-tracking`](../.claude/skills/contract-cost-tracking/SKILL.md) | [6](../.claude/skills/contract-cost-tracking/sources.json) | 2026-10-29 (2 of 6) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contracting-exports`](../.claude/skills/contracting-exports/SKILL.md) | exempt | none | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`contractor-super-tpar`](../.claude/skills/contractor-super-tpar/SKILL.md) | [17](../.claude/skills/contractor-super-tpar/sources.json) | 2026-09-30 (3 of 17) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`div7a-compliance`](../.claude/skills/div7a-compliance/SKILL.md) | [4](../.claude/skills/div7a-compliance/sources.json) | none (0 of 4) | 0 | 0 | 1 | 1 | 0 | 0 |
@@ -136,11 +136,11 @@ Totals: 130 skills, 1184 indexed primary sources of which 341 have a recorded hu
 | [`plant-and-equipment-costing`](../.claude/skills/plant-and-equipment-costing/SKILL.md) | [8](../.claude/skills/plant-and-equipment-costing/sources.json) | 2026-10-29 (2 of 8) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`progress-claim-preparation`](../.claude/skills/progress-claim-preparation/SKILL.md) | [5](../.claude/skills/progress-claim-preparation/sources.json) | 2026-09-30 (4 of 5) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`reconciliation-break-trace`](../.claude/skills/reconciliation-break-trace/SKILL.md) | exempt | none | 0 | 0 | 4 | 0 | 0 | 0 |
-| [`retention-schedule`](../.claude/skills/retention-schedule/SKILL.md) | [7](../.claude/skills/retention-schedule/sources.json) | 2026-09-30 (4 of 7) | 0 | 0 | 2 | 2 | 0 | 0 |
+| [`retention-schedule`](../.claude/skills/retention-schedule/SKILL.md) | [8](../.claude/skills/retention-schedule/sources.json) | 2026-09-30 (4 of 8) | 0 | 0 | 2 | 2 | 0 | 0 |
 | [`statement-to-csv`](../.claude/skills/statement-to-csv/SKILL.md) | [4](../.claude/skills/statement-to-csv/sources.json) | 2026-11-02 (2 of 4) | 0 | 1 | 3 | 1 | 0 | 0 |
 | [`stp-finalisation`](../.claude/skills/stp-finalisation/SKILL.md) | [10](../.claude/skills/stp-finalisation/sources.json) | 2026-09-30 (5 of 10) | 0 | 1 | 4 | 3 | 0 | 0 |
 | [`tax-invoice-review`](../.claude/skills/tax-invoice-review/SKILL.md) | [12](../.claude/skills/tax-invoice-review/sources.json) | 2026-10-14 (3 of 12) | 1 | 0 | 7 | 2 | 0 | 0 |
-| [`wip-over-under-billing`](../.claude/skills/wip-over-under-billing/SKILL.md) | [12](../.claude/skills/wip-over-under-billing/sources.json) | 2026-09-30 (12 of 12) | 0 | 0 | 2 | 1 | 0 | 1 |
+| [`wip-over-under-billing`](../.claude/skills/wip-over-under-billing/SKILL.md) | [16](../.claude/skills/wip-over-under-billing/sources.json) | 2026-09-30 (12 of 16) | 0 | 0 | 2 | 1 | 0 | 1 |
 | [`workers-compensation-premium`](../.claude/skills/workers-compensation-premium/SKILL.md) | [23](../.claude/skills/workers-compensation-premium/sources.json) | none (0 of 23) | 0 | 0 | 1 | 0 | 0 | 0 |
 | [`workpaper-tie-out`](../.claude/skills/workpaper-tie-out/SKILL.md) | exempt | none | 0 | 0 | 10 | 8 | 0 | 0 |
 | [`xero-exports`](../.claude/skills/xero-exports/SKILL.md) | [6](../.claude/skills/xero-exports/sources.json) | none (0 of 6) | 0 | 0 | 9 | 7 | 0 | 0 |

@@ -292,7 +292,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             affirmed=(r"\blist\b[^,;:]*\bspecialist review\b",),
         )
         self.assert_sentence(
-            step, r"\bfamily trusts page\b", r"\b10 November 2026\b", r"\bindividual other than its own specified individual\b",
+            step, r"\bfamily trusts page\b", r"\b11 December 2026\b", r"\bindividual other than its own specified individual\b",
             r"\bnarrows\b", r"\bcommon to both\b", r"\bdifferent specified individuals\b",
         )
         self.assert_sentence(step, r"\bcannot be accessed\b", affirmed=(r"\brecord\b[^,;:]*\bnot performed\b",))
