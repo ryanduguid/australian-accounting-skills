@@ -62,6 +62,18 @@ class LegalSourceGateTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)
 
+    def test_retention_current_or_non_current_names_the_standard_for_the_period_and_tier(self) -> None:
+        text = skill_text("retention-schedule")
+        for required in (
+            "AASB 101 paras 66 and 68 for assets and paras 69 and 70 for liabilities",
+            "AASB 18 paras 99 to 102, B95 and B96 for annual periods beginning on or after 1 January 2027",
+            "or 1 January 2028 for not-for-profit entities",
+            "AASB 1060 paras 38 to 41 for Tier 2",
+            "for Tier 1 give the AASB 101 para 61 or AASB 18 para 97 disclosure",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
     def test_retention_financing_exception_requires_both_conditions(self) -> None:
         text = skill_text("retention-schedule")
         self.assertIn("both a reason other than financing", text)
