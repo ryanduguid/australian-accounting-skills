@@ -115,6 +115,38 @@
         "source_last_modified": "2026-06-22",
         "checked_at": "2026-11-02"
       }
+    },
+    {
+      "title": "Income Tax Assessment Act 1997",
+      "url": "Source 46fa043fb5",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 29 December 2026 for s 855-20(d) (compilation 269, from 1 October 2026). Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "final_url": "Source 46fa043fb5",
+      "http_status": 200,
+      "fetched_at": "2026-12-29",
+      "review_required_since": "2026-12-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
+      "title": "Taxation Administration Act 1953",
+      "url": "Source 591dd85661",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 29 December 2026 for Schedule 1 ss 14-210(3)(d) and (4), 14-225(2) and 14-226 (from 1 October 2026). Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "final_url": "Source 591dd85661",
+      "http_status": 200,
+      "fetched_at": "2026-12-29",
+      "review_required_since": "2026-12-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }

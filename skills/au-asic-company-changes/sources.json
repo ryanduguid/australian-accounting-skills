@@ -292,6 +292,22 @@
       "content_hash_covers": "",
       "source_last_modified": "",
       "content_url": ""
+    },
+    {
+      "title": "ASIC: Service availability",
+      "url": "Source 153dab7f01",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 29 December 2026 for ASIC's 23 December 2026 (5 pm) to 4 January 2027 (9 am) register and portal shutdown late fee relief statement (BPAY remains available for existing invoices). Human source approval remains pending. Verify the complete authority, applicable period and facts at use time.",
+      "final_url": "Source 153dab7f01",
+      "http_status": 200,
+      "fetched_at": "2026-12-29",
+      "review_required_since": "2026-12-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
     }
   ]
 }

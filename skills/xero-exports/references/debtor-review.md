@@ -60,17 +60,17 @@ Agreement between row and column totals cannot establish each contact's ageing
 allocation; independent Detail is required for that check. Missing footer,
 screen or comparable control evidence prevents summary `PASS`.
 
-The existing [Power Query adapter] (Source efd72626e3)
+The existing [Power Query adapter] (Source 304794d157)
 parses the observed export and preserves signed amounts and contacts named
 `Total`. It identifies the terminal footer from an amount-bearing `Total` and
 `Percentage of total` pair. A lone terminal label requires an explicit
 `HasSummaryFooter` choice; confirm its role against the original records.
 
-The [stdlib summary verifier] (Source ce53332deb)
-implements these ties beside that adapter. It requires a supplied manifest and
+The [summary verifier] (Source e243afb5f8)
+(`xero-aged-receivables`) implements these ties beside that adapter. It requires a supplied manifest and
 accepts an optional independent control. Sectioned exports and rows with wholly
 blank amounts require population review. Record the generated timestamp with its
-timezone. The [fabricated manifest] (Source e05e1d4aa7)
+timezone. The [fabricated manifest] (Source 81a44b8f2b)
 shows its fields. It is not bundled with a copied skill; check the supplied verifier result
 or supplied arithmetic against the source rows. Flag missing evidence for review.
 Never invent a tool run when the verifier is absent.

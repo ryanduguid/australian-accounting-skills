@@ -3,13 +3,13 @@
   "notes": "Mutable ATO Division 7A benchmark interest rates, ATO rulings under Bendel review, High Court authority, TPB/APESB/AASB guidance and Federal Register Acts. Re-verify at use time.",
   "sources": [
     {
-      "title": "Monthly Close Controls (monthly-close-control-plane in accounting-review-pipeline)",
-      "url": "Source 0489efc3ff",
+      "title": "Monthly Close Controls (monthly-close-control-plane in MonthEndgame)",
+      "url": "Source 4d135cd968",
       "checked_at": "",
       "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
       "verification_status": "source-discovery-only-human-review-pending",
       "limitations": "Verified HTTP 200 availability and inspected close-control inter-entity-tieout (including multi-account #820 at commit a59b802) on 9 December 2026. Human review pending. Verify the executable version and schema at use time.",
-      "final_url": "Source 0489efc3ff",
+      "final_url": "Source 4d135cd968",
       "http_status": 200,
       "fetched_at": "2026-12-09",
       "review_required_since": "2026-12-09",

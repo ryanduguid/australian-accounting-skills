@@ -7,7 +7,7 @@ description: "Use when building a review-ready annual workpaper pack from a tria
 
 Turn a year-end trial balance into an indexed, review-ready workpaper pack. The reviewer should never have to ask 'where's the support for this?'
 
-If the folder uses the filenames [Workpaper Review Gate] (Source 51c6498d49) expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`year_end`) before handover. Without it, leave readiness `UNVERIFIED`. A `NOT_READY` or `BLOCKED` pack goes back to the preparer. `READY` is not sign-off. Then run `workpaper-tie-out`.
+If the folder uses the filenames [Workpaper Review Gate] (Source 149ce15b68) expects and the firm uses the review gate, require a `review-ready` result for the matching profile (`year_end`) before handover. Without it, leave readiness `UNVERIFIED`. A `NOT_READY` or `BLOCKED` pack goes back to the preparer. `READY` is not sign-off. Then run `workpaper-tie-out`.
 
 ## Inputs needed
 
