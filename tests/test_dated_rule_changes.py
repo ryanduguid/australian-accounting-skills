@@ -39,7 +39,7 @@ LINKED_PROGRAMS = {
     "/packages/review-ready-gate": "review-ready",
     "/packages/monthly-close-control-plane": "close-control",
     "/packages/xero-trial-balance-export": "xero-trial-balance-export",
-    "/tools/xero_aged_receivables.py": "xero_aged_receivables.py",
+    "/src/aged_main.rs": "xero-aged-receivables",
     "/packages/the-wip-tally": "wip-tally",
     "/packages/australian-tax-calculators": "australian-tax-calculators",
     "/releases/tag/australian-tax-calculators/": "australian-tax-calculators",
