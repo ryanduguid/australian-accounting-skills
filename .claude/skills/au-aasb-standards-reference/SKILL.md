@@ -127,7 +127,7 @@ The portal also lists the Interpretations, the Conceptual Framework, the Stateme
 | --- | --- |
 | Framework, tier, presentation, AASB 18 transition and disclosure checklist; whether an AASB S2 sustainability report is in scope | `au-financial-statements` |
 | Construction revenue, progress, contract assets and liabilities under AASB 15 | `wip-over-under-billing`, `contract-cost-tracking` |
-| Retentions under AASB 15 and AASB 9, and their classification under AASB 101 | `retention-schedule` |
+| Retentions under AASB 15 and AASB 9, and their current or non-current classification | `retention-schedule` |
 | Property, plant and equipment under AASB 116, and its book-to-tax difference | `au-depreciation-schedule` |
 | Plant held under a lease under AASB 16 | `plant-and-equipment-costing` |
 
