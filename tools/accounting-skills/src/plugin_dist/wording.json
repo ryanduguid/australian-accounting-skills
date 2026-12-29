@@ -328,7 +328,7 @@
       "skills/xero-exports/references/debtor-review.md"
     ],
     "edits": [
-      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom a MonthEndgame checkout, this fabricated example runs with\nPython 3.14 or later and no installed dependencies:\n\n```powershell\npython adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json\n```\n\n", "check the supplied verifier result\nor supplied arithmetic against the source rows. Flag missing evidence for review.\nNever invent a tool run when the verifier is absent.\n\n"]
+      [1, "use an authorised local\ninstallation or perform the same supported arithmetic with an available local tool.\nNever invent a tool run when the verifier is absent.\n\nFrom `adapters/accounting-excel-toolkit/` in a MonthEndgame checkout, build the\nverifier with `cargo build --locked --release --bins`, then run this fabricated\nexample:\n\n```powershell\n./target/release/xero-aged-receivables samples/sample-aged-receivables-review.csv --manifest samples/sample-aged-receivables-manifest.json --control samples/sample-aged-receivables-control.json\n```\n\n", "check the supplied verifier result\nor supplied arithmetic against the source rows. Flag missing evidence for review.\nNever invent a tool run when the verifier is absent.\n\n"]
     ]
   },
   {
