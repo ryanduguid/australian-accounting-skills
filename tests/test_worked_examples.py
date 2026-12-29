@@ -11,6 +11,8 @@ import unittest
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
+from skill_prose import card_section
+
 REPOSITORY = Path(__file__).resolve().parents[1]
 SKILLS = REPOSITORY / ".claude" / "skills"
 CARDS = REPOSITORY / "validation" / "cases"
@@ -130,6 +132,20 @@ def foots(expression: str, result: str, per_cent: str) -> bool:
     value = evaluate(expression) * (100 if per_cent else 1)
     stated = number(result)
     return value.quantize(stated, rounding=ROUND_HALF_UP) == stated
+
+
+class ValidationCardScenarioTests(unittest.TestCase):
+    def test_entity_missing_from_one_register_is_not_a_match(self) -> None:
+        inputs = card_section(
+            "au-practice-register-reconciliation-multi-source-drift", "Synthetic inputs"
+        )
+        self.assertIn("`ent_2222cccc3333dddd`: `missing_in_source` (absent from `src_asic`)", inputs)
+
+    def test_decreasing_adjustment_is_for_a_sale_by_the_entity(self) -> None:
+        inputs = card_section(
+            "bas-preparation-li-2023-32-error-correction-and-unclaimed-credits", "Synthetic inputs"
+        )
+        self.assertIn("for a June 2026 taxable sale | 120.00 decreasing adjustment |", inputs)
 
 
 class ValidationCardArithmeticTests(unittest.TestCase):
