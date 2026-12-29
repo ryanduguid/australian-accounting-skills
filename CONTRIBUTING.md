@@ -71,7 +71,7 @@ reported skill names from the CLI with the skill directories in the current tree
 
   ```bash
   python -m pip install --require-hashes --no-deps --only-binary=coverage,pyyaml --requirement requirements-coverage.txt
-  python -m coverage run --branch --source=scripts -m unittest discover -s tests
+  python -m coverage run --branch --source=scripts,hooks -m unittest discover -s tests
   python -m coverage report --fail-under=100
   ```
 

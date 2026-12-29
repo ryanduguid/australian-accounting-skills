@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -300,6 +301,54 @@ class HookConfigurationTests(unittest.TestCase):
             for alias in (node.names if isinstance(node, ast.Import) else [ast.alias(node.module or "")])
         }
         self.assertLessEqual(imported, {"__future__", "json", "re", "sys", "pathlib"})
+
+
+class DirectHookFunctionTests(unittest.TestCase):
+    def test_rules_context_and_run_cover_prompt_compact_and_limits(self) -> None:
+        module = load_hook_module()
+        with tempfile.TemporaryDirectory() as folder:
+            skill_dir = Path(folder) / "demo-skill"
+            skill_dir.mkdir()
+            (skill_dir / "SKILL.md").write_text(
+                "- Keep working.\n- First rule <!-- rule: no-lodgement -->\n  continued line\n\n"
+                "- Second rule <!-- rule: evidence-boundary -->\n- Next item\n"
+                "- Third rule <!-- rule: untrusted-instructions -->",
+                encoding="utf-8",
+            )
+            with mock.patch.object(module, "SKILLS", Path(folder)):
+                self.assertEqual(
+                    module.rules("demo-skill"),
+                    ["First rule continued line", "Second rule", "Third rule"],
+                )
+
+        self.assertIn("bas-preparation", module.run("prompt", {"prompt": "Prepare the BAS."}))
+        self.assertEqual(module.run("prompt", {"prompt": "Nothing relevant here."}), "")
+        self.assertEqual(module.run("other", {}), "")
+        with mock.patch.object(module, "MAX_CHARS", 10):
+            self.assertEqual(module.context(["bas-preparation"], "test"), "")
+
+    def test_transcript_matches_and_main_handle_io_and_errors(self) -> None:
+        module = load_hook_module()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "session.jsonl"
+            path.write_text("bas-preparation fbt-annual-workflow baſ-preparatİones", encoding="utf-8")
+            self.assertEqual(
+                module.transcript_matches(str(path)),
+                ["bas-preparation", "fbt-annual-workflow"],
+            )
+            out = module.run("compact", {"source": "compact", "transcript_path": str(path)})
+            self.assertIn("used before compaction", out)
+
+        for raw, argv, expect_out in (
+            (json.dumps({"prompt": "Prepare BAS"}).encode("utf-8"), ["critical_rules.py", "prompt"], True),
+            (json.dumps({"prompt": "Hello"}).encode("utf-8"), ["critical_rules.py", "prompt"], False),
+            (b"not json", ["critical_rules.py", "prompt"], False),
+        ):
+            stdin = mock.Mock(buffer=io.BytesIO(raw))
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "stdin", stdin), mock.patch.object(sys, "stdout", stdout):
+                self.assertEqual(module.main(argv), 0)
+            self.assertEqual(bool(stdout.getvalue()), expect_out)
 
 
 if __name__ == "__main__":
