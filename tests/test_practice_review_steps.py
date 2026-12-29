@@ -306,20 +306,23 @@ class PracticeReviewStepTests(SkillProseAssertions, unittest.TestCase):
 
     def test_trust_beneficial_owner_evidence_is_tested_role_by_role(self) -> None:
         step = workflow_step("au-aml-ctf-client-coverage", 3)
-        self.assert_carries(step, "last updated 4 November 2026", "Human review pending", "11 November 2026")
+        self.assert_carries(step, "last updated 14 December 2026", "Human review pending", "29 December 2026")
         self.assert_sentence(step, r"\btrustees\b", r"\bsettlors, appointors, guardians and protectors\b",
                              r"\bother individual with control\b", r"\bbare trust\b")
         self.assert_sentence(step, r"\bcontrol structure\b", r"\bcan be cross-referenced with documents such as the trust deed\b",
                              r"\bowns or controls the trust\b")
-        self.assert_sentence(step, r"\bscreening\b", r"\bthe trust, every trustee and any representative who engages "
-                             r"with the firm, all identifiable beneficiaries\b",
-                             r"\bevery individual settlor, appointor, guardian, protector\b",
-                             r"\bwith control, unless an exemption applies\.")
+        self.assert_sentence(step, r"\btargeted financial sanctions screening the trust, its beneficial owners\b",
+                             r"\bevery person acting on its behalf\b",
+                             r"\bpolitically exposed person checks the individuals amongst its beneficial owners, including individual trustees\b",
+                             r"\bunless an exemption applies\.")
+        self.assert_sentence(step, r"\bA representative who is neither needs the sanctions check only\.")
+        self.assert_sentence(step, r"\bFor a service started before 27 November 2026\b",
+                             r"\bkeep the politically exposed person check on a representative\.")
         self.assert_sentence(step, r"\blist each role present by position \(such as trustee 1 of 2 or appointor 1 of 1\)",
-                             r"\blist the trust itself, each representative and each identifiable beneficiary by "
-                             r"position with its screening date\b")
+                             r"\blist the trust itself and each representative by position with its sanctions screening date\b",
+                             r"\beach identifiable beneficiary by position with its screening date\b")
         self.assert_sentence(step, r"\bno identity record\b", r"\bno verification evidence reference\b",
-                             r"\bany person or the trust on that screening list with no screening date\b",
+                             r"\bany person or the trust on that screening list with no required screening date\b",
                              r"\bno recorded control structure\b",
                              affirmed=(r"\bList as a missing element\b",))
         self.assert_sentence(step, r"\bno record of the document it was checked against\b", r"\bas a question, not a missing element\b")

@@ -69,6 +69,22 @@
       }
     },
     {
+      "title": "AASB 15 Revenue from Contracts with Customers (from 1 July 2026)",
+      "url": "https://standards.aasb.gov.au/aasb-15-dec-2022-0",
+      "checked_at": "",
+      "fact": "Primary-source discovery only; no human-reviewed current-law fact is recorded.",
+      "verification_status": "source-discovery-only-human-review-pending",
+      "limitations": "Read by an agent on 29 December 2026: covers annual periods beginning on or after 1 July 2026 and before 1 January 2027 (a later version applies from 1 January 2027). Paragraphs 60 to 63 match aasb-15-dec-2022. Human source approval remains pending.",
+      "final_url": "https://standards.aasb.gov.au/aasb-15-dec-2022-0",
+      "http_status": 200,
+      "fetched_at": "2026-12-29",
+      "review_required_since": "2026-12-29",
+      "content_hash": "",
+      "content_hash_covers": "",
+      "source_last_modified": "",
+      "content_url": ""
+    },
+    {
       "title": "A New Tax System (Goods and Services Tax) Act 1999",
       "url": "https://www.legislation.gov.au/C2004A00446/latest/text",
       "checked_at": "",
