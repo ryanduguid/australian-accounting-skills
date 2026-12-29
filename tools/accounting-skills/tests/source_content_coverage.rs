@@ -236,6 +236,32 @@ fn html_parser_covers_comments_cdata_special_tags_and_attributes() {
 }
 
 #[test]
+fn raw_tag_end_scanner_covers_delimiters_case_and_utf8() {
+    for (html, expected) in [
+        (
+            "<script>var x='</scripts></scriptx></script';</ScRiPt>after",
+            "after",
+        ),
+        ("<script>x</script\t>t</script>", "t"),
+        ("<script>x</script\n>n", "n"),
+        ("<script>x</script\r>r", "r"),
+        ("<script>x</script\x0c>f", "f"),
+        ("<script>x</script >s", "s"),
+        ("<script>x</script/>sl", "sl"),
+        ("<script></</script>ok", "ok"),
+        ("<script>éé</script>utf8", "utf8"),
+        ("<script>unclosed</script", ""),
+        ("<style>a{}</STYLE>body", "body"),
+    ] {
+        assert_eq!(
+            s::readable_text(html.as_bytes(), Some("utf-8")).expect("parse html"),
+            expected,
+            "{html}"
+        );
+    }
+}
+
+#[test]
 fn single_byte_codec_rules_cover_all_reachable_tables() {
     for &codec in SINGLE_BYTE_CODECS {
         let decoded = s::readable_text(b"a", Some(codec)).expect(codec);

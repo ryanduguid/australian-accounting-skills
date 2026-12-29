@@ -191,6 +191,28 @@ pub fn client_rendered(body: &[u8], charset: Option<&str>) -> Result<bool> {
     Ok(root && text.is_empty())
 }
 
+/// Offset of the first ASCII case-insensitive `</tag` followed by a tag delimiter.
+fn find_raw_end(haystack: &str, tag: &str) -> Option<usize> {
+    let bytes = haystack.as_bytes();
+    let tag_bytes = tag.as_bytes();
+    let mut offset = 0;
+    while let Some(rel) = haystack[offset..].find("</") {
+        let start = offset + rel;
+        let name_start = start + 2;
+        let name_end = name_start + tag_bytes.len();
+        if let Some(candidate) = bytes.get(name_start..name_end)
+            && candidate.eq_ignore_ascii_case(tag_bytes)
+            && bytes
+                .get(name_end)
+                .is_some_and(|b| matches!(b, b'\t' | b'\n' | b'\r' | b'\x0c' | b' ' | b'/' | b'>'))
+        {
+            return Some(start);
+        }
+        offset = name_start;
+    }
+    None
+}
+
 /// Readable text, and whether a `webruntime-app` start tag was seen.
 fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
     static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(rules::TAGFIND_TOLERANT).unwrap());
@@ -231,13 +253,7 @@ fn parse(body: &[u8], charset: Option<&str>) -> Result<(String, bool)> {
             if tag == "plaintext" {
                 None
             } else {
-                let spelling: String = tag
-                    .chars()
-                    .map(|c| format!("[{c}{}]", c.to_ascii_uppercase()))
-                    .collect();
-                Regex::new(&format!(r"</{spelling}(?=[\t\n\r\x0c />])"))?
-                    .find(&text[position..])?
-                    .map(|m| position + m.start())
+                find_raw_end(&text[position..], tag).map(|i| position + i)
             }
         } else {
             text[position..].find('<').map(|i| position + i)
