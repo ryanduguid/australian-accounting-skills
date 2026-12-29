@@ -58,6 +58,7 @@ exports/
 !/hooks/hooks.json
 !/hooks/skill-keywords.json
 !/context7.json
+!/skills.sh.json
 .claude/settings.local.json
 # *.md must not swallow the repo's own docs — a checklist or register written
 # as Markdown is the stray being caught here. Any future tracked Markdown
@@ -122,6 +123,7 @@ exports/
 /fuzz/coverage/
 !/tools/accounting-skills/README.md
 !/tools/accounting-skills/PORTING.md
+!/tools/accounting-skills/src/plugin_dist/wording.json
 # Section lists check-citations reads, one per Act, and their exceptions.
 !/tools/accounting-skills/section-index/*.txt
 __pycache__/

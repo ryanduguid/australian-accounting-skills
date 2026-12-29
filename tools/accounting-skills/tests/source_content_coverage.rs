@@ -226,6 +226,18 @@ fn html_parser_covers_comments_cdata_special_tags_and_attributes() {
         ("<input disabled><p>ok</p>", "ok"),
         ("<svg/>visible", "visible"),
         ("<main/>outside", "outside"),
+    ] {
+        assert_eq!(
+            s::readable_text(html.as_bytes(), Some("utf-8")).expect("parse html"),
+            expected,
+            "{html}"
+        );
+    }
+}
+
+#[test]
+fn raw_tag_end_scanner_covers_delimiters_case_and_utf8() {
+    for (html, expected) in [
         (
             "<script>var x='</scripts></scriptx></script';</ScRiPt>after",
             "after",

@@ -94,13 +94,30 @@ class Aasb18TransitionCheck(unittest.TestCase):
         self.assertIn("what paragraph 30 of AASB 108 requires", self.step)
         self.assertIn("known or reasonably estimable information", self.step)
 
+    def test_tier_2_is_excluded_from_aasb_18_and_aasb_108_para_30(self) -> None:
+        self.assertIn(
+            "an entity applying AASB 1060 is not required to apply AASB 18 "
+            "(AASB 1057 paragraph 20C)",
+            self.step,
+        )
+        self.assertIn(
+            "paragraph 30 of AASB 108 does not apply to its statements "
+            "(AASB 108 paragraph AusA1)",
+            self.step,
+        )
+        self.assertIn(
+            "AASB 2026-6 brings AASB 18's presentation into AASB 1060 for annual periods "
+            "beginning on or after 1 July 2030, with earlier application permitted",
+            self.step,
+        )
+
     def test_the_aasb_sources_are_cited_and_recorded(self) -> None:
         recorded = {
             s["url"]
             for s in json.loads((SKILL_DIR / "sources.json").read_text(encoding="utf-8"))["sources"]
         }
         for url in (
-            "https://standards.aasb.gov.au/node/3710",
+            "https://standards.aasb.gov.au/aasb-18-jun-2024",
             "https://standards.aasb.gov.au/aasb-108-mar-2021",
         ):
             self.assertIn(f"]({url})", self.text)

@@ -1,0 +1,220 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "BAS and GST",
+      "description": "Australian BAS, GST, tax invoice, luxury car tax and wine equalisation tax workpapers.",
+      "skills": [
+        "bas-preparation",
+        "au-xero-gst-bas-review",
+        "au-gst-registration-review",
+        "au-gst-property",
+        "tax-invoice-review",
+        "au-luxury-car-tax",
+        "au-wine-equalisation-tax"
+      ]
+    },
+    {
+      "title": "Individual tax",
+      "description": "Individual income tax returns, deductions, offsets, residency and Centrelink workpapers.",
+      "skills": [
+        "au-individual-return",
+        "au-return-amendment",
+        "au-pre-lodgement-review",
+        "au-car-expenses",
+        "au-wfh-deductions",
+        "au-travel-expenses",
+        "au-medicare-review",
+        "au-sapto",
+        "au-lump-sum-arrears",
+        "au-centrelink-entitlements",
+        "au-tax-residency",
+        "au-foreign-income",
+        "au-foreign-pensions"
+      ]
+    },
+    {
+      "title": "CGT and investments",
+      "description": "Capital gains, property, leases, crypto, shares, managed funds and foreign currency workpapers.",
+      "skills": [
+        "au-capital-gains",
+        "au-main-residence",
+        "au-nonresident-cgt",
+        "au-small-business-cgt",
+        "au-rental-property",
+        "au-short-stay-accommodation",
+        "au-property-development-income",
+        "au-cpi-rent-review",
+        "au-crypto-tax",
+        "au-dssp",
+        "au-employee-share-schemes",
+        "au-managed-fund-amit",
+        "au-forex-review"
+      ]
+    },
+    {
+      "title": "Companies and business",
+      "description": "Company, sole trader, partnership, NFP, structuring and business tax workpapers.",
+      "skills": [
+        "au-business-formation",
+        "au-business-acquisition-review",
+        "au-asic-company-changes",
+        "au-company-tax",
+        "au-franking-account",
+        "div7a-compliance",
+        "au-share-buy-back",
+        "au-restructure-rollovers",
+        "au-sole-trader",
+        "au-small-business-income-offset",
+        "au-non-commercial-losses",
+        "au-psi-review",
+        "au-partnership-tax",
+        "au-professional-firm-profits",
+        "au-primary-production",
+        "au-rd-incentive",
+        "au-not-for-profit",
+        "au-transfer-pricing",
+        "au-payg-instalment-variation"
+      ]
+    },
+    {
+      "title": "Trusts and estates",
+      "description": "Trust deeds, distributions, losses, family trust elections, AMIT trustees and deceased estates.",
+      "skills": [
+        "au-trust-deed-review",
+        "au-trust-distributions",
+        "au-trust-losses",
+        "au-family-trust-election",
+        "au-mit-amit-trustee",
+        "au-deceased-estates"
+      ]
+    },
+    {
+      "title": "Super and SMSF",
+      "description": "Superannuation contribution caps, SGC, Division 293, Division 296 and SMSF workpapers.",
+      "skills": [
+        "au-super-contribution-caps",
+        "au-super-guarantee-charge",
+        "au-division-293",
+        "au-division-296",
+        "au-smsf-year-end",
+        "au-smsf-death-benefits"
+      ]
+    },
+    {
+      "title": "Payroll and employment",
+      "description": "Pay runs, STP, FBT, awards, terminations, visas and workers compensation workpapers.",
+      "skills": [
+        "au-payroll-review",
+        "stp-finalisation",
+        "fbt-annual-workflow",
+        "au-award-underpayment-review",
+        "au-etp-redundancy",
+        "au-final-pay-lsl-review",
+        "au-visa-worker-employment",
+        "au-working-holiday-makers",
+        "workers-compensation-premium"
+      ]
+    },
+    {
+      "title": "State taxes",
+      "description": "State and territory payroll tax, land tax and transfer duty workpapers.",
+      "skills": [
+        "au-payroll-tax-states",
+        "au-land-tax",
+        "au-transfer-duty"
+      ]
+    },
+    {
+      "title": "Close and reporting",
+      "description": "Bookkeeping, reconciliations, depreciation, close, financial statements and forecasting.",
+      "skills": [
+        "au-bookkeeping",
+        "month-end-close",
+        "year-end-workpapers",
+        "au-financial-statements",
+        "au-aasb-standards-reference",
+        "au-depreciation-schedule",
+        "workpaper-tie-out",
+        "reconciliation-break-trace",
+        "au-clearing-account-tieout",
+        "au-inter-entity-loan-reconciliation",
+        "cashflow-forecast-13week",
+        "financial-modelling"
+      ]
+    },
+    {
+      "title": "Ledgers and exports",
+      "description": "Xero, MYOB, bank statement, marketplace and payment-processor exports and reconciliations.",
+      "skills": [
+        "xero-exports",
+        "au-xero-health-check",
+        "au-xero-mcp-safety-guardrails",
+        "myob-exports",
+        "statement-to-csv",
+        "marketplace-settlements",
+        "au-stripe-payout-reconciliation"
+      ]
+    },
+    {
+      "title": "ATO and research",
+      "description": "ATO account reconciliations, notices, objections, rulings, tax research and Budget triage.",
+      "skills": [
+        "au-ato-account-reconciliation",
+        "au-ato-correspondence-triage",
+        "au-ato-objection",
+        "au-ato-penalties-interest",
+        "au-director-penalty-review",
+        "au-private-ruling-application",
+        "au-tax-research",
+        "au-tax-rates-verification",
+        "au-tax-planning-review",
+        "au-federal-budget-impact"
+      ]
+    },
+    {
+      "title": "Contracting and construction",
+      "description": "Progress claims, retentions, WIP, job costing, plant, fuel credits, Coal LSL and subcontractors.",
+      "skills": [
+        "progress-claim-preparation",
+        "retention-schedule",
+        "wip-over-under-billing",
+        "contract-cost-tracking",
+        "plant-and-equipment-costing",
+        "fuel-tax-credits",
+        "contracting-exports",
+        "contractor-super-tpar",
+        "payroll-tax-contractors",
+        "coal-lsl-levy"
+      ]
+    },
+    {
+      "title": "Practice management",
+      "description": "Client lifecycle, correspondence, AI governance, TPB obligations and practice registers.",
+      "skills": [
+        "au-client-acceptance",
+        "au-family-group-engagement",
+        "au-client-rules-profile",
+        "au-client-email-triage",
+        "au-client-meeting-note",
+        "au-client-letter",
+        "au-client-departure",
+        "au-professional-clearance",
+        "au-practice-register-reconciliation",
+        "au-tax-agent-obligations",
+        "au-ai-governance-tpb-privacy"
+      ]
+    },
+    {
+      "title": "AML/CTF compliance",
+      "description": "Tranche 2 AML/CTF designated services, risk assessments, customer due diligence and coverage.",
+      "skills": [
+        "au-aml-ctf-designated-services",
+        "au-aml-ctf-risk-assessment",
+        "au-aml-ctf-cdd-reliance",
+        "au-aml-ctf-client-coverage"
+      ]
+    }
+  ]
+}

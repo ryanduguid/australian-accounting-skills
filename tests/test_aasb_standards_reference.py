@@ -115,6 +115,11 @@ class AasbStandardsReferenceTests(unittest.TestCase):
                 )
                 if url == notice:
                     expected_date = "2026-12-21"
+                elif url in (
+                    "https://standards.aasb.gov.au/aasb-1-sep-2024-0",
+                    "https://standards.aasb.gov.au/aasb-1057-dec-2022-0",
+                ):
+                    expected_date = "2026-12-29"
                 self.assertEqual(record["fetched_at"], expected_date)
                 self.assertEqual(record["verification_status"], "source-discovery-only-human-review-pending")
 

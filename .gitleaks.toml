@@ -17,7 +17,7 @@
 # findings they exempt.
 #
 # betterleaks 2.0.3, the release the secrets-scan action installs at the commit
-# secrets.yml pins (d1b479657def1d6d7d87cd53078cdace00c38f9c), adds this
+# secrets.yml pins (60836bef7e87c9e8d40589171aad76b62125315a), adds this
 # file's filter to its built-in prefilter and filter rather than replacing
 # them, so the scan runs the built-in lists unchanged. This file sets no
 # prefilter, so it skips no path of its own. 2 faults of the 1.10.1 lists:

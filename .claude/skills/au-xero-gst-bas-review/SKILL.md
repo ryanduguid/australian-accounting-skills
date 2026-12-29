@@ -1,6 +1,6 @@
 ---
 name: au-xero-gst-bas-review
-description: "Use when conducting a 6-step Australian Xero pre-BAS GST review across exact AU TaxType codes, control-account tie-outs and unplaced-line exceptions."
+description: "Use when conducting a 6-step Australian Xero pre-BAS GST review across Australian Xero tax codes, control-account tie-outs and unplaced-line exceptions."
 ---
 
 # Australian Xero 6-step pre-BAS GST review
@@ -15,19 +15,19 @@ Orchestrate documented local tools when already installed (`aus-accounting-mcp` 
 
 1. **Step 1: Confirm entity, tenant context, period, GST basis and population completeness.** Confirm the entity identity, firm/SSO tenant context without guessing workspace URLs, exact BAS period dates, cash vs accrual GST basis and export timestamps, reading all supplied reports before raising gaps or practitioner queries. Confirm matching audience, purpose and metric definitions before reusing prior schedules. Reconcile the supplied Xero Activity Statement detail row counts and totals against the Trial Balance and Account Transactions so excluded or unposted items are visible before review. Continue non-blocking review checks whilst awaiting practitioner replies.
 
-2. **Step 2: Validate exact Australian Xero `TaxType` codes.** Check every transaction tax code against Xero's exact 11 Australian `TaxType` codes:
+2. **Step 2: Validate Australian Xero tax codes.** Check that each tax rate used has one of Xero's 11 Australian `ReportTaxType` values:
    - `OUTPUT` (GST on Income)
    - `INPUT` (GST on Expenses)
    - `EXEMPTOUTPUT` (GST Free Income)
    - `EXEMPTEXPENSES` (GST Free Expenses)
-   - `CAPITALEXINPUT` (GST on Capital; note exact code is `CAPITALEXINPUT`, not `CAPEXINPUT`)
+   - `CAPITALEXINPUT` (GST on Capital)
    - `EXEMPTCAPITAL` (GST Free Capital)
    - `EXEMPTEXPORT` (GST Free Exports)
    - `INPUTTAXED` (Input Taxed)
    - `BASEXCLUDED` (BAS Excluded)
    - `GSTONIMPORTS` (GST on Imports)
-   - `GSTONCAPITALIMPORTS` (GST on Capital Imports; note exact code is `GSTONCAPITALIMPORTS`, not `GSTONCAPIMPORTS`)
-   Flag any custom, non-standard, retired or unrecognised `TaxType` code for human review.
+   - `GSTONCAPITALIMPORTS` (GST on Capital Imports)
+   A transaction line carries its rate's `TaxType`, which can differ: Xero's API uses `CAPEXINPUT` and `GSTONCAPIMPORTS` on lines, and a rate the entity added has a code such as `TAX001`. Look each line's code up in the entity's tax rate list before flagging it. Flag for human review any custom rate, any archived or deleted rate, and any code that is not in the list or has none of the 11 values.
 
 3. **Step 3: Verify GST-inclusive vs GST-exclusive treatment and arithmetic.** Confirm whether each source report, invoice and ledger line is stated GST-inclusive or GST-exclusive before testing GST arithmetic. Never blindly divide a gross total by 11 without confirming the entire supply is taxable at the current statutory GST rate: separate mixed supplies, insurance stamp duty and levies, government charges and partial creditable-purpose acquisitions. Use `bas-preparation`'s `references/transaction-gst-review.md` screens and `aus-accounting-mcp` (`calculate_tax_worksheet` for GST worksheets) where installed.
 
@@ -47,7 +47,7 @@ Orchestrate documented local tools when already installed (`aus-accounting-mcp` 
 4. Open items: each with its owner and next action.
 5. Files: at most 5 links to the workpapers and sources relied on.
 
-Deliver a 6-step pre-BAS review workpaper, a `TaxType` anomaly summary covering all 11 Australian codes (verifying governing ATO/GST Act rules and a representative sample before reporting systemic faults, grouped by shared root cause and ranked most consequential first with exact locator, defect, inline primary citation and concrete replacement coding/label), an Unplaced Lines Exception Register with reason and human decision owner for every set-aside line and the GST control-account roll-forward reconciliation (checking bulk, partial, credit-note, FX and transfer allocations never exceed payment amounts, checking for duplicates before proposing adjustments and separating immaterial open-period adjusting entries from material prior-period accounting errors requiring retrospective restatement under accounting standards and from GSTE later-BAS correction limits vs earlier-BAS amendments within the statutory period of review). Expose itemised rows and summation rules behind totals, omit internal skill/plugin routing noise and confirm zero lodgement actions were taken and no raw PII appears in exported diagnostic findings. Close substantive packs after the 5 close-out items with recapped assumptions and judgement calls, open practitioner questions, a link to any saved anonymised audit change log (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`, omitted when none was written), at most 1 concise next step and an explicit error-review offer if unreviewed workbooks remain.
+Deliver a 6-step pre-BAS review workpaper, a tax code anomaly summary covering all 11 Australian `ReportTaxType` values (verifying governing ATO/GST Act rules and a representative sample before reporting systemic faults, grouped by shared root cause and ranked most consequential first with exact locator, defect, inline primary citation and concrete replacement coding/label), an Unplaced Lines Exception Register with reason and human decision owner for every set-aside line and the GST control-account roll-forward reconciliation (checking bulk, partial, credit-note, FX and transfer allocations never exceed payment amounts, checking for duplicates before proposing adjustments and separating immaterial open-period adjusting entries from material prior-period accounting errors requiring retrospective restatement under accounting standards and from GSTE later-BAS correction limits vs earlier-BAS amendments within the statutory period of review). Expose itemised rows and summation rules behind totals, omit internal skill/plugin routing noise and confirm zero lodgement actions were taken and no raw PII appears in exported diagnostic findings. Close substantive packs after the 5 close-out items with recapped assumptions and judgement calls, open practitioner questions, a link to any saved anonymised audit change log (`timestamp`, opaque `entity/record reference`, `action taken`, `outcome`, `before state`, `after state`, omitted when none was written), at most 1 concise next step and an explicit error-review offer if unreviewed workbooks remain.
 
 For each unresolved item record evidence needed, owner, status and next action. Keep dependent results conditional until the item is resolved.
 
@@ -69,6 +69,6 @@ Open the relevant current or historical version for the work's actual period. Th
 
 ## Fabricated acceptance example
 
-Synthetic Entity A's quarterly Xero export includes a capital equipment purchase coded `CAPITALEXINPUT`, an import entry coded `GSTONCAPITALIMPORTS`, a residential-rent expense coded `INPUTTAXED` and a manual journal to the GST control account with no supporting invoice. Verify the exact 11 Australian `TaxType` codes, apply account-classification and `INPUTTAXED` review rather than a 1-to-1 label table, set aside the unsupported manual journal in the Unplaced Lines Exception Register with a human decision owner, tie out the GST control account and do not lodge.
+Synthetic Entity A's quarterly Xero export includes a capital equipment purchase coded `CAPEXINPUT`, a capital import coded `GSTONCAPIMPORTS`, a residential-rent expense coded `INPUTTAXED` and a manual journal to the GST control account with no supporting invoice. Match each line's code to its rate's `ReportTaxType` (`CAPITALEXINPUT` and `GSTONCAPITALIMPORTS` for the first 2, so neither is an exception), apply account-classification and `INPUTTAXED` review rather than a 1-to-1 label table, set aside the unsupported manual journal in the Unplaced Lines Exception Register with a human decision owner, tie out the GST control account and do not lodge.
 
 Copyright 2026 Ryan Duguid. From github.com/ryanduguid/australian-accounting-skills, Apache-2.0. Keep this notice when redistributing this file or an adaptation. It does not belong in client work.

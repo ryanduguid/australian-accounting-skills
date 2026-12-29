@@ -62,6 +62,18 @@ class LegalSourceGateTests(unittest.TestCase):
             with self.subTest(rule=rule):
                 self.assertIn(rule, text)
 
+    def test_retention_current_or_non_current_names_the_standard_for_the_period_and_tier(self) -> None:
+        text = skill_text("retention-schedule")
+        for required in (
+            "AASB 101 paras 66 and 68 for assets and paras 69 and 70 for liabilities",
+            "AASB 18 paras 99 to 102, B95 and B96 for annual periods beginning on or after 1 January 2027",
+            "or 1 January 2028 for not-for-profit entities",
+            "AASB 1060 paras 38 to 41 for Tier 2",
+            "for Tier 1 give the AASB 101 para 61 or AASB 18 para 97 disclosure",
+        ):
+            with self.subTest(required=required):
+                self.assertIn(required, text)
+
     def test_retention_financing_exception_requires_both_conditions(self) -> None:
         text = skill_text("retention-schedule")
         self.assertIn("both a reason other than financing", text)
@@ -467,7 +479,10 @@ class LegalSourceGateTests(unittest.TestCase):
         fbt = self.assert_released_calculators(
             "fbt-annual-workflow", "fbt-car-statutory", "fbt-car-operating-cost", version="2.3.7"
         )
-        self.assertIn("used only where a valid logbook supports the operating cost method", fbt)
+        self.assertIn(
+            "used only where the employer has elected the operating cost method, with `business_use` 0 where step 4's record conditions are not met", fbt
+        )
+        self.assertNotIn("valid logbook", fbt)
         self.assertIn("the statutory result's `taxable_value_before_exemption` as `statutory_formula_taxable_value`", fbt)
         self.assertIn("Their results are taxable values before gross-up, and neither applies the reportable fringe benefits threshold", fbt)
 
@@ -505,6 +520,15 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("the use of borrowed money and each asset's decline in value stay with steps 1 to 4", text)
         self.assertIn("It refuses works begun before 16 September 1987, the higher rate for works begun before 27 February 1992", text)
         self.assertIn("which it does not carry forward, stay with step 2", text)
+
+    def test_fuel_skill_keeps_the_credit_for_an_entity_that_should_have_been_registered(self) -> None:
+        # Fuel Tax Act 2006 s 41-5(2) and (3).
+        text = skill_text("fuel-tax-credits")
+        self.assertIn("registered, or required to be registered, for GST at acquisition time", text)
+        self.assertIn(
+            "Under s 41-5(3) of the Fuel Tax Act 2006, this registration test does not apply to a non-profit body", text
+        )
+        self.assertIn("vehicle or vessel that provides emergency services and is clearly identifiable as doing so", text)
 
     def test_fuel_skill_sets_out_the_small_claimant_methods_without_their_figures(self) -> None:
         text = " ".join(skill_text("fuel-tax-credits").split())
@@ -766,7 +790,9 @@ class LegalSourceGateTests(unittest.TestCase):
         self.assertIn("refuses a specific rate for any other day (`foreign_income_conversion.rate_date`)", foreign)
         self.assertIn("(`foreign_income_tax_offset.worked_year`)", foreign)
         self.assertIn("returned a deduction of 1,363.64 AUD", foreign)
-        self.assertIn("returned a limit and offset of 2,198.80, with 1,201.20 above the limit", foreign)
+        # 10% x (31,130 - the 28,011 lower threshold for 2025-26), then 2,068.80 + 311.90 - 260.80.
+        self.assertIn("a Medicare levy of 311.90 supplied as an input", foreign)
+        self.assertIn("returned a limit and offset of 2,119.90, with 1,280.10 above the limit", foreign)
         self.assertIn("(`foreign_pension_upp.part_year`) and one partly commuted (`foreign_pension_upp.commuted`)", pension)
         self.assertIn("returned a deductible amount of 2,500.00 and an assessable amount of 9,500.00", pension)
         self.assertIn("as the Commissioner's opinion settles them; the command decides none of them", individual)

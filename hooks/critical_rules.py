@@ -31,6 +31,14 @@ ANCHOR = re.compile(r" <!-- rule: ([a-z-]+) -->$")
 ITEM_START = re.compile(r"^\s*(?:[-*+]|\d+[a-z]?[.)])\s|^#")
 MARKER = re.compile(r"^\s*(?:[-*+]|\d+[a-z]?[.)])\s+")
 EVENTS = {"prompt": "UserPromptSubmit", "compact": "SessionStart"}
+ASCII_FOLD = str.maketrans("İıſK", "iisk")
+
+
+def fold_ascii(text: str) -> str:
+    """Lowercase text with the 4 Unicode letters that match ASCII under re.I."""
+    if not text.isascii():
+        text = text.translate(ASCII_FOLD)
+    return text.lower()
 
 
 def skill_names() -> list[str]:
@@ -63,10 +71,16 @@ def pattern(phrase: str) -> re.Pattern[str]:
 def prompt_matches(prompt: str) -> list[str]:
     """Skills whose name or a keyword appears in the prompt, earliest mention first."""
     keywords = json.loads(KEYWORDS.read_text(encoding="utf-8"))
+    folded = fold_ascii(prompt)
     found: dict[str, int] = {}
     for skill in skill_names():
         phrases = [skill, *keywords.get(skill, [])]
-        hits = [m.start() for phrase in phrases if (m := pattern(phrase).search(prompt))]
+        hits = [
+            m.start()
+            for phrase in phrases
+            if (not phrase.isascii() or phrase.lower() in folded)
+            and (m := pattern(phrase).search(prompt))
+        ]
         if hits:
             found[skill] = min(hits)
     return sorted(found, key=lambda skill: (found[skill], skill))
@@ -79,11 +93,15 @@ def transcript_matches(transcript: str) -> list[str]:
         size = handle.seek(0, 2)
         handle.seek(max(0, size - TRANSCRIPT_TAIL))
         tail = handle.read().decode("utf-8", errors="replace")
-    found: dict[str, int] = {}
+    # Index every spelling once. A plural may also name another skill.
+    names: dict[str, list[str]] = {}
     for skill in skill_names():
-        last = [m.start() for m in pattern(skill).finditer(tail)]
-        if last:
-            found[skill] = last[-1]
+        for ending in ("", "s", "es"):
+            names.setdefault(skill + ending, []).append(skill)
+    found: dict[str, int] = {}
+    for match in re.finditer(r"[\w-]+", fold_ascii(tail)):
+        for skill in names.get(match[0], ()):
+            found[skill] = match.start()
     return sorted(found, key=lambda skill: (-found[skill], skill))
 
 

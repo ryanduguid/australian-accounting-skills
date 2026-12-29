@@ -60,26 +60,27 @@ Agreement between row and column totals cannot establish each contact's ageing
 allocation; independent Detail is required for that check. Missing footer,
 screen or comparable control evidence prevents summary `PASS`.
 
-The existing [Power Query adapter](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/powerquery/Xero.AgedReceivables.pq)
+The existing [Power Query adapter](https://github.com/ryanduguid/MonthEndgame/blob/main/adapters/accounting-excel-toolkit/powerquery/Xero.AgedReceivables.pq)
 parses the observed export and preserves signed amounts and contacts named
 `Total`. It identifies the terminal footer from an amount-bearing `Total` and
 `Percentage of total` pair. A lone terminal label requires an explicit
 `HasSummaryFooter` choice; confirm its role against the original records.
 
-The [stdlib summary verifier](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py)
-implements these ties beside that adapter. It requires a supplied manifest and
+The [summary verifier](https://github.com/ryanduguid/MonthEndgame/blob/main/adapters/accounting-excel-toolkit/src/aged_main.rs)
+(`xero-aged-receivables`) implements these ties beside that adapter. It requires a supplied manifest and
 accepts an optional independent control. Sectioned exports and rows with wholly
 blank amounts require population review. Record the generated timestamp with its
-timezone. The [fabricated manifest](https://github.com/ryanduguid/accounting-review-pipeline/blob/main/adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json)
+timezone. The [fabricated manifest](https://github.com/ryanduguid/MonthEndgame/blob/main/adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json)
 shows its fields. It is not bundled with a copied skill; use an authorised local
 installation or perform the same supported arithmetic with an available local tool.
 Never invent a tool run when the verifier is absent.
 
-From an Accounting Review Pipeline checkout, this fabricated example runs with
-Python 3.14 or later and no installed dependencies:
+From `adapters/accounting-excel-toolkit/` in a MonthEndgame checkout, build the
+verifier with `cargo build --locked --release --bins`, then run this fabricated
+example:
 
 ```powershell
-python adapters/accounting-excel-toolkit/tools/xero_aged_receivables.py adapters/accounting-excel-toolkit/samples/sample-aged-receivables-review.csv --manifest adapters/accounting-excel-toolkit/samples/sample-aged-receivables-manifest.json --control adapters/accounting-excel-toolkit/samples/sample-aged-receivables-control.json
+./target/release/xero-aged-receivables samples/sample-aged-receivables-review.csv --manifest samples/sample-aged-receivables-manifest.json --control samples/sample-aged-receivables-control.json
 ```
 
 The three fabricated contact totals are `100`, `-25` and `10`, giving `85`.

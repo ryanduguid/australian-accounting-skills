@@ -1,3 +1,41 @@
+# v0.19.0
+
+If you use the Claude Code marketplace plugin with its accounting server,
+[install the native `aus-accounting-mcp` 1.0.1 executable](https://github.com/ryanduguid/australian-accounting-skills/blob/v0.19.0/docs/installation.md#claude-code-plugin)
+on `PATH`. Run `aus-accounting-mcp --version` to check it. The plugin now
+calls that executable directly. It links `australian-tax-calculators` 2.3.7
+and needs no Python or `uvx` (#693, #697).
+
+The directory edition includes 130 skills and 10 commands without a local
+MCP server. Its README indexes 987 source addresses. Each skill keeps the
+source names and references it needs for human review (#710).
+
+## Corrections since v0.18.0
+
+- The FBT workflow now asks whether the employer has elected the operating
+  cost method or is considering that election. It previously treated a valid
+  log book as the test. The workflow also explains when the records support
+  a reduction for business use (#711).
+- The final pay workflow now cites separate Fair Work Ombudsman pages for
+  final pay and notice of termination. Other skills update links to sources
+  that moved (#711).
+- In the `au-foreign-income` example, the supplied Medicare levy changes
+  from 390.80 to 311.90. The offset limit and offset change from 2,198.80
+  to 2,119.90. The amount above the limit changes from 1,201.20 to 1,280.10
+  (#709).
+- The capital gains workflow now points to the apportionment determination.
+  The Centrelink, final pay, transfer duty and fuel tax credit workflows
+  correct their eligibility and timing checks (#702, #708, #709).
+- The Xero GST review distinguishes report tax types from individual tax
+  codes. The Stripe and marketplace examples show how to avoid counting
+  reserves or settlement components twice (#709).
+
+## Verification
+
+Of the 284 fictional validation cases, 113 have a confirmed pass against
+the current checks. Three need a rerun, 12 have unconfirmed observations
+and 156 have no recorded run. See the [validation results](https://github.com/ryanduguid/australian-accounting-skills/blob/v0.19.0/docs/ACCURACY.md).
+
 # v0.18.0
 
 The release includes 130 skills, 284 fabricated validation cards and 182

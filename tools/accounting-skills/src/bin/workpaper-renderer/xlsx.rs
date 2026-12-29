@@ -244,10 +244,11 @@ fn populate_grid(
 }
 
 fn evaluate_formulas(
+    sheets: &[SheetData],
     grid: &BTreeMap<CellCoord, GridCell>,
     formulas: &[(CellCoord, String)],
 ) -> (EvalMap, Vec<FormulaCheck>, Vec<String>) {
-    let mut evaluator = WorkbookEvaluator::new(grid);
+    let mut evaluator = WorkbookEvaluator::new(grid, sheets.iter().map(|(name, ..)| name.as_str()));
     let mut eval_results = BTreeMap::new();
     let mut checks = Vec::new();
     let mut errors = Vec::new();
@@ -295,7 +296,7 @@ pub(crate) fn render_cell_xml(
         CellSpec::Text(t) => {
             let style = if is_banner { 2 } else { 6 };
             format!(
-                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"{style}\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(t)
             )
         }
@@ -348,7 +349,7 @@ fn render_worksheet_xml(sheet: &SheetData, eval_results: &EvalMap) -> Vec<u8> {
         for (col, h) in headers.iter().enumerate() {
             let r = cell_ref(0, col);
             xml.push_str(&format!(
-                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t>{}</t></is></c>\n",
+                "      <c r=\"{r}\" s=\"1\" t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>\n",
                 xml_escape(h)
             ));
         }
@@ -423,7 +424,7 @@ fn write_workbook_metadata(sheets: &[SheetData], files: &mut BTreeMap<String, Ve
 pub fn render_xlsx(wp: &Workpaper) -> Result<(Vec<u8>, VerificationReport), String> {
     let sheets = build_all_sheets(wp);
     let (grid, formulas) = populate_grid(&sheets);
-    let (eval_results, formula_checks, errors) = evaluate_formulas(&grid, &formulas);
+    let (eval_results, formula_checks, errors) = evaluate_formulas(&sheets, &grid, &formulas);
 
     let mut files = BTreeMap::new();
     write_workbook_metadata(&sheets, &mut files);

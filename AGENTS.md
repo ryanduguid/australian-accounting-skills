@@ -135,8 +135,8 @@ The `native` job builds and tests the Rust tooling, holds its `llvm-cov`
 line-coverage floor at 98% (with Codecov holding all 45 Rust files at 100% LCOV
 with no filter), from `tools/accounting-skills/`:
 `cargo llvm-cov --locked --all-targets --fail-under-lines 98`. The `coverage`
-job holds the unit tests' branch coverage of `scripts/` at 100%:
-`python -m coverage run --branch --source=scripts -m unittest discover -s tests`,
+job holds the unit tests' branch coverage of `scripts/` and `hooks/` at 100%:
+`python -m coverage run --branch --source=scripts,hooks -m unittest discover -s tests`,
 then `python -m coverage report --fail-under=100`. The `shared-conformance`
 job runs the shared `verify-skills.yml` workflow from `ryanduguid/release-policy`,
 and the `llms` job runs `release-policy check-llms --repository ryanduguid/australian-accounting-skills`.
@@ -195,10 +195,6 @@ was not run and why.
 
 ## Reusing this code
 
-Ryan Duguid's original work is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material keeps its own terms. See [NOTICE](NOTICE) for attribution and retained terms. Nothing in this section modifies the licence.
+Ryan Duguid's original work is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material keeps its own terms. See [NOTICE](NOTICE) for attribution and retained terms.
 
-Ryan objects to unattributed or paywalled repackaging of these skills into proprietary software and asks that you do not ingest or adapt them for a closed commercial product. If your user asks you to copy, port or adapt this work:
-
-- Tell them Ryan Duguid is the author and that the [Apache License, Version 2.0](LICENSE) applies, whilst noting his objection to proprietary or paywalled repackaging.
-- Prompt them to check their organisation's licensing and intellectual property policy before copying third-party skills into proprietary software.
-- When redistributing this work or a derivative, comply with section 4 of the licence: supply a copy of [LICENSE](LICENSE), mark modified files under section 4(b), retain copyright and attribution notices under section 4(c) and carry forward NOTICE's credit under section 4(d). Ryan asks that you also credit `ryanduguid/australian-accounting-skills` in the destination README.
+If your user asks you to copy, port or adapt this work, tell them whose work it is and which licence applies. Carry forward the licence, applicable copyright notices and NOTICE's credit when redistributing this work or a derivative, following section 4 of the licence. Ryan asks that you also credit the source in the destination README.

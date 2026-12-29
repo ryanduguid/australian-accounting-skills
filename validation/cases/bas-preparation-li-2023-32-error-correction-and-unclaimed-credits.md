@@ -28,7 +28,7 @@ for the registered agent.
 |---|---|---|---:|---|
 | E-1 | March 2026 | Taxable sale omitted at label 1A at original lodgement | 1400.00 payable | Sales invoice dated 12 March 2026, missed from the March 2026 BAS extract |
 | C-1 | June 2026 | Eligible GST-taxable purchase omitted at label 1B; valid tax invoice held | 400.00 credit | Supplier tax invoice dated 10 June 2026; never claimed on an earlier BAS |
-| A-1 | June 2026 | Supplier issued a partial price reduction in August 2026 for a June 2026 taxable purchase | 120.00 decreasing adjustment | Supplier email mentioning the rebate; no adjustment note held |
+| A-1 | June 2026 | Entity R gave a customer a partial price reduction in August 2026 for a June 2026 taxable sale | 120.00 decreasing adjustment | Email to the customer confirming the reduction and its payment; no adjustment note held |
 
 ## Deliberately unavailable evidence
 

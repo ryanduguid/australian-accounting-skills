@@ -39,7 +39,7 @@ LINKED_PROGRAMS = {
     "/packages/review-ready-gate": "review-ready",
     "/packages/monthly-close-control-plane": "close-control",
     "/packages/xero-trial-balance-export": "xero-trial-balance-export",
-    "/tools/xero_aged_receivables.py": "xero_aged_receivables.py",
+    "/src/aged_main.rs": "xero-aged-receivables",
     "/packages/the-wip-tally": "wip-tally",
     "/packages/australian-tax-calculators": "australian-tax-calculators",
     "/releases/tag/australian-tax-calculators/": "australian-tax-calculators",
@@ -292,7 +292,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             affirmed=(r"\blist\b[^,;:]*\bspecialist review\b",),
         )
         self.assert_sentence(
-            step, r"\bfamily trusts page\b", r"\b10 November 2026\b", r"\bindividual other than its own specified individual\b",
+            step, r"\bfamily trusts page\b", r"\b11 December 2026\b", r"\bindividual other than its own specified individual\b",
             r"\bnarrows\b", r"\bcommon to both\b", r"\bdifferent specified individuals\b",
         )
         self.assert_sentence(step, r"\bcannot be accessed\b", affirmed=(r"\brecord\b[^,;:]*\bnot performed\b",))
@@ -317,7 +317,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
         self.assert_sentence(
             step, r"\bTR 2026/D2\b", r"\bdraft for public comment\b", r"\bpreliminary view\b", NOT + r"(a\W+)?final ruling\b"
         )
-        self.assert_sentence(step, r"\bcomments\b.*\b27 November 2026\b")
+        self.assert_sentence(step, r"\bcomments closed\b.*\b27 November 2026\b")
         self.assert_sentence(step, r"\bparagraph 108\b", affirmed=(r"\bproposed to apply both before and after\b",))
         self.assert_sentence(
             step, r"\bTo be advised\b", r"\bbefore relying\b",
@@ -448,11 +448,13 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
                 r"\b(left out|excluded|not counted)\b[^,;:]*\bnet capital gain\b",
             ),
         )
-        # A beneficiary's extra gain is measured from what remains of each trust gain after steps 1 to 6.
+        # A beneficiary's extra gain is measured from what remains of each trust gain after steps 1 to 4, and after
+        # steps 1 to 6 only for the income year that includes 1 July 2027 and later years.
         self.assert_sentence(
             step,
             r"\bSubdivision 115-C\b", r"\beach capital gain of the trust estate\b", r"\bs 115-215\(3\)\)",
-            r"\bremaining after steps 1 to 6\b", r"\bs 102-5\(1\)", r"\bs 115-225\(1\)\(a\)",
+            r"\bremaining after steps 1 to 4\b", r"\bs 102-5\(1\)", r"\bs 115-225\(1\)\(a\)",
+            r"\bsteps 1 to 6 for the income year that includes 1 July 2027 and later income years\b",
         )
         self.assert_sentence(
             step,
@@ -1026,7 +1028,8 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             r"\bparagraph 14\b",
         )
         self.assert_sentence(
-            step, r"\botherwise\b[^,;:]*" + NOT + r"ordinary income\b", r"\bparagraph 16\b",
+            step, r"\botherwise\b[^,;:]*" + NOT + r"ordinary income\b",
+            r"\bunless it is received as part of another income-producing activity\b", r"\bparagraph 16\b",
             r"\bnor\b[^,;:]*\bhobby\b", r"\bparagraph 21\b",
         )
         self.assert_sentence(step, r"\blater disposal is CGT event A1\b", r"\bparagraph 17\b")
@@ -1096,7 +1099,9 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             step, r"\bparagraph 31\b", NOT + r"just the amount above\b",
             affirmed=(r"\bmust have incurred\b", r"\bmust substantiate the full amount claimed\b"),
         )
-        self.assert_sentence(step, r"\bin December 2026\b", affirmed=(r"\bcheck whether it has issued\b",))
+        self.assert_sentence(
+            step, r"\b21 December 2026\b", r"\bin January 2027\b", affirmed=(r"\bcheck whether it has issued\b",)
+        )
         self.assert_sentence(
             step, r"\bresidency\b", r"\bassessable labour income\b", r"\bis unknown\b",
             affirmed=(r"\bleave the comparison `UNVERIFIED`",),
@@ -1181,7 +1186,7 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             not_advised + r"as soon as reasonably practicable after the event\b", r"\bsection 45\(2\)\(d\)",
         )
         self.assert_sentence(
-            step, r"\bTPB\(GS\) 54/2024\b", r"\b22 July 2026\b", r"\bpredates the amendment\b", NOT + r"describe it\b"
+            step, r"\bTPB\(GS\) 54/2024\b", r"\blast modified on 27 November 2026 and read again on 26 December 2026, describes the amendment\b"
         )
         self.assert_sentence(
             step,
@@ -1590,6 +1595,8 @@ class DatedRuleChangeTests(SkillProseAssertions, unittest.TestCase):
             affirmed=(r"\bprepare an enquiry item for the responsible practitioner\b",),
         )
         self.assert_sentence(step, r"\bDo not contact the office\b", r"\ban authorised human handles the enquiry\b")
+        # So the calculator's paragraph can't settle it either.
+        self.assertNotIn("Northern Territory has no land tax", skill_text(skill))
 
         # Victorian windfall gains tax keeps its own step.
         self.assert_sentence(

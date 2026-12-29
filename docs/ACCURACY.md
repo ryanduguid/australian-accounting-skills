@@ -14,8 +14,8 @@ this page from the tree and fails when any check fails or any block differs.
 | Check | Counted | Passed | Failing or listed exceptions | Reproduce |
 | --- | --- | --- | --- | --- |
 | Rulings and guidance cited in a skill name a record in its `sources.json` | 396 | 396 | none | `check-citations` |
-| Legislative sections cited in a skill name a record in its `sources.json` | 2717 | 2717 | none | `check-citations` |
-| Resolved sections appear in their Act's section list | 2717 | 2423 | 14 listed exceptions, named below; 0 absent; 280 in an Act with no list | `check-citations` |
+| Legislative sections cited in a skill name a record in its `sources.json` | 2732 | 2732 | none | `check-citations` |
+| Resolved sections appear in their Act's section list | 2732 | 2436 | 14 listed exceptions, named below; 0 absent; 282 in an Act with no list | `check-citations` |
 | Validation pack: fabricated cards, skills, result records and figures cards match their schemas and the tracked inventory | 284 fabricated cards, 130 skills, 24 result records (legacy=2, prepared=0, observed=13, confirmed=9), 2 figures cards (7 lodged fields) | all | none | `validate-validation` |
 <!-- end accuracy table -->
 
@@ -66,7 +66,7 @@ prompts added later have no result in this repository.
 | Figures cards (lodged return fields) | 2 cards (7 fields) | 0 recorded | No confirmed result in `validation/results/` |
 | Skills with a historical pass on a matching rubric | 130 skills | 84 | 46 skills without such a pass. Across all 130 skills, 20 have only the initial missing-evidence card |
 | Skills: Python behavioural test gates | 130 skills | 130 | 0 skills have no test in `tests/`, named below |
-| Primary sources: human review and availability | 1183 sources (123 skills; 7 exempt) | 341 reviewed | 842 unreviewed; 91 unreachable across 25 skills; 22 changed since review across 18 skills |
+| Primary sources: human review and availability | 1197 sources (123 skills; 7 exempt) | 341 reviewed | 856 unreviewed; 90 unreachable across 25 skills; 22 changed since review across 18 skills |
 <!-- end validation accuracy table -->
 
 ## Dated model runs
@@ -148,4 +148,4 @@ handled each card is a dated, human-confirmed record, covered in
 runs supply the grading rubric in the prompt. Of 284 validation cards, 168
 have no confirmed verdict. These comprise 12 observed cards and 156 with
 no result in the repository. All 7 figures-card fields lack a confirmed model verdict.
-Of 1,183 indexed primary sources, 842 have no recorded human review date.
+Of 1,184 indexed primary sources, 843 have no recorded human review date.

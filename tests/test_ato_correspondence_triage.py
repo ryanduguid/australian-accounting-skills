@@ -162,6 +162,41 @@ class AtoCorrespondenceTriageTests(SkillProseAssertions, unittest.TestCase):
             r"\bnever enter, accept or vary a payment arrangement autonomously\b",
         )
 
+    def test_refusal_turns_on_when_written_notice_was_given(self) -> None:
+        refusal = workflow_step("au-ato-objection", 3)
+        self.assert_sentence(
+            refusal,
+            r"refusal",
+            r"14ZX\(2\)",
+            r"given on or after 27 November 2026",
+            r"28 days after (?:the )?notice is given",
+            r"14ZZC\(1A\)",
+            affirmed=(r"diary",),
+        )
+        self.assert_sentence(refusal, r"earlier notice", affirmed=(r"check",))
+        self.assert_sentence(refusal, r"uncertain", "UNVERIFIED", affirmed=(r"escalate",))
+        self.assert_sentence(refusal, r"Tribunal", r"extend", affirmed=(r"may ask",))
+        self.assert_sentence(
+            refusal, r"original deadline", r"unless the Tribunal grants", affirmed=(r"\bkeep\b",)
+        )
+        self.assertNotIn("60 days", refusal)
+
+    def test_objection_decision_turns_on_service(self) -> None:
+        decision = workflow_step("au-ato-objection", 7)
+        self.assert_sentence(
+            decision,
+            r"reviewable objection decision",
+            r"14ZZC\(1\)",
+            r"60 days after (?:the )?notice is served",
+            affirmed=(r"diary",),
+        )
+        self.assert_sentence(
+            decision, r"service date is uncertain", "UNVERIFIED", r"each supported deadline",
+            r"registered tax agent", affirmed=(r"escalate immediately",),
+        )
+        self.assert_sentence(decision, r"Federal Court", r"14ZZN")
+        self.assertNotIn("28 days", decision)
+
     def test_step6_yagni_and_no_calculator_safeguard_collision(self) -> None:
         step6 = workflow_step(SKILL, 6)
         self.assert_carries(

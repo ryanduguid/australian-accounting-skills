@@ -131,13 +131,54 @@ fn labelled_identifiers_exit_2_and_echo_zero_raw_digits() {
         format!("{} card: {med_valid}", "Medicare"),
         format!("{}: {med_bad}", "Medicare"),
     ];
-    let run = run_text(&lines.join("\n"));
-    assert_eq!(run.code, Some(2), "{}", run.stderr);
-    assert_eq!(run.stdout, expected_labelled_findings());
-    assert_no_raw_digits(
-        &run,
-        &[&tfn_valid, &tfn_bad, &abn_valid, &bsb, &acct, &med_valid],
-    );
+    let with_year = lines.each_ref().map(|line| format!("{line} 2026-27"));
+    for input in [lines, with_year] {
+        let run = run_text(&input.join("\n"));
+        assert_eq!(run.code, Some(2), "{}", run.stderr);
+        assert_eq!(run.stdout, expected_labelled_findings());
+        assert_no_raw_digits(
+            &run,
+            &[
+                &tfn_valid, &tfn_bad, &abn_valid, &abn_bad, &bsb, &acct, &med_valid, &med_bad,
+            ],
+        );
+    }
+}
+
+#[test]
+fn a_following_number_does_not_hide_an_identifier_or_the_next_label() {
+    let tfn = ["123", "456", "782"].join(" ");
+    let bsb = ["062", "000"].join("-");
+    let line = format!("TFN {tfn} 30 June 2026 BSB {bsb} 2026-27");
+    let findings = scan_text(&line);
+    let kinds: Vec<_> = findings.iter().map(|finding| finding.kind).collect();
+    assert_eq!(kinds, ["labelled-tfn-valid", "labelled-bsb"]);
+
+    let unbroken = "7".repeat(12);
+    assert!(scan_text(&format!("TFN reference {unbroken}")).is_empty());
+}
+
+#[test]
+fn a_separate_medicare_reference_digit_stays_part_of_the_number() {
+    let card = ["2123", "45670", "1"].join(" ");
+    for (suffix, mask) in [("", "10 digits"), (" 1", "11 digits")] {
+        let findings = scan_text(&format!("Medicare {card}{suffix}"));
+        assert_eq!(findings.len(), 1);
+        assert_eq!(findings[0].kind, "labelled-medicare-valid");
+        assert_eq!(findings[0].masked, mask);
+    }
+}
+
+#[test]
+fn medicare_levy_years_are_not_card_numbers() {
+    for label in ["Medicare levy", "Medicare  levy surcharge", "medicare_levy"] {
+        assert!(scan_text(&format!("{label} 2025-26 2026-27")).is_empty());
+    }
+    let card = ["2123", "45670", "1"].join(" ");
+    let text = format!("Medicare levy 2025-26 Medicare {card} 2026-27");
+    let findings = scan_text(&text);
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0].kind, "labelled-medicare-valid");
 }
 
 #[test]

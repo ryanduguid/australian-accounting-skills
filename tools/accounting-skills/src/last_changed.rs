@@ -144,9 +144,7 @@ fn stale_since(
     }
 }
 
-/// Runs the `last-changed` command. `--check` exits 2 when the table is stale
-/// and prints the day it first fell behind as `stale since YYYY-MM-DD`.
-pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
+fn parse_cli_args(args: impl Iterator<Item = OsString>) -> Result<(PathBuf, bool, bool)> {
     let mut args = args;
     let mut root = std::env::current_dir()?;
     let mut write = false;
@@ -169,6 +167,13 @@ pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
     if write && check {
         return Err("--write and --check are mutually exclusive".into());
     }
+    Ok((root, write, check))
+}
+
+/// Runs the `last-changed` command. `--check` exits 2 when the table is stale
+/// and prints the day it first fell behind as `stale since YYYY-MM-DD`.
+pub fn cli(args: impl Iterator<Item = OsString>) -> Result<u8> {
+    let (root, write, check) = parse_cli_args(args)?;
     if !git(&root, &["rev-parse", "--show-prefix"])?.is_empty() {
         return Err("--root must be the top of the checkout".into());
     }
@@ -541,6 +546,30 @@ mod tests {
         assert!(!parsed.contains_key(""));
     }
 
+    fn assert_skill_matches_git_log(
+        root: &Path,
+        history: &std::collections::BTreeMap<String, Vec<String>>,
+        skill: &str,
+    ) {
+        let path = format!(".claude/skills/{skill}");
+        let expected_latest = git(root, &["log", "-1", "--format=%cs", "--", &path]).unwrap();
+        let actual = history.get(skill).unwrap();
+        assert_eq!(
+            actual.first().map(String::as_str),
+            Some(expected_latest.as_str()),
+            "{skill}"
+        );
+        let raw_rev = git(root, &["log", "--reverse", "--format=%cs", "--", &path]).unwrap();
+        let mut expected_rev: Vec<&str> = Vec::new();
+        for day in raw_rev.lines() {
+            if expected_rev.last() != Some(&day) {
+                expected_rev.push(day);
+            }
+        }
+        let actual_rev: Vec<&str> = actual.iter().rev().map(String::as_str).collect();
+        assert_eq!(actual_rev, expected_rev, "{skill} history");
+    }
+
     #[test]
     fn single_pass_history_matches_per_skill_git_log_for_merges_and_renames() {
         let directory = checkout();
@@ -578,23 +607,7 @@ mod tests {
             "renamed-skill",
             "newer-skill",
         ] {
-            let path = format!(".claude/skills/{skill}");
-            let expected_latest = git(root, &["log", "-1", "--format=%cs", "--", &path]).unwrap();
-            let actual = history.get(skill).unwrap();
-            assert_eq!(
-                actual.first().map(String::as_str),
-                Some(expected_latest.as_str()),
-                "{skill}"
-            );
-            let raw_rev = git(root, &["log", "--reverse", "--format=%cs", "--", &path]).unwrap();
-            let mut expected_rev: Vec<&str> = Vec::new();
-            for day in raw_rev.lines() {
-                if expected_rev.last() != Some(&day) {
-                    expected_rev.push(day);
-                }
-            }
-            let actual_rev: Vec<&str> = actual.iter().rev().map(String::as_str).collect();
-            assert_eq!(actual_rev, expected_rev, "{skill} history");
+            assert_skill_matches_git_log(root, &history, skill);
         }
     }
 }
