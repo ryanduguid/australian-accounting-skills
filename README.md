@@ -12,26 +12,31 @@
 [![verify](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/verify.yml)
 [![Codecov](https://codecov.io/gh/ryanduguid/australian-accounting-skills/graph/badge.svg)](https://codecov.io/gh/ryanduguid/australian-accounting-skills)
 [![Mutation score (citation checks)](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fryanduguid%2Faustralian-accounting-skills%2Fmain%2F.github%2Fmutation-score%2Fbadge.json)](.github/mutation-score/report.md)
-[![CodeQL](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml)
 [![SonarCloud](https://sonarcloud.io/api/project_badges/measure?project=ryanduguid_australian-accounting-skills&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=ryanduguid_australian-accounting-skills)
 [![Codacy code quality](https://app.codacy.com/project/badge/Grade/b46694168d304886be1287d54cf33923)](https://app.codacy.com/gh/ryanduguid/australian-accounting-skills/dashboard)<br>
+[![SLSA build provenance](.github/assets/badges/slsa.svg)](https://github.com/ryanduguid/australian-accounting-skills/attestations)
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/ryanduguid/.github/badges/ryanduguid/australian-accounting-skills.svg)](https://scorecard.dev/viewer/?uri=github.com/ryanduguid/australian-accounting-skills)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15423/badge)](https://www.bestpractices.dev/projects/15423)
-[![SLSA provenance](.github/assets/badges/slsa.svg)](https://github.com/ryanduguid/australian-accounting-skills/attestations)
+[![CodeQL](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/ryanduguid/australian-accounting-skills/actions/workflows/codeql.yml)
 [![VirusTotal](.github/assets/badges/virustotal.svg)](https://github.com/ryanduguid/australian-accounting-skills/releases/latest)
 [![dependency status](https://deps.rs/repo/github/ryanduguid/australian-accounting-skills/status.svg?path=tools/accounting-skills)](https://deps.rs/repo/github/ryanduguid/australian-accounting-skills?path=tools/accounting-skills)<br>
 [![release](https://img.shields.io/github/v/release/ryanduguid/australian-accounting-skills?label=release&color=66023C&labelColor=000000&style=flat)](https://github.com/ryanduguid/australian-accounting-skills/releases/latest)
 [![licence: Apache-2.0](.github/assets/badges/licence.svg)](LICENSE)
 
-[Install](#install) · [Start here](#start-here) · [First run](#first-run) · [Privacy](#privacy) · [Skill catalogue](docs/skill-catalogue.md) · [Prompt library](docs/prompt-library.md) · [Validation](validation/README.md) · [Accuracy](docs/ACCURACY.md) · [Licence](#licence)
+[Install](#install) · [Start here](#start-here) · [First run](#first-run) · [Privacy](#privacy) · [Skill catalogue](docs/skill-catalogue.md) · [Prompt library](docs/prompt-library.md) · [Validation](validation/README.md) · [Accuracy](docs/ACCURACY.md) · [Questions](#frequently-asked-questions) · [Licence](#licence)
 
 </div>
 
-Australian Accounting Skills is a set of agent skills for Australian accountants and tax practitioners: BAS, month-end close, payroll, FBT, Division 7A, trusts, returns and practice compliance. An authorised human reviews, decides and lodges.
+Australian Accounting Skills is an open source pack of 130 agent skills that help AI assistants such as Claude Code and Codex prepare BAS, month-end close, payroll, FBT, Division 7A, trust and tax return workpapers. It is for Australian accountants and tax practitioners. An authorised human reviews, decides and lodges.
 
-Each skill takes an agent through the workflow, sends it to current primary sources for anything that changes and ends in a review-ready workpaper. [Scope, limits and examples](https://duguid.com.au/tools/australian-tax-ai-agents/) are on the author's site.
+- **Written for review:** each skill takes an agent through the workflow, sends it to current primary sources for anything that changes and ends in a review-ready workpaper.
+- **Readable files:** Each skill folder contains Markdown, JSON and its licence and notice. The skills run no scripts themselves.
+- **Quick to install:** 2 commands add the pinned release to Claude Code or Codex.
+- **Published evidence:** 116 of 284 validation cards have human-confirmed model verdicts, all from earlier wording. The [validation record](#validation-record) gives the results and gaps.
+- **Open licence:** Apache-2.0.
 
-If you used v0.18.0, check the [corrections to the foreign income example and other workflows](RELEASE_NOTES.md#corrections-since-v0180).
+See [scope, limits and examples](https://duguid.com.au/tools/australian-tax-ai-agents/) on the author's site and [corrections to earlier releases](#corrections-to-earlier-releases) if you used one.
+
 
 ## Install
 
@@ -118,7 +123,7 @@ Skills specify the workflow and require current primary authority for mutable ra
 
 ## Privacy
 
-Each skill folder contains Markdown, JSON and its licence and notice. The skills run no scripts themselves. What leaves the machine depends on how you run them:
+What leaves the machine depends on how you run the skills:
 
 - **Your agent host** decides where the prompts, files and tool results it reads go. With a cloud model they normally reach the model provider, under your account's terms, and a client file the agent opens goes the same way, so check your host's configuration.
 - **The bundled MCP server** ([`aus-accounting-mcp`](https://github.com/ryanduguid/australian-accounting/tree/main/apps/aus-accounting-mcp)) runs over stdio. The v0.6.0 release starts `aus-accounting-mcp` 0.6.0 (release commit [`f17bbb2`](https://github.com/ryanduguid/australian-accounting/commit/f17bbb2f920e3c11dac9810060a533c64e0e3be8)), the v0.7.0 release starts 0.8.0 (release commit [`7b9b0e2`](https://github.com/ryanduguid/australian-accounting/commit/7b9b0e27d5cb3edae67854df1626feb4672b65e8)), the v0.8.0 and v0.8.1 releases start 0.12.0 (release commit [`bf2619c`](https://github.com/ryanduguid/australian-accounting/commit/bf2619c95e211685ca4c996cc7c04f9e400a616e)), the v0.8.2 and v0.9.0 releases start 0.13.0 (release commit [`704cbd9`](https://github.com/ryanduguid/australian-accounting/commit/704cbd9eb79a4608d607028c4cde67ae98b956e7)), and the v0.10.0, v0.11.0 and v0.12.0 releases start `aus-accounting-mcp` 0.14.2 (release commit [`f3006a1`](https://github.com/ryanduguid/australian-accounting/commit/f3006a19f3eca29147738a8d300b62477196b950)). The v0.13.0, v0.14.0, v0.15.0, v0.16.0 and v0.17.0 releases start `aus-accounting-mcp` 0.15.0 (release commit [`3276609`](https://github.com/ryanduguid/australian-accounting/commit/327660998bbc92ff999bb117207de90c8da4c884)). The v0.18.0 release starts `aus-accounting-mcp` 0.17.2 (release commit [`585d50b`](https://github.com/ryanduguid/australian-accounting/commit/585d50b5f64f718b267b02536ef0ac4cd51e5bcb)). At 0.14.2, its own code and the 5 engines the plugin's command installs import no network library apart from `asyncio`, which its demo uses only to run an event loop (an AST scan of its 27 Python files and all 5 engines' Python files on 8 December 2026). Its own code also imports `subprocess`, with which `calculate_tax_worksheet` runs the separately installed `australian-tax-calculators` 2.0.0 executable on the worksheet's input, and only that release's executable or a source build whose SHA-256 the operator names; that executable's lock file names no network crate and its source does not use `std::net` (checked at its tagged commit on 8 December 2026). That command takes 4 engines from PyPI at the versions 0.14.2 pins and builds the fifth, `lodgment-calendar`, at 0.2.0 from the same commit, the version the PyPI wheel also pins. A Linux trace of 0.6.0 on 6 November 2026 saw 0 socket and 0 connect calls from its 12 calculation tools on fabricated valid arguments. That trace was not repeated for 0.8.0, 0.9.0, 0.10.0, 0.12.0, 0.13.0, 0.14.2 or 0.15.0, which have up to 8 more tools: `get_lodgment_due_dates`, `get_data_freshness`, `get_reviewed_rate`, `validate_abn`, `validate_acn`, from 0.10.0 `validate_bsb_format` and `validate_account_number_format` and, from 0.13.0, `itr_label`. The MCP SDK it runs on is not pinned (`mcp>=2.3.0,<3`, 2.3.0 on 24 November) and depends on HTTP libraries, including `httpx2`, `starlette` and `uvicorn`; the scan did not cover it. Its 8 corpus tools, 9 from 0.13.0 with `find_citing_provisions`, were not traced on a corpus. The trace's method and output are not published, so it cannot be rerun from this repository. Your host handles its tool arguments and results as above. On `v0.18.0` and earlier tags, the plugin builds it with `uvx` from the pinned commit on first start. On 15 November 2026, at 0.9.0, Claude Code started the server from the plugin and reported it connected. On 24 November 2026 a wheel built from the 0.12.0 commit matched, in all 107 of its files, the PyPI 0.12.0 wheel, which is the release's attested asset, and a `tools/list` request to the server the plugin's `uvx` command built returned 27 tools. With the release's attested Linux executable, that server's GST worksheet returned 100.00 GST on 1,100.00, where 0.10.0 refused the same executable. Claude Code did not start 0.12.0 that day. On 26 November 2026 the server the plugin's `uvx` command built from the 0.13.0 commit reported 0.13.0 and returned 29 tools to `tools/list`, and with the 1.4.0 release's attested Linux executable its GST worksheet returned 100.00 GST on 1,100.00. Claude Code did not start 0.13.0. On 8 December 2026 the server the plugin's `uvx` command built from the 0.14.2 commit reported 0.14.2 and returned 29 tools to `tools/list`, and with the 2.0.0 release's attested Windows executable its GST worksheet returned 100.00 GST on 1,100.00. Claude Code did not start 0.14.2. On 13 December 2026 the development plugin’s `uvx` command returned 29 tools from 0.15.0. Its `calculate_tax_worksheet` runs the separately installed `australian-tax-calculators` 2.1.1 executable. With the verified Windows release, the GST check returned 100.00 on 1,100.00 and the 1 January 2027 checks returned 3.27 GIC and 2.17 SIC on 10,000.00 for one day. The default branch invokes the installed native `aus-accounting-mcp` executable on `PATH` with no Python, `uv` or Git requirement, targeting `aus-accounting-mcp` 1.0.1 (release tag [`aus-accounting-mcp/v1.0.1`](https://github.com/ryanduguid/australian-accounting/releases/tag/aus-accounting-mcp/v1.0.1), commit [`65598ce`](https://github.com/ryanduguid/australian-accounting/commit/65598cef1ef4f9ae23395ab0fac65f87cc3b3447)), which links `australian-tax-calculators` 2.3.7 directly across macOS, Linux and Windows on x86-64 and ARM64. Install it with `brew install ryanduguid/tap/aus-accounting-mcp` (builds from source with Rust) or from the verified `aus-accounting-mcp/v1.0.1` GitHub Release archive; 1.0.0 is the final release on PyPI. At 0.17.2, `calculate_tax_worksheet` runs `australian-tax-calculators` 2.3.2 or a later 2.3 release (installed from PyPI on x86-64 Windows and Linux with `uvx`; installed or built separately elsewhere). At 0.17.2, the server's own code still imports no network library apart from `asyncio`, which its demo uses only to run an event loop, and imports `subprocess`, with which it runs that executable (an AST scan of its 27 Python files on 24 December 2026). It pins the 5 engines at the versions 0.14.2 pins, which the earlier scan read. No import scan covered 0.15.0 or native 1.0.1, the check of the executable's source and lock file was not repeated after 2.0.0, and the network trace was not repeated for 0.17.2 or native 1.0.1.
@@ -136,8 +141,9 @@ From 10 December 2026, Australian Privacy Principle (APP) 1.7 requires an APP en
 
 ## Alternatives
 
-Australian Accounting Skills is preparation-only and written for Australian practice. As read on
-13 November 2026, these kinds of product and pack cover nearby ground:
+Choose Australian Accounting Skills if you already use an AI agent and want Australian workflows
+that end in a workpaper for review. It does not fit if you need lodgement, a finished answer
+without review or a hosted service with no agent to set up. As read on 13 November 2026, these kinds of product and pack cover nearby ground:
 
 - A general AI agent platform offers an Australian tax and accounting agent that answers questions on
   Australian tax and AASB accounting, installed with one click on a paid monthly plan.
@@ -148,6 +154,23 @@ Australian Accounting Skills is preparation-only and written for Australian prac
   accountant.
 - Open source Australian calculators with refusal codes, and US-framed skill packs that ship Python
   scripts.
+
+## Frequently asked questions
+
+**How do I get Claude or Codex to prepare a BAS workpaper?**
+Install the pack, then ask the agent to use `bas-preparation` on the reports in your folder. It shows the GST control-account tie-out and leaves reviewer sign-off blank. The [BAS walkthrough](docs/bas-walkthrough.md) has a fabricated example.
+
+**Which AI agents does it work with?**
+Claude Code is the tested runtime. Codex packaging is included, OpenCode has an install and discovery check only, and other agents that read `SKILL.md` can load the files. Claude.ai takes one uploaded skill at a time.
+
+**Are the tax rates and due dates current?**
+Do not assume so: the skills tell the agent to check current primary authority for rates, thresholds, labels and due dates. A reviewer still checks each source and the period it covers.
+
+**Can I use it with client files?**
+Only after checking how your agent host handles them, because a cloud model provider normally receives any file the agent opens. A registered agent needs the client's permission before disclosing their information unless there is a legal duty. See [Privacy](#privacy).
+
+**Does it lodge a BAS or tax return?**
+No, the skills are preparation-only. An authorised human signs off and lodges.
 
 <details>
 <summary>Validation record, corrections, development installation and guides</summary>
@@ -165,6 +188,8 @@ Whole-card runs supplied the grading criteria. Task-only runs withheld the requi
 The other 168 cards have no confirmed verdict. Of these, 12 have observations and 156 have no result record in this repository. The [validation pack](validation/README.md) lists every card and [validation/results](validation/results/) holds the records. Static checks cover all 130 skills, and [coverage.json](coverage.json) gives the state of each skill. [How each skill was verified](docs/skill-verification.md) shows it as one table of sources, review dates, cards and confirmed verdicts. See the [dated Australian accuracy table](docs/ACCURACY.md) for the question-set totals, pass and fail rows, unverified gaps and one-command offline reproduction.
 
 ## Corrections to earlier releases
+
+If you used v0.18.0, check the [corrections to the foreign income example and other workflows](RELEASE_NOTES.md#corrections-since-v0180).
 
 v0.13.0 corrects 2 passages in v0.12.0, on failure to lodge penalties in `au-ato-penalties-interest` and the Northern Territory payroll tax threshold in `au-payroll-tax-states`: see [Corrections since v0.12.0](RELEASE_NOTES.md#corrections-since-v0120).
 
