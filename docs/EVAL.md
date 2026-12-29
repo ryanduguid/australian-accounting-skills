@@ -552,10 +552,10 @@ command's output differ, so a change to a skill's citations updates it.
 
 <!-- check-citations summary -->
 ```text
-Income Tax Assessment Act 1997 (Cth): 560 sections, 556 found, 4 listed exceptions, 0 absent.
-Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 283 sections, 281 found, 2 listed exceptions, 0 absent.
+Income Tax Assessment Act 1997 (Cth): 561 sections, 557 found, 4 listed exceptions, 0 absent.
+Anti-Money Laundering and Counter-Terrorism Financing Act 2006 (Cth): 285 sections, 283 found, 2 listed exceptions, 0 absent.
 Income Tax Assessment Act 1936 (Cth): 246 sections, 245 found, 1 listed exceptions, 0 absent.
-Taxation Administration Act 1953 (Cth): 238 sections, 238 found, 0 listed exceptions, 0 absent.
+Taxation Administration Act 1953 (Cth): 242 sections, 242 found, 0 listed exceptions, 0 absent.
 A New Tax System (Goods and Services Tax) Act 1999 (Cth): 207 sections, 207 found, 0 listed exceptions, 0 absent.
 Corporations Act 2001 (Cth): 145 sections, 141 found, 4 listed exceptions, 0 absent.
 Superannuation Guarantee (Administration) Act 1992 (Cth): 118 sections, 117 found, 1 listed exceptions, 0 absent.
@@ -600,6 +600,7 @@ Private Health Insurance Act 2007 (Cth): 4 sections, no index.
 A New Tax System (Luxury Car Tax) Regulations 2019 (Cth): 2 sections, no index.
 A New Tax System (Wine Equalisation Tax) Regulations 2019 (Cth): 2 sections, no index.
 Coal Mining Industry (Long Service Leave) Payroll Levy Act 1992 (Cth): 2 sections, 2 found, 0 listed exceptions, 0 absent.
+Criminal Code Act 1995 (Cth): 2 sections, no index.
 Duties Act 2000 (Vic): 2 sections, 2 found, 0 listed exceptions, 0 absent.
 Invasion of Privacy Act 1971 (Qld): 2 sections, no index.
 Listening Devices Act 1992 (ACT): 2 sections, no index.
@@ -617,8 +618,8 @@ Surveillance Devices Act 2007 (NSW): 1 section, no index.
 Surveillance Devices Act 2007 (NT): 1 section, no index.
 Surveillance Devices Act 2016 (SA): 1 section, no index.
 Taxable Payments Reporting System - Reporting Exemptions for Certain Entities Determination 2019 (Cth): 1 section, 1 found, 0 listed exceptions, 0 absent.
-3119 of 3119 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2723 of 2723 legislative sections.
-2443 of 2723 resolved sections checked against an index of their Act: 2429 found, 14 listed exceptions, 0 absent; 280 in an Act with no index.
+3128 of 3128 citations resolve to a sources.json record: 396 of 396 rulings and guidance, 2732 of 2732 legislative sections.
+2450 of 2732 resolved sections checked against an index of their Act: 2436 found, 14 listed exceptions, 0 absent; 282 in an Act with no index.
 ```
 
 A section found on a list exists in the current compilation; that says nothing
