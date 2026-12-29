@@ -229,7 +229,7 @@ class ContributorCheckTests(unittest.TestCase):
                 with self.subTest(guide=guide, job=job):
                     self.assertIn(f"`{job}`", text)
             for floor in ("cargo llvm-cov --locked --all-targets --fail-under-lines 98",
-                          "python -m coverage run --branch --source=scripts -m unittest discover -s tests",
+                          "python -m coverage run --branch --source=scripts,hooks -m unittest discover -s tests",
                           "python -m coverage report --fail-under=100"):
                 with self.subTest(guide=guide, floor=floor):
                     self.assertIn(floor, runs)

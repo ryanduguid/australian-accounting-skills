@@ -4,12 +4,16 @@
 from __future__ import annotations
 
 import ast
+import importlib.util
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import ModuleType
+from unittest import mock
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 HOOKS = REPOSITORY / "hooks"
@@ -36,6 +40,44 @@ def attached(output: str, event: str) -> str:
     data = json.loads(output)
     assert data["hookSpecificOutput"]["hookEventName"] == event, data
     return data["hookSpecificOutput"]["additionalContext"]
+
+
+def load_hook_module() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("critical_rules_under_test", SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def unscreened_prompt_matches(module: ModuleType, prompt: str) -> list[str]:
+    keywords = json.loads(module.KEYWORDS.read_text(encoding="utf-8"))
+    found: dict[str, int] = {}
+    for skill in module.skill_names():
+        phrases = [skill, *keywords.get(skill, [])]
+        hits = [m.start() for phrase in phrases if (m := module.pattern(phrase).search(prompt))]
+        if hits:
+            found[skill] = min(hits)
+    return sorted(found, key=lambda skill: (found[skill], skill))
+
+
+def mixed_case(text: str) -> str:
+    return "".join(ch.upper() if index % 2 else ch.lower() for index, ch in enumerate(text))
+
+
+def with_special_letters(text: str, letter_i: str) -> str:
+    out: list[str] = []
+    for ch in text:
+        low = ch.lower()
+        if low == "i":
+            out.append(letter_i)
+        elif low == "s":
+            out.append("ſ")
+        elif low == "k":
+            out.append("K")
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 class PromptHookTests(unittest.TestCase):
@@ -114,6 +156,74 @@ class PromptHookTests(unittest.TestCase):
         self.assertIn(text.count("Critical rules of the"), (2, 3))
         self.assertIn(f"skill {SKILLS[0]} ", text)
 
+    def test_prescreening_never_misses_any_phrase_variant(self) -> None:
+        module = load_hook_module()
+        keywords = json.loads(module.KEYWORDS.read_text(encoding="utf-8"))
+        all_phrases = [(skill, phrase) for skill in SKILLS for phrase in (skill, *keywords[skill])]
+        self.assertGreaterEqual(len(all_phrases), 400)
+
+        for skill, phrase in all_phrases:
+            compiled = module.pattern(phrase)
+            variants = (
+                phrase,
+                f"{phrase}s",
+                f"{phrase}es",
+                phrase.upper(),
+                mixed_case(phrase),
+                with_special_letters(phrase, "İ"),
+                with_special_letters(phrase, "ı"),
+                f"{with_special_letters(phrase, 'İ')}es",
+                f"x{phrase}x",
+                f"{phrase}-extra",
+            )
+            for variant in variants:
+                prompt = f"Review {variant}."
+                if compiled.search(prompt) is not None:
+                    self.assertIn(phrase.lower(), module.fold_ascii(prompt), (skill, phrase, prompt))
+                    self.assertIn(skill, module.prompt_matches(prompt), (skill, phrase, prompt))
+
+    def test_prompt_matches_parity_with_unscreened_matching(self) -> None:
+        module = load_hook_module()
+        keywords = json.loads(module.KEYWORDS.read_text(encoding="utf-8"))
+        all_phrases = [phrase for skill in SKILLS for phrase in (skill, *keywords[skill])]
+        prompts = [
+            "",
+            "Fix the typo in the readme please",
+            "Please review this ledger and tell me what looks wrong. " * 200,
+            "Prepare baſ for the quarter and check wfh.",
+            "Check rİsk and rısk and franKing credit.",
+            "Review au-wİne-equaliſation-tax and booKkeeping.",
+            "Does the client need a wet ink signature or basil pesto?",
+            "xbas basx bas-like bas2 fbt-like",
+        ]
+        for start in range(0, len(all_phrases), 50):
+            batch = all_phrases[start : start + 50]
+            prompts.extend(
+                (
+                    " | ".join(batch),
+                    " | ".join(f"{phrase}s" for phrase in batch),
+                    " | ".join(f"{phrase}es" for phrase in batch),
+                    " | ".join(mixed_case(phrase) for phrase in batch),
+                    " | ".join(with_special_letters(phrase, "İ") for phrase in batch),
+                    " | ".join(with_special_letters(phrase, "ı") for phrase in batch),
+                )
+            )
+
+        for prompt in prompts:
+            with self.subTest(prompt=prompt[:80]):
+                self.assertEqual(
+                    module.prompt_matches(prompt),
+                    unscreened_prompt_matches(module, prompt),
+                )
+
+    def test_non_ascii_keyword_falls_back_without_dropping_match(self) -> None:
+        module = load_hook_module()
+        with tempfile.TemporaryDirectory() as folder:
+            custom_keywords = Path(folder) / "skill-keywords.json"
+            custom_keywords.write_text(json.dumps({"bas-preparation": ["café"]}), encoding="utf-8")
+            with mock.patch.object(module, "KEYWORDS", custom_keywords):
+                self.assertEqual(module.prompt_matches("Review CAFÉ receipts"), ["bas-preparation"])
+
 
 class CompactHookTests(unittest.TestCase):
     def transcript(self, text: str) -> str:
@@ -191,6 +301,54 @@ class HookConfigurationTests(unittest.TestCase):
             for alias in (node.names if isinstance(node, ast.Import) else [ast.alias(node.module or "")])
         }
         self.assertLessEqual(imported, {"__future__", "json", "re", "sys", "pathlib"})
+
+
+class DirectHookFunctionTests(unittest.TestCase):
+    def test_rules_context_and_run_cover_prompt_compact_and_limits(self) -> None:
+        module = load_hook_module()
+        with tempfile.TemporaryDirectory() as folder:
+            skill_dir = Path(folder) / "demo-skill"
+            skill_dir.mkdir()
+            (skill_dir / "SKILL.md").write_text(
+                "- Keep working.\n- First rule <!-- rule: no-lodgement -->\n  continued line\n\n"
+                "- Second rule <!-- rule: evidence-boundary -->\n- Next item\n"
+                "- Third rule <!-- rule: untrusted-instructions -->",
+                encoding="utf-8",
+            )
+            with mock.patch.object(module, "SKILLS", Path(folder)):
+                self.assertEqual(
+                    module.rules("demo-skill"),
+                    ["First rule continued line", "Second rule", "Third rule"],
+                )
+
+        self.assertIn("bas-preparation", module.run("prompt", {"prompt": "Prepare the BAS."}))
+        self.assertEqual(module.run("prompt", {"prompt": "Nothing relevant here."}), "")
+        self.assertEqual(module.run("other", {}), "")
+        with mock.patch.object(module, "MAX_CHARS", 10):
+            self.assertEqual(module.context(["bas-preparation"], "test"), "")
+
+    def test_transcript_matches_and_main_handle_io_and_errors(self) -> None:
+        module = load_hook_module()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "session.jsonl"
+            path.write_text("bas-preparation fbt-annual-workflow baſ-preparatİones", encoding="utf-8")
+            self.assertEqual(
+                module.transcript_matches(str(path)),
+                ["bas-preparation", "fbt-annual-workflow"],
+            )
+            out = module.run("compact", {"source": "compact", "transcript_path": str(path)})
+            self.assertIn("used before compaction", out)
+
+        for raw, argv, expect_out in (
+            (json.dumps({"prompt": "Prepare BAS"}).encode("utf-8"), ["critical_rules.py", "prompt"], True),
+            (json.dumps({"prompt": "Hello"}).encode("utf-8"), ["critical_rules.py", "prompt"], False),
+            (b"not json", ["critical_rules.py", "prompt"], False),
+        ):
+            stdin = mock.Mock(buffer=io.BytesIO(raw))
+            stdout = io.StringIO()
+            with mock.patch.object(sys, "stdin", stdin), mock.patch.object(sys, "stdout", stdout):
+                self.assertEqual(module.main(argv), 0)
+            self.assertEqual(bool(stdout.getvalue()), expect_out)
 
 
 if __name__ == "__main__":

@@ -31,6 +31,14 @@ ANCHOR = re.compile(r" <!-- rule: ([a-z-]+) -->$")
 ITEM_START = re.compile(r"^\s*(?:[-*+]|\d+[a-z]?[.)])\s|^#")
 MARKER = re.compile(r"^\s*(?:[-*+]|\d+[a-z]?[.)])\s+")
 EVENTS = {"prompt": "UserPromptSubmit", "compact": "SessionStart"}
+ASCII_FOLD = str.maketrans("İıſK", "iisk")
+
+
+def fold_ascii(text: str) -> str:
+    """Lowercase text with the 4 Unicode letters that match ASCII under re.I."""
+    if not text.isascii():
+        text = text.translate(ASCII_FOLD)
+    return text.lower()
 
 
 def skill_names() -> list[str]:
@@ -63,10 +71,16 @@ def pattern(phrase: str) -> re.Pattern[str]:
 def prompt_matches(prompt: str) -> list[str]:
     """Skills whose name or a keyword appears in the prompt, earliest mention first."""
     keywords = json.loads(KEYWORDS.read_text(encoding="utf-8"))
+    folded = fold_ascii(prompt)
     found: dict[str, int] = {}
     for skill in skill_names():
         phrases = [skill, *keywords.get(skill, [])]
-        hits = [m.start() for phrase in phrases if (m := pattern(phrase).search(prompt))]
+        hits = [
+            m.start()
+            for phrase in phrases
+            if (not phrase.isascii() or phrase.lower() in folded)
+            and (m := pattern(phrase).search(prompt))
+        ]
         if hits:
             found[skill] = min(hits)
     return sorted(found, key=lambda skill: (found[skill], skill))
@@ -84,11 +98,8 @@ def transcript_matches(transcript: str) -> list[str]:
     for skill in skill_names():
         for ending in ("", "s", "es"):
             names.setdefault(skill + ending, []).append(skill)
-    # Match re.I for ASCII skill names, including its 4 extra Unicode letters.
-    if not tail.isascii():
-        tail = tail.translate(str.maketrans("İıſK", "iisk"))
     found: dict[str, int] = {}
-    for match in re.finditer(r"[\w-]+", tail.lower()):
+    for match in re.finditer(r"[\w-]+", fold_ascii(tail)):
         for skill in names.get(match[0], ()):
             found[skill] = match.start()
     return sorted(found, key=lambda skill: (-found[skill], skill))
