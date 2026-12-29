@@ -475,26 +475,36 @@ impl<'a, 'b> Parser<'a, 'b> {
                 "#REF!: {a}:{b} covers more than {MAX_RANGE_CELLS} cells"
             )));
         }
-        let cells = match self.eval.sheet(&sheet) {
-            Ok(sheet) => {
-                let mut values = Vec::new();
-                for row in r1.min(r2)..=r1.max(r2) {
-                    for col in c1.min(c2)..=c1.max(c2) {
-                        values.push(self.eval.eval_cell(&CellCoord {
-                            sheet: sheet.clone(),
-                            row,
-                            col,
-                        })?);
-                    }
-                }
-                Ok(values)
-            }
-            Err(missing) => Err(error_as_value(Err(missing))?),
-        };
+        let cells = self.eval_range_cells(&sheet, r1, c1, r2, c2)?;
         Ok(Some(ArgValue::Range(CellRange {
             shape: (rows, cols),
             cells,
         })))
+    }
+
+    fn eval_range_cells(
+        &mut self,
+        sheet: &str,
+        r1: usize,
+        c1: usize,
+        r2: usize,
+        c2: usize,
+    ) -> Result<Result<Vec<Value>, Value>, EvalError> {
+        let sheet = match self.eval.sheet(sheet) {
+            Ok(sheet) => sheet,
+            Err(missing) => return Ok(Err(error_as_value(Err(missing))?)),
+        };
+        let mut values = Vec::new();
+        for row in r1.min(r2)..=r1.max(r2) {
+            for col in c1.min(c2)..=c1.max(c2) {
+                values.push(self.eval.eval_cell(&CellCoord {
+                    sheet: sheet.clone(),
+                    row,
+                    col,
+                })?);
+            }
+        }
+        Ok(Ok(values))
     }
 
     fn parse_function(&mut self, name: &str) -> Result<Value, EvalError> {

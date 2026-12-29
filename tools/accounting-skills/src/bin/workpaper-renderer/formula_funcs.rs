@@ -438,6 +438,39 @@ fn may_be_date_equal(text: &str, target: f64) -> bool {
     }
 }
 
+fn check_sumif_criterion_date(
+    criterion: &Criterion,
+    criteria: &CellRange,
+) -> Result<(), EvalError> {
+    if let Value::Text(t) = &criterion.target
+        && may_be_a_number(t)
+        && (!is_account_code(t)
+            || match &criteria.cells {
+                Ok(cells) => cells.iter().any(|v| matches!(v, Value::Number(_))),
+                Err(_) => true,
+            })
+    {
+        return Err(EvalError::Policy(format!(
+            "#VALUE!: SUMIF can't tell whether '{t}' is a date"
+        )));
+    }
+    Ok(())
+}
+
+fn check_sumif_range_dates(criterion: &Criterion, criteria: &[Value]) -> Result<(), EvalError> {
+    if criterion.op == "="
+        && let Value::Number(target) = criterion.target
+        && criteria
+            .iter()
+            .any(|v| matches!(v, Value::Text(t) if may_be_date_equal(t, target)))
+    {
+        return Err(EvalError::Policy(
+            "#VALUE!: SUMIF can't tell whether text in criteria range is a date".to_owned(),
+        ));
+    }
+    Ok(())
+}
+
 fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
     if !(2..=3).contains(&args.len()) {
         return Err(EvalError::Syntax(
@@ -460,32 +493,12 @@ fn eval_sumif(args: &[ArgValue]) -> Result<Value, EvalError> {
         return Err(EvalError::Policy(e));
     }
     let criterion = Criterion::parse(&criterion)?;
-    if let Value::Text(t) = &criterion.target
-        && may_be_a_number(t)
-        && (!is_account_code(t)
-            || match &criteria.cells {
-                Ok(cells) => cells.iter().any(|v| matches!(v, Value::Number(_))),
-                Err(_) => true,
-            })
-    {
-        return Err(EvalError::Policy(format!(
-            "#VALUE!: SUMIF can't tell whether '{t}' is a date"
-        )));
-    }
+    check_sumif_criterion_date(&criterion, criteria)?;
     let (criteria, amounts) = match (&criteria.cells, &amounts.cells) {
         (Ok(criteria), Ok(amounts)) => (criteria, amounts),
         (Err(error), _) | (_, Err(error)) => return Ok(error.clone()),
     };
-    if criterion.op == "="
-        && let Value::Number(target) = criterion.target
-        && criteria
-            .iter()
-            .any(|v| matches!(v, Value::Text(t) if may_be_date_equal(t, target)))
-    {
-        return Err(EvalError::Policy(
-            "#VALUE!: SUMIF can't tell whether text in criteria range is a date".to_owned(),
-        ));
-    }
+    check_sumif_range_dates(&criterion, criteria)?;
     let mut total = 0.0;
     for (item, amount) in criteria.iter().zip(amounts) {
         if criterion.matches(item) && matches!(amount, Value::Number(_) | Value::Error(_)) {

@@ -311,7 +311,10 @@ fn sumif_refuses_what_it_cannot_match_instead_of_giving_zero() {
     )
     .expect_err("shorter sum range");
     assert!(error.into_message().contains("must be the same shape"));
+}
 
+#[test]
+fn sumif_refuses_ambiguous_dates_and_non_excel_numeric_text() {
     // Year-shaped account codes, account codes beside numbers and missing criteria ranges refuse.
     let err_year = eval_function(
         "SUMIF",
@@ -360,22 +363,21 @@ fn sumif_refuses_what_it_cannot_match_instead_of_giving_zero() {
         matches!(err_date_cell, EvalError::Policy(_)),
         "{err_date_cell:?}"
     );
+}
 
-    // Non-Excel numeric text forms must not coerce under SUMIF equality.
-    for bad in ["1,2e3", "$100%", "0,000", "\u{a0}5"] {
+#[test]
+fn sumif_does_not_coerce_non_excel_numeric_text() {
+    for (bad, target) in [
+        ("1,2e3", 12_000.0),
+        ("$100%", 1.0),
+        ("0,000", 0.0),
+        ("\u{a0}5", 5.0),
+    ] {
         let total = eval_function(
             "SUMIF",
             &[
                 column(vec![text(bad)]),
-                ArgValue::Scalar(Value::Number(if bad == "1,2e3" {
-                    12_000.0
-                } else if bad == "$100%" {
-                    1.0
-                } else if bad == "0,000" {
-                    0.0
-                } else {
-                    5.0
-                })),
+                ArgValue::Scalar(Value::Number(target)),
                 column(vec![Value::Number(99.0)]),
             ],
         )

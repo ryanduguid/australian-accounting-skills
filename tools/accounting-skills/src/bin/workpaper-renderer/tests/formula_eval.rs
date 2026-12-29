@@ -287,26 +287,18 @@ fn iferror_handles_range_errors_without_hiding_policy_or_syntax_errors() {
         coord("S", 0, 1),
         GridCell::Formula("=WEBSERVICE(\"https://example.invalid\")".to_owned()),
     );
-    grid.insert(
-        coord("S", 0, 2),
-        GridCell::Formula("=IFERROR(SUM(A1:A3), 99)".to_owned()),
-    );
-    grid.insert(
-        coord("S", 1, 2),
-        GridCell::Formula("=IFERROR(SUM(A1:A3, B1), 99)".to_owned()),
-    );
-    grid.insert(
-        coord("S", 2, 2),
-        GridCell::Formula("=IFERROR(SUM(A1:A2, 99)".to_owned()),
-    );
-    grid.insert(
-        coord("S", 3, 2),
-        GridCell::Formula("=IFERROR(NOPE(1), 99)".to_owned()),
-    );
-    grid.insert(
-        coord("S", 4, 2),
-        GridCell::Formula("=IFERROR(NOPE(1/0), 99)".to_owned()),
-    );
+    for (row, f) in [
+        "=IFERROR(SUM(A1:A3), 99)",
+        "=IFERROR(SUM(A1:A3, B1), 99)",
+        "=IFERROR(SUM(A1:A2, 99)",
+        "=IFERROR(NOPE(1), 99)",
+        "=IFERROR(NOPE(1/0), 99)",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        grid.insert(coord("S", row, 2), GridCell::Formula(f.to_owned()));
+    }
     let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
     assert!((ev.eval_numeric(&coord("S", 0, 2)).expect("range err") - 99.0).abs() < 1e-9);
     assert!(
@@ -326,74 +318,64 @@ fn iferror_handles_range_errors_without_hiding_policy_or_syntax_errors() {
                 .contains("unsupported function 'NOPE'")
         );
     }
+}
 
-    // Policy error later in the same range must not be hidden by an earlier formula error.
-    let mut range_grid = BTreeMap::new();
-    range_grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
-    range_grid.insert(
+#[test]
+fn iferror_preserves_later_policy_error_in_same_range() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
+    grid.insert(
         coord("S", 1, 0),
         GridCell::Formula("=WEBSERVICE(\"https://example.invalid\")".to_owned()),
     );
-    range_grid.insert(
+    grid.insert(
         coord("S", 0, 1),
         GridCell::Formula("=IFERROR(SUM(A1:A2), 99)".to_owned()),
     );
-    let mut range_ev = WorkbookEvaluator::new(&range_grid, ["S"]);
+    let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
     assert!(
-        range_ev
-            .eval_numeric(&coord("S", 0, 1))
+        ev.eval_numeric(&coord("S", 0, 1))
             .expect_err("later cell policy")
             .contains("disallowed external or volatile function 'WEBSERVICE'")
     );
+}
 
-    // First formula error must win over later formula errors in ranges and arg lists,
-    // and indirect/fallback unsupported functions must still refuse as policy errors.
-    let mut order_grid = BTreeMap::new();
-    order_grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
-    order_grid.insert(coord("S", 1, 0), GridCell::Error("#REF!".to_owned()));
-    order_grid.insert(coord("S", 0, 1), GridCell::Error("#REF!".to_owned()));
-    order_grid.insert(coord("S", 1, 1), GridCell::Formula("=1+NOPE(1)".to_owned()));
-    order_grid.insert(
-        coord("S", 0, 2),
-        GridCell::Formula("=SUM(A1:A2)".to_owned()),
-    );
-    order_grid.insert(
-        coord("S", 1, 2),
-        GridCell::Formula("=SUM(A1, B1)".to_owned()),
-    );
-    order_grid.insert(
-        coord("S", 2, 2),
-        GridCell::Formula("=IFERROR(SUM(A1:A2, B2), 99)".to_owned()),
-    );
-    order_grid.insert(
-        coord("S", 3, 2),
-        GridCell::Formula("=IFERROR(1/0, NOPE(1))".to_owned()),
-    );
-    let mut order_ev = WorkbookEvaluator::new(&order_grid, ["S"]);
+#[test]
+fn first_formula_error_wins_and_indirect_unsupported_refuses() {
+    let mut grid = BTreeMap::new();
+    grid.insert(coord("S", 0, 0), GridCell::Formula("=1/0".to_owned()));
+    grid.insert(coord("S", 1, 0), GridCell::Error("#REF!".to_owned()));
+    grid.insert(coord("S", 0, 1), GridCell::Error("#REF!".to_owned()));
+    grid.insert(coord("S", 1, 1), GridCell::Formula("=1+NOPE(1)".to_owned()));
+    for (row, f) in [
+        "=SUM(A1:A2)",
+        "=SUM(A1, B1)",
+        "=IFERROR(SUM(A1:A2, B2), 99)",
+        "=IFERROR(1/0, NOPE(1))",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        grid.insert(coord("S", row, 2), GridCell::Formula(f.to_owned()));
+    }
+    let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
     assert!(
-        order_ev
-            .eval_numeric(&coord("S", 0, 2))
-            .expect_err("first range error")
+        ev.eval_numeric(&coord("S", 0, 2))
+            .expect_err("range")
             .contains("#DIV/0!")
     );
     assert!(
-        order_ev
-            .eval_numeric(&coord("S", 1, 2))
-            .expect_err("first arg error")
+        ev.eval_numeric(&coord("S", 1, 2))
+            .expect_err("arg")
             .contains("#DIV/0!")
     );
-    assert!(
-        order_ev
-            .eval_numeric(&coord("S", 2, 2))
-            .expect_err("indirect unsupported fn")
-            .contains("unsupported function 'NOPE'")
-    );
-    assert!(
-        order_ev
-            .eval_numeric(&coord("S", 3, 2))
-            .expect_err("fallback unsupported fn")
-            .contains("unsupported function 'NOPE'")
-    );
+    for row in [2, 3] {
+        assert!(
+            ev.eval_numeric(&coord("S", row, 2))
+                .expect_err("unsupported fn")
+                .contains("unsupported function 'NOPE'")
+        );
+    }
 }
 
 #[test]
@@ -469,6 +451,10 @@ fn cross_sheet_refs_ranges_bool_error_and_non_finite_overflow() {
             .expect_err("overflow")
             .contains("#NUM!: non-finite result")
     );
+}
+
+#[test]
+fn non_finite_numeric_literals_refuse_even_under_iferror() {
     let too_long = format!("={}", "9".repeat(400));
     for f in [
         too_long.clone(),
@@ -720,8 +706,7 @@ fn aggregates_skip_text_and_booleans_in_a_single_cell() {
     }
 }
 
-#[test]
-fn ledger_checks_and_text_numbers_match_excel() {
+fn ledger_fixture_grid() -> BTreeMap<CellCoord, GridCell> {
     let mut grid = BTreeMap::new();
     let amounts = [4330.12, -24691.71, 16240.39, -41898.89, -37847.21, 83867.3];
     for (row, amount) in amounts.into_iter().enumerate() {
@@ -746,7 +731,12 @@ fn ledger_checks_and_text_numbers_match_excel() {
     grid.insert(coord("S", 0, 3), GridCell::Formula("=Z1".to_owned()));
     grid.insert(coord("S", 1, 3), GridCell::Number(50.0));
     grid.insert(coord("S", 2, 3), GridCell::Formula("=1/0".to_owned()));
+    grid
+}
 
+#[test]
+fn ledger_checks_and_text_numbers_match_excel() {
+    let mut grid = ledger_fixture_grid();
     // Each value was read from Excel.
     let matches_excel = [
         ("=IF(SUM(A1:A6)=0,1,2)", 1.0),
@@ -766,6 +756,14 @@ fn ledger_checks_and_text_numbers_match_excel() {
         ("=MIN(D1,5)", 0.0),
         ("=IF(D1=\"\",1,2)", 2.0),
         ("=COUNT(IFERROR(Z1,1))", 1.0),
+    ];
+    assert_excel_cases(&mut grid, &matches_excel);
+}
+
+#[test]
+fn text_numbers_and_sumif_labels_match_excel() {
+    let mut grid = ledger_fixture_grid();
+    let matches_excel = [
         ("=B1+0", 1000.0),
         ("=B2+0", 5.0),
         ("=B3+0", 0.5),
@@ -785,6 +783,26 @@ fn ledger_checks_and_text_numbers_match_excel() {
         ("=IF(\"a 1\"<\"a1\",1,2)", 1.0),
         ("=IFERROR(B6+0,7)", 7.0),
     ];
+    assert_excel_cases(&mut grid, &matches_excel);
+}
+
+fn assert_excel_cases(grid: &mut BTreeMap<CellCoord, GridCell>, cases: &[(&str, f64)]) {
+    for (row, (formula, _)) in cases.iter().enumerate() {
+        grid.insert(coord("S", row, 5), GridCell::Formula((*formula).to_owned()));
+    }
+    let mut ev = WorkbookEvaluator::new(grid, ["S"]);
+    for (row, (formula, expected)) in cases.iter().enumerate() {
+        let value = ev.eval_numeric(&coord("S", row, 5)).expect(formula);
+        assert!(
+            (value - expected).abs() < expected.abs() * 1e-12 + 1e-20,
+            "{formula}: {value}"
+        );
+    }
+}
+
+#[test]
+fn ledger_checks_refuse_unsupported_and_ambiguous_formulas() {
+    let mut grid = ledger_fixture_grid();
     // Excel gives most of these a value this evaluator can't work out, so IFERROR must not
     // turn them into a verified 0. It doesn't accept the rest.
     let refused = [
@@ -805,20 +823,12 @@ fn ledger_checks_and_text_numbers_match_excel() {
         "=IF(\"é\">\"f\",1,2)",
         "=S!A1$",
     ];
-    let formulas = matches_excel.iter().map(|(formula, _)| *formula);
-    for (row, formula) in formulas.chain(refused).enumerate() {
+    for (row, formula) in refused.into_iter().enumerate() {
         grid.insert(coord("S", row, 5), GridCell::Formula(formula.to_owned()));
     }
     let mut ev = WorkbookEvaluator::new(&grid, ["S"]);
-    for (row, (formula, expected)) in matches_excel.into_iter().enumerate() {
-        let value = ev.eval_numeric(&coord("S", row, 5)).expect(formula);
-        assert!(
-            (value - expected).abs() < expected.abs() * 1e-12 + 1e-20,
-            "{formula}: {value}"
-        );
-    }
     for (row, formula) in refused.into_iter().enumerate() {
-        let result = ev.eval_numeric(&coord("S", matches_excel.len() + row, 5));
+        let result = ev.eval_numeric(&coord("S", row, 5));
         assert!(result.is_err(), "{formula}: {result:?}");
     }
 }
