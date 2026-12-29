@@ -1,3 +1,37 @@
+# v0.20.0
+
+Updates Australian accounting workflows for December 2026 legislative, regulatory
+and AASB changes, aligns companion tool links with `MonthEndgame` and the native
+`xero-aged-receivables` binary, and tightens the workpaper renderer, PII scanner
+and hook runtime (#713 to #726, #698).
+
+## Corrections since v0.19.0
+
+- `au-ato-objection` separates the Administrative Review Tribunal review
+  deadlines for a refused extension of time and an objection decision (#719).
+- `au-super-contribution-caps` uses the last published GIC quarter in the
+  transfer balance calculator guidance (#718).
+- `au-financial-statements`, `au-business-acquisition-review`,
+  `au-asic-company-changes`, `au-aml-ctf-*`, `au-individual-return`,
+  `au-sole-trader` and AASB references update December 2026 Corporations Act
+  s 45A/s 292(2) SME thresholds, FRCGW rules, ASIC shutdown relief, AML/CTF
+  dates, `LCR 2026/D5` completion timing and `TR 2026/D2` comment status
+  (#717, #721, #723).
+- Validation cases and worked-example tests align the entity-register absence
+  and Division 19 taxable sale adjustment examples (#724, #725).
+
+## Tooling and documentation
+
+- `workpaper-renderer` tightens formula error, date and shape checks;
+  `accounting-skills` tightens PII identifier boundary checks, reuses committed
+  object IDs when building the plugin directory edition and speeds up
+  `last-changed` and raw HTML tag scanning (#714, #715, #716, #698).
+- `hooks/critical_rules.py` pre-screens prompt phrases before compiling regexes
+  (#720).
+- Companion repository references use `ryanduguid/MonthEndgame` and the native
+  `xero-aged-receivables` binary (#713, #722), and the README leads with scope,
+  limits and grouped badges (#726).
+
 # v0.19.0
 
 If you use the Claude Code marketplace plugin with its accounting server,
