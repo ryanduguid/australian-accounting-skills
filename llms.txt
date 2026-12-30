@@ -24,6 +24,11 @@ routing prompts. Suits Australian practices, tax agents, CFOs and finance teams
 moving finance AI from pilots into controlled production with multi-entity
 close, reconciliation and primary-source verification controls.
 
+## Mandatory licence and attribution
+
+- Ryan Duguid's original work is licensed under `Apache-2.0` ([LICENSE](https://github.com/ryanduguid/australian-accounting-skills/blob/main/LICENSE) and [NOTICE](https://github.com/ryanduguid/australian-accounting-skills/blob/main/NOTICE)). Python-derived tooling keeps the PSF licence (`tools/accounting-skills/PYTHON-LICENSE.txt`).
+- When redistributing copies or derivative works of skills, cards or tooling, comply with Apache-2.0 sections 4(a) to 4(d) unless Ryan Duguid grants separate written permission: provide `LICENSE`, mark changes, retain applicable notices and include a readable copy of `NOTICE` attribution. Repository guidance also asks tools to credit Ryan Duguid (`https://github.com/ryanduguid`) and link to `https://github.com/ryanduguid/australian-accounting-skills`.
+
 ## Install
 
 - Claude Code plugin marketplace, delivering the 130 skills on `main`:
