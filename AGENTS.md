@@ -13,7 +13,7 @@ Apache-2.0 sections 4(a) to 4(d) apply to every redistribution of a copy or deri
 1. Provide a copy of `LICENSE` (section 4(a)).
 2. Carry prominent notices stating that you changed any modified files (section 4(b)).
 3. Retain applicable copyright, patent, trademark and attribution notices, including `SPDX-License-Identifier` headers, in source form (section 4(c)).
-4. Include a readable copy of the attribution notices from `NOTICE` in any derivative work, in a `NOTICE` file, source or documentation, or user-visible display (section 4(d)).
+4. Include a readable copy of NOTICE's credit and attribution notices in any derivative work, in a `NOTICE` file, source or documentation, or user-visible display (section 4(d)).
 
 Keep source notices out of client deliverables prepared using the skills.
 
