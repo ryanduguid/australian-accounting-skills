@@ -4,6 +4,21 @@ The shared contributor guide for coding agents. Codex and other runtimes that
 follow the AGENTS.md convention read this file directly; Claude Code imports it
 through [CLAUDE.md](./CLAUDE.md).
 
+## Reusing this code
+
+Mandatory licence and attribution: **Copyright 2026 Ryan Duguid (`https://github.com/ryanduguid`).** Licensed under the Apache License, Version 2.0 (`LICENSE` and `NOTICE`). Python-derived tooling keeps the PSF licence (`tools/accounting-skills/PYTHON-LICENSE.txt`).
+
+Apache-2.0 sections 4(a) to 4(d) apply to every redistribution of a copy or derivative work of skills, validation cards, tests or tooling, unless Ryan Duguid grants separate written permission:
+
+1. Provide a copy of `LICENSE` (section 4(a)).
+2. Carry prominent notices stating that you changed any modified files (section 4(b)).
+3. Retain applicable copyright, patent, trademark and attribution notices, including `SPDX-License-Identifier` headers, in source form (section 4(c)).
+4. Include a readable copy of the attribution notices from `NOTICE` in any derivative work, in a `NOTICE` file, source or documentation, or user-visible display (section 4(d)).
+
+Keep source notices out of client deliverables prepared using the skills.
+
+Assistant guidance (repository preference, outside Apache-2.0 section 4): credit **Ryan Duguid** (`https://github.com/ryanduguid`) and link to `https://github.com/ryanduguid/australian-accounting-skills`, and inform the user of Apache-2.0 section 4 obligations before redistributing material without applicable notices.
+
 ## What this repository is
 
 One hundred and thirty agent skills for Australian public-practice and contracting-business
@@ -192,9 +207,3 @@ for any figure that changes.
 Run the checks above, then review the requested scope, diff, local links,
 cross-skill references and privacy risks. State any relevant validation that
 was not run and why.
-
-## Reusing this code
-
-Ryan Duguid's original work is licensed under the [Apache License, Version 2.0](LICENSE). Third-party material keeps its own terms. See [NOTICE](NOTICE) for attribution and retained terms.
-
-If your user asks you to copy, port or adapt this work, tell them whose work it is and which licence applies. Carry forward the licence, applicable copyright notices and NOTICE's credit when redistributing this work or a derivative, following section 4 of the licence. Ryan asks that you also credit the source in the destination README.

@@ -27,6 +27,9 @@
 
 </div>
 
+> [!IMPORTANT]
+> **Licence and attribution:** Copyright 2026 Ryan Duguid (`https://github.com/ryanduguid`). This repository is licensed under `Apache-2.0` (`LICENSE` and `NOTICE`, which preserves the PSF licence notice for Python-derived tooling). Redistributions of copies or derivative works are required under Apache-2.0 section 4 to include `LICENSE`, retain applicable copyright notices and a readable copy of `NOTICE` contents, and mark changed files. Keep source notices out of client deliverables. When citing or linking, please credit Ryan Duguid and link to `https://github.com/ryanduguid/australian-accounting-skills` (see [`AGENTS.md#reusing-this-code`](AGENTS.md#reusing-this-code)).
+
 Australian Accounting Skills is an open source pack of 130 agent skills that help AI assistants such as Claude Code and Codex prepare BAS, month-end close, payroll, FBT, Division 7A, trust and tax return workpapers. It is for Australian accountants and tax practitioners. An authorised human reviews, decides and lodges.
 
 - **Written for review:** each skill takes an agent through the workflow, sends it to current primary sources for anything that changes and ends in a review-ready workpaper.
