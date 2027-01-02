@@ -5,6 +5,10 @@ from __future__ import annotations
 import ipaddress
 import socket
 import urllib.request
+from email.message import Message
+from http.client import HTTPMessage
+from types import TracebackType
+from typing import IO, Protocol
 from urllib.parse import urldefrag, urlsplit
 
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -70,11 +74,27 @@ def check_public_resolution(url: str) -> None:
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self, req: urllib.request.Request, fp: IO[bytes], code: int, msg: str,
+        headers: HTTPMessage, newurl: str,
+    ) -> None:
         return None
 
 
-def bounded_body(response) -> bytes:
+class Response(Protocol):
+    status: int
+    url: str
+
+    @property
+    def headers(self) -> Message: ...
+    def read(self, size: int, /) -> bytes: ...
+    def __enter__(self) -> object: ...
+    def __exit__(
+        self, exc: type[BaseException] | None, value: BaseException | None, tb: TracebackType | None, /
+    ) -> bool | None: ...
+
+
+def bounded_body(response: Response) -> bytes:
     encoding = response.headers.get("Content-Encoding", "identity").strip().lower()
     if encoding not in ("", "identity"):
         raise SourcePolicyError("Encoded response is unsupported.")

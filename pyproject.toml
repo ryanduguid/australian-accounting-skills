@@ -9,6 +9,7 @@ include = ["scripts", "tests", "tools/accounting-skills/tests"]
 # there by name; Pyright has to resolve them from the same place.
 extraPaths = ["scripts"]
 typeCheckingMode = "standard"
+strict = ["scripts/source_refresh.py", "scripts/source_fetch_policy.py"]
 # The lint job installs no runtime packages, so PyYAML is absent there;
 # Pyright's bundled stubs still type-check its use.
 reportMissingModuleSource = "none"

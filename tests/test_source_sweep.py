@@ -50,7 +50,7 @@ def fetched(status: int = 200, digest: str = "a" * 64, error: str = "") -> sourc
     )
 
 
-def report_text(outcomes: dict[str, int], at: datetime = STARTED) -> str:
+def report_text(outcomes: dict[source_refresh.Finding, int], at: datetime = STARTED) -> str:
     """Render a real report through source_refresh."""
     report = source_refresh.Report()
     for name, count in outcomes.items():

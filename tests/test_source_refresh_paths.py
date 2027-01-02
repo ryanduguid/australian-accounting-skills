@@ -354,7 +354,7 @@ class ConcurrencyAndPoolTests(SkillsTree):
         with source_refresh._HostConnections() as pool:
             req = urllib.request.Request(url)
             with pool.open(req, timeout=2.0) as resp:
-                self.assertEqual(resp.geturl(), url)
+                self.assertEqual(resp.url, url)
                 self.assertEqual(resp.read(64), b"<main>ok</main>")
                 self.assertEqual(resp.read(64), b"")
                 resp.close()
@@ -391,8 +391,7 @@ class ConcurrencyAndPoolTests(SkillsTree):
                 self.headers = Message()
                 self.headers["Content-Type"] = ctype
 
-            def geturl(self) -> str:
-                return "https://www.ato.gov.au/page"
+            url = "https://www.ato.gov.au/page"
 
             def read(self, n: int = -1) -> bytes:
                 chunk = self._body[self._pos:] if n < 0 else self._body[self._pos:self._pos + n]

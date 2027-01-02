@@ -28,19 +28,23 @@ import time
 import unicodedata
 import urllib.error
 import urllib.request
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from email.utils import parsedate_to_datetime
+from functools import partial
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Iterable, Iterator, Sequence
-from urllib.parse import urldefrag, urljoin, urlsplit
+from typing import Literal, TypeGuard
+from urllib.parse import SplitResult, urldefrag, urljoin, urlsplit
 
 from source_fetch_policy import (
     APPROVED_REDIRECT_EDGES,
     MAX_REDIRECTS,
     NoRedirect,
+    Response,
     SourcePolicyError,
     bounded_body,
     check_public_resolution,
@@ -122,6 +126,12 @@ CLIENT_RENDERED = "client-rendered"
 # date has passed, which asks a person for a review.
 SCHEDULED = "scheduled"
 REVIEW_DUE = "review-due"
+type Record = dict[str, object]
+type Retrieval = Literal[
+    "unchanged", "changed", "recorded", "baseline-required", "missing", "blocked",
+    "unreachable", "unreadable", "client-rendered",
+]
+type Finding = Retrieval | Literal["review-due", "scheduled"]
 NEEDS_ATTENTION = (
     CHANGED, MISSING, BLOCKED, UNREACHABLE, CLIENT_RENDERED, UNREADABLE, REVIEW_DUE, BASELINE_REQUIRED,
 )
@@ -350,7 +360,9 @@ class Fetched:
         return self.reachable and bool(self.digest)
 
 
-def _open_checked_response(opener, url: str):
+def _open_checked_response(
+    opener: urllib.request.OpenerDirector | _HostConnections, url: str,
+) -> tuple[Response, str]:
     """Validate every redirect before opening it; the caller owns the final response."""
     target = checked_url(url)
     seen = {target}
@@ -398,16 +410,12 @@ class _HostLimiter:
     """Coordinate max 1 in-flight request and spacing per resolved host across workers."""
 
     def __init__(self, spacing: float) -> None:
-        self._spacing = spacing
         self._guard = threading.Lock()
-        self._gates: dict[tuple[str, int], _HostGate] = {}
+        self._gates: defaultdict[tuple[str, int], _HostGate] = defaultdict(lambda: _HostGate(spacing))
 
     def acquire(self, host_key: tuple[str, int]) -> _HostGate:
         with self._guard:
-            gate = self._gates.get(host_key)
-            if gate is None:
-                gate = _HostGate(self._spacing)
-                self._gates[host_key] = gate
+            gate = self._gates[host_key]
         gate.lock.acquire()
         try:
             wait = gate.next_at - time.monotonic()
@@ -433,12 +441,9 @@ class _PooledResponse:
         self.status = raw.status
         self.reason = raw.reason
         self.headers = raw.headers
-        self._url = url
+        self.url = url
         self.closed = False
         self._drained = False
-
-    def geturl(self) -> str:
-        return self._url
 
     def read(self, amt: int | None = None) -> bytes:
         data = self._raw.read(amt)
@@ -497,14 +502,12 @@ class _HostConnections:
     def open(self, request: urllib.request.Request, timeout: float = TIMEOUT) -> _PooledResponse:
         url = request.full_url
         parts = urlsplit(url)
-        default_port = 443 if parts.scheme == "https" else 80
-        host = parts.hostname or ""
-        port = default_port if parts.port is None else parts.port
-        key = (parts.scheme, host, port)
+        address = _address(parts)
+        key = (parts.scheme, *address)
         selector = request.selector or "/"
         headers = dict(request.header_items())
         headers.setdefault("Connection", "keep-alive")
-        gate = self._limiter.acquire((host, port)) if self._limiter is not None else None
+        gate = self._limiter.acquire(address) if self._limiter is not None else None
         try:
             reused = key in self._conns
             conn = self._conns.pop(key, None) or self._connect(key, timeout)
@@ -551,19 +554,24 @@ class _HostConnections:
         self.close()
 
 
+def _address(parts: SplitResult) -> tuple[str, int]:
+    port = parts.port
+    if port is None:
+        port = 443 if parts.scheme == "https" else 80
+    return parts.hostname or "", port
+
+
 def _host_key(url: str) -> tuple[str, int]:
     try:
-        parts = urlsplit(url)
-        default_port = 443 if parts.scheme == "https" else 80
-        return (parts.hostname or "", default_port if parts.port is None else parts.port)
+        return _address(urlsplit(url))
     except ValueError:
         return (url, 0)
 
 
-def _interpret_response(response, target: str, include_text: bool) -> Fetched:
+def _interpret_response(response: Response, target: str, include_text: bool) -> Fetched:
     """Close the response after destination validation and bounded interpretation."""
     with response:
-        final_url = checked_url(response.geturl())
+        final_url = checked_url(response.url)
         if final_url != target:
             raise SourcePolicyError("Unexpected response destination.")
         body = bounded_body(response)
@@ -625,21 +633,13 @@ def fetch(url: str, *, tries: int = TRIES, delay: float = RETRY_DELAY,
             response, target = _open_checked_response(opener, url)
             return _interpret_response(response, target, include_text)
         except SourcePolicyError as error:
-            return Fetched(0, url, "", "", "", "", f"Source policy: {error}")
+            return _unavailable(url, f"Source policy: {error}")
         except urllib.error.HTTPError as error:
             # A refusal is settled; only a transport fault is worth retrying.
             # The error holds the response open until closed; left to the
             # garbage collector it closes late, with a ResourceWarning.
             with error:
-                return Fetched(
-                    status=error.code,
-                    final_url=error.geturl() or url,
-                    digest="",
-                    kind="",
-                    content_type="",
-                    last_modified="",
-                    error=f"HTTP {error.code} {error.reason}",
-                )
+                return _unavailable(error.url or url, f"HTTP {error.code} {error.reason}", error.code)
         except Exception as error:  # noqa: BLE001 - every transport fault is reportable
             last_error = f"{type(error).__name__}: {error}"
             # On 16 November 2026 none of the 38 pages that timed out answered
@@ -649,10 +649,11 @@ def fetch(url: str, *, tries: int = TRIES, delay: float = RETRY_DELAY,
                 break
             if attempt < tries:
                 time.sleep(delay)
-    return Fetched(
-        status=0, final_url=url, digest="", kind="", content_type="", last_modified="",
-        error=last_error,
-    )
+    return _unavailable(url, last_error)
+
+
+def _unavailable(url: str, error: str, status: int = 0) -> Fetched:
+    return Fetched(status, url, "", "", "", "", error)
 
 
 @dataclass
@@ -662,7 +663,7 @@ class Outcome:
     skill: str
     title: str
     url: str
-    outcome: str
+    outcome: Finding
     detail: str
     checked_at: str
     fetched: Fetched
@@ -679,8 +680,8 @@ class Outcome:
 
 @dataclass
 class Report:
-    outcomes: list[Outcome] = field(default_factory=list)
-    written: list[Path] = field(default_factory=list)
+    outcomes: list[Outcome] = field(default_factory=list[Outcome])
+    written: list[Path] = field(default_factory=list[Path])
 
     def by_outcome(self, name: str) -> list[Outcome]:
         return [outcome for outcome in self.outcomes if outcome.outcome == name]
@@ -707,20 +708,24 @@ def index_files(skills: Path = SKILLS_DIRECTORY) -> Iterator[Path]:
         yield path
 
 
-def review_date(schedule: dict[str, object]) -> str:
-    """The schedule's next review date, or an empty string when it is not a real ISO date.
+def review_date(schedule: Record) -> str:
+    return _day(schedule.get("next_review"))
+
+
+def _day(value: object) -> str:
+    """Return the review date only if it is a real ISO date.
 
     A mistyped date such as 2026-99-99 would otherwise sort as a date far ahead and keep the
     source scheduled, unfetched and unreviewed indefinitely, so it counts as due instead.
     """
-    due = str(schedule.get("next_review", ""))
+    due = str(value)
     try:
         return due if date.fromisoformat(due).isoformat() == due else ""
     except ValueError:
         return ""
 
 
-def reverify_passed(record: dict[str, object], today: str) -> str:
+def reverify_passed(record: Record, today: str) -> str:
     """The record's `reverify_by` date once it has passed, else an empty string.
 
     The date itself is the last usable day, so a record is due the day after. A
@@ -728,11 +733,10 @@ def reverify_passed(record: dict[str, object], today: str) -> str:
     """
     if REVERIFY_FIELD not in record:
         return ""
-    value = str(record.get(REVERIFY_FIELD, ""))
-    usable = review_date({"next_review": value})
+    usable = _day(record[REVERIFY_FIELD])
     if usable and usable >= today:
         return ""
-    return usable or f"{value!r}, not a real date"
+    return usable or f"{str(record[REVERIFY_FIELD])!r}, not a real date"
 
 
 def reverify_note(passed: str) -> str:
@@ -742,9 +746,9 @@ def reverify_note(passed: str) -> str:
     )
 
 
-def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> Record:
     """Stop a repeated JSON key silently replacing the evidence recorded before it."""
-    mapping: dict[str, object] = {}
+    mapping: Record = {}
     for key, value in pairs:
         if key in mapping:
             raise ValueError(f"duplicate JSON key {key!r}")
@@ -752,59 +756,72 @@ def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
     return mapping
 
 
-def load_index(path: Path, *, skills: Path = SKILLS_DIRECTORY) -> dict[str, object]:
+def load_index(path: Path, *, skills: Path = SKILLS_DIRECTORY) -> Record:
     checked_index(path, skills)
     return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=reject_duplicate_keys)
 
 
-def dump_index(path: Path, payload: dict[str, object], *, skills: Path = SKILLS_DIRECTORY) -> None:
+def dump_index(path: Path, payload: Record, *, skills: Path = SKILLS_DIRECTORY) -> None:
     checked_index(path, skills)
     path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
+# JSON object keys are strings. Values stay opaque until a field is checked.
+def _object(value: object) -> TypeGuard[Record]:
+    return isinstance(value, dict)
+
+
+def _array(value: object) -> TypeGuard[list[object]]:
+    return isinstance(value, list)
+
+
 def records(paths: Iterable[Path], *, skills: Path = SKILLS_DIRECTORY
-            ) -> Iterator[tuple[Path, dict[str, object], dict[str, object]]]:
+            ) -> Iterator[tuple[Path, Record, Record]]:
     for path in paths:
         payload = load_index(path, skills=skills)
         sources = payload.get("sources")
-        if not isinstance(sources, list):
+        if not _array(sources):
             continue
         for record in sources:
-            if isinstance(record, dict):
+            if _object(record):
                 yield path, payload, record
 
 
-def latest_upstream_date(record: dict[str, object], fetched: Fetched) -> str:
+def latest_upstream_date(record: Record, fetched: Fetched) -> str:
     """Latest valid published modification date, including retained evidence."""
     return max(iso_day(fetched.last_modified), iso_day(str(record.get(UPSTREAM_FIELD, ""))))
 
 
-def classify(record: dict[str, object], fetched: Fetched) -> tuple[str, str]:
-    """Name what happened to one record, and say why in one line."""
+def _retrieval_failure(fetched: Fetched) -> tuple[Retrieval, str]:
     if fetched.error.startswith("Source policy:"):
         return UNREADABLE, fetched.error + " Open the source for manual review."
-    if fetched.reachable and not fetched.readable and fetched.client_rendered:
+    if fetched.reachable and fetched.client_rendered:
         return CLIENT_RENDERED, (
             "The page is a Salesforce Lightning Web Runtime shell: its text is rendered by "
             "script in the browser, so the served HTML has none to digest. Read it in a "
             "browser and review it by hand; this is not a fault in scripts/source_refresh.py."
         )
-    if fetched.reachable and not fetched.readable:
+    if fetched.reachable:
         return UNREADABLE, (
             f"Retrieved {fetched.content_type or 'the response'} but extracted no content to "
             "digest. This is a fault in scripts/source_refresh.py, not a finding about the "
             "source."
         )
-    if not fetched.reachable:
-        reason = fetched.error or f"HTTP {fetched.status}"
-        if fetched.status in GONE_STATUSES:
-            return MISSING, f"{reason}. The indexed URL no longer resolves: repoint the record."
-        if fetched.status in REFUSED_STATUSES:
-            return BLOCKED, f"{reason}. This host refuses automated retrieval: review by hand."
-        return UNREACHABLE, f"{reason}. Open the source by hand before relying on the workflow."
+    reason = fetched.error or f"HTTP {fetched.status}"
+    if fetched.status in GONE_STATUSES:
+        return MISSING, f"{reason}. The indexed URL no longer resolves: repoint the record."
+    if fetched.status in REFUSED_STATUSES:
+        return BLOCKED, f"{reason}. This host refuses automated retrieval: review by hand."
+    return UNREACHABLE, f"{reason}. Open the source by hand before relying on the workflow."
+
+
+def classify(record: Record, fetched: Fetched) -> tuple[Retrieval, str]:
+    """Name what happened to one record, and say why in one line."""
+    if not fetched.readable:
+        return _retrieval_failure(fetched)
     modified = latest_upstream_date(record, fetched)
-    checked = review_date({"next_review": record.get("checked_at", "")})
-    if modified and checked and modified > checked:
+    checked = _day(record.get("checked_at"))
+    if checked and modified > checked:
         return CHANGED, f"Published source modification {modified} is later than human review {checked}."
     previous_url = urldefrag(str(record.get(CONTENT_URL_FIELD, ""))).url
     current_url = urldefrag(fetched.final_url).url
@@ -828,7 +845,7 @@ def classify(record: dict[str, object], fetched: Fetched) -> tuple[str, str]:
 
 
 def apply_fetch(
-    record: dict[str, object], fetched: Fetched, today: str, *, outcome: str | None = None
+    record: Record, fetched: Fetched, today: str, *, outcome: Retrieval | None = None
 ) -> None:
     """Write the machine-owned fields. `checked_at` and `fact` stay untouched."""
     record[FINAL_URL_FIELD] = fetched.final_url
@@ -869,22 +886,56 @@ def _fetch_host(
 
 def _fetch_all(targets: list[str], spacing: float, max_workers: int) -> dict[str, Fetched]:
     """Fetch distinct targets concurrently across hosts, serial and spaced per host."""
-    by_host: dict[tuple[str, int], list[str]] = {}
+    by_host: defaultdict[tuple[str, int], list[str]] = defaultdict(list)
     for target in targets:
-        by_host.setdefault(_host_key(target), []).append(target)
+        by_host[_host_key(target)].append(target)
     if len(by_host) <= 1:
         return _fetch_host(targets, spacing) if targets else {}
     seen: dict[str, Fetched] = {}
     limiter = _HostLimiter(spacing)
     workers = max(1, min(max_workers, len(by_host)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [
-            pool.submit(_fetch_host, host_targets, spacing, limiter)
-            for host_targets in by_host.values()
-        ]
-        for future in futures:
-            seen.update(future.result())
+        worker = partial(_fetch_host, spacing=spacing, limiter=limiter)
+        for batch in pool.map(worker, by_host.values()):
+            seen.update(batch)
     return seen
+
+
+def _scheduled(
+    schedule: Record, today: str, passed: str, pending: bool,
+) -> tuple[Literal["review-due", "scheduled"], str, str]:
+    due = review_date(schedule)
+    late = not due or due < today
+    if late:
+        detail = (
+            f"Manual review was due {due or 'with no valid date set'}. Read the "
+            "source, then update checked_at and manual_review.next_review by hand."
+        )
+        if passed:
+            detail += f" {reverify_note(passed)}"
+    elif passed:
+        detail = reverify_note(passed)
+    else:
+        detail = f"Reviewed by hand {schedule.get('cadence', '')}, next review {due}."
+    if pending:
+        detail += " Pending human review: explicitly accept the candidate baseline by hand."
+    return (REVIEW_DUE if late or passed or pending else SCHEDULED), detail, due
+
+
+def _review(
+    outcome: Retrieval, detail: str, passed: str, pending: bool,
+) -> tuple[Retrieval | Literal["review-due"], str]:
+    if pending:
+        detail += " Pending human review: a sweep cannot accept a changed or missing baseline."
+    # A finding that already requires an edit keeps its name.
+    if outcome in ACTIONABLE:
+        return outcome, f"{detail} {reverify_note(passed)}" if passed else detail
+    if not passed:
+        return (REVIEW_DUE if pending else outcome), detail
+    note = reverify_note(passed)
+    if not pending and outcome in (BLOCKED, UNREACHABLE, CLIENT_RENDERED):
+        note += f" Retrieval: {detail}"
+    return REVIEW_DUE, note
 
 
 def refresh(
@@ -900,104 +951,47 @@ def refresh(
     """Sweep the index once, fetching each distinct URL a single time."""
     # Present day, present time: one date for the whole sweep, so every record agrees.
     stamp = today or date.today().isoformat()
-    report = Report()
-    planned: list[tuple[Path, dict[str, object], dict[str, object], str, str, str, str, dict[str, object] | None]] = []
-    targets: list[str] = []
-    queued: set[str] = set()
-
+    planned: list[tuple[Path, Record, Record, str, str, Record | str]] = []
+    targets: dict[str, None] = {}
     for path, payload, record in records(index_files(skills), skills=skills):
         skill = str(payload.get("skill", path.parent.name))
         url = str(record.get("url", ""))
-        if only_skill and skill != only_skill:
+        if not url or (only_skill and skill != only_skill) or (only_url and url != only_url):
             continue
-        if only_url and url != only_url:
-            continue
-        if not url:
-            continue
-
-        passed = reverify_passed(record, stamp)
         schedule = record.get(SCHEDULE_FIELD)
-        if isinstance(schedule, dict):
-            planned.append((path, payload, record, skill, url, passed, "", schedule))
-            continue
+        if _object(schedule):
+            target = schedule
+        else:
+            # Fragments of the same page share a single request, in first-seen order.
+            target = urldefrag(url).url
+            targets[target] = None
+        planned.append((path, payload, record, skill, url, target))
 
-        # A fragment never reaches the server, so two records pointing at
-        # different sections of one Act are one retrieval, not two.
-        target = urldefrag(url).url
-        if target not in queued:
-            queued.add(target)
-            targets.append(target)
-        planned.append((path, payload, record, skill, url, passed, target, None))
-
-    seen = _fetch_all(targets, spacing, max_workers)
-    touched: dict[Path, dict[str, object]] = {}
-
-    for path, payload, record, skill, url, passed, target, schedule in planned:
-        if schedule is not None:
-            due = review_date(schedule)
-            late = not due or due < stamp
-            if late:
-                detail = (
-                    f"Manual review was due {due or 'with no valid date set'}. Read the "
-                    "source, then update checked_at and manual_review.next_review by hand."
-                )
-                if passed:
-                    detail = f"{detail} {reverify_note(passed)}"
-            elif passed:
-                detail = reverify_note(passed)
-            else:
-                detail = f"Reviewed by hand {schedule.get('cadence', '')}, next review {due}."
-            pending = PENDING_FIELD in record
-            if pending:
-                detail += " Pending human review: explicitly accept the candidate baseline by hand."
-            report.outcomes.append(
-                Outcome(
-                    skill=skill,
-                    title=str(record.get("title", "")),
-                    url=url,
-                    outcome=REVIEW_DUE if late or passed or pending else SCHEDULED,
-                    detail=detail,
-                    checked_at=str(record.get("checked_at", "")),
-                    fetched=Fetched(0, "", "", "", "", "", "not fetched: reviewed by hand"),
-                    next_review=due,
-                )
-            )
-            continue
-
-        fetched = seen[target]
-        outcome, detail = classify(record, fetched)
-        if write:
-            apply_fetch(record, fetched, stamp, outcome=outcome)
-            touched[path] = payload
-        if PENDING_FIELD in record:
-            if outcome not in (CHANGED, MISSING, UNREADABLE, BASELINE_REQUIRED):
-                outcome = REVIEW_DUE
-            detail += " Pending human review: a sweep cannot accept a changed or missing baseline."
-        if passed:
-            # A fetch finding that already asks for an edit keeps its name; an
-            # expired fact otherwise outranks an unchanged or unreachable page.
-            if outcome in (CHANGED, MISSING, UNREADABLE, BASELINE_REQUIRED):
-                detail = f"{detail} {reverify_note(passed)}"
-            elif outcome in (BLOCKED, UNREACHABLE, CLIENT_RENDERED):
-                outcome, detail = REVIEW_DUE, f"{reverify_note(passed)} Retrieval: {detail}"
-            else:
-                outcome, detail = REVIEW_DUE, reverify_note(passed)
-        report.outcomes.append(
-            Outcome(
-                skill=skill,
-                title=str(record.get("title", "")),
-                url=url,
-                outcome=outcome,
-                detail=detail,
-                checked_at=str(record.get("checked_at", "")),
-                fetched=fetched,
-            )
-        )
+    seen = _fetch_all(list(targets), spacing, max_workers)
+    outcomes: list[Outcome] = []
+    touched: dict[Path, Record] = {}
+    for path, payload, record, skill, url, target in planned:
+        passed = reverify_passed(record, stamp)
+        if isinstance(target, str):
+            fetched = seen[target]
+            result, detail = classify(record, fetched)
+            if write:
+                apply_fetch(record, fetched, stamp, outcome=result)
+                touched[path] = payload
+            outcome, detail = _review(result, detail, passed, PENDING_FIELD in record)
+            due = ""
+        else:
+            fetched = _unavailable("", "not fetched: reviewed by hand")
+            outcome, detail, due = _scheduled(target, stamp, passed, PENDING_FIELD in record)
+        outcomes.append(Outcome(
+            skill=skill, title=str(record.get("title", "")), url=url,
+            outcome=outcome, detail=detail, checked_at=str(record.get("checked_at", "")),
+            fetched=fetched, next_review=due,
+        ))
 
     for path, payload in touched.items():
         dump_index(path, payload, skills=skills)
-        report.written.append(path)
-    return report
+    return Report(outcomes, list(touched))
 
 
 MARKDOWN_STRUCTURE = re.compile(r"([\\`<>\[\]|])")
@@ -1006,12 +1000,8 @@ MARKDOWN_STRUCTURE = re.compile(r"([\\`<>\[\]|])")
 TEXT_STRUCTURE = re.compile(r"([\\`>\[\]|])")
 TEXT_EMPHASIS = re.compile(r"([*_~])")
 CONTROL_CHARACTERS = re.compile("[\x00-\x1f\x7f-\x9f]")
-REFERENCE_MARKS = re.compile("([@#])")
-# ASCII classes, not re.IGNORECASE, which also folds U+0130, U+0131 and U+212A.
-GITHUB_ISSUE_PREFIX = re.compile("([Gg][Hh]-)")
-GITHUB_HOST = re.compile(r"([Gg][Ii][Tt][Hh][Uu][Bb])(\.[Cc][Oo][Mm])")
-# GitHub links `owner/repo/issues/12` after any host, or none.
-PATH_NUMBER = re.compile("/([0-9])")
+# A joiner after the match breaks the reference without changing visible text.
+REFERENCE_MARKS = re.compile(r"([@#]|gh-|github(?=\.com)|/(?=[0-9]))", re.ASCII | re.IGNORECASE)
 # An autolink candidate: http(s) not after an ASCII letter, then the host GitHub scans.
 URL_START = re.compile(r"(?<![A-Za-z])[Hh][Tt][Tt][Pp][Ss]?://(?P<host>[A-Za-z0-9._-]*)")
 
@@ -1042,41 +1032,24 @@ def markdown_text(value: str) -> str:
     written `&lt;` throughout, not escaped with a backslash (`TEXT_STRUCTURE`).
     """
     text = TEXT_STRUCTURE.sub(r"\\\1", CONTROL_CHARACTERS.sub("\ufffd", value))
-    parts, plain, at = [], 0, 0
-    while at < len(text):
-        span = _url_span(text, at)
-        if span is None:
-            at += 1
+    parts: list[str] = []
+    plain = at = 0
+    while url := URL_START.search(text, at):
+        host, host_end = url["host"], url.end()
+        stop = text[host_end:host_end + 1]
+        # Leave ambiguous hosts in plain text. A later URL may start inside the match.
+        if (not host or host[0] in "-._" or "_" in "".join(host.split(".")[-2:])
+                or stop == "\\" or not stop.isascii()):
+            at = url.start() + 1
             continue
-        host, host_end, end = span
-        parts += [_plain_text(text[plain:at]), text[at:host],
-                  _github_host(text[host:host_end]), text[host_end:end].replace("<", "&lt;")]
+        end = text.find(" ", host_end)
+        if end < 0:
+            end = len(text)
+        parts.extend((_plain_text(text[plain:url.start()]), text[url.start():url.start("host")],
+                      _github_host(host), text[host_end:end].replace("<", "&lt;")))
         plain = at = end
-    return "".join(parts) + _plain_text(text[plain:])
-
-
-def _url_span(text: str, at: int) -> tuple[int, int, int] | None:
-    """The URL GitHub autolinks from `at`: its host's start and end, and its own end.
-
-    GitHub links http(s) not after an ASCII letter, up to the next space (each
-    `<` reaches it as `&lt;`), unless its host is empty, starts with `-` or `.`, or
-    has `_` in its last 2 labels. The host it scans ends at the first ASCII
-    character outside letters, digits, `.`, `-` and `_`, but not at a backslash. A
-    host ending at a backslash or a non-ASCII character, or starting with `_`,
-    counts as plain text, the safe side. So do the links GitHub makes from `www.`,
-    email addresses and hosts of over 10 labels holding `_`, which puts joiners into
-    their hrefs. GitHub does not autolink `ftp://`.
-    """
-    url = URL_START.match(text, at)
-    if url is None:
-        return None
-    host, host_end = url["host"], url.end()
-    stop = text[host_end:host_end + 1]
-    if (not host or host[0] in "-._" or "_" in "".join(host.split(".")[-2:])
-            or stop == "\\" or not stop.isascii()):
-        return None
-    end = text.find(" ", host_end)
-    return url.start("host"), host_end, len(text) if end < 0 else end
+    parts.append(_plain_text(text[plain:]))
+    return "".join(parts)
 
 
 def _github_host(host: str) -> str:
@@ -1085,16 +1058,29 @@ def _github_host(host: str) -> str:
 
 def _plain_text(text: str) -> str:
     text = TEXT_EMPHASIS.sub(r"\\\1", text)
-    text = REFERENCE_MARKS.sub("\\1\u2060", text.replace("&", "&amp;").replace("<", "&lt;"))
-    text = GITHUB_ISSUE_PREFIX.sub("\\1\u2060", text)
-    return PATH_NUMBER.sub("/\u2060\\1", GITHUB_HOST.sub("\\1\u2060\\2", text))
+    return REFERENCE_MARKS.sub("\\1\u2060", text.replace("&", "&amp;").replace("<", "&lt;"))
+
+
+REVIEW_GUIDE = (
+    "A blocked, unreachable or client-rendered source is a fact about the",
+    "host or network, not a finding about this repository, so it is listed",
+    "but does not fail a --check run. Everything else asks for an edit here.",
+    "",
+    "A digest change means the page's readable text moved. It does not",
+    "mean a rule changed, and it never changes `checked_at`: read the",
+    "source and update the review date by hand if the workflow relies",
+    "on material that moved.",
+    "",
+    "| Outcome | Skill | Source | Reviewed | Upstream | Detail |",
+    "| --- | --- | --- | --- | --- | --- |",
+)
 
 
 def render(report: Report, *, write: bool) -> str:
     """Render the sweep as Markdown, usable as an issue body unchanged."""
-    counts = {name: len(report.by_outcome(name)) for name in REPORTED_OUTCOMES}
+    counts = Counter(row.outcome for row in report.outcomes)
     next_review = min((o.next_review for o in report.by_outcome(SCHEDULED)), default="none scheduled")
-    swept = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    swept = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
         "# Primary source sweep",
         "",
@@ -1114,21 +1100,9 @@ def render(report: Report, *, write: bool) -> str:
         f"- unchanged: {counts[UNCHANGED]}",
         "",
     ]
-    if report.needs_attention:
-        lines += [
-            "A blocked, unreachable or client-rendered source is a fact about the",
-            "host or network, not a finding about this repository, so it is listed",
-            "but does not fail a --check run. Everything else asks for an edit here.",
-            "",
-            "A digest change means the page's readable text moved. It does not",
-            "mean a rule changed, and it never changes `checked_at`: read the",
-            "source and update the review date by hand if the workflow relies",
-            "on material that moved.",
-            "",
-            "| Outcome | Skill | Source | Reviewed | Upstream | Detail |",
-            "| --- | --- | --- | --- | --- | --- |",
-        ]
-        for outcome in sorted(report.needs_attention, key=lambda o: (ROW_ORDER.index(o.outcome), o.skill)):
+    if findings := report.needs_attention:
+        lines.extend(REVIEW_GUIDE)
+        for outcome in sorted(findings, key=lambda o: (ROW_ORDER.index(o.outcome), o.skill)):
             title, checked_at, upstream, detail = map(markdown_text, (
                 outcome.title, outcome.checked_at,
                 outcome.fetched.last_modified or "not published", outcome.detail,
@@ -1145,23 +1119,27 @@ def render(report: Report, *, write: bool) -> str:
     return "\n".join(lines)
 
 
-def _review_binding_matches(record: dict[str, object], checked: str) -> bool:
-    since = review_date({"next_review": record[REVIEW_REQUIRED_FIELD]})
+def _review_binding_matches(record: Record, checked: str) -> bool:
+    since = _day(record[REVIEW_REQUIRED_FIELD])
     binding = record.get(REVIEWED_FIELD)
-    return not (not since or checked < since or not isinstance(binding, dict)
-                or any(binding.get(key) != record.get(key)
-                       for key in (DIGEST_FIELD, DIGEST_KIND_FIELD, CONTENT_URL_FIELD, "checked_at"))
-                or binding.get(UPSTREAM_FIELD) != record.get(UPSTREAM_FIELD, ""))
+    keys = (DIGEST_FIELD, DIGEST_KIND_FIELD, CONTENT_URL_FIELD, "checked_at")
+    return (bool(since) and checked >= since and _object(binding)
+            and all(binding.get(key) == record.get(key) for key in keys)
+            and binding.get(UPSTREAM_FIELD) == record.get(UPSTREAM_FIELD, ""))
 
 
-def _human_review_readiness(record: dict[str, object], today: str) -> tuple[str, str]:
+def _nonblank(value: object) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _human_review_readiness(record: Record, today: str) -> tuple[str, str]:
     """Return the human check date and its first blocking problem."""
     if PENDING_FIELD in record:
         return "", "Pending human review: explicitly accept the candidate baseline by hand."
-    checked = review_date({"next_review": record.get("checked_at", "")})
+    checked = _day(record.get("checked_at"))
     if not checked or checked > today:
         return checked, "Missing, malformed or future human check date."
-    if not isinstance(record.get("fact"), str) or not str(record["fact"]).strip():
+    if not _nonblank(record.get("fact")):
         return checked, "The human review does not record a fact."
     if REVIEW_REQUIRED_FIELD in record and not _review_binding_matches(record, checked):
         return checked, "Human acceptance must bind the digest, reading, destination, published date and current review date."
@@ -1169,7 +1147,7 @@ def _human_review_readiness(record: dict[str, object], today: str) -> tuple[str,
     if passed or (record.get("volatile") and REVERIFY_FIELD not in record):
         return checked, "The fact needs a current reverify_by date."
     if record.get("volatile"):
-        due = review_date({"next_review": record.get(REVERIFY_FIELD, "")})
+        due = _day(record.get(REVERIFY_FIELD))
         if (date.fromisoformat(due) - date.fromisoformat(checked)).days > 400:
             return checked, "The volatile fact exceeds the existing 400-day review bound."
     status = str(record.get("verification_status", ""))
@@ -1178,28 +1156,26 @@ def _human_review_readiness(record: dict[str, object], today: str) -> tuple[str,
     return checked, ""
 
 
-def source_readiness(record: dict[str, object], outcome: Outcome, today: str) -> tuple[bool, str]:
+def source_readiness(record: Record, outcome: Outcome, today: str) -> tuple[bool, str]:
     """Assess one record independently of weekly sweep health."""
     checked, problem = _human_review_readiness(record, today)
     if problem:
         return False, problem
     status = str(record.get("verification_status", ""))
-    modified = latest_upstream_date(record, outcome.fetched)
-    if modified and modified > checked:
+    if latest_upstream_date(record, outcome.fetched) > checked:
         return False, "The source changed after the recorded human review."
     schedule = record.get(SCHEDULE_FIELD)
-    if isinstance(schedule, dict) and outcome.outcome == REVIEW_DUE:
+    if _object(schedule) and outcome.outcome == REVIEW_DUE:
         due = review_date(schedule)
         return False, (f"Manual review was due {due or 'with no valid date set'}; "
                        "complete the human review and update its schedule by hand.")
-    if outcome.outcome in (CHANGED, MISSING, UNREADABLE, BASELINE_REQUIRED, RECORDED, REVIEW_DUE):
+    if outcome.outcome in (*ACTIONABLE, RECORDED):
         return False, f"Retrieval requires review: {outcome.outcome}."
     if schedule is not None:
-        if not isinstance(schedule, dict):
+        if not _object(schedule):
             return False, "Malformed manual review schedule."
         due = review_date(schedule)
-        if (not due or due < today or not isinstance(schedule.get("cadence"), str)
-                or not str(schedule["cadence"]).strip()):
+        if not due or due < today or not _nonblank(schedule.get("cadence")):
             return False, "Manual review is overdue or its schedule is malformed."
         warning = " Retrieval remains unavailable." if outcome.outcome in (BLOCKED, UNREACHABLE) else ""
         return True, f"READY_MANUAL: human review {checked}, next review {due}.{warning}"
@@ -1208,6 +1184,22 @@ def source_readiness(record: dict[str, object], outcome: Outcome, today: str) ->
     if outcome.outcome != UNCHANGED:
         return False, f"Retrieval requires review: {outcome.outcome}."
     return True, f"READY: human review {checked}; retrieval and destination unchanged."
+
+
+def _complete(entries: object) -> TypeGuard[list[Record]]:
+    return _array(entries) and bool(entries) and all(
+        _object(item) and _nonblank(item.get("url")) for item in entries
+    )
+
+
+def _preflight_evidence(record: Record, outcome: Finding) -> str:
+    manual = _object(record.get(SCHEDULE_FIELD))
+    retrieval = "not attempted: explicit manual review" if manual else outcome
+    line = (f"  Human check: {record.get('checked_at', 'unknown')}; "
+            f"retrieval: {retrieval}; reverify by: {record.get(REVERIFY_FIELD, 'not applicable')}.")
+    if manual and str(record.get("verification_status", "")).startswith("unavailable"):
+        line += "\n  Recorded automatic retrieval remains unavailable; it was not retried by this preflight."
+    return line
 
 
 def preflight(skill: str, *, skills: Path = SKILLS_DIRECTORY, today: str = "",
@@ -1232,9 +1224,7 @@ def preflight(skill: str, *, skills: Path = SKILLS_DIRECTORY, today: str = "",
     try:
         payload = load_index(index, skills=skills)
         entries = payload.get("sources")
-        if (payload.get("skill") != skill or not isinstance(entries, list) or not entries
-                or any(not isinstance(item, dict) or not isinstance(item.get("url"), str)
-                       or not str(item["url"]).strip() for item in entries)):
+        if payload.get("skill") != skill or not _complete(entries):
             return heading + "\nIncomplete or mismatched source index.\n" + boundary, 1
         report = refresh(skills=skills, only_skill=skill, spacing=spacing, today=stamp)
     except (OSError, UnicodeError, ValueError, AttributeError) as exc:
@@ -1247,12 +1237,7 @@ def preflight(skill: str, *, skills: Path = SKILLS_DIRECTORY, today: str = "",
         usable, detail = source_readiness(record, outcome, stamp)
         ready = ready and usable
         lines.append(f"\n- {outcome.url}: {detail}")
-        manual = isinstance(record.get(SCHEDULE_FIELD), dict)
-        retrieval = "not attempted: explicit manual review" if manual else outcome.outcome
-        lines.append(f"  Human check: {record.get('checked_at', 'unknown')}; "
-                     f"retrieval: {retrieval}; reverify by: {record.get(REVERIFY_FIELD, 'not applicable')}.")
-        if manual and str(record.get("verification_status", "")).startswith("unavailable"):
-            lines.append("  Recorded automatic retrieval remains unavailable; it was not retried by this preflight.")
+        lines.append(_preflight_evidence(record, outcome.outcome))
     return "\n".join(lines) + boundary, 0 if ready else 2
 
 
@@ -1296,35 +1281,29 @@ def main(argv: Sequence[str] | None = None, *, skills: Path = SKILLS_DIRECTORY) 
         if not arguments.skill or arguments.write or arguments.check or arguments.url:
             parser.error("--preflight requires --skill and cannot use --write, --check or --url")
         rendered, exit_code = preflight(arguments.skill, skills=skills, spacing=arguments.spacing)
-        print(rendered)
-        if arguments.report:
-            # The local CLI intentionally replaces the operator-selected report.
-            Path(arguments.report).write_text(rendered, encoding="utf-8")  # NOSONAR
-        return exit_code
+    else:
+        try:
+            report = refresh(
+                skills=skills,
+                only_skill=arguments.skill,
+                only_url=arguments.url,
+                write=arguments.write,
+                spacing=arguments.spacing,
+            )
+        except (OSError, UnicodeError, ValueError, AttributeError) as exc:
+            print(f"Invalid source index: {exc}.", file=sys.stderr)
+            return 1
+        if not report.outcomes:
+            print("No source records matched.", file=sys.stderr)
+            return 1
 
-    try:
-        report = refresh(
-            skills=skills,
-            only_skill=arguments.skill,
-            only_url=arguments.url,
-            write=arguments.write,
-            spacing=arguments.spacing,
-        )
-    except (OSError, UnicodeError, ValueError, AttributeError) as exc:
-        print(f"Invalid source index: {exc}.", file=sys.stderr)
-        return 1
-    if not report.outcomes:
-        print("No source records matched.", file=sys.stderr)
-        return 1
-
-    rendered = render(report, write=arguments.write)
+        rendered = render(report, write=arguments.write)
+        exit_code = 2 if arguments.check and report.actionable else 0
     print(rendered)
     if arguments.report:
         # The local CLI intentionally replaces the operator-selected report.
         Path(arguments.report).write_text(rendered, encoding="utf-8")  # NOSONAR
-    if arguments.check and report.actionable:
-        return 2
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":
