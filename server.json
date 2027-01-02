@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ryanduguid/australian-accounting-skills",
+  "title": "Australian Accounting Skills",
+  "description": "Search local Australian accounting skills and the primary sources they cite over stdio.",
+  "websiteUrl": "https://github.com/ryanduguid/australian-accounting-skills/blob/main/docs/installation.md#any-mcp-client-through-a-local-server",
+  "repository": {
+    "url": "https://github.com/ryanduguid/australian-accounting-skills",
+    "source": "github"
+  },
+  "version": "0.1.0"
+}
